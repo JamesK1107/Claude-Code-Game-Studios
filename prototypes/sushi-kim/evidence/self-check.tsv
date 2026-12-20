@@ -1,0 +1,54 @@
+time	2026-12-21 01:05:15
+keep	lines	0	pinned	0
+checklist	L1	unlisted	-	Look: pixel art hài hước, vẽ bằng code trên khung 240×427 phóng ×3 sắc nét. Nhân vật đầu to (45% chiều cao), thân như cái thùng, biểu cảm phóng đại: mắt ^^ khi ngon, mắt tròn khi sốc, giọt mồ hôi, sao xoay, nước mắt hai dòng, co giãn khi vui/chê. Quầy gỗ hinoki ban đêm: nền tím than tối, mỗi ghế một vùng sáng đèn lồng ấm, hơi nước bay, tường kín bình sake, noren, bảng món. Chợ cá sáng: dày đặc 40–60 món, mỗi món to 24–40px trên màn, giấu bằng màu cùng họ (tôm giữa đống cá hồi cam). Bảng màu 20 màu: đêm #0e0b1a #1f1a33 #3a2f52 · gỗ #5a3320 #8a5530 #c48a4a #f0c27a · cá và cơm #e8584a #f59a6b #f4efe2 #6fb3c9 #2f6b4f · da #f2c79b #c98a63 #7a4a3a · hài #ffe14d #5ec8ff · UI #140f0c #fff6e0 #d9412b. Viền dùng màu tối nhất của nhóm, không đen tuyền. Chữ UI vẽ thẳng ở 720, tối thiểu 20px; nút ≥ 96px. Chi tiết riêng: khi khách nếm, mặt họ phóng to trượt chéo vào màn hình với tia tốc độ. Mọi hình đều được vẽ, không emoji, không hình tròn trơn.	
+checklist	L2	unlisted	-	References: Dave the Diver (cảm giác phục vụ quầy sushi đã tay, biểu cảm phóng đại và dàn khách quen kỳ quặc: chỉ học không khí, không lấy nhân vật, tên, hình hay bố cục); Quán Sushi Nhỏ (bài học: đồ phải to, cảnh phải dày, tìm đồ phải lặp lại được).	
+checklist	L3	unlisted	-	View: 2D · Camera: nhìn ngang qua quầy ở ca tối; nhìn từ trên chéo xuống ở chợ, có phóng to	
+checklist	F1	unlisted	-	Ca omakase: quầy 2 ghế, 4 khách mỗi tối, khách không gọi món, chọn món trên khay rồi chạm khách, thanh hài lòng, tip, nhịp đũa	
+checklist	F2	unlisted	-	Đọc khách: chạm khách để phóng to và tìm 2–3 manh mối trên người họ; manh mối lộ thành thẻ nhỏ cạnh khách; sổ khẩu vị ghi lại	
+checklist	F3	unlisted	-	Chợ cá buổi sáng: cảnh tìm đồ dày đặc, xáo lại mỗi ngày, 6 nguyên liệu và 2 tin đồn, đồ to 24–40px, chạm đúp phóng to, gợi ý khi kẹt	
+checklist	F4	unlisted	-	5 khách quen có vị thích, món kỵ, câu thoại và phản ứng riêng: Bà Tư Kính Dày, Anh Tạ, Chị Lấp Lánh, Ông Ba Lưới, Ngài Bông (mèo mặc vest); và Nhà phê bình ngày 5	
+checklist	F5	unlisted	-	Hài hước: cận mặt khách khi nếm, co giãn, mồ hôi, sao, rung màn hình, chữ "NGON!!"; chú bạch tuộc Tám trốn mỗi ngày một chỗ	
+checklist	F6	unlisted	-	Idle: băng chuyền mặt tiền kiếm xu, thu nhập lúc vắng mặt tối đa 8 giờ, nâng cấp ở màn đêm	
+checklist	F7	unlisted	-	Tiến trình 5 ngày, màn tiêu đề, lưu tiến trình, âm thanh và tắt tiếng	
+checklist	S1	unlisted	-	phục vụ omakase · in the slice	
+checklist	S2	unlisted	-	giải đố tìm đồ (chợ, đọc khách) · in the slice	
+checklist	S3	unlisted	-	idle băng chuyền · in the slice	
+checklist	M1	unlisted	-	Màn tiêu đề: bếp trưởng hắt xì làm con cá bay vèo.	
+checklist	M2	unlisted	-	Chạm "Mở quán": ông chú để lại thư và cuốn sổ bị gặm.	
+checklist	M3	unlisted	-	Sáng ngày 1 ở chợ cá, tay chỉ dẫn chạm con cá hồi đầu tiên; tìm thêm 2 nguyên liệu và 1 mẩu giấy tin đồn "Bà Tư ghét đồ dai".	
+checklist	M4	unlisted	-	Chuyển cảnh tối, Bà Tư Kính Dày ngồi xuống; chạm bà để xem kỹ, tìm được viên kẹo mềm trong túi.	
+checklist	M5	unlisted	-	Chạm trứng tamago trên khay rồi chạm bà: cận mặt bà tháo kính lau, "Mười điểm… à, chín", tiền tip bay lên.	
+checklist	M6	unlisted	-	Đó là lúc hook trả thưởng.	
+checklist	C1	unlisted	-	Từ ngày 2 có hai ghế cùng lúc và khách mới chưa có trong sổ; khách đặt đũa xuống thì vòng nhịp sáng lên 4 giây, mời đúng lúc thì hài lòng nhất, mời vội hay để chờ lâu đều trừ hài lòng.	
+checklist	C2	unlisted	-	Ngày 3 có khách VIP hai vị thích và chợ Kho lạnh; ngày 5 Nhà phê bình đến với manh mối giả.	
+checklist	C3	unlisted	-	Không bao giờ thua: mời sai chỉ mất tip và cho thêm một manh mối.	
+browser	HeadlessChrome/159.0.0.0
+scene	play	0	title
+scene	play	1	market
+scene	play	193	play
+digits	log	900 34px "Trebuchet MS", "Segoe UI", Arial, sans-serif	tabular	0
+digits	log	800 20px "Trebuchet MS", "Segoe UI", Arial, sans-serif	tabular	0
+digits	log	800 26px "Trebuchet MS", "Segoe UI", Arial, sans-serif	tabular	0
+digits	log	800 19px "Trebuchet MS", "Segoe UI", Arial, sans-serif	tabular	0
+measure	step-time	play	0.019	3.600	624
+lane	play	stop	10.4	253
+uncaught	play	0
+text	play	canvas	489,16,509,29	26.2	11.60	inside	12
+text	play	canvas	488,36,666,48	15.2	11.15	inside	+0,4/giây · Tối ngày 1 · Khách 1/3
+text	play	canvas	593,66,690,79	18.6	8.26	inside	Bà Tư Kính Dày
+text	play	canvas	711,86,724,94	15.2	15.56	inside	45
+text	play	canvas	619,103,662,111	15.2	12.36	inside	Món 1/3
+text	play	canvas	484,405,547,415	15.2	12.52	inside	Thích: mềm
+text	play	canvas	485,420,522,428	15.2	7.37	inside	Ghét: ?
+text	play	canvas	484,433,527,442	15.2	11.60	inside	Thèm: ?
+text	play	canvas	763,420,788,429	17.7	4.74	inside	Xem
+text	play	canvas	462,484,520,494	15.2	13.52	inside	Trứng cuộn
+text	play	canvas	521,514,528,517	15.2	13.52	inside	∞
+text	play	canvas	559,489,627,499	15.2	15.14	inside	Cuộn dưa leo
+text	play	canvas	622,519,629,522	15.2	15.14	inside	∞
+text	play	canvas	528,641,755,652	15.2	12.36	inside	Chấm đỏ = độ đậm: mời nhạt trước, đậm sau
+text	play	canvas	611,703,740,714	15.2	12.86	inside	Băng chuyền +0,4 xu/giây
+text	play	canvas	507,366,773,381	18.6	12.52	inside	Bấm Xem để nhìn kỹ khách: tìm manh mối
+screen	play	drawn
+shot	play	prototypes/sushi-kim/evidence/play.png
+responds	changed	436

@@ -1,0 +1,130 @@
+# The one-shot's small check (check-run/1).
+# Written by one-shot-check.sh --record: the results are /prototype's reading of
+# evidence/self-check.tsv; never edited by hand.
+kind: check-run/1
+engine: web
+browser: "HeadlessChrome/159.0.0.0"
+time: "2026-12-21 01:05:15"
+checks:
+  - id: boots
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: shot
+    result: pass
+    evidence:
+      - "evidence/play.png"
+  - id: outlines
+    result: pass
+    evidence:
+      - "evidence/figures.png"
+  - id: brief-words
+    result: pass
+    evidence:
+      - "evidence/brief-words.tsv"
+  - id: emoji
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: nearest-game
+    result: pass
+    evidence:
+      - "evidence/nearest-game.txt"
+brief_checklist:
+  - id: L1
+    result: pass
+    evidence: "evidence/figures.png"
+    item: "Look: pixel art hài hước, vẽ bằng code trên khung 240×427 phóng ×3 sắc nét. Nhân vật đầu to (45% chiều cao), thân như cái thùng, biểu cảm phóng đại: mắt ^^ khi ngon, mắt tròn khi sốc, giọt mồ hôi, sao xoay, nước mắt hai dòng, co giãn khi vui/chê. Quầy gỗ hinoki ban đêm: nền tím than tối, mỗi ghế một vùng sáng đèn lồng ấm, hơi nước bay, tường kín bình sake, noren, bảng món. Chợ cá sáng: dày đặc 40–60 món, mỗi món to 24–40px trên màn, giấu bằng màu cùng họ (tôm giữa đống cá hồi cam). Bảng màu 20 màu: đêm #0e0b1a #1f1a33 #3a2f52 · gỗ #5a3320 #8a5530 #c48a4a #f0c27a · cá và cơm #e8584a #f59a6b #f4efe2 #6fb3c9 #2f6b4f · da #f2c79b #c98a63 #7a4a3a · hài #ffe14d #5ec8ff · UI #140f0c #fff6e0 #d9412b. Viền dùng màu tối nhất của nhóm, không đen tuyền. Chữ UI vẽ thẳng ở 720, tối thiểu 20px; nút ≥ 96px. Chi tiết riêng: khi khách nếm, mặt họ phóng to trượt chéo vào màn hình với tia tốc độ. Mọi hình đều được vẽ, không emoji, không hình tròn trơn."
+  - id: L2
+    result: pass
+    evidence: "evidence/nearest-game.txt"
+    item: "References: Dave the Diver (cảm giác phục vụ quầy sushi đã tay, biểu cảm phóng đại và dàn khách quen kỳ quặc: chỉ học không khí, không lấy nhân vật, tên, hình hay bố cục); Quán Sushi Nhỏ (bài học: đồ phải to, cảnh phải dày, tìm đồ phải lặp lại được)."
+  - id: L3
+    result: pass
+    evidence: "evidence/s-day3.png"
+    item: "View: 2D · Camera: nhìn ngang qua quầy ở ca tối; nhìn từ trên chéo xuống ở chợ, có phóng to"
+  - id: F1
+    result: pass
+    evidence: "evidence/s-day3.png"
+    item: "Ca omakase: quầy 2 ghế, 4 khách mỗi tối, khách không gọi món, chọn món trên khay rồi chạm khách, thanh hài lòng, tip, nhịp đũa"
+  - id: F2
+    result: pass
+    evidence: "index.html:1139"
+    item: "Đọc khách: chạm khách để phóng to và tìm 2–3 manh mối trên người họ; manh mối lộ thành thẻ nhỏ cạnh khách; sổ khẩu vị ghi lại"
+  - id: F3
+    result: pass
+    evidence: "evidence/s-market.png"
+    item: "Chợ cá buổi sáng: cảnh tìm đồ dày đặc, xáo lại mỗi ngày, 6 nguyên liệu và 2 tin đồn, đồ to 24–40px, chạm đúp phóng to, gợi ý khi kẹt"
+  - id: F4
+    result: pass
+    evidence: "evidence/figures.png"
+    item: "5 khách quen có vị thích, món kỵ, câu thoại và phản ứng riêng: Bà Tư Kính Dày, Anh Tạ, Chị Lấp Lánh, Ông Ba Lưới, Ngài Bông (mèo mặc vest); và Nhà phê bình ngày 5"
+  - id: F5
+    result: pass
+    evidence: "index.html:1163"
+    item: "Hài hước: cận mặt khách khi nếm, co giãn, mồ hôi, sao, rung màn hình, chữ \"NGON!!\"; chú bạch tuộc Tám trốn mỗi ngày một chỗ"
+  - id: F6
+    result: pass
+    evidence: "evidence/s-night.png"
+    item: "Idle: băng chuyền mặt tiền kiếm xu, thu nhập lúc vắng mặt tối đa 8 giờ, nâng cấp ở màn đêm"
+  - id: F7
+    result: pass
+    evidence: "evidence/s-title.png"
+    item: "Tiến trình 5 ngày, màn tiêu đề, lưu tiến trình, âm thanh và tắt tiếng"
+  - id: S1
+    result: pass
+    evidence: "evidence/s-day3.png"
+    item: "phục vụ omakase · in the slice"
+  - id: S2
+    result: pass
+    evidence: "evidence/s-market.png"
+    item: "giải đố tìm đồ (chợ, đọc khách) · in the slice"
+  - id: S3
+    result: pass
+    evidence: "evidence/s-night.png"
+    item: "idle băng chuyền · in the slice"
+  - id: M1
+    result: pass
+    evidence: "evidence/s-title.png"
+    item: "Màn tiêu đề: bếp trưởng hắt xì làm con cá bay vèo."
+  - id: M2
+    result: pass
+    evidence: "index.html:1025"
+    item: "Chạm \"Mở quán\": ông chú để lại thư và cuốn sổ bị gặm."
+  - id: M3
+    result: fail
+    why: broken
+    evidence: "index.html:1128"
+    item: "Sáng ngày 1 ở chợ cá, tay chỉ dẫn chạm con cá hồi đầu tiên; tìm thêm 2 nguyên liệu và 1 mẩu giấy tin đồn \"Bà Tư ghét đồ dai\"."
+  - id: M4
+    result: pass
+    evidence: "index.html:1139"
+    item: "Chuyển cảnh tối, Bà Tư Kính Dày ngồi xuống; chạm bà để xem kỹ, tìm được viên kẹo mềm trong túi."
+  - id: M5
+    result: fail
+    why: broken
+    evidence: "index.html:724"
+    item: "Chạm trứng tamago trên khay rồi chạm bà: cận mặt bà tháo kính lau, \"Mười điểm… à, chín\", tiền tip bay lên."
+  - id: M6
+    result: pass
+    evidence: "index.html:1163"
+    item: "Đó là lúc hook trả thưởng."
+  - id: C1
+    result: pass
+    evidence: "index.html:711"
+    item: "Từ ngày 2 có hai ghế cùng lúc và khách mới chưa có trong sổ; khách đặt đũa xuống thì vòng nhịp sáng lên 4 giây, mời đúng lúc thì hài lòng nhất, mời vội hay để chờ lâu đều trừ hài lòng."
+  - id: C2
+    result: fail
+    why: broken
+    evidence: "index.html:557"
+    item: "Ngày 3 có khách VIP hai vị thích và chợ Kho lạnh; ngày 5 Nhà phê bình đến với manh mối giả."
+  - id: C3
+    result: pass
+    evidence: "index.html:746"
+    item: "Không bao giờ thua: mời sai chỉ mất tip và cho thêm một manh mối."
+measures:
+  - id: step-time
+    value: 3.600
+    unit: ms
+    by: browser
+    detail: "mean 0.019 ms, slowest 3.600 ms, 624 steps"

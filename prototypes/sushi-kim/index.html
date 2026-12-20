@@ -1,0 +1,1370 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: đọc khách bằng cách tìm manh mối rồi tự quyết món mời có làm phần omakase vừa vui vừa khiến người chơi muốn quay lại mỗi ngày không? -->
+<!-- Date: 2026-12-21 -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Sushi Kim</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0e0b1a; overflow: hidden; }
+  body { font-variant-numeric: tabular-nums; -webkit-user-select: none; user-select: none; }
+  canvas { display: block; margin: 0 auto; touch-action: none; image-rendering: pixelated; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<script src="config.js"></script>
+<script>
+'use strict';
+// Sushi Kim: a humorous pixel-art omakase counter. Morning: find the day's fish in a busy
+// market. Evening: read each guest by the clues on them, choose their courses light to rich,
+// serve on the beat of their chopsticks. Night: the cheap conveyor out front has earned coins
+// (idle); spend them. Everything is drawn in code on a 240x427 pixel buffer shown at x3.
+
+// ---- Built to be checked ----------------------------------------------------------------
+const params = new URLSearchParams(location.search);
+const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value });
+const STEP = 1 / 60;
+const W = 720, H = 1280;          // logical size: a portrait phone; taps and UI text use it
+const BW = 240, BH = 427, PX = 3; // the pixel buffer: every world pixel is 3 logical pixels
+const PIXEL = true;
+const FONT = '"Trebuchet MS", "Segoe UI", Arial, sans-serif';
+const TITLE = 'Sushi Kim';
+const CONTROLS = ['Chạm hoặc bấm chuột', 'Chợ: chạm đồ để nhặt · chạm đúp để phóng to', 'Quầy: chạm khách để xem kỹ', 'chạm món rồi chạm khách để mời'];
+const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 };
+const CHEAP = params.get('render') === 'cheap';
+let seed;
+function rng() {
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+function makeRng(s) { // a separate fixed stream, for layouts that must come out the same
+  let a = s | 0;
+  return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function shuffle(a, r = rng) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function pick(a, r = rng) { return a[Math.floor(r() * a.length)]; }
+const events = [];
+
+// ---- Screen: the pixel buffer, scaled up without smoothing ------------------------------
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const buf = document.createElement('canvas'); buf.width = BW; buf.height = BH;
+const g = buf.getContext('2d'); g.imageSmoothingEnabled = false;
+function fit() {
+  const k = Math.min(innerWidth / W, innerHeight / H), dpr = devicePixelRatio || 1, r = k * dpr;
+  canvas.width = Math.round(W * r); canvas.height = Math.round(H * r);
+  canvas.style.width = Math.round(W * k) + 'px'; canvas.style.height = Math.round(H * k) + 'px';
+  canvas.style.marginTop = Math.max(0, Math.floor((innerHeight - H * k) / 2)) + 'px';
+  ctx.setTransform(r, 0, 0, r, 0, 0); ctx.imageSmoothingEnabled = false;
+}
+addEventListener('resize', fit); fit();
+function present() { ctx.imageSmoothingEnabled = false; ctx.drawImage(buf, 0, 0, BW * PX, BH * PX); }
+
+// ---- Pixel drawing: hard-edged rectangles only, so nothing blurs when scaled ---------------
+let G = g; // the context the pixel tools draw on
+function P(x, y, w, h, c) { G.fillStyle = c; G.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+function E(cx, cy, rx, ry, c) { // a filled pixel ellipse, row by row
+  G.fillStyle = c;
+  for (let dy = -ry; dy <= ry; dy++) {
+    const dx = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy * dy) / ((ry + 0.5) * (ry + 0.5)))));
+    G.fillRect(Math.round(cx - dx), Math.round(cy + dy), 2 * dx + 1, 1);
+  }
+}
+function L(x0, y0, x1, y1, c) { // Bresenham
+  G.fillStyle = c; x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+  const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let err = dx + dy;
+  for (;;) { G.fillRect(x0, y0, 1, 1); if (x0 === x1 && y0 === y1) break; const e2 = 2 * err; if (e2 >= dy) { err += dy; x0 += sx; } if (e2 <= dx) { err += dx; y0 += sy; } }
+}
+function dith(x, y, w, h, c, ph = 0) { G.fillStyle = c; for (let j = 0; j < h; j++) for (let i = (j + ph) & 1; i < w; i += 2) G.fillRect(x + i, y + j, 1, 1); }
+function dithE(cx, cy, rx, ry, c) { // a checkerboard ellipse: the soft edge of lamplight
+  G.fillStyle = c;
+  for (let dy = -ry; dy <= ry; dy++) {
+    const dx = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy * dy) / ((ry + 0.5) * (ry + 0.5)))));
+    for (let x = -dx + ((dy + dx) & 1); x <= dx; x += 2) G.fillRect(cx + x, cy + dy, 1, 1);
+  }
+}
+// A sprite: drawn once with the tools above into a small canvas, then outlined in its darkest
+// colour (never pure black) and cached. blit() puts it down by its bottom centre.
+const SPR = new Map();
+function sprite(key, w, h, fn, out = '#140f0c') {
+  let s = SPR.get(key); if (s) return s;
+  const a = document.createElement('canvas'); a.width = w; a.height = h;
+  const prev = G; G = a.getContext('2d'); fn(); G = prev;
+  const c = document.createElement('canvas'); c.width = w + 2; c.height = h + 2; const cg = c.getContext('2d');
+  if (out) {
+    const t = document.createElement('canvas'); t.width = w; t.height = h; const tg = t.getContext('2d');
+    tg.drawImage(a, 0, 0); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = out; tg.fillRect(0, 0, w, h);
+    for (const [dx, dy] of [[0, 1], [2, 1], [1, 0], [1, 2]]) cg.drawImage(t, dx, dy);
+  }
+  cg.drawImage(a, 1, 1);
+  s = { c, w: w + 2, h: h + 2 }; SPR.set(key, s); return s;
+}
+function blit(s, x, y, k = 1, flip = false, ctx2 = g) {
+  const w = s.w * k, h = s.h * k, l = Math.round(x - w / 2), t = Math.round(y - h);
+  if (flip) { ctx2.save(); ctx2.translate(l + w, t); ctx2.scale(-1, 1); ctx2.drawImage(s.c, 0, 0, w, h); ctx2.restore(); }
+  else ctx2.drawImage(s.c, l, t, w, h);
+}
+function pixelStar(cx, cy, r, c) { // a five-point star by testing each pixel: crisp at any size
+  const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]); }
+  G.fillStyle = c;
+  for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) {
+    let inside = false; for (let i = 0, j = 9; i < 10; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y + 0.5) !== (yj > y + 0.5) && x + 0.5 < (xj - xi) * (y + 0.5 - yi) / (yj - yi) + xi) inside = !inside; }
+    if (inside) G.fillRect(x, y, 1, 1);
+  }
+}
+
+// ---- Text and UI: drawn at full size over the pixels, always with a 2 px shadow -----------
+function text(s, x, y, size, c = '#fff6e0', align = 'center', weight = 800, shadow = '#140f0c') {
+  ctx.font = `${weight} ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  if (shadow) { ctx.fillStyle = shadow; ctx.fillText(s, x + 2, y + 2); }
+  ctx.fillStyle = c; ctx.fillText(s, x, y);
+}
+function textW(s, size, weight = 800) { ctx.font = `${weight} ${size}px ${FONT}`; return ctx.measureText(s).width; }
+function fitText(s, x, y, size, c, maxW, align = 'center', weight = 800, shadow = '#140f0c') {
+  let z = size; while (z > 18 && textW(s, z, weight) > maxW) z -= 1;
+  text(s, x, y, z, c, align, weight, shadow);
+}
+function wrap(s, size, maxW) {
+  const out = []; let line = '';
+  for (const w of s.split(' ')) { const t = line ? line + ' ' + w : w; if (textW(t, size) > maxW && line) { out.push(line); line = w; } else line = t; }
+  if (line) out.push(line); return out;
+}
+function box(x, y, w, h, fill = '#fff6e0', edge = '#140f0c') { // a chunky pixel frame, corners cut
+  ctx.fillStyle = edge; ctx.fillRect(x + 3, y, w - 6, h); ctx.fillRect(x, y + 3, w, h - 6);
+  ctx.fillStyle = fill; ctx.fillRect(x + 3, y + 3, w - 6, h - 6);
+  ctx.fillStyle = 'rgba(255,255,255,0.32)'; ctx.fillRect(x + 6, y + 6, w - 12, 3);
+  ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(x + 6, y + h - 9, w - 12, 3);
+}
+let btns = [];
+function addBtn(x, y, w, h, id, data) { btns.push({ x, y, w, h, id, data }); }
+function btnAt(x, y) { for (let i = btns.length - 1; i >= 0; i--) { const b = btns[i]; if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return b; } return null; }
+function button(x, y, w, h, label, id, data, o = {}) {
+  const on = o.on !== false, c = on ? (o.c || '#d9412b') : '#7a6a5a';
+  if (o.glow && on) { ctx.save(); ctx.globalAlpha = 0.35 + 0.3 * Math.sin(state.t * 6); ctx.fillStyle = '#ffe14d'; ctx.fillRect(x - 6, y - 6, w + 12, h + 12); ctx.restore(); }
+  box(x, y, w, h, c);
+  fitText(label, x + w / 2, y + h / 2 + 1, o.size || 26, '#fff6e0', w - 18);
+  addBtn(x, y, w, h, id, data);
+}
+function fmt(n) {
+  n = Math.floor(n); if (n < 1000) return String(n);
+  const f = (v, d) => v.toFixed(d).replace('.', ',');
+  if (n < 1e6) return f(n / 1e3, n < 1e4 ? 1 : 0) + ' nghìn'; return f(n / 1e6, 1) + ' triệu';
+}
+function rate(n) { return n.toFixed(1).replace('.', ','); }
+
+// ---- Input -----------------------------------------------------------------------------
+const down = new Set(), hit = new Set();
+const pressed = code => hit.has(code);
+addEventListener('keydown', e => { startAudio(); if (!e.repeat) { down.add(e.code); hit.add(e.code); } if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault(); });
+addEventListener('keyup', e => down.delete(e.code));
+addEventListener('blur', () => down.clear());
+const ptrQ = [], ptrs = new Map();
+function toLogical(e) { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
+canvas.addEventListener('pointerdown', e => { startAudio(); ptrQ.push({ t: 'down', id: e.pointerId, ...toLogical(e) }); try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* fine */ } e.preventDefault(); });
+canvas.addEventListener('pointermove', e => ptrQ.push({ t: 'move', id: e.pointerId, ...toLogical(e) }));
+addEventListener('pointerup', e => ptrQ.push({ t: 'up', id: e.pointerId, ...toLogical(e) }));
+addEventListener('pointercancel', e => ptrQ.push({ t: 'cancel', id: e.pointerId, ...toLogical(e) }));
+canvas.addEventListener('wheel', e => { ptrQ.push({ t: 'wheel', ...toLogical(e), dy: e.deltaY }); e.preventDefault(); }, { passive: false });
+function handlePointers(onTap, onDrag) { // a tap is a press that moved under 16 px
+  while (ptrQ.length) {
+    const e = ptrQ.shift();
+    if (e.t === 'wheel') { if (onDrag) onDrag({ wheel: e.dy, x: e.x, y: e.y }); continue; }
+    if (e.t === 'down') { ptrs.set(e.id, { x: e.x, y: e.y, sx: e.x, sy: e.y, moved: false }); continue; }
+    const p = ptrs.get(e.id); if (!p) continue;
+    if (e.t === 'move') {
+      if (Math.hypot(e.x - p.sx, e.y - p.sy) > 16) p.moved = true;
+      if (p.moved && onDrag) onDrag({ dx: e.x - p.x, dy: e.y - p.y, sy: p.sy });
+      p.x = e.x; p.y = e.y; continue;
+    }
+    if (e.t === 'up' && !p.moved && onTap) onTap(e.x, e.y);
+    ptrs.delete(e.id);
+  }
+}
+
+// ---- Sound -------------------------------------------------------------------------------
+let audio = null, muted = false;
+function startAudio() {
+  if (!audio) {
+    try {
+      const ac = window.GAME_AUDIO || new (window.AudioContext || window.webkitAudioContext)();
+      const out = ac.createGain(); out.gain.value = muted ? 0 : tune.volume; out.connect(ac.destination); audio = { ac, out };
+      const b = ac.createBuffer(1, 1, 22050), s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.start(0); // iOS unlock
+    } catch (_) { return; }
+  }
+  if (audio.ac.state !== 'running') audio.ac.resume();
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && audio) audio.ac.resume(); });
+function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; }
+addEventListener('tune', () => setMuted(muted));
+function tone(freq, dur, type = 'square', vol = 0.2, delay = 0, slide = 0) {
+  if (!audio || muted) return;
+  const t = audio.ac.currentTime + delay, o = audio.ac.createOscillator(), gn = audio.ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq * slide), t + dur);
+  gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(vol, t + 0.01); gn.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+  o.connect(gn).connect(audio.out); o.start(t); o.stop(t + dur + 0.02);
+}
+const SFX = {
+  tap() { tone(660, 0.05, 'square', 0.08); },
+  find() { tone(988, 0.07, 'square', 0.12); tone(1319, 0.12, 'square', 0.1, 0.06); },
+  miss() { tone(196, 0.08, 'triangle', 0.1); },
+  coin() { tone(1568, 0.06, 'square', 0.08); tone(2093, 0.1, 'square', 0.07, 0.05); },
+  serve() { tone(523, 0.06, 'triangle', 0.15); tone(784, 0.08, 'triangle', 0.12, 0.05); },
+  wow() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.14, 'square', 0.1, i * 0.06)); },
+  happy() { tone(880, 0.1, 'square', 0.1); tone(1175, 0.14, 'square', 0.09, 0.08); },
+  bad() { tone(220, 0.3, 'sawtooth', 0.08, 0, 0.5); tone(160, 0.3, 'square', 0.05, 0.12, 0.7); },
+  deny() { tone(150, 0.1, 'square', 0.08); },
+  chime() { tone(1319, 0.35, 'triangle', 0.12); tone(1760, 0.45, 'triangle', 0.08, 0.05); },
+  fanfare() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 0.3, 'square', 0.1, i * 0.1)); tone(2093, 0.8, 'triangle', 0.1, 0.6); },
+  sneeze() { tone(900, 0.05, 'square', 0.05); tone(300, 0.25, 'sawtooth', 0.1, 0.12, 0.4); },
+};
+
+// ---- Palette ----------------------------------------------------------------------------
+const C = {
+  night0: '#0e0b1a', night1: '#1f1a33', night2: '#3a2f52', woodD: '#5a3320', wood: '#8a5530', woodL: '#c48a4a', lamp: '#f0c27a',
+  tuna: '#e8584a', salmon: '#f59a6b', rice: '#f4efe2', silver: '#6fb3c9', leaf: '#2f6b4f', skin: '#f2c79b', skin2: '#c98a63', brown: '#7a4a3a',
+  star: '#ffe14d', sweat: '#5ec8ff', ink: '#140f0c', paper: '#fff6e0', red: '#d9412b', D: '#2b1d14', pink: '#ff9fbf',
+};
+
+// ---- Dishes, flavours, guests -----------------------------------------------------------
+// Each dish carries flavour tags and a weight: 1 light, 3 rich. Omakase runs light to rich.
+const DISHES = {
+  tamago: { name: 'Trứng cuộn', tags: ['ngọt', 'mềm'], w: 1, always: true },
+  kappa: { name: 'Cuộn dưa leo', tags: ['nhạt', 'mát'], w: 1, always: true },
+  hirame: { name: 'Cá bơn', tags: ['mềm', 'nhạt'], w: 1, item: 'cabon' },
+  ika: { name: 'Mực', tags: ['dai', 'nhạt'], w: 1, item: 'muc' },
+  sake: { name: 'Cá hồi', tags: ['béo', 'màu'], w: 2, item: 'cahoi' },
+  ikura: { name: 'Trứng cá hồi', tags: ['màu', 'mặn'], w: 2, item: 'trungca' },
+  akami: { name: 'Cá ngừ nạc', tags: ['đạm'], w: 2, item: 'cangu' },
+  saba: { name: 'Cá thu', tags: ['cá xanh', 'đậm', 'mặn'], w: 3, item: 'cathu', day: 2 },
+  unagi: { name: 'Lươn nướng', tags: ['nướng', 'ngọt', 'đậm'], w: 3, item: 'luon', day: 3 },
+  toro: { name: 'Toro', tags: ['béo', 'đậm'], w: 3, item: 'toro', day: 3, rare: true },
+};
+const TAG_DISH = { 'béo': 'sake', 'ngọt': 'tamago', 'mềm': 'hirame', 'màu': 'ikura', 'mặn': 'ikura', 'đạm': 'akami', 'cá xanh': 'saba', 'dai': 'ika', 'nhạt': 'kappa', 'nướng': 'unagi', 'đậm': 'saba', 'mát': 'kappa' };
+// Clue spots are in the guest sprite's own pixels (40x50). like/dislike reveal a lasting
+// taste; decoy only talks; fake looks like a clue and lies (the critic's).
+const GUESTS = {
+  batu: {
+    name: 'Bà Tư Kính Dày', likes: ['mềm'], dislikes: ['dai'], cravings: ['ngọt', 'nhạt', 'màu'],
+    spots: [
+      { x: 33, y: 36, r: 4, kind: 'like', tag: 'mềm', text: 'Túi bà có gói kẹo dẻo mềm: bà thích đồ mềm.' },
+      { x: 4, y: 40, r: 5, kind: 'dislike', tag: 'dai', text: 'Sổ chấm điểm: con mực bị gạch đỏ. Bà ghét đồ dai.' },
+      { x: 24, y: 36, r: 3, kind: 'decoy', text: 'Trâm cài áo. Đẹp, nhưng chẳng nói gì về món ăn.' },
+      { x: 25, y: 22, r: 3, kind: 'decoy', text: 'Kính dày cộp. Bà nhìn thấu cả thớ cá.' },
+    ],
+    anchors: [[20, 4], [36, 46], [7, 31], [28, 31]],
+    say: { in: 'Để xem cháu ông Kim tay nghề ra sao.', wow: 'Mười điểm… à, chín, để con còn cố.', happy: 'Được. Ghi một điểm cộng.', ok: 'Tạm.', bad: '…*gạch một dòng thật chậm*', out: 'Mai bà lại tới chấm tiếp.' },
+  },
+  anhta: {
+    name: 'Anh Tạ', likes: ['đạm'], dislikes: ['béo'], cravings: ['cá xanh', 'mặn', 'nhạt'],
+    spots: [
+      { x: 3, y: 35, r: 4, kind: 'like', tag: 'đạm', text: 'Bình lắc đạm whey: anh mê món giàu đạm.' },
+      { x: 20, y: 38, r: 4, kind: 'dislike', tag: 'béo', text: 'Áo in giọt mỡ bị gạch chéo: anh né đồ béo.' },
+      { x: 27, y: 30, r: 3, kind: 'decoy', text: 'Khăn lau mồ hôi. Anh vừa tập xong.' },
+      { x: 20, y: 16, r: 4, kind: 'decoy', text: 'Băng đô đỏ. Ngầu, nhưng không ăn được.' },
+    ],
+    anchors: [[36, 34], [20, 5], [8, 46], [31, 45]],
+    say: { in: 'Hôm nay ngày tập chân. Cho anh nạp năng lượng!', wow: 'CƠ BẮP NÓI CẢM ƠN EM!', happy: 'Ngon! Đếm được đạm luôn.', ok: 'Ừm, tạm ổn.', bad: '*tự phạt hít đất ngay tại quầy*', out: 'Mai anh tập lưng, nhớ anh nha.' },
+  },
+  laplanh: {
+    name: 'Chị Lấp Lánh', likes: ['màu'], dislikes: ['nhạt'], cravings: ['béo', 'ngọt', 'nướng'],
+    spots: [
+      { x: 33, y: 25, r: 4, kind: 'like', tag: 'màu', text: 'Ốp điện thoại toàn trứng cá cam rực: chị mê món nhiều màu.' },
+      { x: 4, y: 44, r: 4, kind: 'dislike', tag: 'nhạt', text: 'Túi vải in con cá trắng bị gạch: chị chê món nhạt.' },
+      { x: 28, y: 13, r: 3, kind: 'decoy', text: 'Kẹp tóc ngôi sao. Lấp lánh thật.' },
+      { x: 33, y: 17, r: 3, kind: 'decoy', text: 'Đèn ring: món nào cũng phải lên hình xinh.' },
+    ],
+    anchors: [[10, 33], [20, 5], [36, 45], [24, 41]],
+    say: { in: 'Khoan ăn! Để chị chụp thêm ba mươi tấm.', wow: 'Đăng liền! Triệu tim luôn!', happy: 'Lên hình xinh ghê.', ok: 'Ừm… để chị chỉnh màu.', bad: '*đăng ảnh với filter đen trắng*', out: 'Bài review lên tối nay nha!' },
+  },
+  ongba: {
+    name: 'Ông Ba Lưới', likes: ['cá xanh'], dislikes: ['ngọt'], cravings: ['đậm', 'mặn', 'đạm'],
+    spots: [
+      { x: 33, y: 20, r: 4, kind: 'like', tag: 'cá xanh', text: 'Mồi câu hình con cá thu trên nón: ông mê cá xanh.' },
+      { x: 34, y: 45, r: 4, kind: 'dislike', tag: 'ngọt', text: 'Gói kẹo bị vo tròn đẩy ra xa: ông không ưa đồ ngọt.' },
+      { x: 20, y: 36, r: 3, kind: 'decoy', text: 'Cúc áo mưa. Còn dính vảy cá.' },
+      { x: 9, y: 13, r: 3, kind: 'decoy', text: 'Vành nón vàng chóe. Ông bảo che được cả bão.' },
+    ],
+    anchors: [[7, 34], [20, 4], [8, 46], [27, 39]],
+    say: { in: 'Hồi xưa tui câu được con bự hơn con trong tủ này.', wow: 'Con này bự cỡ NÀY nè!', happy: 'Có mùi biển. Được!', ok: 'Cũng tạm.', bad: 'Con này chắc thằng khác câu.', out: 'Mai tui ghé, kể chuyện con cá voi.' },
+  },
+  bong: {
+    name: 'Ngài Bông', likes: ['nướng'], dislikes: ['mặn'], cravings: ['béo', 'mềm', 'ngọt'], cat: true,
+    spots: [
+      { x: 24, y: 37, r: 3, kind: 'like', tag: 'nướng', text: 'Vệt sốt lươn nướng trên áo vest: ngài mê đồ nướng.' },
+      { x: 5, y: 45, r: 4, kind: 'dislike', tag: 'mặn', text: 'Chén nước tương bị gạt đổ: ngài ghét đồ mặn.' },
+      { x: 20, y: 31, r: 3, kind: 'decoy', text: 'Nơ đỏ. Ngài rất bảnh.' },
+      { x: 12, y: 11, r: 3, kind: 'decoy', text: 'Tai mèo. Ai trả tiền cho ngài thì không ai biết.' },
+    ],
+    anchors: [[35, 35], [20, 4], [35, 46], [8, 36]],
+    say: { in: '…Meo.', wow: '*lăn ngửa trên quầy, gừ gừ*', happy: 'Meo~', ok: '…Meo.', bad: '*gạt chén nước tương rớt xuống đất*', out: '*để lại một đồng xu… và lông mèo*' },
+  },
+  critic: {
+    name: 'Nhà phê bình', likes: ['béo', 'đậm'], dislikes: ['nhạt', 'ngọt'], cravings: [], critic: true,
+    spots: [
+      { x: 20, y: 36, r: 3, kind: 'like', tag: 'béo', text: 'Ghim cà vạt hình miếng toro: ông mê đồ béo.' },
+      { x: 13, y: 34, r: 3, kind: 'like', tag: 'đậm', text: 'Khăn cài túi dính sốt sẫm màu: ông thích vị đậm.' },
+      { x: 34, y: 38, r: 4, kind: 'dislike', tag: 'nhạt', text: 'Sổ ghi: "Nhạt nhẽo: 0 điểm". Ông ghét món nhạt.' },
+      { x: 12, y: 41, r: 3, kind: 'fake', tag: 'ngọt', text: 'Túi áo có kẹo… chắc ông thích đồ ngọt?' },
+      { x: 25, y: 22, r: 3, kind: 'decoy', text: 'Kính một mắt. Soi từng hạt cơm.' },
+    ],
+    anchors: [], fakeLine: 'Kẹo đó ta mua cho cháu thôi!',
+    say: { in: 'Hừm. Bắt đầu đi, cậu bếp.', wow: 'Ba… sao… à không, ta chưa nói gì.', happy: 'Khá. Rất khá.', ok: 'Bình thường.', bad: 'Ta sẽ ghi chuyện này lại.', out: 'Bài đánh giá sẽ lên báo sáng mai.' },
+  },
+};
+const REGULARS = ['batu', 'anhta', 'laplanh', 'ongba', 'bong'];
+
+// ---- Sprites: market items (about 8 to 14 px, shown at x3 = 24 to 42 px) ----------------
+const FAM_OUT = { orange: '#7a3a1a', red: '#5a1a1a', silver: '#1f3a4a', white: '#5a5048', brown: '#2b1a10', green: '#14301f', pet: '#4a1a30' };
+const IT = {
+  cahoi: { name: 'Cá hồi', fam: 'orange', w: 12, h: 8, d() { P(0, 2, 12, 5, C.salmon); P(1, 1, 10, 1, C.salmon); for (let i = 0; i < 4; i++) P(2 + i * 3, 2, 1, 4, '#ffd2b8'); P(0, 6, 12, 1, '#d9733f'); } },
+  trungca: { name: 'Trứng cá hồi', fam: 'orange', w: 10, h: 8, d() { P(0, 4, 10, 4, C.woodL); P(1, 5, 8, 2, C.wood); for (const [x, y] of [[0, 2], [2, 1], [4, 2], [6, 1], [8, 2], [1, 3], [3, 3], [5, 3], [7, 3]]) { P(x, y, 2, 2, '#ff8a3a'); P(x, y, 1, 1, '#ffd2b8'); } } },
+  cangu: { name: 'Cá ngừ', fam: 'red', w: 11, h: 8, d() { P(0, 1, 11, 7, C.tuna); P(0, 1, 11, 1, '#ff8a7a'); P(3, 3, 5, 1, '#b8404c'); P(2, 5, 6, 1, '#b8404c'); } },
+  toro: { name: 'Toro', fam: 'red', w: 11, h: 8, d() { P(0, 1, 11, 7, '#f29aa0'); P(1, 3, 4, 1, '#fff0f0'); P(6, 4, 4, 1, '#fff0f0'); P(2, 6, 5, 1, '#fff0f0'); P(0, 1, 11, 1, '#ffc8cc'); } },
+  cathu: { name: 'Cá thu', fam: 'silver', w: 14, h: 7, d() { E(6, 3, 5, 2, C.silver); P(2, 1, 8, 1, '#2f5a7a'); P(3, 2, 1, 1, '#2f5a7a'); P(6, 2, 1, 1, '#2f5a7a'); P(9, 2, 1, 1, '#2f5a7a'); P(11, 2, 2, 3, C.silver); P(13, 1, 1, 5, C.silver); P(2, 3, 1, 1, C.ink); P(4, 4, 6, 1, '#cfe8f0'); } },
+  cabon: { name: 'Cá bơn', fam: 'white', w: 12, h: 9, d() { E(5, 4, 5, 4, '#e8ddc8'); P(3, 3, 1, 1, '#a08060'); P(6, 5, 1, 1, '#a08060'); P(7, 2, 1, 1, '#a08060'); P(2, 2, 1, 1, C.ink); P(4, 1, 1, 1, C.ink); P(10, 2, 2, 5, '#e8ddc8'); } },
+  muc: { name: 'Mực', fam: 'white', w: 9, h: 12, d() { P(3, 0, 3, 1, C.rice); P(2, 1, 5, 1, C.rice); P(1, 2, 7, 5, C.rice); P(2, 5, 1, 1, C.ink); P(6, 5, 1, 1, C.ink); for (const x of [1, 3, 5, 7]) P(x, 7, 1, 4 + (x % 3 ? 1 : 0), '#e8ddc8'); } },
+  luon: { name: 'Lươn', fam: 'brown', w: 14, h: 6, d() { P(0, 3, 4, 2, C.wood); P(3, 2, 4, 2, C.wood); P(6, 1, 4, 2, C.wood); P(9, 2, 4, 2, C.wood); P(12, 3, 2, 2, C.wood); P(1, 4, 3, 1, C.woodL); P(7, 2, 3, 1, C.woodL); P(10, 2, 1, 1, C.ink); } },
+  giay: { name: 'Mẩu giấy tin đồn', fam: 'white', w: 9, h: 7, d() { P(0, 1, 9, 5, C.paper); P(0, 0, 1, 7, '#e8d8b0'); P(8, 0, 1, 7, '#e8d8b0'); P(4, 0, 1, 7, C.red); P(2, 3, 2, 1, '#8a7a6a'); P(5, 3, 2, 1, '#8a7a6a'); } },
+  tam: { name: 'Chú bạch tuộc Tám', fam: 'pet', w: 12, h: 11, d() { E(6, 4, 4, 4, '#c0507a'); P(4, 1, 2, 1, '#e07aa0'); P(3, 3, 2, 2, '#fff'); P(7, 3, 2, 2, '#fff'); P(4, 4, 1, 1, C.ink); P(8, 4, 1, 1, C.ink); P(2, 6, 1, 1, C.pink); P(9, 6, 1, 1, C.pink); for (const x of [1, 4, 7, 10]) { P(x, 8, 1, 2, '#c0507a'); P(x + (x < 6 ? -1 : 1), 10, 1, 1, '#c0507a'); } } },
+  // the crowd the targets hide in
+  tom: { name: 'Tôm', fam: 'orange', w: 11, h: 8, d() { P(1, 2, 3, 2, '#ff8a5a'); P(3, 1, 4, 2, '#ff8a5a'); P(6, 2, 3, 3, '#ff8a5a'); P(8, 5, 2, 2, '#ff8a5a'); P(9, 7, 2, 1, '#ff6a3a'); P(4, 1, 1, 2, '#ffd2b8'); P(7, 2, 1, 2, '#ffd2b8'); P(0, 1, 1, 1, C.ink); } },
+  cam: { name: 'Quả cam', fam: 'orange', w: 8, h: 8, d() { E(4, 4, 3, 3, '#ff9a3a'); P(3, 2, 1, 1, '#ffd2b8'); P(4, 0, 2, 1, C.leaf); } },
+  carot: { name: 'Cà rốt', fam: 'orange', w: 12, h: 5, d() { P(0, 1, 8, 3, '#ff8a3a'); P(8, 2, 2, 1, '#ff8a3a'); P(10, 2, 1, 1, '#ff8a3a'); P(2, 2, 1, 1, '#c86a2a'); P(5, 1, 1, 1, '#c86a2a'); P(0, 0, 1, 1, C.leaf); P(0, 4, 1, 1, C.leaf); } },
+  cua: { name: 'Con cua', fam: 'orange', w: 12, h: 8, d() { E(6, 5, 4, 2, '#ff6a3a'); P(1, 2, 2, 2, '#ff6a3a'); P(9, 2, 2, 2, '#ff6a3a'); P(0, 1, 1, 1, '#ff6a3a'); P(11, 1, 1, 1, '#ff6a3a'); P(5, 3, 1, 1, C.ink); P(7, 3, 1, 1, C.ink); P(2, 7, 1, 1, '#c84a2a'); P(9, 7, 1, 1, '#c84a2a'); } },
+  ot: { name: 'Quả ớt', fam: 'red', w: 10, h: 4, d() { P(1, 1, 6, 2, C.red); P(7, 2, 2, 1, C.red); P(9, 3, 1, 1, C.red); P(2, 1, 3, 1, '#ff7a6a'); P(0, 0, 1, 2, C.leaf); } },
+  cachua: { name: 'Cà chua', fam: 'red', w: 8, h: 7, d() { E(4, 4, 3, 2, C.tuna); P(3, 1, 3, 1, C.leaf); P(2, 3, 1, 1, '#ff9a8a'); } },
+  cado: { name: 'Cá hồng', fam: 'red', w: 13, h: 7, d() { E(6, 3, 5, 2, C.tuna); P(11, 2, 2, 3, C.tuna); P(2, 2, 1, 1, C.ink); P(4, 4, 6, 1, '#ff9a8a'); P(5, 1, 4, 1, '#b8404c'); } },
+  camoi: { name: 'Cá mòi', fam: 'silver', w: 10, h: 5, d() { E(4, 2, 4, 1, '#a8c8d8'); P(8, 1, 2, 3, '#a8c8d8'); P(1, 2, 1, 1, C.ink); P(2, 1, 5, 1, '#4f7a9a'); } },
+  cabac: { name: 'Cá nục', fam: 'silver', w: 13, h: 6, d() { E(6, 3, 5, 2, '#8ab8c8'); P(11, 1, 2, 4, '#8ab8c8'); P(3, 3, 7, 1, '#ffe14d'); P(2, 2, 1, 1, C.ink); P(3, 1, 6, 1, '#3f6a8a'); } },
+  so: { name: 'Con sò', fam: 'white', w: 9, h: 7, d() { E(4, 4, 4, 3, '#d8c8b0'); P(2, 2, 1, 4, '#b8a890'); P(4, 1, 1, 6, '#b8a890'); P(6, 2, 1, 4, '#b8a890'); } },
+  cucai: { name: 'Củ cải', fam: 'white', w: 12, h: 6, d() { P(0, 2, 9, 3, C.rice); P(9, 3, 2, 1, C.rice); P(11, 3, 1, 1, '#d8d0c0'); P(2, 3, 3, 1, '#d8d0c0'); P(0, 0, 1, 2, '#4f8f4a'); P(1, 0, 1, 1, '#4f8f4a'); } },
+  trung: { name: 'Trứng gà', fam: 'white', w: 7, h: 8, d() { E(3, 4, 3, 3, C.paper); P(2, 2, 1, 1, '#fff'); P(4, 6, 1, 1, '#e8d8b0'); } },
+  nam: { name: 'Nấm', fam: 'brown', w: 9, h: 8, d() { E(4, 2, 4, 2, C.wood); P(2, 1, 1, 1, C.woodL); P(3, 4, 3, 4, '#f0e0c0'); } },
+  chai: { name: 'Chai xì dầu', fam: 'brown', w: 6, h: 12, d() { P(2, 0, 2, 2, C.red); P(1, 2, 4, 9, C.woodD); P(1, 5, 4, 3, C.paper); P(2, 6, 2, 1, C.red); P(1, 3, 1, 1, '#8a5a40'); } },
+  dua: { name: 'Bó đũa', fam: 'brown', w: 13, h: 5, d() { P(0, 0, 13, 1, C.woodL); P(1, 2, 12, 1, C.woodL); P(0, 4, 12, 1, C.woodL); P(5, 0, 1, 5, C.red); } },
+  gung: { name: 'Củ gừng', fam: 'brown', w: 10, h: 6, d() { E(4, 3, 4, 2, '#e8c898'); P(7, 1, 2, 2, '#e8c898'); P(1, 1, 2, 1, '#e8c898'); P(3, 3, 1, 1, '#c8a878'); } },
+  rong: { name: 'Rong biển', fam: 'green', w: 9, h: 7, d() { P(0, 0, 9, 7, '#2a4a3a'); P(1, 2, 7, 1, '#3f6b52'); P(1, 4, 7, 1, '#3f6b52'); } },
+  dualeo: { name: 'Dưa leo', fam: 'green', w: 12, h: 4, d() { P(0, 1, 12, 2, '#4f8f4a'); P(1, 0, 10, 1, '#4f8f4a'); P(1, 3, 10, 1, '#3a7a3a'); P(3, 1, 1, 1, '#8fcf7a'); P(7, 2, 1, 1, '#8fcf7a'); } },
+  tia: { name: 'Lá tía tô', fam: 'green', w: 8, h: 8, d() { E(4, 4, 3, 3, '#4f8f4a'); P(4, 1, 1, 6, '#2f6b3f'); P(4, 7, 1, 1, '#2f6b3f'); P(2, 3, 1, 1, '#8fcf7a'); } },
+  wasabi: { name: 'Củ wasabi', fam: 'green', w: 7, h: 10, d() { P(2, 3, 3, 7, '#7fbf5a'); P(1, 0, 2, 3, '#2f6b3f'); P(4, 0, 2, 3, '#2f6b3f'); P(3, 5, 1, 1, '#5a9a3f'); } },
+};
+const FAM_CLUTTER = { orange: ['tom', 'cam', 'carot', 'cua', 'tom'], red: ['ot', 'cachua', 'cado', 'ot'], silver: ['camoi', 'cabac', 'camoi'], white: ['cucai', 'trung', 'so', 'trung'], brown: ['nam', 'chai', 'dua', 'gung'], green: ['rong', 'dualeo', 'tia', 'wasabi'] };
+function itemSpr(k) { const t = IT[k]; return sprite('it:' + k, t.w, t.h, t.d, FAM_OUT[t.fam]); }
+
+// ---- Sprites: sushi (18 x 12) and a mini one for a guest's craving (9 x 6) -------------------
+const DISH_DRAW = {
+  tamago() { P(2, 3, 14, 7, '#ffd23a'); P(2, 3, 14, 1, '#fff08a'); P(7, 2, 4, 9, '#1f2a22'); },
+  kappa() { for (const x of [5, 13]) { E(x, 6, 4, 4, '#1f2a22'); E(x, 6, 3, 3, C.rice); P(x - 1, 5, 2, 2, '#4f8f4a'); } },
+  hirame() { P(1, 3, 16, 4, '#f4e8dc'); P(1, 3, 16, 1, '#f2b8b8'); P(4, 5, 8, 1, '#e8d8c8'); },
+  ika() { P(1, 3, 16, 4, '#fbf8f2'); for (const x of [4, 8, 12]) P(x, 4, 1, 2, '#d8d0c8'); },
+  sake() { P(1, 3, 16, 4, C.salmon); for (const x of [4, 8, 12]) P(x, 3, 1, 4, '#ffd2b8'); P(1, 6, 16, 1, '#d9733f'); },
+  ikura() { P(3, 3, 12, 8, '#1f2a22'); for (let i = 0; i < 5; i++) { P(3 + i * 2.4, 1, 2, 2, '#ff8a3a'); P(4 + i * 2.4, 2, 2, 2, '#ff6a2a'); } },
+  akami() { P(1, 3, 16, 4, C.tuna); P(1, 3, 16, 1, '#ff8a7a'); P(5, 5, 6, 1, '#b8404c'); },
+  saba() { P(1, 3, 16, 4, '#a8c8d8'); P(1, 3, 16, 1, '#2f5a7a'); P(4, 4, 2, 1, '#2f5a7a'); P(9, 4, 2, 1, '#2f5a7a'); P(13, 4, 2, 1, '#2f5a7a'); },
+  unagi() { P(1, 3, 16, 4, '#8a5530'); P(2, 3, 14, 1, '#c48a4a'); P(7, 2, 3, 9, '#1f2a22'); },
+  toro() { P(1, 3, 16, 4, '#f29aa0'); P(3, 4, 4, 1, '#fff0f0'); P(9, 5, 5, 1, '#fff0f0'); P(1, 3, 16, 1, '#ffc8cc'); },
+};
+function dishSpr(k) {
+  return sprite('dish:' + k, 18, 12, () => {
+    if (k !== 'kappa' && k !== 'ikura') { P(2, 6, 14, 5, C.rice); P(2, 10, 14, 1, '#d8d0c0'); }
+    DISH_DRAW[k]();
+  }, '#2b1d14');
+}
+function miniSpr(k) {
+  const col = { tamago: '#ffd23a', kappa: '#4f8f4a', hirame: '#f4e8dc', ika: '#fbf8f2', sake: C.salmon, ikura: '#ff8a3a', akami: C.tuna, saba: '#a8c8d8', unagi: '#8a5530', toro: '#f29aa0' }[k];
+  return sprite('mini:' + k, 9, 6, () => { P(1, 3, 7, 3, C.rice); P(0, 1, 9, 3, col); if (k === 'ikura') { P(1, 0, 2, 2, '#ff6a2a'); P(5, 0, 2, 2, '#ff6a2a'); } }, '#2b1d14');
+}
+
+// ---- Sprites: people (40 x 50, head 45% of the height) ---------------------------------------
+// expr: idle, blink, happy, wow, bad, sweat, eat
+function face(expr, o = {}) {
+  const ey = 22, xs = [15, 25];
+  if (o.lens) for (const x of xs) { E(x, ey, 4, 4, '#5a3320'); E(x, ey, 3, 3, '#e8f4ff'); }
+  for (const x of xs) {
+    if (expr === 'happy' || expr === 'eat') { P(x - 2, ey, 1, 1, C.D); P(x - 1, ey - 1, 3, 1, C.D); P(x + 2, ey, 1, 1, C.D); }
+    else if (expr === 'wow') { P(x - 1, ey - 2, 1, 5, C.star); P(x - 3, ey, 5, 1, C.star); P(x - 1, ey, 1, 1, '#fff'); }
+    else if (expr === 'bad' || expr === 'blink') { P(x - 2, ey, 4, 1, C.D); }
+    else { P(x - 1, ey - 1, 2, 3, C.D); P(x - 1, ey - 1, 1, 1, '#fff'); if (o.lens) P(x - 2, ey - 2, 4, 5, C.D), P(x - 2, ey - 2, 1, 1, '#fff'); }
+  }
+  if (!o.noBlush) { P(10, 25, 2, 1, '#ff9a9a'); P(28, 25, 2, 1, '#ff9a9a'); }
+  const my = o.my || 27;
+  if (o.cat) { P(18, my - 1, 1, 1, C.D); P(19, my, 1, 1, C.D); P(20, my - 1, 1, 1, C.D); P(21, my, 1, 1, C.D); P(22, my - 1, 1, 1, C.D); }
+  else if (expr === 'happy') { P(18, my, 4, 2, '#7a2a2a'); P(19, my + 1, 2, 1, C.tuna); }
+  else if (expr === 'wow') { P(17, my - 1, 6, 3, '#7a2a2a'); P(18, my + 1, 4, 1, C.tuna); }
+  else if (expr === 'eat') { P(18, my, 4, 1, '#7a2a2a'); P(17, my - 1, 1, 1, C.D); P(22, my - 1, 1, 1, C.D); }
+  else if (expr === 'bad') { for (let i = 0; i < 6; i++) P(17 + i, my + (i % 2), 1, 1, C.D); }
+  else if (expr === 'sweat') { P(18, my, 4, 1, C.D); }
+  else P(19, my, 2, 1, C.D);
+  if (expr === 'wow') { P(9, 24, 1, 4, C.sweat); P(30, 24, 1, 4, C.sweat); }
+  if (expr === 'sweat') { P(31, 12, 1, 2, C.sweat); P(30, 14, 3, 3, C.sweat); P(31, 14, 1, 1, '#fff'); }
+}
+function bodyBase(outfit, skin, armsOut = false) {
+  E(20, 33, 11, 4, outfit); P(9, 33, 22, 17, outfit);
+  P(6, 34, 4, 10, outfit); P(30, 34, 4, 10, outfit);
+  P(6, 44, 4, 3, skin); P(30, 44, 4, 3, skin);
+  void armsOut;
+}
+function headBase(skin) { E(20, 22, 10, 9, skin); }
+const GUEST_DRAW = {
+  batu(expr, skin) {
+    const hair = '#d8d4e8';
+    E(20, 7, 7, 6, hair); P(17, 3, 3, 1, '#fff');
+    bodyBase('#8a5aa8', skin); P(18, 31, 4, 3, C.paper);
+    for (const x of [13, 16, 24, 27]) P(x, 32, 1, 1, '#fff');
+    P(23, 35, 3, 3, C.star); P(24, 36, 1, 1, '#fff');
+    headBase(skin); E(20, 16, 11, 5, hair); P(9, 17, 3, 6, hair); P(29, 17, 3, 6, hair);
+    face(expr, { lens: true });
+    // handbag with a soft candy; the scoring notebook with the squid crossed out
+    P(30, 38, 9, 8, C.red); P(31, 39, 7, 1, '#ff7a6a'); L(31, 38, 33, 35, C.woodD); L(37, 38, 35, 35, C.woodD);
+    P(32, 34, 4, 3, C.pink); P(31, 35, 1, 1, '#fff'); P(36, 35, 1, 1, '#fff');
+    P(0, 36, 8, 10, C.paper); P(1, 37, 6, 1, '#c8c0b0'); P(2, 40, 4, 3, '#c8c8c8'); L(1, 39, 6, 44, C.red); L(6, 39, 1, 44, C.red);
+  },
+  anhta(expr, skin) {
+    bodyBase('#2b6bd0', skin);
+    P(5, 32, 6, 12, skin); E(8, 35, 4, 4, skin); P(29, 32, 6, 12, skin); E(32, 35, 4, 4, skin);
+    P(12, 33, 16, 2, skin);
+    P(18, 35, 4, 5, C.star); P(19, 34, 2, 1, C.star); L(16, 34, 24, 41, C.red); L(17, 34, 25, 41, C.red);
+    P(24, 29, 8, 3, C.paper); P(25, 32, 2, 3, C.paper);
+    headBase(skin); E(20, 16, 11, 5, '#2b1d14');
+    for (const [x, h] of [[11, 3], [15, 4], [19, 5], [23, 4], [27, 3]]) P(x, 12 - h + 3, 3, h, '#2b1d14');
+    P(9, 16, 22, 2, C.red); P(30, 17, 4, 1, C.red); P(31, 18, 3, 1, C.red);
+    face(expr, {});
+    P(0, 29, 6, 13, '#e8f4ff'); P(0, 27, 6, 2, '#2b6bd0'); P(1, 33, 4, 8, C.woodL); P(1, 30, 1, 2, '#fff');
+  },
+  laplanh(expr, skin) {
+    const hair = '#ff7fb0';
+    E(20, 25, 13, 14, hair);
+    bodyBase(C.paper, skin); P(17, 31, 6, 2, C.pink); P(19, 33, 2, 2, C.pink);
+    headBase(skin); E(20, 16, 11, 5, hair); P(9, 16, 3, 9, hair); P(28, 16, 3, 9, hair);
+    P(27, 12, 3, 3, C.star); P(28, 11, 1, 1, C.star); P(28, 15, 1, 1, C.star);
+    face(expr, {});
+    E(33, 17, 4, 4, C.paper); E(33, 17, 2, 2, '#3a2f52');
+    P(30, 21, 6, 10, '#3a2f52'); for (const [x, y] of [[31, 22], [33, 24], [31, 26], [34, 27], [32, 29]]) P(x, y, 1, 1, '#ff8a3a');
+    P(0, 40, 9, 9, C.paper); P(2, 43, 5, 2, '#c8c8c8'); P(1, 43, 1, 1, '#c8c8c8'); L(1, 41, 7, 47, C.red); L(7, 41, 1, 47, C.red);
+  },
+  ongba(expr, skin) {
+    bodyBase('#ffd23a', skin); P(20, 33, 1, 17, '#c8a020'); P(20, 36, 1, 1, C.woodD); P(20, 41, 1, 1, C.woodD);
+    headBase(skin);
+    E(20, 28, 8, 5, C.rice); P(13, 24, 2, 4, C.rice); P(25, 24, 2, 4, C.rice);
+    face(expr, { my: 26 });
+    E(20, 11, 9, 5, '#ffd23a'); E(20, 15, 15, 2, '#ffd23a'); P(8, 15, 24, 1, '#c8a020');
+    P(32, 15, 1, 4, '#8a7a6a'); P(31, 19, 5, 2, C.silver); P(31, 19, 4, 1, '#2f5a7a'); P(35, 20, 1, 1, C.silver);
+    P(32, 43, 5, 4, C.pink); P(33, 44, 2, 1, '#ff7aa0'); P(37, 41, 1, 1, '#8a8494'); P(38, 40, 1, 1, '#8a8494'); P(30, 41, 1, 1, '#8a8494');
+  },
+  bong(expr, skin) {
+    bodyBase('#2b2440', skin); P(17, 31, 6, 8, C.paper); P(16, 30, 8, 2, C.red); P(19, 30, 2, 2, '#ff6a5a');
+    P(23, 36, 3, 2, C.wood); P(24, 35, 1, 1, C.wood);
+    P(10, 9, 4, 6, skin); P(11, 8, 2, 1, skin); P(26, 9, 4, 6, skin); P(27, 8, 2, 1, skin); P(11, 11, 2, 3, C.pink); P(27, 11, 2, 3, C.pink);
+    E(20, 22, 10, 8, skin);
+    face(expr, { cat: true, my: 26 });
+    P(19, 25, 2, 1, C.pink);
+    L(5, 24, 11, 25, '#8a7a6a'); L(5, 27, 11, 26, '#8a7a6a'); L(29, 25, 35, 24, '#8a7a6a'); L(29, 26, 35, 27, '#8a7a6a');
+    E(5, 46, 4, 2, C.rice); P(1, 47, 4, 1, '#3a1a10'); P(0, 48, 3, 1, '#3a1a10');
+  },
+  critic(expr, skin) {
+    bodyBase('#6a6a7a', skin); P(17, 31, 6, 4, C.paper); P(19, 33, 2, 8, C.red); P(18, 35, 4, 2, '#f29aa0'); P(19, 35, 1, 1, '#fff0f0');
+    P(12, 33, 3, 3, '#5a3320'); P(12, 32, 1, 1, '#8a5530');
+    P(10, 40, 4, 3, C.pink); P(11, 40, 1, 1, '#fff');
+    P(31, 34, 8, 10, C.paper); P(32, 36, 5, 1, '#8a7a6a'); P(32, 38, 4, 1, '#8a7a6a'); P(33, 40, 3, 2, C.red);
+    headBase(skin); E(20, 15, 11, 4, '#4a4458'); P(9, 15, 3, 5, '#4a4458'); P(28, 15, 3, 5, '#4a4458');
+    face(expr, { noBlush: true, my: 28 });
+    E(25, 22, 4, 4, C.star); E(25, 22, 3, 3, '#e8f4ff'); P(24, 21, 2, 3, C.D); L(28, 25, 31, 33, C.star);
+    P(15, 26, 10, 2, '#5a3320'); P(13, 25, 2, 1, '#5a3320'); P(25, 25, 2, 1, '#5a3320'); P(12, 24, 1, 1, '#5a3320'); P(27, 24, 1, 1, '#5a3320');
+  },
+};
+function guestSpr(kind, expr, vip = false) {
+  return sprite(`g:${kind}:${expr}:${vip ? 1 : 0}`, 40, 50, () => {
+    const skin = kind === 'bong' ? C.paper : expr === 'bad' && kind !== 'bong' ? '#a8d08a' : kind === 'anhta' || kind === 'ongba' ? C.skin2 : C.skin;
+    GUEST_DRAW[kind](expr, skin);
+    if (vip) { P(9, 31, 22, 2, C.star); P(18, 30, 4, 4, C.star); P(19, 31, 2, 2, '#fff'); }
+  });
+}
+function chefSpr(expr = 'idle') {
+  return sprite('chef:' + expr, 40, 50, () => {
+    const skin = C.skin;
+    E(20, 40, 15, 11, C.paper); P(5, 40, 30, 10, C.paper); P(12, 38, 16, 12, '#2b4a7a'); P(14, 37, 12, 2, '#2b4a7a');
+    P(3, 37, 5, 9, C.paper); P(32, 37, 5, 9, C.paper); P(3, 45, 5, 3, skin); P(32, 45, 5, 3, skin);
+    E(20, 21, 11, 10, skin);
+    P(9, 13, 23, 4, C.paper); P(9, 14, 23, 1, '#e8e0d0'); P(19, 13, 3, 3, C.red); P(31, 12, 4, 2, C.paper); P(32, 16, 3, 3, C.paper);
+    E(20, 11, 9, 3, '#2b1d14');
+    L(12, 18, 17, 20, C.D); L(13, 18, 17, 21, C.D); L(28, 18, 23, 20, C.D); L(27, 18, 23, 21, C.D);
+    if (expr === 'sneeze') { P(13, 22, 5, 1, C.D); P(23, 22, 5, 1, C.D); E(20, 27, 3, 2, '#7a2a2a'); P(26, 25, 2, 2, C.sweat); }
+    else if (expr === 'happy') { face('happy', { noBlush: false }); }
+    else { P(14, 21, 2, 3, C.D); P(24, 21, 2, 3, C.D); P(14, 21, 1, 1, '#fff'); P(24, 21, 1, 1, '#fff'); P(18, 27, 4, 1, C.D); P(10, 25, 2, 1, '#ff9a9a'); P(28, 25, 2, 1, '#ff9a9a'); }
+  });
+}
+function tamSpr() { return itemSpr('tam'); }
+
+// ---- State and save ---------------------------------------------------------------------
+const SAVE_KEY = 'sushi-kim-v1';
+const NOSAVE = params.has('nosave') || params.has('scene') || !!window.GAME_CLOCK;
+let scene, state, vis;
+function freshState() {
+  const book = {}; for (const k of Object.keys(GUESTS)) book[k] = { met: false, likes: [], dislikes: [] };
+  return { t: 0, coins: 0, earned: 0, score: 0, gained: '', day: 1, phase: 'market', star: false, starDay: 0,
+    beltLv: 1, knife: 0, lens: 0, fridge: 0, book, plan: null, found: {}, leftover: {}, hintCd: 0,
+    today: null, served: 0, criticBest: 0, letter: true, away: null, tut: 0 };
+}
+function resetVis() { vis = { floats: [], rings: [], fx: [], toast: '', toastT: 0, shake: 0, confirm: 0, beltX: 0 }; }
+function reset() { seed = Number(params.get('seed')) || CONFIG.seed; state = freshState(); resetVis(); eve = null; market = null; }
+function save() {
+  if (NOSAVE) return;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ ...state, away: null, savedAt: Date.now(), seedNow: seed })); } catch (_) { /* storage off */ }
+}
+function load() { // the only wall-clock read: how long the player was away
+  if (NOSAVE) return false;
+  try {
+    const raw = localStorage.getItem(SAVE_KEY); if (!raw) return false;
+    const s = JSON.parse(raw), base = freshState();
+    state = { ...base, ...s, book: { ...base.book, ...s.book }, away: null };
+    if (s.seedNow) seed = s.seedNow;
+    const secs = Math.max(0, Math.min((Date.now() - (s.savedAt || Date.now())) / 1000, tune.away_max_hours * 3600));
+    if (secs > 30) state.away = { secs, coins: beltRate() * secs * tune.away_rate };
+    if (state.phase === 'evening') state.phase = 'market-done'; // an evening left halfway starts again
+    return true;
+  } catch (_) { return false; }
+}
+function wipeSave() { try { localStorage.removeItem(SAVE_KEY); } catch (_) { /* fine */ } }
+function beltRate() { return tune.belt_income + tune.belt_step * (state.beltLv - 1); }
+function earn(n) { state.coins += n; state.earned += n; state.score = Math.floor(state.earned); }
+function toast(s, t = 2.6) { vis.toast = s; vis.toastT = t; }
+function float(x, y, s, c = '#ffe14d', size = 26) { vis.floats.push({ x, y, s, c, size, t: 0 }); }
+
+// ---- The day's plan: who comes tonight, what is in the market ------------------------------
+function makePlan(day) {
+  const pool = Object.keys(DISHES).filter(k => DISHES[k].item && (DISHES[k].day || 1) <= day);
+  const targets = shuffle(pool.slice()).slice(0, tune.search_items).map(k => ({ id: k, item: DISHES[k].item, dish: k }));
+  for (let i = 0; i < tune.rumors; i++) targets.push({ id: 'giay' + i, item: 'giay', rumor: i });
+  targets.push({ id: 'tam', item: 'tam' });
+  let kinds;
+  if (day === 1) kinds = ['batu', 'anhta', 'laplanh'].slice(0, tune.day1_guests);
+  else {
+    const n = tune.guests_per_day, regs = REGULARS.filter(k => k !== 'bong' || day >= 3).filter(k => k !== 'ongba' || day >= 2);
+    const must = day === 2 ? ['ongba'] : day === 3 ? ['bong'] : [];
+    const rest = shuffle(regs.filter(k => !must.includes(k)));
+    kinds = shuffle(must.concat(rest).slice(0, n));
+    if (day >= tune.critic_day && !state.star) { kinds = kinds.slice(0, n - 1); kinds.push('critic'); }
+  }
+  const queue = kinds.map(kind => {
+    const G0 = GUESTS[kind];
+    return { kind, craving: G0.cravings.length ? pick(G0.cravings) : null, anchor: Math.floor(rng() * 4), vip: false, cravingKnown: false };
+  });
+  if (day >= 3) { const cands = queue.filter(q => q.kind !== 'critic'); if (cands.length) pick(cands).vip = true; }
+  const withCraving = queue.map((q, i) => i).filter(i => queue[i].craving);
+  const rumors = shuffle(withCraving).slice(0, tune.rumors);
+  return { day, mseed: Math.floor(rng() * 1e9), targets, queue, rumors };
+}
+function coursesToday() { return Math.min(tune.courses_max, state.day + 2); }
+function seatsToday() { return state.day >= 2 ? 2 : 1; }
+
+// ---- Morning: the market -----------------------------------------------------------------
+const MV = { x: 0, y: 34, w: 240, h: 294 }; // the market's window in the buffer
+const mk = document.createElement('canvas'); mk.width = MV.w; mk.height = MV.h;
+let market = null; // { bg, items, cam: {x, y, z} }
+function buildMarket() {
+  const r = makeRng(state.plan.mseed), fams = shuffle(['orange', 'red', 'silver', 'white', 'brown', 'green'], r);
+  const trays = [];
+  for (let row = 0; row < 3; row++) for (let col = 0; col < 2; col++) trays.push({ x: 6 + col * 118, y: 40 + row * 84, w: 110, h: 76, fam: fams[row * 2 + col] });
+  const items = [];
+  for (const t of trays) {
+    const list = FAM_CLUTTER[t.fam], other = Object.keys(FAM_CLUTTER);
+    for (let rr = 0; rr < 5; rr++) for (let c = 0; c < 7; c++) { // packed and overlapping: the crowd hides things
+      let k = r() < 0.8 ? list[Math.floor(r() * list.length)] : pick(FAM_CLUTTER[pick(other, r)], r);
+      items.push({ k, x: t.x + 10 + c * 15 + Math.round((r() - 0.5) * 8), y: t.y + 16 + rr * 14 + Math.round((r() - 0.5) * 5), tray: t, flip: r() < 0.5 });
+    }
+  }
+  // each target hides in a tray of its own colour family, in place of a clutter item
+  for (const tg of state.plan.targets) {
+    const fam = IT[tg.item].fam === 'pet' ? 'red' : tg.item === 'giay' ? pick(['white', 'brown'], r) : IT[tg.item].fam;
+    const tray = trays.find(t => t.fam === fam) || pick(trays, r);
+    const slots = items.filter(it => it.tray === tray && !it.target);
+    const inner = slots.filter(it => it.y > tray.y + 24 && it.y < tray.y + tray.h - 6); // not on the front row: something always overlaps it
+    const s = (inner.length ? inner : slots)[Math.floor(r() * (inner.length || slots.length))];
+    s.k = tg.item; s.target = tg.id; s.flip = r() < 0.5;
+  }
+  items.sort((a, b) => a.y - b.y);
+  // the stall behind: awning, wall, crates of ice or woven baskets
+  const bg = document.createElement('canvas'); bg.width = MV.w; bg.height = MV.h;
+  const prev = G; G = bg.getContext('2d');
+  P(0, 0, MV.w, MV.h, '#c48a4a'); for (let x = 0; x < MV.w; x += 12) P(x, 18, 1, MV.h, '#a8743a');
+  for (let x = 0; x < MV.w; x += 20) { P(x, 0, 10, 16, C.red); P(x + 10, 0, 10, 16, C.paper); E(x + 5, 16, 5, 2, C.red); E(x + 15, 16, 5, 2, C.paper); }
+  P(0, 0, MV.w, 2, C.woodD);
+  for (const lx of [30, 120, 210]) { P(lx, 20, 1, 6, C.woodD); E(lx, 30, 4, 5, C.red); P(lx - 4, 28, 9, 1, C.woodD); P(lx - 4, 32, 9, 1, C.woodD); }
+  for (const t of trays) {
+    P(t.x - 2, t.y - 2, t.w + 4, t.h + 4, C.woodD); P(t.x, t.y, t.w, t.h, C.wood);
+    const fish = ['orange', 'red', 'silver', 'white'].includes(t.fam);
+    if (fish) { P(t.x + 3, t.y + 3, t.w - 6, t.h - 6, '#cfe8f0'); for (let i = 0; i < 60; i++) P(t.x + 4 + Math.floor(r() * (t.w - 8)), t.y + 4 + Math.floor(r() * (t.h - 8)), 1, 1, i % 2 ? '#ffffff' : '#a8d0dc'); }
+    else { P(t.x + 3, t.y + 3, t.w - 6, t.h - 6, '#b87a3a'); for (let y = t.y + 4; y < t.y + t.h - 4; y += 3) for (let x = t.x + 4 + (y % 2) * 2; x < t.x + t.w - 4; x += 4) P(x, y, 2, 1, '#8a5530'); }
+    P(t.x + t.w / 2 - 12, t.y + t.h - 1, 24, 6, C.paper); P(t.x + t.w / 2 - 12, t.y + t.h + 4, 24, 1, '#c8b890');
+  }
+  G = prev;
+  market = { bg, items, cam: { x: 0, y: 0, z: 1 }, lastTap: null };
+}
+function startMarket() {
+  if (!state.plan || state.plan.day !== state.day) { state.plan = makePlan(state.day); state.found = {}; }
+  state.phase = 'market'; scene = 'market'; buildMarket(); save();
+  events.push({ type: 'market', day: state.day });
+}
+function marketTarget(id) { return state.plan.targets.find(t => t.id === id); }
+function toMarket(lx, ly) { const c = market.cam; return { x: c.x + (lx / PX - MV.x) / c.z, y: c.y + (ly / PX - MV.y) / c.z }; }
+function clampCam() { const c = market.cam; c.x = Math.max(0, Math.min(MV.w - MV.w / c.z, c.x)); c.y = Math.max(0, Math.min(MV.h - MV.h / c.z, c.y)); }
+function marketTap(lx, ly) {
+  const b = btnAt(lx, ly);
+  if (state.letter) { if (b && b.id === 'letter') { state.letter = false; SFX.chime(); save(); } return; }
+  if (b) {
+    if (b.id === 'hint') return marketHint();
+    if (b.id === 'go') return startEvening();
+    if (b.id === 'card') return marketHint(b.data);
+    if (b.id === 'menu') { pauseFrom = scene; scene = 'pause'; return; }
+    return;
+  }
+  if (ly < MV.y * PX || ly > (MV.y + MV.h) * PX) return;
+  // double tap: zoom in or out around the tap
+  const now = state.t, lt = market.lastTap;
+  if (lt && now - lt.t < 0.32 && Math.hypot(lt.x - lx, lt.y - ly) < 40) {
+    const p = toMarket(lx, ly), c = market.cam;
+    if (c.z === 1) { c.z = tune.zoom; c.x = p.x - (lx / PX - MV.x) / c.z; c.y = p.y - (ly / PX - MV.y) / c.z; } else { c.z = 1; c.x = 0; c.y = 0; }
+    clampCam(); market.lastTap = null; SFX.tap(); return;
+  }
+  market.lastTap = { t: now, x: lx, y: ly };
+  const p = toMarket(lx, ly), pad = 3 / market.cam.z + 1;
+  for (let i = market.items.length - 1; i >= 0; i--) {
+    const it = market.items[i], s = itemSpr(it.k);
+    if (it.gone) continue;
+    if (p.x >= it.x - s.w / 2 - pad && p.x <= it.x + s.w / 2 + pad && p.y >= it.y - s.h - pad && p.y <= it.y + pad) {
+      if (it.target && !state.found[it.target]) return foundTarget(it);
+      vis.rings.push({ x: lx, y: ly, t: 0, c: '#fff6e0' }); float(lx, ly - 20, IT[it.k].name, '#fff6e0', 20); SFX.miss();
+      return;
+    }
+  }
+  vis.rings.push({ x: lx, y: ly, t: 0, c: '#fff6e0' }); SFX.miss();
+}
+function foundTarget(it) {
+  const tg = marketTarget(it.target); state.found[tg.id] = true; it.gone = true;
+  const lp = marketToLogical(it.x, it.y - 4);
+  vis.fx.push({ kind: 'find', x: lp.x, y: lp.y, t: 0 }); SFX.find();
+  events.push({ type: 'find', id: tg.id });
+  if (tg.rumor !== undefined) {
+    const qi = state.plan.rumors[tg.rumor];
+    if (qi !== undefined) { const q = state.plan.queue[qi]; q.cravingKnown = true; toast(`Tin đồn: ${GUESTS[q.kind].name} tối nay thèm món ${q.craving}!`, 4); }
+    else toast('Mẩu giấy trống trơn. Ai viết bằng nước chanh à?', 3);
+  } else if (tg.id === 'tam') {
+    const gift = tune.tam_gift * state.day; earn(gift); SFX.coin();
+    toast(pick(['Tám trốn trong rổ cà chua! Nó tặng bạn mấy đồng xu dính mực.', 'Bắt được Tám! Nó giả làm quả ớt nãy giờ.', 'Tám đây rồi! Nó vẫy cả tám tay chào bạn.']) + ` +${gift} xu`, 3.4);
+  } else toast(`Tìm được ${IT[tg.item].name}: tối nay có món ${DISHES[tg.dish].name}!`, 2.4);
+  if (state.tut === 0) state.tut = 1;
+}
+function marketToLogical(x, y) { const c = market.cam; return { x: ((x - c.x) * c.z + MV.x) * PX, y: ((y - c.y) * c.z + MV.y) * PX }; }
+function marketHint(id) {
+  if (state.hintCd > 0) { SFX.deny(); toast(`Gợi ý sẵn sàng sau ${Math.ceil(state.hintCd)} giây`, 1.6); return; }
+  const left = state.plan.targets.filter(t => !state.found[t.id] && (!id || t.id === id));
+  if (!left.length) return;
+  const tg = left.find(t => t.dish) || left[0], it = market.items.find(i => i.target === tg.id);
+  vis.hint = { it, t: tune.hint_show }; state.hintCd = Math.max(5, tune.hint_cooldown - state.lens * 6); SFX.chime();
+}
+function marketDrag(d) {
+  const c = market.cam;
+  if (d.wheel !== undefined) { const p = toMarket(d.x, d.y); c.z = d.wheel < 0 ? tune.zoom : 1; c.x = d.wheel < 0 ? p.x - (d.x / PX - MV.x) / c.z : 0; c.y = d.wheel < 0 ? p.y - (d.y / PX - MV.y) / c.z : 0; clampCam(); return; }
+  if (c.z > 1) { c.x -= d.dx / PX / c.z; c.y -= d.dy / PX / c.z; clampCam(); }
+}
+
+// ---- Evening: the omakase counter --------------------------------------------------------
+let eve = null;
+const SEAT_X = { 1: [120], 2: [64, 176] };
+const TRAY = { y: 268, h: 50, w: 56, gap: 4 };
+function startEvening() {
+  const stock = {};
+  for (const k of Object.keys(DISHES)) if (DISHES[k].always) stock[k] = Infinity;
+  for (const tg of state.plan.targets) if (tg.dish && state.found[tg.id]) stock[tg.dish] = (stock[tg.dish] || 0) + tune.portions;
+  if (state.fridge) for (const k in state.leftover) stock[k] = (stock[k] || 0) + state.leftover[k];
+  state.leftover = {};
+  const n = seatsToday();
+  eve = { queue: state.plan.queue.map(q => ({ ...q })), qi: 0, seats: Array.from({ length: n }, (_, i) => ({ g: null, gap: 0.6 + i * 1.6 })),
+    stock, sel: null, cut: null, read: null, book: false, endT: 0, tips: 0, coursePay: 0, guests: 0, praised: 0, rare: !!stock.toro };
+  state.phase = 'evening'; scene = 'play'; vis.floats = []; buildEveBg(n);
+  state.today = { tips: 0, belt: 0, guests: 0, praised: 0, crit: null };
+  events.push({ type: 'evening', day: state.day });
+  SFX.chime();
+}
+function trayKeys() { return Object.keys(eve.stock).filter(k => eve.stock[k] > 0 || DISHES[k].always).sort((a, b) => DISHES[a].w - DISHES[b].w || (DISHES[b].always ? 1 : 0) - (DISHES[a].always ? 1 : 0)).slice(0, 8); }
+function seatGuest(i) {
+  const q = eve.queue[eve.qi++], G0 = GUESTS[q.kind];
+  eve.seats[i].g = { ...q, st: 'in', t: 0, course: 0, courses: coursesToday(), sat: tune.sat_start, lastW: null, served: [], found: {}, waitT: 0, expr: 'idle', exprT: 0, fake: [], said: G0.say.in, sayT: 3 };
+  state.book[q.kind].met = true; SFX.tap();
+}
+function updateEvening(dt) {
+  const e = eve;
+  if (e.cut) { e.cut.t += dt; if (e.cut.t >= tune.cut_secs + 0.25) e.cut = null; return; }
+  if (e.read !== null || e.book) return; // reading a guest stops the clock
+  e.seats.forEach((s, i) => {
+    const gu = s.g;
+    if (!gu) { if (e.qi < e.queue.length) { s.gap -= dt; if (s.gap <= 0) seatGuest(i); } return; }
+    gu.t += dt; gu.sayT = Math.max(0, gu.sayT - dt); gu.exprT = Math.max(0, gu.exprT - dt);
+    if (gu.st === 'in') { if (gu.t > 0.8) { gu.st = 'wait'; gu.waitT = 0; } return; }
+    if (gu.st === 'wait') {
+      gu.waitT += dt;
+      if (gu.waitT > tune.pace_window) gu.sat = Math.max(0, gu.sat - tune.impatience * dt);
+      if (!gu.exprT) gu.expr = gu.waitT > tune.pace_window ? 'sweat' : (Math.floor(state.t * 0.8 + i) % 6 === 0 ? 'blink' : 'idle');
+      return;
+    }
+    if (gu.st === 'eat') {
+      if (!gu.exprT) gu.expr = 'eat';
+      if (gu.t >= tune.eat_secs) { if (gu.course >= gu.courses) leaveGuest(i); else { gu.st = 'wait'; gu.waitT = 0; gu.t = 0; } }
+      return;
+    }
+    if (gu.st === 'out' && gu.t > 1) { s.g = null; s.gap = tune.guest_gap; }
+  });
+  if (e.qi >= e.queue.length && e.seats.every(s => !s.g)) { e.endT += dt; if (e.endT > 1.2) endEvening(); }
+}
+function judge(gu, dk) {
+  const G0 = GUESTS[gu.kind], d = DISHES[dk];
+  let like = [], dis = [], crave = false;
+  for (const tg of d.tags) { if (G0.likes.includes(tg)) like.push(tg); if (G0.dislikes.includes(tg)) dis.push(tg); if (gu.craving === tg) crave = true; }
+  let delta = like.length * (tune.sat_like + tune.knife_bonus * state.knife) - dis.length * tune.sat_dislike + (crave ? tune.sat_craving : 0);
+  if (!like.length && !dis.length && !crave) delta += tune.sat_neutral;
+  const order = gu.lastW === null || d.w >= gu.lastW, pace = gu.waitT <= tune.pace_window, rep = gu.served.includes(dk);
+  if (order) delta += tune.sat_order; if (pace) delta += tune.sat_pace; if (rep) delta -= tune.sat_repeat;
+  const score = like.length + (crave ? 1 : 0);
+  const grade = dis.length && delta < 0 ? 'bad' : score >= 2 ? 'wow' : score === 1 ? 'happy' : 'ok';
+  return { delta, like, dis, crave, order, pace, rep, grade };
+}
+function serve(i) {
+  const e = eve, gu = e.seats[i].g, dk = e.sel, x = SEAT_X[e.seats.length][i] * PX;
+  if (!gu || gu.st === 'in' || gu.st === 'out') return;
+  if (gu.st === 'eat') { SFX.deny(); float(x, 330, 'Chờ khách đặt đũa đã', '#fff6e0', 22); return; }
+  const j = judge(gu, dk), G0 = GUESTS[gu.kind];
+  gu.sat = Math.max(0, Math.min(100, gu.sat + j.delta)); gu.course++; gu.lastW = DISHES[dk].w; gu.served.push(dk); gu.ate = dk;
+  if (e.stock[dk] !== Infinity) { e.stock[dk]--; if (e.stock[dk] <= 0) { delete e.stock[dk]; e.sel = null; } }
+  // what the reaction teaches: tastes go into the notebook
+  const bk = state.book[gu.kind];
+  for (const tg of j.like) if (!bk.likes.includes(tg)) bk.likes.push(tg);
+  for (const tg of j.dis) if (!bk.dislikes.includes(tg)) bk.dislikes.push(tg);
+  if (j.crave) gu.cravingKnown = true;
+  let line = G0.say[j.grade];
+  if (G0.critic && j.dis.includes('ngọt')) { line = G0.fakeLine; gu.fake = gu.fake.filter(t => t !== 'ngọt'); }
+  const pay = tune.course_pay * { wow: 3, happy: 2, ok: 1, bad: 0 }[j.grade] * (gu.vip ? tune.vip_mult : 1);
+  if (pay) { earn(pay); e.coursePay += pay; }
+  gu.st = 'eat'; gu.t = 0; gu.expr = j.grade === 'ok' ? 'idle' : j.grade; gu.exprT = 1.6;
+  e.cut = { kind: gu.kind, vip: gu.vip, grade: j.grade, line, t: 0, delta: Math.round(j.delta), tags: j, seat: i };
+  if (j.grade === 'bad') { vis.shake = 0.25; SFX.bad(); } else if (j.grade === 'wow') { vis.shake = 0.15; SFX.wow(); } else if (j.grade === 'happy') SFX.happy(); else SFX.serve();
+  const bits = []; if (j.pace) bits.push('Đúng nhịp'); if (!j.order) bits.push('Đậm trước nhạt sau…'); if (j.rep) bits.push('Lại món này?');
+  if (bits.length) float(x, 360, bits.join(' · '), j.order ? '#9fffb0' : '#ffb38a', 22);
+  float(x, 300, (j.delta >= 0 ? '+' : '') + Math.round(j.delta), j.delta >= 0 ? '#9fffb0' : '#ff8a7a', 34);
+  state.served++; events.push({ type: 'serve', kind: gu.kind, dish: dk, grade: j.grade, sat: Math.round(gu.sat) });
+  if (state.tut < 4) state.tut = 4;
+}
+function leaveGuest(i) {
+  const e = eve, gu = e.seats[i].g, G0 = GUESTS[gu.kind], x = SEAT_X[e.seats.length][i] * PX;
+  let tip = tune.tip_base * gu.sat / 100 * (gu.vip ? tune.vip_mult : 1) * (gu.served.includes('toro') ? tune.rare_mult : 1);
+  let praise = gu.sat >= tune.praise_at;
+  if (praise) { tip *= 1.5; e.praised++; SFX.fanfare(); } else SFX.coin();
+  tip = Math.round(tip); earn(tip); e.tips += tip; e.guests++;
+  float(x, 280, `+${tip} xu`, '#ffe14d', 34); if (praise) float(x, 240, 'Khen bếp trưởng!', '#ffe14d', 28);
+  gu.st = 'out'; gu.t = 0; gu.said = G0.say.out; gu.sayT = 2; gu.expr = gu.sat >= 50 ? 'happy' : 'sweat';
+  if (G0.critic) { state.criticBest = Math.max(state.criticBest, Math.round(gu.sat)); state.today.crit = Math.round(gu.sat); if (gu.sat >= tune.critic_need && !state.star) { state.star = true; state.starDay = state.day; } }
+  events.push({ type: 'leave', kind: gu.kind, sat: Math.round(gu.sat), tip });
+}
+function endEvening() {
+  const e = eve;
+  state.today.tips = e.tips + e.coursePay; state.today.guests = e.guests; state.today.praised = e.praised;
+  if (state.fridge) for (const k in e.stock) if (e.stock[k] !== Infinity && e.stock[k] > 0) state.leftover[k] = Math.min(e.stock[k], tune.portions);
+  state.phase = 'night'; eve = null;
+  if (state.star && state.starDay === state.day && !state.gained) { state.gained = `Sushi Kim nhận ngôi sao đầu tiên sau ${state.day} ngày!`; scene = 'results'; vis.resT = 0; SFX.fanfare(); }
+  else scene = 'night';
+  save(); events.push({ type: 'night', day: state.day });
+}
+function eveTap(lx, ly) {
+  const e = eve, b = btnAt(lx, ly);
+  if (e.cut) { e.cut.t = Math.max(e.cut.t, tune.cut_secs); return; }
+  if (e.book) { if (b && b.id === 'close') e.book = false; return; }
+  if (e.read !== null) return readTap(lx, ly, b);
+  if (!b) return;
+  if (b.id === 'dish') { e.sel = e.sel === b.data ? null : b.data; SFX.tap(); if (state.tut === 2 && e.sel) state.tut = 3; return; }
+  if (b.id === 'seat') { const gu = e.seats[b.data].g; if (!gu) return; if (e.sel) return serve(b.data); return openRead(b.data); }
+  if (b.id === 'read') return openRead(b.data);
+  if (b.id === 'book') { e.book = true; SFX.tap(); return; }
+  if (b.id === 'menu') { pauseFrom = scene; scene = 'pause'; }
+}
+function openRead(i) { const gu = eve.seats[i].g; if (!gu || gu.st === 'out') return; eve.read = i; SFX.tap(); if (state.tut === 1) state.tut = 1.5; }
+// the portrait: the guest at x4, clue spots in the sprite's own pixels
+const PORT = { x: 120, y: 318, k: 4 };
+function spotPos(s) { const sp = guestSpr('batu', 'idle'); const l = PORT.x - sp.w * PORT.k / 2, t = PORT.y - sp.h * PORT.k; return { x: (l + (s.x + 1) * PORT.k) * PX, y: (t + (s.y + 1) * PORT.k) * PX, r: (s.r * PORT.k + 4) * PX }; }
+function readSpots(gu) {
+  const G0 = GUESTS[gu.kind], spots = G0.spots.slice();
+  if (gu.craving) { const a = G0.anchors[gu.anchor]; spots.push({ x: a[0], y: a[1], r: 4, kind: 'craving', tag: gu.craving, text: `Hôm nay thèm món ${gu.craving}.` }); }
+  return spots;
+}
+function readTap(lx, ly, b) {
+  const e = eve, gu = e.seats[e.read].g;
+  if (b && b.id === 'close') { e.read = null; SFX.tap(); if (state.tut === 1.5) state.tut = 2; return; }
+  if (!gu) { e.read = null; return; }
+  for (const s of readSpots(gu)) {
+    const p = spotPos(s), key = s.kind + s.x + s.y;
+    if (Math.hypot(lx - p.x, ly - p.y) <= p.r) {
+      if (gu.found[key]) return;
+      gu.found[key] = true; vis.fx.push({ kind: 'find', x: p.x, y: p.y, t: 0 });
+      const bk = state.book[gu.kind];
+      if (s.kind === 'like' && !bk.likes.includes(s.tag)) bk.likes.push(s.tag);
+      if (s.kind === 'dislike' && !bk.dislikes.includes(s.tag)) bk.dislikes.push(s.tag);
+      if (s.kind === 'craving') gu.cravingKnown = true;
+      if (s.kind === 'fake' && !bk.dislikes.includes(s.tag)) gu.fake.push(s.tag);
+      if (s.kind === 'decoy') SFX.tap(); else SFX.find();
+      gu.note = s.text; gu.noteT = 4; events.push({ type: 'clue', kind: gu.kind, clue: s.kind });
+      return;
+    }
+  }
+  vis.rings.push({ x: lx, y: ly, t: 0, c: '#fff6e0' }); SFX.miss();
+}
+function knownChips(gu) {
+  const bk = state.book[gu.kind];
+  const likes = bk.likes.concat(gu.fake.map(t => t + '?'));
+  return { likes: likes.length ? likes.join(', ') : '?', dislikes: bk.dislikes.length ? bk.dislikes.join(', ') : '?', craving: gu.craving ? (gu.cravingKnown ? gu.craving : '?') : 'không' };
+}
+
+// ---- Night: the conveyor's earnings, upgrades ----------------------------------------------
+const UPG = [
+  { id: 'beltLv', name: 'Băng chuyền nhanh hơn', desc: () => `+${rate(tune.belt_step)} xu/giây (đang ${rate(beltRate())})`, cost: () => Math.ceil(tune.belt_cost * Math.pow(tune.belt_growth, state.beltLv - 1)), max: 30 },
+  { id: 'knife', name: 'Dao bếp xịn', desc: () => `Món trúng ý +${tune.knife_bonus} hài lòng`, cost: () => tune.knife_cost * (state.knife + 1), max: 3 },
+  { id: 'lens', name: 'Kính lúp', desc: () => 'Gợi ý ở chợ nhanh hơn, manh mối lấp lánh', cost: () => tune.lens_cost * (state.lens + 1), max: 2 },
+  { id: 'fridge', name: 'Tủ lạnh', desc: () => 'Giữ món thừa sang hôm sau', cost: () => tune.fridge_cost, max: 1 },
+];
+function upgLevel(u) { return u.id === 'beltLv' ? state.beltLv - 1 : state[u.id]; }
+function buyUpg(i) {
+  const u = UPG[i]; if (upgLevel(u) >= u.max) return;
+  const c = u.cost(); if (state.coins < c) { SFX.deny(); toast('Chưa đủ xu: để băng chuyền chạy thêm chút', 1.8); return; }
+  state.coins -= c; state[u.id]++; SFX.coin(); SFX.serve(); vis.fx.push({ kind: 'buy', i, t: 0 }); save();
+  events.push({ type: 'buy', id: u.id });
+}
+function nextDay() { state.day++; state.plan = null; state.hintCd = 0; startMarket(); }
+
+// ---- Scenes ------------------------------------------------------------------------------
+let pauseFrom = 'play', titleT = 0, hasSave = false;
+function tickWorld(dt) { // the belt earns in every scene but the title
+  state.t += dt; const b = beltRate() * dt; earn(b); if (state.today) state.today.belt += b;
+  state.hintCd = Math.max(0, state.hintCd - dt);
+  vis.beltX = (vis.beltX + dt * 14) % 24;
+  for (const f of vis.floats) f.t += dt; vis.floats = vis.floats.filter(f => f.t < 1.4);
+  for (const r of vis.rings) r.t += dt; vis.rings = vis.rings.filter(r => r.t < 0.5);
+  for (const f of vis.fx) f.t += dt; vis.fx = vis.fx.filter(f => f.t < 1);
+  if (vis.toastT > 0) vis.toastT -= dt;
+  if (vis.hint) { vis.hint.t -= dt; if (vis.hint.t <= 0) vis.hint = null; }
+  vis.shake = Math.max(0, vis.shake - dt);
+  if (vis.confirm > 0) vis.confirm -= dt;
+  if ((state.t % 10) < dt) save();
+}
+function begin() { // from the title: the day's phase, where the save left it
+  if (state.away) { earn(state.away.coins); state.away = null; }
+  if (state.phase === 'night') scene = 'night';
+  else if (state.phase === 'market-done' && state.plan) { startEvening(); }
+  else startMarket();
+  SFX.serve();
+}
+const scenes = {
+  figures: { update(dt) { state.t += dt; }, draw() { drawFigures(); } },
+  title: {
+    update(dt) {
+      titleT += dt; if (vis.confirm > 0) vis.confirm -= dt;
+      if (Math.floor(titleT / 4) !== Math.floor((titleT - dt) / 4)) SFX.sneeze();
+      handlePointers((x, y) => {
+        const b = btnAt(x, y); if (!b) return;
+        if (b.id === 'start') begin();
+        if (b.id === 'fresh') { if (vis.confirm > 0) { wipeSave(); reset(); hasSave = false; begin(); } else vis.confirm = 3; }
+      });
+      if (pressed('Enter') || pressed('Space')) begin();
+    },
+    draw() { drawTitle(); },
+  },
+  market: {
+    update(dt) {
+      if (pressed('Escape') || pressed('KeyP')) { pauseFrom = 'market'; scene = 'pause'; return; }
+      handlePointers(marketTap, marketDrag);
+      if (state.letter) { if (pressed('Enter') || pressed('Space')) { state.letter = false; SFX.chime(); } }
+      else {
+        if (pressed('KeyH')) marketHint();
+        if (pressed('Enter')) startEvening();
+      }
+      tickWorld(dt);
+    },
+    draw() { drawMarket(); },
+  },
+  play: { // the evening at the counter: the game's heart
+    update(dt) {
+      if (pressed('Escape') || pressed('KeyP')) { if (eve.read !== null) eve.read = null; else if (eve.book) eve.book = false; else { pauseFrom = 'play'; scene = 'pause'; } return; }
+      handlePointers(eveTap);
+      if (eve.cut && (pressed('Enter') || pressed('Space'))) eve.cut.t = Math.max(eve.cut.t, tune.cut_secs);
+      else if (eve.read !== null) { if (pressed('Enter') || pressed('Space')) { eve.read = null; if (state.tut === 1.5) state.tut = 2; } }
+      else {
+        const keys = trayKeys();
+        for (let k = 0; k < 8; k++) if (pressed('Digit' + (k + 1)) && keys[k]) { eve.sel = eve.sel === keys[k] ? null : keys[k]; if (state.tut === 2 && eve.sel) state.tut = 3; }
+        ['KeyQ', 'KeyW'].forEach((c, i) => { if (pressed(c) && eve.seats[i] && eve.seats[i].g) { if (eve.sel) serve(i); else openRead(i); } });
+        ['KeyA', 'KeyS'].forEach((c, i) => { if (pressed(c) && eve.seats[i]) openRead(i); });
+        if (pressed('KeyB')) eve.book = !eve.book;
+      }
+      if (scene !== 'play' || !eve) return;
+      updateEvening(dt);
+      tickWorld(dt);
+    },
+    draw() { drawEvening(); },
+  },
+  night: {
+    update(dt) {
+      if (pressed('Escape') || pressed('KeyP')) { pauseFrom = 'night'; scene = 'pause'; return; }
+      handlePointers((x, y) => { const b = btnAt(x, y); if (!b) return; if (b.id === 'upg') buyUpg(b.data); if (b.id === 'next') nextDay(); if (b.id === 'menu') { pauseFrom = 'night'; scene = 'pause'; } });
+      for (let i = 0; i < UPG.length; i++) if (pressed('Digit' + (i + 1))) buyUpg(i);
+      if (pressed('Enter')) nextDay();
+      tickWorld(dt);
+    },
+    draw() { drawNight(); },
+  },
+  pause: {
+    update(dt) {
+      if (pressed('Escape') || pressed('KeyP')) { scene = pauseFrom; return; }
+      handlePointers((x, y) => {
+        const b = btnAt(x, y); if (!b) return;
+        if (b.id === 'resume') scene = pauseFrom;
+        if (b.id === 'mute') setMuted(!muted);
+        if (b.id === 'fresh') { if (vis.confirm > 0) { wipeSave(); reset(); scene = 'title'; titleT = 0; hasSave = false; } else vis.confirm = 3; }
+      });
+      if (vis.confirm > 0) vis.confirm -= dt;
+    },
+    draw() { scenes[pauseFrom].draw(); drawPause(); },
+  },
+  results: { // the star: the prototype's goal; the shop plays on afterwards
+    update(dt) {
+      vis.resT = (vis.resT || 0) + dt; state.t += dt;
+      handlePointers((x, y) => { const b = btnAt(x, y); if (b && b.id === 'continue' && vis.resT > 1) scene = 'night'; });
+      if ((pressed('Enter') || pressed('Space')) && vis.resT > 1) scene = 'night';
+    },
+    draw() { drawNight(true); drawResults(); },
+  },
+};
+
+// ---- Drawing: shared -------------------------------------------------------------------
+function drawHud(label) {
+  box(12, 10, 470, 84, '#2a2140');
+  const s = sprite('coin', 9, 9, () => { E(4, 4, 4, 4, C.star); P(3, 3, 3, 3, '#c89a20'); P(4, 4, 1, 1, C.star); P(2, 1, 2, 1, '#fff6c0'); }, '#7a5a10');
+  ctx.drawImage(s.c, 24, 22, s.w * 5, s.h * 5);
+  fitText(fmt(state.coins), 86, 40, 34, C.star, 200, 'left', 900);
+  fitText(`+${rate(beltRate())}/giây · ${label}`, 86, 74, 20, '#e8dcc8', 380, 'left', 800);
+  box(496, 10, 96, 84, '#2a2140'); addBtn(496, 10, 96, 84, 'book');
+  ctx.fillStyle = '#d9412b'; ctx.fillRect(524, 28, 40, 48); ctx.fillStyle = C.paper; ctx.fillRect(530, 32, 30, 40); ctx.fillStyle = '#8a7a6a'; for (let i = 0; i < 4; i++) ctx.fillRect(534, 38 + i * 9, 22, 3);
+  box(608, 10, 100, 84, '#2a2140'); addBtn(608, 10, 100, 84, 'menu');
+  ctx.fillStyle = C.paper; for (let i = 0; i < 3; i++) ctx.fillRect(636, 32 + i * 15, 44, 7);
+}
+function drawFloats() {
+  for (const f of vis.floats) { ctx.save(); ctx.globalAlpha = Math.max(0, 1 - f.t / 1.4); text(f.s, f.x, f.y - f.t * 50, f.size, f.c, 'center', 900); ctx.restore(); }
+  for (const r of vis.rings) { ctx.save(); ctx.globalAlpha = 1 - r.t / 0.5; ctx.strokeStyle = r.c; ctx.lineWidth = 6; ctx.strokeRect(r.x - 18 - r.t * 30, r.y - 18 - r.t * 30, 36 + r.t * 60, 36 + r.t * 60); ctx.restore(); }
+  for (const f of vis.fx) if (f.kind === 'find') {
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + f.t * 2, d = 20 + f.t * 70; ctx.fillStyle = i % 2 ? C.star : '#fff'; ctx.fillRect(Math.round((f.x + Math.cos(a) * d) / 3) * 3, Math.round((f.y + Math.sin(a) * d) / 3) * 3, 9, 9); }
+  }
+}
+function drawToast(y = 1000) {
+  if (vis.toastT <= 0 || !vis.toast) return;
+  ctx.save(); ctx.globalAlpha = Math.min(1, vis.toastT * 3);
+  const lines = wrap(vis.toast, 24, 600), h = 30 + lines.length * 32;
+  box(48, y - h / 2, 624, h, '#2a2140');
+  lines.forEach((l, i) => text(l, W / 2, y - h / 2 + 31 + i * 32, 24, C.paper));
+  ctx.restore();
+}
+function hand(lx, ly) { // a pointing pixel hand
+  const b = Math.round(Math.abs(Math.sin(state.t * 4)) * 4) * 3;
+  const s = sprite('hand', 9, 11, () => { P(3, 0, 3, 6, C.star); P(1, 5, 7, 5, C.star); P(2, 10, 5, 1, C.star); P(4, 1, 1, 4, '#fff6c0'); P(1, 8, 7, 1, '#c89a20'); }, C.ink);
+  ctx.drawImage(s.c, lx - s.w * 2, ly + b, s.w * 4, s.h * 4);
+}
+function tip(msg, y = 1090) {
+  const w = Math.min(680, textW(msg, 24) + 48);
+  box(W / 2 - w / 2, y - 30, w, 60, '#ffe14d');
+  fitText(msg, W / 2, y + 1, 24, '#2b1d14', w - 30, 'center', 900, null);
+}
+
+// ---- Drawing: the market -----------------------------------------------------------------
+function drawMarket() {
+  btns = [];
+  G = g; P(0, 0, BW, BH, '#2a2140');
+  // the stall, through the camera
+  const c = market.cam, mg = mk.getContext('2d');
+  mg.imageSmoothingEnabled = false; mg.drawImage(market.bg, 0, 0);
+  for (const it of market.items) {
+    if (it.gone) continue;
+    blit(itemSpr(it.k), it.x, it.y, 1, it.flip, mg);
+  }
+  if (vis.hint && !vis.hint.it.gone) { const it = vis.hint.it, prev = G; G = mg; const r = 10 + Math.round(Math.sin(state.t * 10) * 2); for (let a = 0; a < 24; a++) { const an = a / 24 * Math.PI * 2; P(it.x + Math.cos(an) * r, it.y - 4 + Math.sin(an) * r, 2, 2, C.star); } G = prev; }
+  g.drawImage(mk, c.x, c.y, MV.w / c.z, MV.h / c.z, MV.x, MV.y, MV.w, MV.h);
+  P(0, MV.y + MV.h, BW, 2, C.ink);
+  present();
+  drawHud(`Sáng ngày ${state.day} · Chợ cá`);
+  if (c.z > 1) text('Chạm đúp để thu nhỏ', W / 2, 136, 20, C.paper);
+  // the list: what to find, as pictures
+  const tg = state.plan.targets, cols = 5, cw = 136, ch = 92, x0 = (W - cols * cw) / 2, y0 = (MV.y + MV.h) * PX + 12;
+  tg.forEach((t, i) => {
+    const x = x0 + (i % cols) * cw + 3, y = y0 + Math.floor(i / cols) * (ch + 6), got = !!state.found[t.id];
+    box(x, y, cw - 6, ch, got ? '#5a8a4a' : '#fff6e0');
+    const s = itemSpr(t.item); ctx.drawImage(s.c, x + (cw - 6) / 2 - s.w * 3 / 2, y + 12, s.w * 3, s.h * 3);
+    fitText(t.rumor !== undefined ? 'Tin đồn' : t.id === 'tam' ? 'Chú Tám' : IT[t.item].name, x + (cw - 6) / 2, y + ch - 20, 19, got ? C.paper : '#2b1d14', cw - 18, 'center', 800, got ? C.ink : null);
+    if (got) { ctx.fillStyle = C.star; ctx.fillRect(x + cw - 34, y + 8, 18, 6); ctx.fillRect(x + cw - 22, y - 4, 6, 18); }
+    addBtn(x, y, cw - 6, ch, 'card', t.id);
+  });
+  const by = H - 82, ready = state.hintCd <= 0;
+  button(24, by, 250, 70, ready ? 'Gợi ý' : `Gợi ý ${Math.ceil(state.hintCd)}s`, 'hint', null, { c: '#2b6bd0', on: ready });
+  const nFound = tg.filter(t => t.dish && state.found[t.id]).length;
+  button(290, by, 406, 70, nFound >= tg.filter(t => t.dish).length ? 'Đủ rồi! Mở quán' : 'Đi mở quán', 'go', null, { glow: nFound >= 3 || state.tut >= 1 && nFound >= 2 });
+  drawFloats();
+  if (state.day === 1 && state.tut === 0 && !state.letter) {
+    const it = market.items.find(i => i.target && marketTarget(i.target).dish && !i.gone);
+    if (it) { const p = marketToLogical(it.x, it.y - 12); hand(p.x - 6, p.y - 60); }
+    tip('Tìm nguyên liệu trong danh sách: chạm vào nó');
+  } else if (state.day === 1 && state.tut === 1 && nFound < 3) tip('Tìm thêm: tin đồn kể khách tối nay thèm gì');
+  drawToast(920);
+  if (state.letter) drawLetter();
+}
+function drawLetter() {
+  ctx.save(); ctx.fillStyle = 'rgba(14,11,26,0.75)'; ctx.fillRect(0, 0, W, H); ctx.restore();
+  box(60, 200, 600, 760, C.paper);
+  const s = chefSpr('idle'); ctx.drawImage(s.c, 360 - s.w * 3 / 2, 230, s.w * 3, s.h * 3);
+  text('Thư của chú Kim', 360, 420, 32, '#7a2a20', 'center', 900, null);
+  const body = 'Cháu ơi, chú đi câu cá nghỉ hưu đây. Quầy Sushi Kim giao lại cho cháu. Cuốn sổ ghi khẩu vị khách quen thì… con mèo gặm mất một nửa rồi. Khách ở đây không gọi món: mình chọn cho họ. Sáng ra chợ tìm cá ngon, tối nhìn kỹ từng người mà đoán. À, coi chừng con bạch tuộc Tám, nó hay trốn khỏi bể lắm.';
+  wrap(body, 24, 520).forEach((l, i) => text(l, 360, 470 + i * 34, 24, '#2b1d14', 'center', 700, null));
+  button(220, 860, 280, 76, 'Nhận quán', 'letter', null, { glow: true });
+}
+
+// ---- Drawing: the evening counter ----------------------------------------------------------
+let eveBg = null;
+function buildEveBg(n) {
+  eveBg = document.createElement('canvas'); eveBg.width = BW; eveBg.height = BH;
+  const prev = G; G = eveBg.getContext('2d'); const r = makeRng(77);
+  P(0, 0, BW, BH, C.night1);
+  P(0, 32, BW, 170, C.night1); for (let x = 6; x < BW; x += 22) P(x, 46, 2, 156, '#2a2342');
+  for (const sx of SEAT_X[n]) { dithE(sx, 150, 62, 56, '#3a2f52'); E(sx, 150, 50, 44, '#3a2f52'); dithE(sx, 150, 50, 44, '#5a3d4a'); E(sx, 152, 36, 32, '#5a3d4a'); dithE(sx, 152, 36, 32, '#7a4f45'); }
+  P(0, 32, BW, 16, '#2b4a7a'); for (let x = 40; x < BW; x += 40) P(x, 38, 1, 10, C.night1);
+  // shelves of sake and the menu boards on the wall
+  for (const [x0, w] of [[4, 34], [202, 34]]) { P(x0, 80, w, 3, C.woodL); P(x0, 120, w, 3, C.woodL); for (let i = 0; i < 4; i++) { const bx = x0 + 3 + i * 8; P(bx, 70, 5, 10, ['#e8f4ff', '#4f8f4a', C.paper, '#c48a4a'][i]); P(bx + 1, 66, 3, 4, ['#e8f4ff', '#4f8f4a', C.paper, '#c48a4a'][i]); P(bx + 1, 73, 3, 3, C.red); } for (let i = 0; i < 3; i++) P(x0 + 4 + i * 10, 106, 7, 14, ['#ffd23a', C.paper, '#e8584a'][i]); }
+  for (let i = 0; i < 6; i++) { const x = 44 + i * 26; if (n === 2 && (x > 30 && x < 100 || x > 140 && x < 210)) continue; }
+  for (let i = 0; i < 5; i++) { const x = 92 + i * 12; if (n === 1) continue; P(x, 56, 9, 22, C.woodL); P(x + 1, 57, 7, 20, C.lamp); for (let j = 0; j < 4; j++) P(x + 2, 60 + j * 4, 5, 1, C.woodD); }
+  for (const sx of [3, 236]) { P(sx, 128, 1, 6, C.woodD); E(sx, 142, 5, 8, C.red); P(sx - 5, 140, 11, 1, '#a8322a'); P(sx - 1, 139, 2, 3, '#ff7a6a'); } // lanterns at the edges: the middle is for words
+  // the counter: pale hinoki over a dark front
+  P(0, 196, BW, 12, C.lamp); P(0, 196, BW, 1, '#fff0c8'); for (let x = 3; x < BW; x += 17) P(x, 200 + (x % 3), 9, 1, '#d8a860');
+  P(0, 208, BW, 26, C.wood); P(0, 208, BW, 2, C.woodD); for (let x = 0; x < BW; x += 30) P(x, 210, 1, 24, C.woodD);
+  P(0, 234, BW, BH - 234, '#2a2140');
+  // the conveyor strip at the bottom: the cheap shop out front
+  P(0, 380, BW, 47, C.night1); P(0, 392, BW, 14, '#5a5a6a'); P(0, 392, BW, 1, '#8a8a9a'); P(0, 405, BW, 1, '#3a3a4a');
+  void r;
+  G = prev;
+}
+function drawEvening() {
+  btns = [];
+  const e = eve, n = e.seats.length, sh = vis.shake > 0 ? Math.round((rng() - 0.5) * 4) : 0;
+  G = g; g.drawImage(eveBg, sh, 0);
+  // the conveyor: little plates sliding by
+  for (let x = -24 + vis.beltX; x < BW; x += 24) { const k = ['tamago', 'kappa', 'sake', 'akami'][Math.floor((x + 1000) / 24 + state.day) % 4]; P(x + 2, 402, 16, 3, '#2b4a7a'); blit(dishSpr(k), x + 10, 403, 0.6 > 0 ? 1 : 1); }
+  // guests
+  e.seats.forEach((s, i) => {
+    const gu = s.g, sx = SEAT_X[n][i] + sh; if (!gu) return;
+    let dx = 0, a = 1;
+    if (gu.st === 'in') dx = Math.round((1 - Math.min(1, gu.t / 0.8)) * (i === 0 ? -80 : 80));
+    if (gu.st === 'out') { dx = Math.round(Math.min(1, gu.t) * (i === 0 ? -90 : 90)); a = 1 - Math.min(1, gu.t); }
+    const bob = gu.st === 'eat' ? Math.round(Math.sin(state.t * 12)) : 0, sq = gu.expr === 'wow' && gu.exprT > 0 ? 1.1 : gu.expr === 'bad' && gu.exprT > 0 ? 0.92 : 1;
+    g.save(); g.globalAlpha = a;
+    const sp = guestSpr(gu.kind, gu.expr, gu.vip), w = sp.w * 2, h = Math.round(sp.h * 2 * sq);
+    g.drawImage(sp.c, Math.round(sx + dx - w / 2), 206 - h + bob, w, h);
+    g.restore();
+    // the plate on the counter, the beat ring when chopsticks are down
+    const px = sx + dx;
+    P(px - 13, 200, 26, 3, '#2b4a7a'); P(px - 11, 199, 22, 1, '#4a6a9a');
+    if (gu.st === 'eat' && gu.t < tune.eat_secs * 0.7) { blit(dishSpr(gu.ate), px, 201, 1); if (Math.floor(state.t * 6) % 2) P(px - 3 + Math.round(Math.sin(state.t * 3) * 3), 186 - Math.floor((state.t * 20) % 10), 1, 2, '#e8e0f0'); }
+    if (gu.st === 'eat' || gu.st === 'wait') { P(px + 14, 198, 1, 4, C.woodL); P(px + 16, 198, 1, 4, C.woodL); }
+    if (gu.st === 'wait') {
+      const late = gu.waitT > tune.pace_window, col = late ? '#ffb347' : '#7cff9a', r = 16 + Math.round(Math.sin(state.t * 8) * 1.5);
+      for (let k = 0; k < 28; k++) { const an = k / 28 * Math.PI * 2; if ((k + Math.floor(state.t * 10)) % 3) P(px + Math.cos(an) * r, 199 + Math.sin(an) * r * 0.35, 2, 1, col); }
+    }
+  });
+  present();
+  drawHud(`Tối ngày ${state.day} · Khách ${Math.min(e.qi, e.queue.length)}/${e.queue.length}`);
+  // per seat: satisfaction, what we know, the read button
+  e.seats.forEach((s, i) => {
+    const gu = s.g, lx = SEAT_X[n][i] * PX, pw = n === 1 ? 600 : 340, x0 = lx - pw / 2;
+    addBtn(lx - (n === 1 ? 180 : 150), 270, n === 1 ? 360 : 300, 360, 'seat', i);
+    if (!gu || gu.st === 'out' && gu.t > 0.6) return;
+    const G0 = GUESTS[gu.kind];
+    fitText(G0.name + (gu.vip ? ' (VIP)' : ''), lx, 126, 24, gu.vip ? C.star : C.paper, pw - 20);
+    // satisfaction bar
+    const f = gu.sat / 100, bw = 220;
+    ctx.fillStyle = C.ink; ctx.fillRect(lx - bw / 2 - 3, 147, bw + 6, 24); ctx.fillStyle = '#3a2f52'; ctx.fillRect(lx - bw / 2, 150, bw, 18);
+    ctx.fillStyle = f >= 0.8 ? '#7cff9a' : f >= 0.5 ? C.star : f >= 0.3 ? '#ffb347' : '#ff6a5a'; ctx.fillRect(lx - bw / 2, 150, Math.round(bw * f / 3) * 3, 18);
+    text(`${Math.round(gu.sat)}`, lx + bw / 2 + 26, 159, 20, C.paper);
+    if (G0.critic) text(`cần ${tune.critic_need}`, lx - bw / 2 - 40, 159, 18, C.star);
+    text(`Món ${Math.min(gu.course + (gu.st === 'wait' ? 1 : 0), gu.courses)}/${gu.courses}`, lx, 190, 20, '#e8dcc8');
+    if (gu.sayT > 0 && gu.said) { const lines = wrap(gu.said, 20, pw - 30); lines.slice(0, 2).forEach((l, k) => text(l, lx, 222 + k * 24, 20, C.paper)); }
+    else if (gu.st === 'wait') fitText(gu.waitT > tune.pace_window ? 'Khách đang chờ…' : 'Mời món đi!', lx, 230, 22, gu.waitT > tune.pace_window ? '#ffb347' : '#9fffb0', pw - 30, 'center', 900);
+    // the notebook chips
+    const k = knownChips(gu), y0 = 708;
+    box(x0 + 6, y0, pw - 12, 92, '#2a2140');
+    fitText(`Thích: ${k.likes}`, x0 + 22, y0 + 22, 20, '#9fffb0', pw - 130, 'left');
+    fitText(`Ghét: ${k.dislikes}`, x0 + 22, y0 + 46, 20, '#ff9a8a', pw - 130, 'left');
+    fitText(`Thèm: ${k.craving}`, x0 + 22, y0 + 70, 20, C.star, pw - 130, 'left');
+    button(x0 + pw - 108, y0 + 8, 96, 76, 'Xem', 'read', i, { c: '#2b6bd0', size: 22 });
+  });
+  // the tray: today's dishes, light to rich
+  const keys = trayKeys();
+  keys.forEach((k, i) => {
+    const cx = 4 + (i % 4) * (TRAY.w + TRAY.gap), cy = TRAY.y + Math.floor(i / 4) * (TRAY.h + 4), x = cx * PX, y = cy * PX, w = TRAY.w * PX, h = TRAY.h * PX, sel = e.sel === k;
+    box(x, y - (sel ? 9 : 0), w, h, sel ? '#ffe9a0' : '#fff6e0', sel ? '#d9412b' : C.ink);
+    const s = dishSpr(k); ctx.drawImage(s.c, x + w / 2 - s.w * 3 / 2, y + 12 - (sel ? 9 : 0), s.w * 3, s.h * 3);
+    fitText(DISHES[k].name, x + w / 2, y + 74 - (sel ? 9 : 0), 19, '#2b1d14', w - 12, 'center', 800, null);
+    for (let d = 0; d < 3; d++) { ctx.fillStyle = d < DISHES[k].w ? '#d9412b' : '#d8ccb8'; ctx.fillRect(x + 12 + d * 15, y + h - 32 - (sel ? 9 : 0), 10, 10); }
+    text(e.stock[k] === Infinity ? '∞' : `×${e.stock[k]}`, x + w - 26, y + h - 27 - (sel ? 9 : 0), 20, '#2b1d14', 'center', 900, null);
+    addBtn(x, y - 9, w, h + 9, 'dish', k);
+  });
+  text('Chấm đỏ = độ đậm: mời nhạt trước, đậm sau', W / 2, 1148, 19, '#e8dcc8');
+  text(`Băng chuyền +${rate(beltRate())} xu/giây`, W / 2 + 60, 1258, 19, C.star);
+  // tutorial for the first evening
+  if (state.day === 1 && e.read === null && !e.cut && !e.book) {
+    const gu = e.seats[0].g;
+    if (gu && gu.st !== 'in') {
+      if (state.tut <= 1) { hand(600, 790); tip('Bấm Xem để nhìn kỹ khách: tìm manh mối', 664); }
+      else if (state.tut === 2) { const i = keys.indexOf('tamago'); if (i >= 0) hand((4 + (i % 4) * 60 + 28) * PX, (TRAY.y + 30) * PX); tip('Bà thích đồ mềm. Chạm Trứng cuộn…', 664); }
+      else if (state.tut === 3) { hand(SEAT_X[1][0] * PX, 560); tip('…rồi chạm vào Bà Tư để mời món', 664); }
+      else if (state.tut === 4 && gu.course < 2) tip('Chờ khách đặt đũa (vòng xanh) rồi mời món kế', 664);
+    }
+  }
+  drawFloats(); drawToast(640);
+  if (e.read !== null) drawRead();
+  if (e.book) drawBook();
+  if (e.cut) drawCut();
+}
+function drawRead() {
+  const e = eve, gu = e.seats[e.read].g; if (!gu) return;
+  ctx.save(); ctx.fillStyle = 'rgba(14,11,26,0.82)'; ctx.fillRect(0, 0, W, H); ctx.restore();
+  // the guest at x4, in the lamplight
+  G = g; g.clearRect(0, 0, BW, BH);
+  P(14, 70, 212, 268, '#3a2f52'); dithE(120, 220, 90, 110, '#5a3d4a'); E(120, 230, 70, 90, '#5a3d4a'); dithE(120, 230, 70, 90, '#7a4f45');
+  P(14, 300, 212, 38, C.lamp); P(14, 300, 212, 2, '#fff0c8');
+  const sp = guestSpr(gu.kind, 'idle', gu.vip); blit(sp, PORT.x, PORT.y, PORT.k);
+  if (gu.craving) { const a = GUESTS[gu.kind].anchors[gu.anchor], l = PORT.x - sp.w * PORT.k / 2, t = PORT.y - sp.h * PORT.k; const m = miniSpr(TAG_DISH[gu.craving]); g.drawImage(m.c, Math.round(l + (a[0] + 1) * PORT.k - m.w), Math.round(t + (a[1] + 1) * PORT.k - m.h), m.w * 2, m.h * 2); }
+  // with the magnifier bought, unfound clues twinkle now and then
+  if (state.lens && Math.floor(state.t * 1.5) % 3 === 0) for (const s of readSpots(gu)) { if (gu.found[s.kind + s.x + s.y] || s.kind === 'decoy') continue; const p = spotPos(s); const prev = G; G = g; P(p.x / PX, p.y / PX - 2, 1, 5, '#fff'); P(p.x / PX - 2, p.y / PX, 5, 1, '#fff'); G = prev; }
+  ctx.drawImage(buf, 0, 0, BW * PX, BH * PX);
+  box(40, 120, 640, 90, '#2a2140');
+  fitText(`Xem kỹ ${GUESTS[gu.kind].name}`, 360, 150, 28, C.paper, 600);
+  text('Chạm vào đồ vật trên người khách để tìm manh mối', 360, 186, 20, '#e8dcc8');
+  for (const s of readSpots(gu)) if (gu.found[s.kind + s.x + s.y]) { const p = spotPos(s); ctx.strokeStyle = s.kind === 'decoy' ? '#8a8494' : C.star; ctx.lineWidth = 6; ctx.strokeRect(p.x - p.r * 0.7, p.y - p.r * 0.7, p.r * 1.4, p.r * 1.4); }
+  const k = knownChips(gu);
+  box(40, 1030, 640, 120, '#2a2140');
+  if (gu.noteT > 0 && gu.note) { wrap(gu.note, 22, 600).slice(0, 2).forEach((l, i) => text(l, 360, 1060 + i * 28, 22, C.paper)); }
+  else { fitText(`Thích: ${k.likes}  ·  Ghét: ${k.dislikes}`, 360, 1068, 22, '#9fffb0', 600); fitText(`Thèm hôm nay: ${k.craving}`, 360, 1110, 22, C.star, 600); }
+  button(220, 1170, 280, 80, 'Xong', 'close', null, { c: '#5a8a4a' });
+  if (state.day === 1 && state.tut <= 1.5) tip(Object.keys(gu.found).length ? 'Đủ rồi thì bấm Xong' : 'Thử chạm vào cái túi đỏ của bà', 1000);
+  drawFloats();
+}
+function drawCut() { // the tasting close-up: the guest's face slides in over speed lines
+  const c = eve.cut, k = Math.min(1, c.t / 0.18), out = c.t > tune.cut_secs ? (c.t - tune.cut_secs) / 0.25 : 0;
+  const col = c.grade === 'bad' ? '#3a5a3a' : c.grade === 'wow' ? '#d9412b' : c.grade === 'happy' ? '#d97a2b' : '#3a2f52';
+  G = g; g.clearRect(0, 0, BW, BH);
+  const by = 120;
+  P(0, by, BW, 150, col);
+  for (let i = 0; i < 16; i++) { const y = by + 6 + ((i * 37 + Math.floor(c.t * 400)) % 140); P(((i * 53) % 200) - 40 + Math.floor(c.t * 600) % 240, y, 40 + (i % 3) * 20, 1, i % 2 ? '#ffffff' : C.star); }
+  const sp = guestSpr(c.kind, c.grade === 'ok' ? 'idle' : c.grade, c.vip), K = 4;
+  const sx = Math.round(172 + (1 - k) * 120 + out * 160), sy = by + 150;
+  g.save(); g.beginPath(); g.rect(0, by, BW, 150); g.clip();
+  P(sx - 50, by, 120, 150, 'rgba(0,0,0,0.18)');
+  g.drawImage(sp.c, 0, 0, sp.w, 37, Math.round(sx - sp.w * K / 2), sy - 37 * K, sp.w * K, 37 * K);
+  if (c.grade === 'wow') for (let i = 0; i < 6; i++) { const prev = G; G = g; pixelStar(30 + i * 36, by + 20 + ((i * 29 + Math.floor(c.t * 60)) % 110), 5, C.star); G = prev; }
+  if (c.grade === 'happy') for (let i = 0; i < 5; i++) { P(20 + i * 46, by + 30 + ((i * 41 + Math.floor(c.t * 40)) % 100), 4, 4, C.pink); }
+  g.restore();
+  ctx.save(); ctx.globalAlpha = 1 - Math.min(1, out);
+  ctx.drawImage(buf, 0, by, BW, 150, 0, by * PX, BW * PX, 150 * PX);
+  ctx.fillStyle = C.ink; ctx.fillRect(0, by * PX - 6, W, 6); ctx.fillRect(0, (by + 150) * PX, W, 6);
+  const word = { wow: 'TUYỆT ĐỈNH!!', happy: 'NGON!', ok: 'Ừm…', bad: 'ỰC…' }[c.grade];
+  fitText(word, 30, by * PX + 64, 56, c.grade === 'bad' ? '#9fffb0' : C.star, 330, 'left', 900);
+  wrap(c.line, 26, 330).slice(0, 4).forEach((l, i) => text(l, 30, by * PX + 150 + i * 34, 26, C.paper, 'left', 800));
+  const tg = c.tags, bits = [];
+  if (tg.like.length) bits.push('thích ' + tg.like.join(', ')); if (tg.crave) bits.push('đúng món thèm'); if (tg.dis.length) bits.push('ghét ' + tg.dis.join(', '));
+  if (bits.length) fitText(bits.join(' · '), 30, (by + 150) * PX - 40, 22, '#fff6c0', 330, 'left');
+  ctx.restore();
+}
+function drawBook() {
+  ctx.save(); ctx.fillStyle = 'rgba(14,11,26,0.85)'; ctx.fillRect(0, 0, W, H); ctx.restore();
+  box(30, 110, 660, 1060, C.paper);
+  text('Sổ khẩu vị khách quen', 360, 160, 32, '#7a2a20', 'center', 900, null);
+  text('(nửa cuốn bị mèo gặm: cháu tự ghi tiếp nhé)', 360, 198, 19, '#8a7a6a', 'center', 700, null);
+  let y = 240;
+  for (const k of Object.keys(GUESTS)) {
+    const bk = state.book[k]; if (!bk.met) continue;
+    const s = guestSpr(k, 'idle'); ctx.drawImage(s.c, 0, 0, s.w, 34, 50, y, s.w * 2, 68);
+    text(GUESTS[k].name, 150, y + 18, 24, '#2b1d14', 'left', 900, null);
+    fitText(`Thích: ${bk.likes.join(', ') || '?'}`, 150, y + 48, 20, '#2f6b4f', 500, 'left', 800, null);
+    fitText(`Ghét: ${bk.dislikes.join(', ') || '?'}`, 150, y + 74, 20, '#a8322a', 500, 'left', 800, null);
+    y += 116;
+  }
+  if (y === 240) text('Chưa gặp ai cả.', 360, 300, 24, '#2b1d14', 'center', 800, null);
+  button(220, 1080, 280, 76, 'Đóng sổ', 'close', null, { c: '#5a8a4a' });
+}
+
+// ---- Drawing: night, title, pause, results, figures --------------------------------------
+function drawStreet(withShop = true) {
+  G = g; P(0, 0, BW, BH, C.night0);
+  for (let i = 0; i < 4; i++) dith(0, 40 + i * 30, BW, 30, i % 2 ? C.night1 : '#151127', i);
+  P(0, 150, BW, BH - 150, C.night1);
+  const r = makeRng(9); for (let i = 0; i < 30; i++) P(Math.floor(r() * BW), Math.floor(r() * 140), 1, 1, i % 4 ? '#8a84a8' : C.star);
+  E(200, 50, 12, 12, '#fff0c8'); E(205, 46, 10, 10, C.night0);
+  if (!withShop) return;
+  // the shop front: roof, sign board, the conveyor window, the noren door
+  P(20, 120, 200, 200, C.woodD); P(24, 124, 192, 192, C.wood);
+  for (let x = 12; x < 228; x += 8) P(x, 108, 7, 16, '#3a4f7a'); P(12, 104, 216, 5, '#4a5f8f');
+  P(60, 128, 120, 26, C.woodD); P(62, 130, 116, 22, C.paper);
+  P(30, 170, 110, 70, '#3a2f52'); P(32, 172, 106, 66, C.lamp); dith(32, 172, 106, 66, '#ffe0a0');
+  P(32, 220, 106, 8, '#5a5a6a');
+  for (let x = 32 + vis.beltX; x < 136; x += 24) { blit(dishSpr(['sake', 'tamago', 'akami', 'kappa'][Math.floor(x / 24) % 4]), x + 6, 222, 1); }
+  for (let i = 0; i < 2; i++) { const gx = 60 + i * 50; const s = guestSpr(['anhta', 'laplanh'][i], 'eat'); g.drawImage(s.c, 0, 0, s.w, 30, gx - s.w / 2, 186, s.w, 30); }
+  P(150, 170, 60, 140, C.woodD); P(152, 172, 56, 52, '#2b4a7a'); for (let x = 165; x < 208; x += 14) P(x, 178, 1, 46, C.night1);
+  for (const lx of [146, 214]) { P(lx, 160, 1, 6, C.woodD); E(lx, 172, 5, 7, C.red); P(lx - 2, 170, 2, 3, '#ff7a6a'); }
+  // Tám's tank
+  P(30, 250, 60, 50, '#7a9ab0'); P(32, 252, 56, 46, '#2b6b8a'); for (let i = 0; i < 5; i++) P(36 + i * 11, 298 - ((Math.floor(state.t * 20) + i * 13) % 44), 2, 2, '#a8e0f0');
+  const t = tamSpr(); blit(t, 60, 290 + Math.round(Math.sin(state.t * 2) * 2), 2);
+  P(0, 320, BW, 4, '#5a4a6a'); P(0, 324, BW, BH - 324, '#2a2140');
+}
+function drawNight(under = false) {
+  btns = [];
+  drawStreet(true); present();
+  text('SUSHI KIM', 360, 423, 44, '#d9412b', 'center', 900, null);
+  if (under) return;
+  drawHud(`Đêm ngày ${state.day}`);
+  const td = state.today || { tips: 0, belt: 0, guests: 0, praised: 0, crit: null };
+  box(24, 540, 672, 110, '#2a2140');
+  fitText(`Hôm nay: ${td.guests} khách · tip ${fmt(td.tips)} xu · băng chuyền ${fmt(td.belt)} xu`, 360, 576, 21, C.paper, 640);
+  fitText(td.crit !== null ? `Nhà phê bình: ${td.crit}/100 (cần ${tune.critic_need})` : td.praised ? `Được khen ${td.praised} lần!` : state.star ? 'Quán đã có 1 sao. Khách quen vẫn đợi.' : `Nhà phê bình sẽ tới ngày ${tune.critic_day}`, 360, 616, 21, C.star, 640);
+  // upgrades
+  const cardY = 760;
+  box(24, cardY - 70, 672, 380, '#2a2140');
+  text('Nâng cấp quán', 360, cardY - 38, 26, C.paper);
+  UPG.forEach((u, i) => {
+    const y = cardY + i * 76, lv = upgLevel(u), max = lv >= u.max, c = u.cost(), can = !max && state.coins >= c;
+    fitText(`${u.name}${u.max > 1 ? ` (cấp ${lv})` : max ? ' (có rồi)' : ''}`, 44, y + 6, 22, C.paper, 420, 'left');
+    fitText(u.desc(), 44, y + 34, 19, '#c8bce0', 420, 'left', 700);
+    button(484, y - 14, 196, 66, max ? 'Đủ rồi' : `${fmt(c)} xu`, 'upg', i, { on: can, c: '#5a8a4a', size: 24 });
+    const f = vis.fx.find(q => q.kind === 'buy' && q.i === i); if (f) text('Đã mua!', 600, y - 26, 22, C.star);
+  });
+  button(140, 1090, 440, 86, `Sang ngày ${state.day + 1}`, 'next', null, { glow: true, size: 30 });
+  text('Băng chuyền vẫn chạy kể cả khi bạn đóng game', 360, 1230, 19, '#c8bce0');
+  drawFloats(); drawToast(820);
+}
+function drawTitle() {
+  btns = [];
+  drawStreet(true);
+  // the chef sneezes every few seconds and a fish flies off
+  const ph = titleT % 4, sneeze = ph > 3.3 && ph < 3.7, cs = chefSpr(sneeze ? 'sneeze' : ph > 3.0 && ph <= 3.3 ? 'idle' : 'happy');
+  blit(cs, 120, 316 + (sneeze ? -3 : 0), 2);
+  if (ph > 3.4) { const f = (ph - 3.4) / 0.6, fx = 130 + f * 120, fy = 250 - Math.sin(f * Math.PI) * 60; blit(itemSpr('cathu'), fx, fy, 2, true); }
+  present();
+  text('SUSHI KIM', 360, 423, 44, '#d9412b', 'center', 900, null);
+  box(80, 60, 560, 200, C.paper);
+  text('SUSHI KIM', 360, 140, 88, '#d9412b', 'center', 900, '#2b1d14');
+  text('quầy omakase của bạn', 360, 214, 26, '#2b1d14', 'center', 800, null);
+  box(60, 1000, 600, 150, '#2a2140');
+  CONTROLS.forEach((c, i) => text(c, 360, 1028 + i * 32, 20, '#e8dcc8', 'center', 700));
+  button(170, 1162, 380, 86, hasSave ? `Mở quán: ngày ${state.day}` : 'Mở quán', 'start', null, { glow: true, size: 32 });
+  if (hasSave) { const s = vis.confirm > 0 ? 'Chạm lần nữa để xóa hết' : 'Chơi lại từ đầu'; text(s, 600, 1250, 19, vis.confirm > 0 ? '#ff8a7a' : '#c8bce0'); addBtn(480, 1232, 240, 40, 'fresh'); }
+  if (state.away) {
+    box(90, 640, 540, 150, C.paper);
+    const s = state.away.secs, hh = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60);
+    text(`Bạn đi vắng ${hh ? hh + ' giờ ' : ''}${mm} phút`, 360, 680, 24, '#2b1d14', 'center', 800, null);
+    text(`Băng chuyền kiếm được +${fmt(state.away.coins)} xu`, 360, 730, 26, '#2f6b4f', 'center', 900, null);
+  }
+}
+function drawPause() {
+  btns = [];
+  ctx.save(); ctx.fillStyle = 'rgba(14,11,26,0.7)'; ctx.fillRect(0, 0, W, H); ctx.restore();
+  box(110, 380, 500, 500, C.paper);
+  text('Tạm nghỉ', 360, 440, 40, '#2b1d14', 'center', 900, null);
+  text(`Ngày ${state.day} · đã phục vụ ${state.served} món`, 360, 486, 20, '#5a4a3a', 'center', 700, null);
+  button(180, 530, 360, 80, 'Tiếp tục', 'resume', null, { c: '#5a8a4a' });
+  button(180, 630, 360, 80, muted ? 'Bật tiếng' : 'Tắt tiếng', 'mute', null, { c: '#2b6bd0' });
+  button(180, 730, 360, 80, vis.confirm > 0 ? 'Chạm lần nữa để xóa hết' : 'Chơi lại từ đầu', 'fresh', null, { c: vis.confirm > 0 ? '#d9412b' : '#8a6a4a', size: 24 });
+  text('P hoặc Esc: quay lại · M: tắt tiếng', 360, 846, 19, '#5a4a3a', 'center', 700, null);
+}
+function drawResults() {
+  btns = [];
+  const t = vis.resT || 0;
+  ctx.save(); ctx.fillStyle = `rgba(14,11,26,${Math.min(0.7, t)})`; ctx.fillRect(0, 0, W, H); ctx.restore();
+  G = g; g.clearRect(0, 0, BW, BH);
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + t * 0.4; L(120, 150, 120 + Math.cos(a) * 140, 150 + Math.sin(a) * 140, i % 2 ? '#7a4f45' : '#5a3d4a'); }
+  pixelStar(120, 150, 34 + Math.round(Math.sin(t * 3) * 2), C.star); pixelStar(120, 150, 20, '#fff0a0');
+  ctx.drawImage(buf, 0, 0, BW * PX, BH * PX);
+  box(60, 720, 600, 300, C.paper);
+  text('MỘT SAO!', 360, 772, 48, '#d9412b', 'center', 900, '#2b1d14');
+  wrap(state.gained || 'Sushi Kim có ngôi sao đầu tiên!', 24, 540).forEach((l, i) => text(l, 360, 830 + i * 32, 24, '#2b1d14', 'center', 800, null));
+  text(`Nhà phê bình chấm ${state.criticBest}/100 · đã kiếm ${fmt(state.earned)} xu`, 360, 900, 20, '#5a4a3a', 'center', 700, null);
+  if (t > 1) button(200, 930, 320, 76, 'Mở quán tiếp', 'continue', null, { glow: true });
+}
+function drawFigures() {
+  btns = [];
+  G = g; P(0, 0, BW, BH, C.night1);
+  const kinds = Object.keys(GUESTS), gx = i => 6 + (i % 2) * 118, gy = i => 72 + Math.floor(i / 2) * 66;
+  kinds.forEach((k, i) => { ['idle', 'happy', 'bad'].forEach((ex, j) => blit(guestSpr(k, ex), gx(i) + 19 + j * 38, gy(i), 1)); });
+  blit(chefSpr('idle'), 40, 290, 1); blit(chefSpr('sneeze'), 84, 290, 1); blit(tamSpr(), 130, 282, 2);
+  const items = Object.keys(IT); items.forEach((k, i) => blit(itemSpr(k), 14 + (i % 9) * 26, 318 + Math.floor(i / 9) * 18, 1));
+  Object.keys(DISHES).forEach((k, i) => blit(dishSpr(k), 14 + (i % 10) * 23, 412, 1));
+  present();
+  text('Khách (bình thường · sướng · chê)', 360, 40, 20, C.paper);
+  kinds.forEach((k, i) => fitText(GUESTS[k].name, (gx(i) + 57) * PX, gy(i) * PX + 22, 18, C.paper, 330));
+  text('Đầu bếp · Tám', 260, 900, 18, C.paper);
+  text('Đồ ở chợ', 600, 900, 18, C.paper);
+  text('Món sushi', 360, 1180, 18, C.paper);
+}
+
+// ---- Loop ----------------------------------------------------------------------------------
+function step() {
+  if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
+  scenes[scene].update(STEP); hit.clear();
+}
+let last, acc = 0, ALPHA = 1;
+function tick() {
+  const now = clock.now();
+  acc += Math.min(now - last, 0.25); last = now;
+  while (acc >= STEP) { step(); acc -= STEP; }
+  ALPHA = acc / STEP;
+  drawFrame();
+}
+function drawFrame() { ctx.save(); G = g; scenes[scene].draw(); ctx.restore(); }
+function frame() { tick(); requestAnimationFrame(frame); }
+function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
+addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && scene !== 'title') save(); });
+addEventListener('pagehide', () => { if (scene !== 'title') save(); });
+
+// ---- What a check can read and drive (?manual=1 stops the loop; players never see it) ----
+window.game = {
+  get scene() { return scene; },
+  get state() { return state; },
+  get eve() { return eve; },
+  get market() { return market; },
+  where(x, y) { return marketToLogical(x, y); },
+  press(code) { hit.add(code); },
+  hold(code, on) { on ? down.add(code) : down.delete(code); },
+  get events() { return events; },
+  step(n = 1, draw = true, alpha = 1) {
+    for (let i = 0; i < n; i++) step();
+    if (draw) { ALPHA = alpha; drawFrame(); }
+  },
+};
+
+reset();
+hasSave = load();
+scene = params.get('scene') || 'title';
+if (scene !== 'title' && scene !== 'figures') { // a check's shortcut into a scene
+  state.letter = false; state.tut = 9; state.day = Number(params.get('day')) || 2;
+  state.plan = makePlan(state.day); for (const t of state.plan.targets) if (t.dish) state.found[t.id] = true;
+  if (scene === 'market') { state.found = {}; startMarket(); }
+  else if (scene === 'play') startEvening();
+  else if (scene === 'night') { state.phase = 'night'; state.coins = 260; state.today = { tips: 120, belt: 40, guests: 4, praised: 1, crit: null }; }
+  else if (scene === 'results') { state.star = true; state.criticBest = 86; state.gained = `Sushi Kim nhận ngôi sao đầu tiên sau ${state.day} ngày!`; vis.resT = 2; }
+}
+last = clock.now();
+if (params.get('manual') === '1') drawFrame();
+else { requestAnimationFrame(frame); setInterval(timer, 50); }
+</script>
+</body>
+</html>

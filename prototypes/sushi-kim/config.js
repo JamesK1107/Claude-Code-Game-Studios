@@ -1,0 +1,59 @@
+// PROTOTYPE - NOT FOR PRODUCTION
+// Question: đọc khách bằng cách tìm manh mối rồi tự quyết món mời có làm phần omakase vừa vui vừa khiến người chơi muốn quay lại mỗi ngày không?
+// Date: 2026-12-21
+// Every tuning value lives here, each with value, min, max and step. The game reads them live
+// through tune.<name> (index.html); the tweak panel, an add-on, writes them back here.
+window.CONFIG = {
+  seed: 1, // every gameplay random call reads rng(), seeded from this (or ?seed= in the address)
+  volume: { value: 0.5, min: 0, max: 1, step: 0.05 },
+
+  // --- Morning: the fish market (hidden object) ---
+  search_items: { value: 6, min: 2, max: 8, step: 1 },        // ingredients on the day's list
+  rumors: { value: 2, min: 0, max: 3, step: 1 },              // rumor notes hidden in the market
+  portions: { value: 5, min: 1, max: 12, step: 1 },           // pieces one found ingredient makes
+  hint_cooldown: { value: 20, min: 0, max: 90, step: 5 },     // seconds between market hints
+  hint_show: { value: 3, min: 1, max: 8, step: 0.5 },         // seconds a hint ring shows
+  zoom: { value: 2, min: 1.5, max: 3, step: 0.5 },            // double-tap zoom in the market
+  tam_gift: { value: 15, min: 0, max: 200, step: 5 },         // xu per day Tám leaves when found (times the day)
+
+  // --- Evening: the omakase counter ---
+  courses_max: { value: 5, min: 2, max: 7, step: 1 },         // courses per guest from day 3 (day 1: 3, day 2: 4)
+  day1_guests: { value: 3, min: 1, max: 6, step: 1 },
+  guests_per_day: { value: 4, min: 2, max: 8, step: 1 },
+  critic_day: { value: 5, min: 2, max: 10, step: 1 },         // the day the critic comes
+  critic_need: { value: 80, min: 40, max: 100, step: 5 },     // satisfaction the critic must reach for the star
+  pace_window: { value: 4, min: 1, max: 12, step: 0.5 },      // seconds after chopsticks go down that count as "on the beat"
+  eat_secs: { value: 3, min: 1, max: 8, step: 0.5 },          // seconds a guest eats a course
+  impatience: { value: 1.5, min: 0, max: 6, step: 0.5 },      // satisfaction lost per second waiting past the beat
+  guest_gap: { value: 1.4, min: 0.2, max: 5, step: 0.2 },     // seconds before an empty seat fills
+  cut_secs: { value: 1.1, min: 0.4, max: 3, step: 0.1 },      // how long a guest's tasting close-up holds
+
+  // Satisfaction (0 to 100) and what moves it
+  sat_start: { value: 25, min: 0, max: 80, step: 5 },
+  sat_like: { value: 15, min: 0, max: 50, step: 1 },          // per liked flavour in the dish
+  sat_craving: { value: 12, min: 0, max: 50, step: 1 },       // the dish has today's craving
+  sat_dislike: { value: 22, min: 0, max: 60, step: 1 },       // per hated flavour in the dish
+  sat_neutral: { value: 0, min: 0, max: 20, step: 1 },        // neither liked nor hated
+  sat_order: { value: 3, min: 0, max: 20, step: 1 },          // as rich or richer than the last course: light to rich
+  sat_pace: { value: 2, min: 0, max: 20, step: 1 },           // served on the beat
+  sat_repeat: { value: 10, min: 0, max: 30, step: 1 },         // the same dish twice to one guest
+  praise_at: { value: 90, min: 50, max: 100, step: 5 },       // "Khen bếp trưởng!" and a bonus
+
+  // Money
+  course_pay: { value: 4, min: 0, max: 50, step: 1 },         // xu a course pays, times 0 (hated) to 3 (loved)
+  tip_base: { value: 30, min: 0, max: 300, step: 5 },         // the parting tip at full satisfaction
+  vip_mult: { value: 2, min: 1, max: 5, step: 0.5 },
+  rare_mult: { value: 2, min: 1, max: 5, step: 0.5 },         // toro on the menu tonight
+  knife_bonus: { value: 3, min: 0, max: 10, step: 1 },        // extra satisfaction per liked flavour, per knife level
+
+  // --- Idle: the cheap conveyor out front ---
+  belt_income: { value: 0.4, min: 0, max: 5, step: 0.1 },     // xu/giây at level 1
+  belt_step: { value: 0.4, min: 0, max: 5, step: 0.1 },       // xu/giây each level adds
+  belt_cost: { value: 40, min: 5, max: 500, step: 5 },        // first upgrade
+  belt_growth: { value: 1.6, min: 1.1, max: 3, step: 0.1 },   // each level costs this much more
+  knife_cost: { value: 120, min: 10, max: 1000, step: 10 },
+  lens_cost: { value: 90, min: 10, max: 1000, step: 10 },
+  fridge_cost: { value: 150, min: 10, max: 1000, step: 10 },
+  away_rate: { value: 0.5, min: 0, max: 1, step: 0.05 },      // share of the belt earned while the game is closed
+  away_max_hours: { value: 8, min: 1, max: 48, step: 1 },
+};

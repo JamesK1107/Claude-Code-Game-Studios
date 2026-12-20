@@ -1,0 +1,22 @@
+L1	pass	evidence/figures.png	pixel art vẽ bằng code trên khung 240x427 phóng x3; khách đầu to, 3 biểu cảm (mắt ^^, mặt xanh khi chê, mồ hôi, giọt nước mắt xanh khi sướng); quầy gỗ đêm với vùng đèn, tường bình sake; chợ dày đặc. Chưa có sao xoay trên đầu
+L2	pass	evidence/nearest-game.txt	học cảm giác cận mặt khách và dàn khách quen kỳ quặc; nhân vật, tên, hình, bố cục đều mới
+L3	pass	evidence/s-day3.png	tối nhìn ngang qua quầy; chợ nhìn từ trên xuống, chạm đúp phóng to (index.html:663 gần đó, marketTap)
+F1	pass	evidence/s-day3.png	2 ghế từ ngày 2, 4 khách mỗi tối, không gọi món, chọn món trên khay rồi chạm khách, thanh hài lòng, tip khi về, vòng nhịp đũa
+F2	pass	index.html:1139	Xem phóng khách x4, chạm đồ trên người ra manh mối; thẻ Thích/Ghét/Thèm cạnh khách; sổ khẩu vị ghi lại
+F3	pass	evidence/s-market.png	6 khay xáo mỗi ngày, 6 nguyên liệu (ngày 1 chỉ có 5 loại) và 2 tin đồn, đồ 24-42px, chạm đúp phóng to, nút Gợi ý
+F4	pass	evidence/figures.png	5 khách quen và Nhà phê bình, mỗi người vị thích, món kỵ, câu thoại riêng (index.html:250)
+F5	pass	index.html:1163	cận mặt trượt vào với tia tốc độ, co giãn, mồ hôi, sao, rung màn hình, chữ NGON!; Tám trốn ở chợ mỗi ngày
+F6	pass	evidence/s-night.png	băng chuyền kiếm xu mọi lúc, thu nhập vắng mặt tối đa 8 giờ (index.html:527), 4 nâng cấp ở màn đêm
+F7	pass	evidence/s-title.png	5 ngày tới nhà phê bình, màn tiêu đề, lưu localStorage (index.html:519), tắt tiếng phím M và nút ở màn nghỉ; âm thanh có trong code (index.html:211) nhưng chưa nghe thử
+S1	pass	evidence/s-day3.png	phục vụ omakase chạy đủ: khách tới, ăn theo nhịp, về và trả tip
+S2	pass	evidence/s-market.png	tìm đồ ở chợ và tìm manh mối trên người khách
+S3	pass	evidence/s-night.png	băng chuyền chạy ở dưới quầy và mặt tiền, có tiền vắng mặt
+M1	pass	evidence/s-title.png	bếp trưởng hắt xì mỗi 4 giây, con cá thu bay vèo (index.html:1261)
+M2	pass	index.html:1025	thư ông chú nhắc cuốn sổ bị mèo gặm
+M3	broken	index.html:1128	tay chỉ vào nguyên liệu đầu tiên trong chợ (không nhất định là cá hồi); tin đồn kể món khách thèm chứ không kể "Bà Tư ghét đồ dai"
+M4	pass	index.html:1139	Bà Tư ngồi xuống, bấm Xem, chạm túi đỏ ra kẹo mềm: "bà thích đồ mềm"
+M5	broken	index.html:724	trứng cuộn cho Bà Tư thường được "NGON!" và câu "Được. Ghi một điểm cộng."; câu "Mười điểm… à, chín" chỉ ra khi trúng cả vị thích lẫn món thèm; bà không tháo kính lau
+M6	pass	index.html:1163	lần mời trúng đầu tiên bật cảnh cận mặt khách và tiền bay lên
+C1	pass	index.html:711	ngày 2 có 2 ghế và Ông Ba mới; vòng nhịp xanh 4 giây, quá giờ thì cam và trừ hài lòng; khách đang ăn thì không mời được
+C2	broken	index.html:557	ngày 3 có VIP (trả gấp đôi) nhưng chỉ một vị thích, và chưa có khu Kho lạnh riêng: cá đậm chỉ thêm vào chợ thường; Nhà phê bình ngày 5 có manh mối giả (index.html:312) chạy đúng
+C3	pass	index.html:746	không có thua: mời sai chỉ mất tiền món và khách lộ món kỵ vào sổ
