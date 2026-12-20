@@ -27,12 +27,12 @@
 const params = new URLSearchParams(location.search);
 const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value });
 const STEP = 1 / 60;
-const W = 720, H = 1280;          // logical size: a portrait phone; taps and UI text use it
-const BW = 240, BH = 427, PX = 3; // the pixel buffer: every world pixel is 3 logical pixels
+const W = 720; let H = 1280, EX = 0; // logical size: a portrait phone; taller phones add EX at the bottom of the layout
+const BW = 240, PX = 3; let BH = 427; // the pixel buffer: every world pixel is 3 logical pixels; BH grows with the phone
 const PIXEL = true;
 const FONT = '"Trebuchet MS", "Segoe UI", Arial, sans-serif';
 const TITLE = 'Sushi Kim';
-const CONTROLS = ['Chạm hoặc bấm chuột', 'Chợ: chạm đồ để nhặt · chạm đúp để phóng to', 'Quầy: chạm khách để xem kỹ', 'chạm món rồi chạm khách để mời'];
+const CONTROLS = ['Chạm hoặc bấm chuột', 'Chợ: vuốt lên xuống · chạm đồ để nhặt', 'Quầy: chạm khách để xem kỹ', 'chạm món rồi chạm khách để mời'];
 const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 };
 const CHEAP = params.get('render') === 'cheap';
 let seed;
@@ -55,13 +55,22 @@ const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const buf = document.createElement('canvas'); buf.width = BW; buf.height = BH;
 const g = buf.getContext('2d'); g.imageSmoothingEnabled = false;
+// Fit: fill the phone's width, and its height up to a 9:19.5 screen. Every world pixel becomes a
+// whole number of screen pixels when that costs under a tenth of the size (even, crisp pixels);
+// on dense phone screens the size wins, where the unevenness is too small to see.
+let RS = 1, OY = 0; // logical-to-device scale; the current scene's vertical offset (for taps too)
 function fit() {
-  const k = Math.min(innerWidth / W, innerHeight / H), dpr = devicePixelRatio || 1, r = k * dpr;
-  canvas.width = Math.round(W * r); canvas.height = Math.round(H * r);
-  canvas.style.width = Math.round(W * k) + 'px'; canvas.style.height = Math.round(H * k) + 'px';
-  canvas.style.marginTop = Math.max(0, Math.floor((innerHeight - H * k) / 2)) + 'px';
-  ctx.setTransform(r, 0, 0, r, 0, 0); ctx.imageSmoothingEnabled = false;
+  const dpr = devicePixelRatio || 1, dw = innerWidth * dpr, dh = innerHeight * dpr, sf = Math.min(dw / BW, dh / 427);
+  let s = Math.floor(sf); if (s < 2 || s / sf < 0.9) s = sf;
+  BH = Math.max(427, Math.min(520, Math.floor(dh / s))); H = BH * PX; EX = H - 1280;
+  buf.height = BH; g.imageSmoothingEnabled = false;
+  canvas.width = Math.round(BW * s); canvas.height = Math.round(BH * s);
+  canvas.style.width = canvas.width / dpr + 'px'; canvas.style.height = canvas.height / dpr + 'px';
+  canvas.style.marginTop = Math.max(0, Math.floor((innerHeight - canvas.height / dpr) / 2)) + 'px';
+  RS = s / PX; ctx.setTransform(RS, 0, 0, RS, 0, 0); ctx.imageSmoothingEnabled = false;
 }
+function setOY(oy) { OY = Math.round(oy / PX) * PX; ctx.setTransform(RS, 0, 0, RS, 0, 0); ctx.translate(0, OY); }
+function dim(a) { ctx.save(); ctx.fillStyle = `rgba(14,11,26,${a})`; ctx.fillRect(0, -OY, W, H); ctx.restore(); }
 addEventListener('resize', fit); fit();
 function present() { ctx.imageSmoothingEnabled = false; ctx.drawImage(buf, 0, 0, BW * PX, BH * PX); }
 
@@ -141,7 +150,7 @@ function box(x, y, w, h, fill = '#fff6e0', edge = '#140f0c') { // a chunky pixel
   ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(x + 6, y + h - 9, w - 12, 3);
 }
 let btns = [];
-function addBtn(x, y, w, h, id, data) { btns.push({ x, y, w, h, id, data }); }
+function addBtn(x, y, w, h, id, data) { btns.push({ x, y: y + OY, w, h, id, data }); }
 function btnAt(x, y) { for (let i = btns.length - 1; i >= 0; i--) { const b = btns[i]; if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return b; } return null; }
 function button(x, y, w, h, label, id, data, o = {}) {
   const on = o.on !== false, c = on ? (o.c || '#d9412b') : '#7a6a5a';
@@ -563,19 +572,22 @@ function coursesToday() { return Math.min(tune.courses_max, state.day + 2); }
 function seatsToday() { return state.day >= 2 ? 2 : 1; }
 
 // ---- Morning: the market -----------------------------------------------------------------
-const MV = { x: 0, y: 34, w: 240, h: 294 }; // the market's window in the buffer
-const mk = document.createElement('canvas'); mk.width = MV.w; mk.height = MV.h;
-let market = null; // { bg, items, cam: {x, y, z} }
+const MV = { x: 0, y: 34, w: 240, h: 294 }; // the market's window in the buffer; h grows on tall phones
+// The market is one aisle of six trays, top to bottom, shown at x2 so every item is finger-sized
+// on a portrait phone; the player swipes up and down along it.
+const MKW = 120, TRAY_STEP = 84, MKH = 40 + 6 * TRAY_STEP;
+const mk = document.createElement('canvas'); mk.width = MKW; mk.height = MKH;
+let market = null; // { bg, items, cam: {x, y, z, ty} }
 function buildMarket() {
   const r = makeRng(state.plan.mseed), fams = shuffle(['orange', 'red', 'silver', 'white', 'brown', 'green'], r);
   const trays = [];
-  for (let row = 0; row < 3; row++) for (let col = 0; col < 2; col++) trays.push({ x: 6 + col * 118, y: 40 + row * 84, w: 110, h: 76, fam: fams[row * 2 + col] });
+  for (let i = 0; i < 6; i++) trays.push({ x: 3, y: 40 + i * TRAY_STEP, w: 114, h: 76, fam: fams[i] });
   const items = [];
   for (const t of trays) {
     const list = FAM_CLUTTER[t.fam], other = Object.keys(FAM_CLUTTER);
     for (let rr = 0; rr < 5; rr++) for (let c = 0; c < 7; c++) { // packed and overlapping: the crowd hides things
       let k = r() < 0.8 ? list[Math.floor(r() * list.length)] : pick(FAM_CLUTTER[pick(other, r)], r);
-      items.push({ k, x: t.x + 10 + c * 15 + Math.round((r() - 0.5) * 8), y: t.y + 16 + rr * 14 + Math.round((r() - 0.5) * 5), tray: t, flip: r() < 0.5 });
+      items.push({ k, x: t.x + 11 + c * 15 + Math.round((r() - 0.5) * 8), y: t.y + 16 + rr * 14 + Math.round((r() - 0.5) * 5), tray: t, flip: r() < 0.5 });
     }
   }
   // each target hides in a tray of its own colour family, in place of a clutter item
@@ -589,12 +601,12 @@ function buildMarket() {
   }
   items.sort((a, b) => a.y - b.y);
   // the stall behind: awning, wall, crates of ice or woven baskets
-  const bg = document.createElement('canvas'); bg.width = MV.w; bg.height = MV.h;
+  const bg = document.createElement('canvas'); bg.width = MKW; bg.height = MKH;
   const prev = G; G = bg.getContext('2d');
-  P(0, 0, MV.w, MV.h, '#c48a4a'); for (let x = 0; x < MV.w; x += 12) P(x, 18, 1, MV.h, '#a8743a');
-  for (let x = 0; x < MV.w; x += 20) { P(x, 0, 10, 16, C.red); P(x + 10, 0, 10, 16, C.paper); E(x + 5, 16, 5, 2, C.red); E(x + 15, 16, 5, 2, C.paper); }
-  P(0, 0, MV.w, 2, C.woodD);
-  for (const lx of [30, 120, 210]) { P(lx, 20, 1, 6, C.woodD); E(lx, 30, 4, 5, C.red); P(lx - 4, 28, 9, 1, C.woodD); P(lx - 4, 32, 9, 1, C.woodD); }
+  P(0, 0, MKW, MKH, '#c48a4a'); for (let x = 0; x < MKW; x += 12) P(x, 18, 1, MKH, '#a8743a');
+  for (let x = 0; x < MKW; x += 20) { P(x, 0, 10, 16, C.red); P(x + 10, 0, 10, 16, C.paper); E(x + 5, 16, 5, 2, C.red); E(x + 15, 16, 5, 2, C.paper); }
+  P(0, 0, MKW, 2, C.woodD);
+  for (const lx of [20, 60, 100]) { P(lx, 20, 1, 6, C.woodD); E(lx, 30, 4, 5, C.red); P(lx - 4, 28, 9, 1, C.woodD); P(lx - 4, 32, 9, 1, C.woodD); }
   for (const t of trays) {
     P(t.x - 2, t.y - 2, t.w + 4, t.h + 4, C.woodD); P(t.x, t.y, t.w, t.h, C.wood);
     const fish = ['orange', 'red', 'silver', 'white'].includes(t.fam);
@@ -603,16 +615,21 @@ function buildMarket() {
     P(t.x + t.w / 2 - 12, t.y + t.h - 1, 24, 6, C.paper); P(t.x + t.w / 2 - 12, t.y + t.h + 4, 24, 1, '#c8b890');
   }
   G = prev;
-  market = { bg, items, cam: { x: 0, y: 0, z: 1 }, lastTap: null };
+  market = { bg, items, cam: { x: 0, y: 0, z: tune.zoom, ty: null } };
+}
+function scrollMarketTo(it, now = false) { // centre an item in the window
+  const c = market.cam; c.ty = Math.max(0, Math.min(MKH - MV.h / c.z, it.y - 6 - MV.h / c.z / 2));
+  if (now) { c.y = c.ty; c.ty = null; }
 }
 function startMarket() {
   if (!state.plan || state.plan.day !== state.day) { state.plan = makePlan(state.day); state.found = {}; }
   state.phase = 'market'; scene = 'market'; buildMarket(); save();
+  if (state.day === 1 && state.tut === 0) { const it = market.items.find(i => i.target && marketTarget(i.target).dish); if (it) scrollMarketTo(it, true); }
   events.push({ type: 'market', day: state.day });
 }
 function marketTarget(id) { return state.plan.targets.find(t => t.id === id); }
 function toMarket(lx, ly) { const c = market.cam; return { x: c.x + (lx / PX - MV.x) / c.z, y: c.y + (ly / PX - MV.y) / c.z }; }
-function clampCam() { const c = market.cam; c.x = Math.max(0, Math.min(MV.w - MV.w / c.z, c.x)); c.y = Math.max(0, Math.min(MV.h - MV.h / c.z, c.y)); }
+function clampCam() { const c = market.cam; c.z = tune.zoom; c.x = Math.max(0, Math.min(MKW - MV.w / c.z, c.x)); c.y = Math.max(0, Math.min(MKH - MV.h / c.z, c.y)); }
 function marketTap(lx, ly) {
   const b = btnAt(lx, ly);
   if (state.letter) { if (b && b.id === 'letter') { state.letter = false; SFX.chime(); save(); } return; }
@@ -624,14 +641,6 @@ function marketTap(lx, ly) {
     return;
   }
   if (ly < MV.y * PX || ly > (MV.y + MV.h) * PX) return;
-  // double tap: zoom in or out around the tap
-  const now = state.t, lt = market.lastTap;
-  if (lt && now - lt.t < 0.32 && Math.hypot(lt.x - lx, lt.y - ly) < 40) {
-    const p = toMarket(lx, ly), c = market.cam;
-    if (c.z === 1) { c.z = tune.zoom; c.x = p.x - (lx / PX - MV.x) / c.z; c.y = p.y - (ly / PX - MV.y) / c.z; } else { c.z = 1; c.x = 0; c.y = 0; }
-    clampCam(); market.lastTap = null; SFX.tap(); return;
-  }
-  market.lastTap = { t: now, x: lx, y: ly };
   const p = toMarket(lx, ly), pad = 3 / market.cam.z + 1;
   for (let i = market.items.length - 1; i >= 0; i--) {
     const it = market.items[i], s = itemSpr(it.k);
@@ -665,12 +674,13 @@ function marketHint(id) {
   const left = state.plan.targets.filter(t => !state.found[t.id] && (!id || t.id === id));
   if (!left.length) return;
   const tg = left.find(t => t.dish) || left[0], it = market.items.find(i => i.target === tg.id);
-  vis.hint = { it, t: tune.hint_show }; state.hintCd = Math.max(5, tune.hint_cooldown - state.lens * 6); SFX.chime();
+  vis.hint = { it, t: tune.hint_show }; scrollMarketTo(it); state.hintCd = Math.max(5, tune.hint_cooldown - state.lens * 6); SFX.chime();
 }
 function marketDrag(d) {
   const c = market.cam;
-  if (d.wheel !== undefined) { const p = toMarket(d.x, d.y); c.z = d.wheel < 0 ? tune.zoom : 1; c.x = d.wheel < 0 ? p.x - (d.x / PX - MV.x) / c.z : 0; c.y = d.wheel < 0 ? p.y - (d.y / PX - MV.y) / c.z : 0; clampCam(); return; }
-  if (c.z > 1) { c.x -= d.dx / PX / c.z; c.y -= d.dy / PX / c.z; clampCam(); }
+  c.ty = null; state.scrolled = true;
+  if (d.wheel !== undefined) { c.y += d.wheel / PX / c.z * 0.6; clampCam(); return; }
+  c.y -= d.dy / PX / c.z; clampCam();
 }
 
 // ---- Evening: the omakase counter --------------------------------------------------------
@@ -799,10 +809,12 @@ function readSpots(gu) {
   if (gu.craving) { const a = G0.anchors[gu.anchor]; spots.push({ x: a[0], y: a[1], r: 4, kind: 'craving', tag: gu.craving, text: `Hôm nay thèm món ${gu.craving}.` }); }
   return spots;
 }
+function OY_EVE() { return Math.round(EX / PX) * PX; }
 function readTap(lx, ly, b) {
   const e = eve, gu = e.seats[e.read].g;
   if (b && b.id === 'close') { e.read = null; SFX.tap(); if (state.tut === 1.5) state.tut = 2; return; }
   if (!gu) { e.read = null; return; }
+  ly -= OY_EVE();
   for (const s of readSpots(gu)) {
     const p = spotPos(s), key = s.kind + s.x + s.y;
     if (Math.hypot(lx - p.x, ly - p.y) <= p.r) {
@@ -882,6 +894,9 @@ const scenes = {
   market: {
     update(dt) {
       if (pressed('Escape') || pressed('KeyP')) { pauseFrom = 'market'; scene = 'pause'; return; }
+      const cam = market.cam; if (cam.ty !== null) { cam.y += (cam.ty - cam.y) * 0.2; if (Math.abs(cam.ty - cam.y) < 0.3) { cam.y = cam.ty; cam.ty = null; } }
+      const ky = (down.has('ArrowDown') ? 1 : 0) - (down.has('ArrowUp') ? 1 : 0); // keys scroll the aisle on a computer
+      if (ky) { cam.ty = null; cam.y += ky * 2.5; state.scrolled = true; clampCam(); }
       handlePointers(marketTap, marketDrag);
       if (state.letter) { if (pressed('Enter') || pressed('Space')) { state.letter = false; SFX.chime(); } }
       else {
@@ -984,7 +999,7 @@ function tip(msg, y = 1090) {
 
 // ---- Drawing: the market -----------------------------------------------------------------
 function drawMarket() {
-  btns = [];
+  btns = []; MV.h = 294 + (BH - 427); clampCam();
   G = g; P(0, 0, BW, BH, '#2a2140');
   // the stall, through the camera
   const c = market.cam, mg = mk.getContext('2d');
@@ -996,9 +1011,12 @@ function drawMarket() {
   if (vis.hint && !vis.hint.it.gone) { const it = vis.hint.it, prev = G; G = mg; const r = 10 + Math.round(Math.sin(state.t * 10) * 2); for (let a = 0; a < 24; a++) { const an = a / 24 * Math.PI * 2; P(it.x + Math.cos(an) * r, it.y - 4 + Math.sin(an) * r, 2, 2, C.star); } G = prev; }
   g.drawImage(mk, c.x, c.y, MV.w / c.z, MV.h / c.z, MV.x, MV.y, MV.w, MV.h);
   P(0, MV.y + MV.h, BW, 2, C.ink);
+  // the scroll bar: where in the aisle you are
+  const vh = MV.h / c.z, th = Math.max(14, Math.round(MV.h * vh / MKH)), ty = MV.y + Math.round((MV.h - th) * c.y / (MKH - vh));
+  P(BW - 4, MV.y, 3, MV.h, 'rgba(20,15,12,0.45)'); P(BW - 4, ty, 3, th, C.paper);
   present();
   drawHud(`Sáng ngày ${state.day} · Chợ cá`);
-  if (c.z > 1) text('Chạm đúp để thu nhỏ', W / 2, 136, 20, C.paper);
+  if (!state.scrolled && !state.letter && state.tut >= 1) { const b = Math.round(Math.sin(state.t * 4) * 6); box(170, (MV.y + MV.h) * PX - 76 + b, 380, 56, '#2a2140'); text('Vuốt lên xuống để đi dọc chợ', 360, (MV.y + MV.h) * PX - 47 + b, 22, C.paper); }
   // the list: what to find, as pictures
   const tg = state.plan.targets, cols = 5, cw = 136, ch = 92, x0 = (W - cols * cw) / 2, y0 = (MV.y + MV.h) * PX + 12;
   tg.forEach((t, i) => {
@@ -1016,14 +1034,15 @@ function drawMarket() {
   drawFloats();
   if (state.day === 1 && state.tut === 0 && !state.letter) {
     const it = market.items.find(i => i.target && marketTarget(i.target).dish && !i.gone);
-    if (it) { const p = marketToLogical(it.x, it.y - 12); hand(p.x - 6, p.y - 60); }
-    tip('Tìm nguyên liệu trong danh sách: chạm vào nó');
-  } else if (state.day === 1 && state.tut === 1 && nFound < 3) tip('Tìm thêm: tin đồn kể khách tối nay thèm gì');
+    if (it) { const p = marketToLogical(it.x, it.y); if (p.y > MV.y * PX && p.y < (MV.y + MV.h) * PX - 60) hand(p.x, p.y + 6); }
+    tip('Tìm nguyên liệu trong danh sách: chạm vào nó', (MV.y + MV.h) * PX - 44);
+  } else if (state.day === 1 && state.tut === 1 && nFound < 3 && state.scrolled) tip('Tìm thêm: tin đồn kể khách tối nay thèm gì', (MV.y + MV.h) * PX - 44);
   drawToast(920);
   if (state.letter) drawLetter();
 }
 function drawLetter() {
-  ctx.save(); ctx.fillStyle = 'rgba(14,11,26,0.75)'; ctx.fillRect(0, 0, W, H); ctx.restore();
+  setOY(EX / 2);
+  dim(0.75);
   box(60, 200, 600, 760, C.paper);
   const s = chefSpr('idle'); ctx.drawImage(s.c, 360 - s.w * 3 / 2, 230, s.w * 3, s.h * 3);
   text('Thư của chú Kim', 360, 420, 32, '#7a2a20', 'center', 900, null);
@@ -1058,7 +1077,10 @@ function buildEveBg(n) {
 function drawEvening() {
   btns = [];
   const e = eve, n = e.seats.length, sh = vis.shake > 0 ? Math.round((rng() - 0.5) * 4) : 0;
-  G = g; g.drawImage(eveBg, sh, 0);
+  G = g; P(0, 0, BW, BH, C.night1); for (let x = 6; x < BW; x += 22) P(x, 0, 2, EX / PX + 46, '#2a2342');
+  const band = Math.round(EX / PX), bc = 32 + Math.round(band / 2); // a tall phone's extra wall: the shop's sign hangs there
+  if (band >= 30) { L(78, 32, 84, bc - 12, C.woodD); L(162, 32, 156, bc - 12, C.woodD); P(64, bc - 13, 112, 26, C.woodD); P(66, bc - 11, 108, 22, C.woodL); P(66, bc - 11, 108, 2, C.lamp); P(66, bc + 9, 108, 2, C.wood); for (const lx of [40, 200]) { P(lx, 32, 1, bc - 40, C.woodD); E(lx, bc - 2, 7, 9, C.red); P(lx - 7, bc - 5, 15, 1, '#a8322a'); P(lx - 7, bc + 1, 15, 1, '#a8322a'); P(lx - 2, bc - 6, 2, 4, '#ff7a6a'); } }
+  g.save(); g.translate(0, EX / PX); g.drawImage(eveBg, sh, 0);
   // the conveyor: little plates sliding by
   for (let x = -24 + vis.beltX; x < BW; x += 24) { const k = ['tamago', 'kappa', 'sake', 'akami'][Math.floor((x + 1000) / 24 + state.day) % 4]; P(x + 2, 402, 16, 3, '#2b4a7a'); blit(dishSpr(k), x + 10, 403, 0.6 > 0 ? 1 : 1); }
   // guests
@@ -1082,8 +1104,10 @@ function drawEvening() {
       for (let k = 0; k < 28; k++) { const an = k / 28 * Math.PI * 2; if ((k + Math.floor(state.t * 10)) % 3) P(px + Math.cos(an) * r, 199 + Math.sin(an) * r * 0.35, 2, 1, col); }
     }
   });
-  present();
+  g.restore(); present();
   drawHud(`Tối ngày ${state.day} · Khách ${Math.min(e.qi, e.queue.length)}/${e.queue.length}`);
+  if (band >= 30) { text('SUSHI KIM', 360, bc * PX - 8, 34, '#7a2a20', 'center', 900, null); text('omakase', 360, bc * PX + 22, 18, '#5a3320', 'center', 800, null); }
+  setOY(EX);
   // per seat: satisfaction, what we know, the read button
   e.seats.forEach((s, i) => {
     const gu = s.g, lx = SEAT_X[n][i] * PX, pw = n === 1 ? 600 : 340, x0 = lx - pw / 2;
@@ -1138,7 +1162,7 @@ function drawEvening() {
 }
 function drawRead() {
   const e = eve, gu = e.seats[e.read].g; if (!gu) return;
-  ctx.save(); ctx.fillStyle = 'rgba(14,11,26,0.82)'; ctx.fillRect(0, 0, W, H); ctx.restore();
+  dim(0.82);
   // the guest at x4, in the lamplight
   G = g; g.clearRect(0, 0, BW, BH);
   P(14, 70, 212, 268, '#3a2f52'); dithE(120, 220, 90, 110, '#5a3d4a'); E(120, 230, 70, 90, '#5a3d4a'); dithE(120, 230, 70, 90, '#7a4f45');
@@ -1187,7 +1211,7 @@ function drawCut() { // the tasting close-up: the guest's face slides in over sp
   ctx.restore();
 }
 function drawBook() {
-  ctx.save(); ctx.fillStyle = 'rgba(14,11,26,0.85)'; ctx.fillRect(0, 0, W, H); ctx.restore();
+  dim(0.85);
   box(30, 110, 660, 1060, C.paper);
   text('Sổ khẩu vị khách quen', 360, 160, 32, '#7a2a20', 'center', 900, null);
   text('(nửa cuốn bị mèo gặm: cháu tự ghi tiếp nhé)', 360, 198, 19, '#8a7a6a', 'center', 700, null);
@@ -1229,10 +1253,11 @@ function drawStreet(withShop = true) {
 }
 function drawNight(under = false) {
   btns = [];
-  drawStreet(true); present();
+  G = g; P(0, 0, BW, BH, C.night0); g.save(); g.translate(0, Math.round(EX / 2 / PX)); drawStreet(true); g.restore(); present();
+  if (!under) drawHud(`Đêm ngày ${state.day}`);
+  setOY(EX / 2);
   text('SUSHI KIM', 360, 423, 44, '#d9412b', 'center', 900, null);
   if (under) return;
-  drawHud(`Đêm ngày ${state.day}`);
   const td = state.today || { tips: 0, belt: 0, guests: 0, praised: 0, crit: null };
   box(24, 540, 672, 110, '#2a2140');
   fitText(`Hôm nay: ${td.guests} khách · tip ${fmt(td.tips)} xu · băng chuyền ${fmt(td.belt)} xu`, 360, 576, 21, C.paper, 640);
@@ -1254,12 +1279,13 @@ function drawNight(under = false) {
 }
 function drawTitle() {
   btns = [];
+  G = g; P(0, 0, BW, BH, C.night0); g.save(); g.translate(0, Math.round(EX / 2 / PX));
   drawStreet(true);
   // the chef sneezes every few seconds and a fish flies off
   const ph = titleT % 4, sneeze = ph > 3.3 && ph < 3.7, cs = chefSpr(sneeze ? 'sneeze' : ph > 3.0 && ph <= 3.3 ? 'idle' : 'happy');
   blit(cs, 120, 316 + (sneeze ? -3 : 0), 2);
   if (ph > 3.4) { const f = (ph - 3.4) / 0.6, fx = 130 + f * 120, fy = 250 - Math.sin(f * Math.PI) * 60; blit(itemSpr('cathu'), fx, fy, 2, true); }
-  present();
+  g.restore(); present(); setOY(EX / 2);
   text('SUSHI KIM', 360, 423, 44, '#d9412b', 'center', 900, null);
   box(80, 60, 560, 200, C.paper);
   text('SUSHI KIM', 360, 140, 88, '#d9412b', 'center', 900, '#2b1d14');
@@ -1276,8 +1302,8 @@ function drawTitle() {
   }
 }
 function drawPause() {
-  btns = [];
-  ctx.save(); ctx.fillStyle = 'rgba(14,11,26,0.7)'; ctx.fillRect(0, 0, W, H); ctx.restore();
+  btns = []; setOY(EX / 2);
+  dim(0.7);
   box(110, 380, 500, 500, C.paper);
   text('Tạm nghỉ', 360, 440, 40, '#2b1d14', 'center', 900, null);
   text(`Ngày ${state.day} · đã phục vụ ${state.served} món`, 360, 486, 20, '#5a4a3a', 'center', 700, null);
@@ -1289,7 +1315,7 @@ function drawPause() {
 function drawResults() {
   btns = [];
   const t = vis.resT || 0;
-  ctx.save(); ctx.fillStyle = `rgba(14,11,26,${Math.min(0.7, t)})`; ctx.fillRect(0, 0, W, H); ctx.restore();
+  dim(Math.min(0.7, t));
   G = g; g.clearRect(0, 0, BW, BH);
   for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + t * 0.4; L(120, 150, 120 + Math.cos(a) * 140, 150 + Math.sin(a) * 140, i % 2 ? '#7a4f45' : '#5a3d4a'); }
   pixelStar(120, 150, 34 + Math.round(Math.sin(t * 3) * 2), C.star); pixelStar(120, 150, 20, '#fff0a0');
@@ -1329,7 +1355,7 @@ function tick() {
   ALPHA = acc / STEP;
   drawFrame();
 }
-function drawFrame() { ctx.save(); G = g; scenes[scene].draw(); ctx.restore(); }
+function drawFrame() { ctx.save(); G = g; setOY(0); scenes[scene].draw(); ctx.restore(); setOY(0); }
 function frame() { tick(); requestAnimationFrame(frame); }
 function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && scene !== 'title') save(); });

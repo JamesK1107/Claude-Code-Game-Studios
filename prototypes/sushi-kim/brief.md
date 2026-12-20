@@ -9,13 +9,15 @@ Ban lãnh đạo dùng hết nguồn lực của nhận sự hiện tại làm c
 
 Tên game là Sushi Kim
 
+After play: art pixel đang quá khó nhìn nếu dùng màn hình dọc tìm giải pháp cho tôi
+
 (Từ Quán Sushi Nhỏ, cùng người: "Tôi thích lối chơi của phần phục vụ sushi trong dave diver"; "Kết hợp: 1. Phục vụ, dọn dẹp là giải đố 2. Khu băng chuyền là idle 3. Omakase là phần phục vụ")
 
 **Pitch:** Bạn là phụ bếp vụng về vừa thừa kế quầy omakase Sushi Kim của ông chú, cùng cuốn sổ khẩu vị khách quen bị mèo gặm mất nửa; sáng lục chợ cá tìm nguyên liệu, tối "đọc" từng vị khách để tự quyết thực đơn, và họ phản ứng phóng đại đến mức bật khóc vì ngon.
 
 **Genre:** quản lý nhà hàng + tìm đồ vật + suy luận, có idle
 
-**Controls:** chỉ chạm hoặc bấm chuột: chạm đồ để nhặt, chạm khách để xem kỹ, chạm món trên khay rồi chạm khách để mời; chạm đúp để phóng to ở chợ; màn dọc cho điện thoại, máy tính cũng chơi được *(inferred (strong))*
+**Controls:** chỉ chạm hoặc bấm chuột: chạm đồ để nhặt, chạm khách để xem kỹ, chạm món trên khay rồi chạm khách để mời; vuốt lên xuống để đi dọc chợ; màn dọc cho điện thoại, giãn theo chiều cao máy, máy tính cũng chơi được *(inferred (strong))*
 
 **Question:** đọc khách bằng cách tìm manh mối rồi tự quyết món mời có làm phần omakase vừa vui vừa khiến người chơi muốn quay lại mỗi ngày không?
 
@@ -47,7 +49,7 @@ Từ ngày 2 có hai ghế cùng lúc và khách mới chưa có trong sổ; kh�
 ## Features
 - [x] Ca omakase: quầy 2 ghế, 4 khách mỗi tối, khách không gọi món, chọn món trên khay rồi chạm khách, thanh hài lòng, tip, nhịp đũa
 - [x] Đọc khách: chạm khách để phóng to và tìm 2–3 manh mối trên người họ; manh mối lộ thành thẻ nhỏ cạnh khách; sổ khẩu vị ghi lại
-- [x] Chợ cá buổi sáng: cảnh tìm đồ dày đặc, xáo lại mỗi ngày, 6 nguyên liệu và 2 tin đồn, đồ to 24–40px, chạm đúp phóng to, gợi ý khi kẹt
+- [x] Chợ cá buổi sáng: cảnh tìm đồ dày đặc, xáo lại mỗi ngày, 6 nguyên liệu và 2 tin đồn, 6 khay xếp dọc một lối đi, đồ phóng gấp đôi cho vừa ngón tay, vuốt để đi dọc chợ, gợi ý khi kẹt
 - [x] 5 khách quen có vị thích, món kỵ, câu thoại và phản ứng riêng: Bà Tư Kính Dày, Anh Tạ, Chị Lấp Lánh, Ông Ba Lưới, Ngài Bông (mèo mặc vest); và Nhà phê bình ngày 5
 - [x] Hài hước: cận mặt khách khi nếm, co giãn, mồ hôi, sao, rung màn hình, chữ "NGON!!"; chú bạch tuộc Tám trốn mỗi ngày một chỗ
 - [x] Idle: băng chuyền mặt tiền kiếm xu, thu nhập lúc vắng mặt tối đa 8 giờ, nâng cấp ở màn đêm
