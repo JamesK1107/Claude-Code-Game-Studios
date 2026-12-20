@@ -1,0 +1,26 @@
+L1	pass	evidence/start.png	2.5D cartoon street from purple fog to red-roofed house with warm windows, chimney smoke, trees, fence, lamp posts; fears drawn as toothy envelope, box with hard hat, virus, wisp, bat-winged phone; windows dim with hearts (index.html:944)
+L2	pass	evidence/play.png	clear winding street, supports standing on the grass; no Kingdom Rush figures, plots or UI copied
+L3	pass	evidence/play.png	static camera, the whole map in one 1280x720 frame, angled 2.5D figures with shadows
+L4	pass	evidence/figures.png	every fear and support drawn in code with its own outline; no emoji
+F1	pass	index.html:164	one street map, 12 named months (config.js MONTHS), 20 hearts, win at month 12 (index.html:661), lose at 0 hearts (index.html:902)
+F2	pass	evidence/figures.png	4 supports: savings fast coins, skill long range pierce + hits flyers (index.html:845,858), insurance slow aura (index.html:805), family pulse splash (index.html:860)
+F3	pass	evidence/figures.png	5 fears + boss; anxiety fast swarms, jobless armour, illness heals (index.html:818), badnews flies straight, boss sheds Lo Âu (index.html:824)
+F4	pass	index.html:983	ghost with range ring, price tag, green or red; places with a thud sound (index.html:741), drop-in animation, fires at once (cd 0)
+F5	pass	index.html:714	coins arc from the kill to the counter, counter ticks up as each lands
+F6	pass	index.html:746	upgrade twice (lvl 3 max), sell back for 70% of spent (index.html:755)
+F7	pass	evidence/start.png	signboard at the entrance lists next month's fears and counts (index.html:1009); own arrival sound and marker per strong fear (index.html:685)
+F8	pass	index.html:646	end-of-month fanfare, 20 s break with countdown, early call pays a coin per second left (index.html:635); x2 speed button and F (index.html:772)
+M1	pass	evidence/start.png	dawn tint over the street, lit house, banner "Tháng 1: Năm mới, ví còn mỏng", 120 coins
+M2	pass	evidence/start.png	bouncing arrow and bubble point at the Heo Tiết Kiệm card
+M3	pass	index.html:983	after picking, the ghost follows the pointer with range ring and price, green on grass and red on the street
+M4	not_assessed	index.html:741	the thud is a sound; the code plays it, nobody has heard it
+M5	pass	index.html:1148	call button pulses after the first placement; month 1 sends 5 Hóa Đơn from the fog (config.js month 1)
+M6	pass	evidence/play.png	pig shoots coins at the envelopes; kills burst and coins fly to the counter (index.html:714)
+M7	not_assessed	config.js	120 start, 50 a pig, 5 coins a kill: a second pig is affordable at once; the pacing is for play to judge
+M8	pass	index.html:646	fanfare, house glow (index.html:657), banner, then month 2 "Mùa lo âu" with a swarm of Lo Âu
+M9	pass	index.html:860	Bữa Cơm Gia Đình unlocks for month 2 with a MỚI badge; its warm ring hits every ground fear in range
+C1	not_assessed	config.js	months 1-2 are light by their counts; whether they feel easy is for play
+C2	pass	config.js:89	month 3 brings 3 armoured Thất Nghiệp; armour 8 cuts a pig's 10 to 2, Học Kỹ Năng pierces it and unlocks for month 3
+C3	pass	config.js:95	illness arrives month 5 and heals nearby fears; badnews month 6 flies straight at the house (config.js:98)
+C4	pass	config.js:116	later months mix all kinds with hp growing 12% a month; month 12 brings Khủng Hoảng with escorts
+C5	pass	index.html:830	each leak costs its hearts (boss 5) of 20; 0 hearts ends the year with a restart

@@ -1,0 +1,58 @@
+time	2026-12-18 00:38:27
+keep	lines	0	pinned	0
+checklist	L1	unlisted	-	Look: hầm ngục neon về đêm *(provisional)*. Sàn lưới ô đá đen bóng, viền ô phát sáng xanh lơ và hồng, cả sàn nháy sáng theo mỗi phách. Nhân vật là chiến binh nhỏ đeo trống bên hông, dùi trống làm vũ khí. Quái là sinh vật bóng tối có mắt neon, nhún nhảy theo nhạc. Bấm trúng nhịp toé vòng sóng âm, Perfect có vệt sáng và chữ PERFECT. Chi tiết đặc trưng: hàng "nhịp tim" ở đáy màn hình, các vạch phách trôi vào giữa để người chơi thấy lúc nào cần bấm. Mọi hình đều được vẽ: không emoji, không chấm tròn trơn.	
+checklist	L2	unlisted	-	References: Crypt of the NecroDancer (di chuyển trên lưới theo nhịp, quái có kiểu bước riêng); Magic Tiles 3 (cảm giác bấm theo nhạc, chấm Perfect/Good). Tham khảo, không sao chép.	
+checklist	L3	unlisted	-	View: 2D · Camera: nhìn từ trên xuống, tĩnh, cả phòng trong một khung hình *(guessed)*	
+checklist	F1	unlisted	-	Bài hát do game tự soạn, không có trống, chạy theo đồng hồ âm thanh	
+checklist	F2	unlisted	-	Mỗi lần bấm phát tiếng trống đúng lúc bấm: bước = kick, chém = snare, Perfect = crash	
+checklist	F3	unlisted	-	Chấm Perfect / Good / Miss hiện ngay tại nhân vật	
+checklist	F4	unlisted	-	Di chuyển và chém trên lưới theo nhịp	
+checklist	F5	unlisted	-	3 loại quái, mỗi loại bước theo kiểu riêng (mỗi 2 phách, mỗi phách, nhảy chéo), cộng boss Trống Lớn	
+checklist	F6	unlisted	-	Combo làm bài hát dày lớp (hi-hat, giai điệu), bấm trượt làm rơi một lớp	
+checklist	F7	unlisted	-	Tim, combo, điểm, bảng kết quả, chơi lại bằng một phím	
+checklist	F8	unlisted	-	Bài đo độ trễ trước bài hát	
+checklist	F9	unlisted	-	Điều khiển cảm ứng (vuốt và nút mũi tên) để chơi trên trình duyệt điện thoại Android	
+checklist	M1	unlisted	-	Màn hình đầu mời bạn chạm 8 lần theo tiếng tíc-tắc để đo độ trễ của máy.	
+checklist	M2	unlisted	-	Phòng 1 mở ra, bài hát bắt đầu chỉ có bass và hợp âm, thiếu trống; vạch phách trôi về giữa hàng nhịp tim.	
+checklist	M3	unlisted	-	Bạn bước một ô đúng phách: "bùm" tiếng kick khớp với bài.	
+checklist	M4	unlisted	-	Bước liên tục, bạn nghe chính mình đang đánh trống.	
+checklist	M5	unlisted	-	Hai con Dơi Nhịp đi chậm (2 phách một bước); bước vào ô của chúng: "chát" tiếng snare, chúng vỡ tan.	
+checklist	M6	unlisted	-	Combo 8: bài hát thêm hi-hat; combo 16: giai điệu chính vào.	
+checklist	M7	unlisted	-	Đó là khoảnh khắc "à, mình đang chơi cùng ban nhạc".	
+checklist	C1	unlisted	-	Nửa đầu bài (phòng 1–2) là để học.	
+checklist	C2	unlisted	-	Khoảng phút 1 (phòng 3) quái trộn kiểu bước khác nhau và đông hơn; điệp khúc cuối là phòng boss: con Trống Lớn đi theo nhịp đôi và gọi thêm quái.	
+checklist	C3	unlisted	-	Bị quái chạm mất tim; bấm trượt nhịp mất combo và bài hát rơi một lớp.	
+checklist	C4	unlisted	-	Hết tim thì bài dừng và chơi lại từ đầu bài *(provisional)*.	
+browser	HeadlessChrome/159.0.0.0
+scene	play	0	title
+scene	play	1	calib
+scene	play	41	play
+digits	log	bold 18px "Trebuchet MS", "Segoe UI", Arial, sans-serif	tabular	0
+digits	log	bold 16px "Trebuchet MS", "Segoe UI", Arial, sans-serif	tabular	0
+digits	log	bold 32px "Trebuchet MS", "Segoe UI", Arial, sans-serif	tabular	0
+digits	log	bold 50px "Trebuchet MS", "Segoe UI", Arial, sans-serif	tabular	0
+digits	log	bold 24px "Trebuchet MS", "Segoe UI", Arial, sans-serif	tabular	0
+digits	log	bold 17px "Trebuchet MS", "Segoe UI", Arial, sans-serif	tabular	0
+digits	log	bold 28px "Trebuchet MS", "Segoe UI", Arial, sans-serif	tabular	0
+measure	step-time	play	0.018	1.400	454
+lane	play	stop	7.6	5996
+uncaught	play	0
+text	play	canvas	76,80,169,97	25.5	11.75	inside	PHÒNG 1/4
+text	play	canvas	65,108,179,131	31.5	17.77	inside	Sảnh Trống
+text	play	canvas	79,238,166,254	25.5	7.91	inside	BAN NHẠC
+text	play	canvas	62,276,177,292	22.5	17.60	inside	Hợp âm + bass
+text	play	canvas	62,316,111,329	22.5	4.66	inside	Hi-hat
+text	play	canvas	62,356,132,372	22.5	4.64	inside	Giai điệu
+text	play	canvas	61,396,132,412	22.5	4.65	inside	Arpeggio
+text	play	canvas	65,455,180,470	21.0	7.90	inside	Bạn là bộ trống
+text	play	canvas	75,539,168,556	21.0	5.97	inside	Độ trễ: 0 ms
+text	play	canvas	1137,79,1178,97	25.5	7.98	inside	ĐIỂM
+text	play	canvas	1131,110,1185,133	45.0	17.77	inside	300
+text	play	canvas	1128,170,1189,183	25.5	7.93	inside	COMBO
+text	play	canvas	1144,200,1171,236	69.0	17.64	inside	0
+text	play	canvas	1143,258,1168,275	33.0	5.96	inside	x1
+text	play	canvas	1112,298,1204,311	22.5	7.90	inside	Cao nhất: 4
+text	play	canvas	430,595,852,613	25.5	16.60	inside	Bấm mũi tên đúng lúc vạch phách chạm mặt trống
+screen	play	drawn
+shot	play	prototypes/trong-tran/evidence/play.png
+responds	changed	194

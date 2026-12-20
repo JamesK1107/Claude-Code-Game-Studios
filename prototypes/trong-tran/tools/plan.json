@@ -1,0 +1,19 @@
+{
+  "title": "Bài của bạn",
+  "audio": "assets/song.mp3",
+  "spb": 0.48388,
+  "anchor": 48.41,
+  "spawn_lead_beats": 4,
+  "final_crash": 163.2,
+  "sections": [
+    {"t": 0,     "name": "Mở Màn",      "gap": 0},
+    {"t": 8.2,   "name": "Khởi Động",   "gap": 2, "acts": "J", "j_kind": "bat", "bat_notes": 2, "crowd": 2, "min": 0.3},
+    {"t": 23.7,  "name": "Lên Đường",   "gap": 2, "acts": "JK", "j_kind": "bat", "crowd": 3, "k_bias": 0.05, "heal": 15},
+    {"t": 54.7,  "name": "Bước Đều",    "gap": 1, "acts": "J", "j_kind": "beetle", "beetle_notes": 4, "crowd": 2, "heal": 15},
+    {"t": 70.2,  "name": "Vượt Núi",    "gap": 2, "acts": "JK", "j_kind": "bat", "crowd": 3, "k_bias": 0.1, "heal": 15},
+    {"t": 116.6, "name": "Khoảng Lặng", "gap": 4, "acts": "J", "j_kind": "bat", "bat_notes": 1, "crowd": 1, "min": 0.0, "heal": 30},
+    {"t": 124.4, "name": "Dồn Dập",     "gap": 1, "acts": "JK", "j_kind": "beetle", "beetle_notes": 3, "crowd": 3, "k_bias": 0.05, "heal": 15},
+    {"t": 145.7, "name": "Trống Lớn",   "gap": 1, "acts": "JL", "boss": true, "l_every_bars": 2, "heal": 25},
+    {"t": 163.2, "name": "Kết",         "gap": 0}
+  ]
+}

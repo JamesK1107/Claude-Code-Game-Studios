@@ -1,0 +1,149 @@
+# The one-shot's small check (check-run/1).
+# Written by one-shot-check.sh --record: the results are /prototype's reading of
+# evidence/self-check.tsv; never edited by hand.
+kind: check-run/1
+engine: web
+browser: "HeadlessChrome/159.0.0.0"
+time: "2026-12-17 01:54:49"
+checks:
+  - id: boots
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: shot
+    result: pass
+    evidence:
+      - "evidence/play.png"
+  - id: outlines
+    result: pass
+    evidence:
+      - "evidence/figures.png"
+  - id: brief-words
+    result: pass
+    evidence:
+      - "evidence/brief-words.tsv"
+  - id: emoji
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: nearest-game
+    result: pass
+    evidence:
+      - "evidence/nearest-game.txt"
+brief_checklist:
+  - id: L1
+    result: pass
+    evidence: "evidence/start.png"
+    item: "Look: hoạt hình 2.5D tươi sáng, ấm áp *(provisional)*. Một khu phố nhỏ nhìn chéo từ trên xuống: con phố lát gạch uốn khúc qua cỏ xanh, cây, hàng rào, cột đèn; cuối phố là ngôi nhà mái đỏ cửa sổ vàng ấm có khói bếp. Đầu phố là một vùng sương tím đen nơi nỗi sợ bò ra. Bảng màu: xanh cỏ và vàng kem cho thế giới an toàn; tím than, xám chì, đỏ bầm cho nỗi sợ; vàng cam ấm cho chỗ dựa và ánh sáng nhà; vàng kim cho tiền. Nỗi sợ là những sinh vật bóng tối có hình riêng: phong bì hóa đơn có răng, người hộp-giấy-sa-thải đội mũ giáp, con virus gai xanh lục, bóng ma lo âu nhỏ xíu, điện thoại có cánh dơi phát tin xấu. Chi tiết đặc trưng: ô cửa sổ ngôi nhà mờ dần mỗi khi mất một trái tim, và sáng bừng khi qua một tháng."
+  - id: L2
+    result: pass
+    evidence: "evidence/play.png"
+    item: "References: Kingdom Rush (nét 2.5D hoạt hình, đường đi rõ, tháp đứng trên đất) *(provisional)*."
+  - id: L3
+    result: pass
+    evidence: "evidence/play.png"
+    item: "View: 2.5D · Camera: tĩnh, toàn bản đồ trong một khung hình *(provisional)*."
+  - id: L4
+    result: pass
+    evidence: "evidence/figures.png"
+    item: "Mọi hình đều được vẽ: không emoji, không chấm tròn trơn."
+  - id: F1
+    result: pass
+    evidence: "index.html:164"
+    item: "Một bản đồ khu phố, một con đường uốn khúc từ màn sương tới ngôi nhà; 12 tháng có tên biến cố; 20 trái tim; thắng và thua"
+  - id: F2
+    result: pass
+    evidence: "evidence/figures.png"
+    item: "4 chỗ dựa: Heo Tiết Kiệm (bắn nhanh, rẻ), Học Kỹ Năng (tầm xa, sát thương cao, xuyên giáp, bắn được nỗi sợ bay), Bảo Hiểm (ô làm chậm trong vùng), Bữa Cơm Gia Đình (xung ánh sáng đánh lan)"
+  - id: F3
+    result: pass
+    evidence: "evidence/figures.png"
+    item: "5 loại nỗi sợ, mỗi loại di chuyển hoặc chống đỡ khác nhau, cộng một boss: Hóa Đơn (thường), Lo Âu (nhỏ, nhanh, theo đàn), Thất Nghiệp (giáp dày, chậm), Bệnh Tật (hồi máu cho đồng bọn), Tin Xấu (bay thẳng, bỏ qua đường); boss Khủng Hoảng tháng 12"
+  - id: F4
+    result: pass
+    evidence: "index.html:983"
+    item: "Đặt có xem trước: vòng tầm bắn, giá, xanh/đỏ, hạ xuống có tiếng và bắn ngay"
+  - id: F5
+    result: pass
+    evidence: "index.html:714"
+    item: "Xu bay về bộ đếm khi hạ nỗi sợ"
+  - id: F6
+    result: pass
+    evidence: "index.html:746"
+    item: "Nâng cấp mỗi chỗ dựa 2 cấp, bán lại được 70%"
+  - id: F7
+    result: pass
+    evidence: "evidence/start.png"
+    item: "Báo trước mỗi tháng: bảng xem trước ở đầu phố, âm thanh riêng khi nỗi sợ mạnh xuất hiện"
+  - id: F8
+    result: pass
+    evidence: "index.html:646"
+    item: "Nghỉ giữa tháng với tiếng chuông và nút gọi tháng sớm (thưởng xu); tốc độ x2"
+  - id: M1
+    result: pass
+    evidence: "evidence/start.png"
+    item: "Màn hình mở ra khu phố lúc bình minh, ngôi nhà sáng đèn, dòng chữ \"Tháng 1: Năm mới, ví còn mỏng\" và 120 xu."
+  - id: M2
+    result: pass
+    evidence: "evidence/start.png"
+    item: "Một mũi tên nhấp nháy chỉ vào ô \"Heo Tiết Kiệm\" ở thanh dưới."
+  - id: M3
+    result: pass
+    evidence: "index.html:983"
+    item: "Người chơi bấm nó; bóng tháp đi theo chuột, có vòng tầm bắn và giá, xanh ở chỗ đặt được, đỏ trên đường."
+  - id: M4
+    result: not_run
+    mark: not assessed
+    why: "the thud is a sound; the code plays it, nobody has heard it"
+    evidence: "index.html:741"
+    item: "Bấm đặt: tháp hạ \"thụp\" xuống."
+  - id: M5
+    result: pass
+    evidence: "index.html:1148"
+    item: "Nút \"Tháng 1\" sáng lên; bấm, sương tím phun ra năm phong bì Hóa Đơn chậm chạp."
+  - id: M6
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Heo bắn xu, từng phong bì vỡ ra rơi xu bay về bộ đếm tiền."
+  - id: M7
+    result: not_run
+    mark: not assessed
+    why: "120 start, 50 a pig, 5 coins a kill: a second pig is affordable at once; the pacing is for play to judge"
+    evidence: "config.js"
+    item: "Đủ tiền đặt cái thứ hai."
+  - id: M8
+    result: pass
+    evidence: "index.html:646"
+    item: "Cuối tháng: tiếng chuông, cửa sổ nhà sáng lên, \"Tháng 2: Mùa lo âu\" và một đám ma Lo Âu nhỏ, nhanh xuất hiện ở đầu phố."
+  - id: M9
+    result: pass
+    evidence: "index.html:860"
+    item: "Khoảnh khắc đáng giá đầu tiên: mở được \"Bữa Cơm Gia Đình\", đặt giữa khúc cua, và nhìn một vòng ánh sáng ấm xua tan cả đám cùng lúc."
+  - id: C1
+    result: not_run
+    mark: not assessed
+    why: "months 1-2 are light by their counts; whether they feel easy is for play"
+    evidence: "config.js"
+    item: "Hai tháng đầu dễ thở để học."
+  - id: C2
+    result: pass
+    evidence: "config.js:89"
+    item: "Tháng 3 \"Cắt giảm nhân sự\" là thử thách thật đầu tiên: Thất Nghiệp bọc giáp đi chậm, Heo Tiết Kiệm gần như không làm gì được nó, phải có Học Kỹ Năng *(provisional)*."
+  - id: C3
+    result: pass
+    evidence: "config.js:95"
+    item: "Tháng 5 Bệnh Tật tới, vừa đi vừa hồi máu cho nỗi sợ bên cạnh; tháng 6 Tin Xấu bay thẳng qua đầu, bỏ qua đường."
+  - id: C4
+    result: pass
+    evidence: "config.js:116"
+    item: "Các tháng sau trộn tất cả, đông hơn, máu trâu hơn; tháng 12 là \"Khủng Hoảng\" (boss) đi cùng một đoàn hộ tống."
+  - id: C5
+    result: pass
+    evidence: "index.html:830"
+    item: "Mỗi nỗi sợ lọt tới nhà mất 1 (boss mất 5) trong 20 trái tim; hết tim là thua và chơi lại cả năm *(provisional)*."
+measures:
+  - id: step-time
+    value: 1.200
+    unit: ms
+    by: browser
+    detail: "mean 0.016 ms, slowest 1.200 ms, 226 steps"

@@ -1,0 +1,1184 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: đánh nhau giữa đám quái mà mỗi cú đánh là một tiếng trống của bài nhạc thật có làm người chơi thấy mình "vào guồng" với bài hát không? -->
+<!-- Date: 2026-12-18 -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#06050d">
+<title>Trống Trận</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #06050d; overflow: hidden; }
+  body { font-variant-numeric: tabular-nums; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  canvas { display: block; margin: 0 auto; touch-action: none; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<script src="config.js"></script>
+<script src="song-map.js"></script>
+<script>
+'use strict';
+// Trống Trận: a rhythm brawler on a 2.5D dance floor, played to the player's own MP3. Every enemy
+// is a few drum notes of the song (song-map.js); playing each note on time fells it, and the drum
+// it plays lands with the song's. Fell every enemy and the drum part is whole.
+
+// ---- Built to be checked ----------------------------------------------------------------
+const params = new URLSearchParams(location.search);
+const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value }); // live: tune.speed is CONFIG.speed.value
+const STEP = 1 / 60;            // simulation step in seconds; motion is per second, never per frame
+const W = 1280, H = 720;        // logical size
+const PIXEL = false;
+const FONT = '"Trebuchet MS", "Segoe UI", Arial, sans-serif';
+const TITLE = 'Trống Trận';
+const CONTROLS = ['J / Space: ĐÁNH (vòng hồng)  ·  K: PHẢN đòn (vòng vàng)  ·  L / Shift: NÉ (vòng đỏ)', 'Bấm đúng lúc vòng sáng thu vào con quái, hoặc nốt chạm mặt trống dưới đáy', 'Điện thoại: chạm nửa trái để ĐÁNH, nút PHẢN / NÉ bên phải', 'P: tạm dừng  ·  M: tắt tiếng  ·  C: đo lại độ trễ  ·  F: chọn file nhạc khác'];
+const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 }; // a check may inject one
+const CHEAP = params.get('render') === 'cheap';
+let seed;
+function rng() { // mulberry32; every gameplay random call reads this, never Math.random
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+let vseed = 7; // visual-only sparkle randomness, kept apart so effects never change the game
+function vr() { vseed = (Math.imul(vseed, 1664525) + 1013904223) >>> 0; return vseed / 4294967296; }
+const events = [];
+
+// ---- Screen ---------------------------------------------------------------------------
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+let viewScale = 1;
+function fit() {
+  const k = Math.min(innerWidth / W, innerHeight / H);
+  const s = k, r = s * (devicePixelRatio || 1);
+  viewScale = s;
+  canvas.width = Math.round(W * r); canvas.height = Math.round(H * r);
+  canvas.style.width = Math.round(W * s) + 'px'; canvas.style.height = Math.round(H * s) + 'px';
+  canvas.style.marginTop = Math.max(0, Math.floor((innerHeight - H * s) / 2)) + 'px';
+  ctx.setTransform(r, 0, 0, r, 0, 0); ctx.imageSmoothingEnabled = true;
+}
+addEventListener('resize', fit); fit();
+function clear(c) { ctx.fillStyle = c; ctx.fillRect(0, 0, W, H); }
+function text(s, x, y, size, c, align = 'center', weight = 'bold') {
+  ctx.fillStyle = c; ctx.font = `${weight} ${size}px ${FONT}`; ctx.textAlign = align;
+  ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function glowText(s, x, y, size, c, glow, align = 'center') {
+  ctx.save(); ctx.shadowColor = glow; ctx.shadowBlur = CHEAP ? 0 : 18;
+  text(s, x, y, size, c, align); ctx.restore();
+}
+function rr(x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+}
+function ell(x, y, rx, ry) { ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), 0, 0, Math.PI * 2); }
+function fs(fill, stroke, lw = 2) { if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); } }
+function line(x1, y1, x2, y2, c, lw) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.stroke(); }
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, k) => a + (b - a) * k;
+
+// ---- Input: keys by position (event.code), OS key repeat ignored ------------------------
+const down = new Set(), hit = new Set();
+const pressT = new Map();      // code -> song time of the key press, for exact judging
+const actQ = [], tapQ = [];    // touch and mouse input, read by the scene on the next step
+const pressed = code => hit.has(code);
+let touchMode = false;
+const stick = { id: null, ox: 0, oy: 0, x: 0, y: 0 }; // the on-screen joystick
+addEventListener('keydown', e => {
+  startAudio();
+  if (!e.repeat) { down.add(e.code); hit.add(e.code); pressT.set(e.code, songNow()); }
+  if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+});
+addEventListener('keyup', e => down.delete(e.code));
+addEventListener('pointerdown', () => startAudio());
+addEventListener('blur', () => down.clear());
+function toLogical(e) {
+  const b = canvas.getBoundingClientRect();
+  return { x: (e.clientX - b.left) / b.width * W, y: (e.clientY - b.top) / b.height * H };
+}
+const PAUSE_BTN = { x: 1240, y: 34, r: 26 }, MUTE_BTN = { x: 1180, y: 34, r: 26 }, SKIP_BTN = { x: 1110, y: 640, w: 150, h: 54 };
+const BTNS = [ // touch buttons, right thumb
+  { act: 'attack', x: 1172, y: 505, r: 54, label: 'ĐÁNH' },
+  { act: 'counter', x: 1068, y: 560, r: 40, label: 'PHẢN' },
+  { act: 'dodge', x: 1188, y: 385, r: 40, label: 'NÉ' },
+];
+const near = (p, b) => Math.hypot(p.x - b.x, p.y - b.y) < b.r + 8;
+canvas.addEventListener('pointerdown', e => {
+  startAudio(); e.preventDefault();
+  if (e.pointerType === 'touch') touchMode = true;
+  const p = toLogical(e), t = songNow();
+  if (scene === 'play' && touchMode) {
+    if (near(p, PAUSE_BTN)) { tapQ.push({ x: p.x, y: p.y, t, btn: 'pause' }); return; }
+    if (near(p, MUTE_BTN)) { tapQ.push({ x: p.x, y: p.y, t, btn: 'mute' }); return; }
+    const b = BTNS.find(b => near(p, b));
+    if (b) { actQ.push({ a: b.act, t }); b.down = state.t; return; }
+    if (p.x < 760) { actQ.push({ a: 'attack', t }); BTNS[0].down = state.t; return; } // the left half is one big ĐÁNH
+  }
+  if (scene === 'play' && !touchMode) { actQ.push({ a: 'attack', t }); return; } // a mouse click attacks
+  tapQ.push({ x: p.x, y: p.y, t });
+});
+canvas.addEventListener('pointermove', e => { if (stick.id === e.pointerId) { const p = toLogical(e); stick.x = p.x; stick.y = p.y; } });
+const endStick = e => { if (stick.id === e.pointerId) stick.id = null; };
+canvas.addEventListener('pointerup', endStick);
+canvas.addEventListener('pointercancel', endStick);
+const ACT_KEYS = { KeyJ: 'attack', Space: 'attack', KeyK: 'counter', KeyL: 'dodge', ShiftLeft: 'dodge', ShiftRight: 'dodge' };
+function moveInput() { // -1..1 each way, keys or the stick
+  let x = 0, y = 0;
+  if (down.has('ArrowLeft') || down.has('KeyA')) x--; if (down.has('ArrowRight') || down.has('KeyD')) x++;
+  if (down.has('ArrowUp') || down.has('KeyW')) y--; if (down.has('ArrowDown') || down.has('KeyS')) y++;
+  if (stick.id !== null) { const dx = stick.x - stick.ox, dy = stick.y - stick.oy, m = Math.hypot(dx, dy); if (m > 10) { x = dx / Math.max(m, 60); y = dy / Math.max(m, 60); } }
+  const m = Math.hypot(x, y); return m > 1 ? [x / m, y / m] : [x, y];
+}
+
+// ---- Audio: started on first input, mute on M --------------------------------------------
+let audio = null, muted = false, noiseBuffer = null;
+function startAudio() {
+  if (!audio) {
+    const ac = window.GAME_AUDIO || new (window.AudioContext || window.webkitAudioContext)();
+    const out = ac.createGain(); out.gain.value = muted ? 0 : tune.volume;
+    out.connect(ac.destination);
+    const drum = ac.createGain(); drum.gain.value = tune.drum_volume; drum.connect(out);
+    audio = { ac, out, drum };
+  }
+  if (audio.ac.state === 'suspended' && scene !== 'pause') audio.ac.resume();
+}
+function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; }
+addEventListener('tune', () => { setMuted(muted); if (audio) audio.drum.gain.value = tune.drum_volume; if (state && state.bus) state.bus.gain.value = tune.music_volume; });
+const aOK = () => audio && typeof audio.ac.createOscillator === 'function';
+function noise() {
+  if (!noiseBuffer) {
+    const ac = audio.ac, n = ac.sampleRate;
+    noiseBuffer = ac.createBuffer(1, n, ac.sampleRate);
+    const d = noiseBuffer.getChannelData(0); let s = 12345;
+    for (let i = 0; i < n; i++) { s = (Math.imul(s, 1103515245) + 12345) >>> 0; d[i] = s / 2147483648 - 1; }
+  }
+  return noiseBuffer;
+}
+function vca(t, a, peak, d, dest) { // a short hit: rise in a, fall over d
+  const g = audio.ac.createGain();
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); g.connect(dest); return g;
+}
+function sus(t, a, peak, dur, rel, dest) { // a held note
+  const g = audio.ac.createGain();
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a);
+  g.gain.setValueAtTime(peak, t + Math.max(a, dur - rel)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + rel);
+  g.connect(dest); return g;
+}
+function vo(type, f, t, dur, dest) {
+  const o = audio.ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t);
+  o.connect(dest); o.start(t); o.stop(t + dur + 0.05); return o;
+}
+function filt(freq, dest, type = 'lowpass', q = 0.7) {
+  const f = audio.ac.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q; f.connect(dest); return f;
+}
+function ns(t, dur, dest) { const s = audio.ac.createBufferSource(); s.buffer = noise(); s.connect(dest); s.start(t); s.stop(t + dur + 0.05); }
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+// The song's instruments: everything but drums.
+function sPad(notes, t, dur, bus, v) { const g = sus(t, 0.08, v, dur, 0.25, filt(1300, bus)); for (const n of notes) { vo('sawtooth', mtof(n), t, dur + 0.3, g); vo('sawtooth', mtof(n) * 1.005, t, dur + 0.3, g); } }
+function sBass(m, t, dur, bus, v = 0.2) { vo('sawtooth', mtof(m), t, dur + 0.1, sus(t, 0.005, v, dur, 0.06, filt(520, bus))); }
+function sLead(m, t, dur, bus) { const g = sus(t, 0.01, 0.075, dur, 0.09, filt(2600, bus)); vo('square', mtof(m), t, dur + 0.1, g); vo('triangle', mtof(m) * 2, t, dur + 0.1, g); }
+function sArp(m, t, dur, bus) { vo('triangle', mtof(m), t, dur, vca(t, 0.003, 0.05, dur, filt(3200, bus))); }
+function sHat(t, open, v, bus) { ns(t, 0.3, vca(t, 0.001, v, open ? 0.22 : 0.035, filt(7500, bus, 'highpass'))); }
+function sStab(notes, t, bus) { const g = vca(t, 0.003, 0.045, 0.13, filt(1900, bus)); for (const n of notes) vo('sawtooth', mtof(n + 12), t, 0.2, g); }
+function sClick(t, f, v, dest) { vo('sine', f, t, 0.08, vca(t, 0.001, v, 0.05, dest)); }
+// The player's drums, played now.
+function now() { return audio.ac.currentTime; }
+function sKick(v = 1) {
+  if (!aOK()) return; const t = now(), d = audio.drum;
+  const o = audio.ac.createOscillator(); o.type = 'sine';
+  o.frequency.setValueAtTime(165, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.13);
+  o.connect(vca(t, 0.002, 0.95 * v, 0.33, d)); o.start(t); o.stop(t + 0.4);
+  ns(t, 0.03, vca(t, 0.001, 0.25 * v, 0.015, filt(3000, d, 'highpass')));
+}
+function sSnare(v = 1) {
+  if (!aOK()) return; const t = now(), d = audio.drum;
+  ns(t, 0.25, vca(t, 0.001, 0.6 * v, 0.19, filt(1900, d, 'bandpass', 0.8)));
+  const o = audio.ac.createOscillator(); o.type = 'triangle';
+  o.frequency.setValueAtTime(210, t); o.frequency.exponentialRampToValueAtTime(140, t + 0.1);
+  o.connect(vca(t, 0.001, 0.45 * v, 0.1, d)); o.start(t); o.stop(t + 0.2);
+}
+function sCrash() { if (!aOK()) return; const t = now(); ns(t, 1.5, vca(t, 0.002, 0.32, 1.3, filt(4500, audio.drum, 'highpass'))); }
+function sTom() { // the boss hit: a deep floor tom
+  if (!aOK()) return; const t = now();
+  const o = audio.ac.createOscillator(); o.type = 'sine';
+  o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(60, t + 0.3);
+  o.connect(vca(t, 0.002, 0.8, 0.45, audio.drum)); o.start(t); o.stop(t + 0.5);
+}
+function sTok() { // a miss: a dull, dead stick-on-rim
+  if (!aOK()) return; const t = now();
+  vo('square', 92, t, 0.12, vca(t, 0.002, 0.28, 0.1, filt(380, audio.out)));
+  ns(t, 0.08, vca(t, 0.001, 0.14, 0.05, filt(700, audio.out)));
+}
+function sHurt() {
+  if (!aOK()) return; const t = now();
+  const o = audio.ac.createOscillator(); o.type = 'sawtooth';
+  o.frequency.setValueAtTime(260, t); o.frequency.exponentialRampToValueAtTime(60, t + 0.32);
+  o.connect(vca(t, 0.003, 0.25, 0.32, filt(900, audio.out))); o.start(t); o.stop(t + 0.4);
+}
+function sChime() { if (!aOK()) return; const t = now(); [1318.5, 1760, 2637].forEach((f, i) => vo('sine', f, t + i * 0.08, 0.5, vca(t + i * 0.08, 0.004, 0.09, 0.45, audio.out))); }
+
+// ---- The song: the player's MP3, mapped beat by beat in song-map.js ------------------------
+// MAP.beats is every beat's time in the recording (it was played by hand, so the gaps differ a
+// little); MAP.enemies gives each enemy its notes: [time, 'J' | 'K' | 'L'].
+const MAP = window.SONGMAP || { title: '', audio: '', duration: 60, bar_offset: 0, beats: [], sections: [{ t: 0, name: 'Bài', heal: 0 }], enemies: [] };
+const BEATS = MAP.beats.length > 1 ? MAP.beats : [0, 60 / tune.bpm];
+const SPB = (() => { const d = []; for (let i = 1; i < BEATS.length; i++) d.push(BEATS[i] - BEATS[i - 1]); d.sort((a, b) => a - b); return d[Math.floor(d.length / 2)]; })();
+function beatTime(n) { // the time of beat n, past either end by the median beat
+  if (n <= 0) return BEATS[0] + n * SPB;
+  const L = BEATS.length - 1;
+  if (n >= L) return BEATS[L] + (n - L) * SPB;
+  const i = Math.floor(n); return lerp(BEATS[i], BEATS[i + 1], n - i);
+}
+function beatPos(t) { // which beat, as a fraction, is playing at time t
+  if (t <= BEATS[0]) return (t - BEATS[0]) / SPB;
+  const L = BEATS.length - 1;
+  if (t >= BEATS[L]) return L + (t - BEATS[L]) / SPB;
+  let a = 0, b = L;
+  while (b - a > 1) { const m = (a + b) >> 1; if (BEATS[m] <= t) a = m; else b = m; }
+  return a + (t - BEATS[a]) / (BEATS[b] - BEATS[a]);
+}
+const ACT = { // what each note asks for, and the drum it plays
+  J: { act: 'attack', key: 'J', touch: 'ĐÁNH', c: '#ff3d9a', drum: 'kick' },
+  K: { act: 'counter', key: 'K', touch: 'PHẢN', c: '#ffcc4d', drum: 'snare' },
+  L: { act: 'dodge', key: 'L', touch: 'NÉ', c: '#ff4058', drum: 'crash' },
+};
+const ACT_OF = { attack: 'J', counter: 'K', dodge: 'L' };
+
+// Loading the MP3: fetched with the page (needs http), or picked from the device.
+const song = { bytes: null, buf: null, state: 'none', name: '' };
+function loadSongBytes(bytes, name) {
+  song.bytes = bytes; song.buf = null; song.name = name; song.state = 'loaded';
+  decodeSong();
+}
+function decodeSong() {
+  if (!song.bytes || song.buf || song.state === 'decoding' || !aOK() || !audio.ac.decodeAudioData) return;
+  song.state = 'decoding';
+  audio.ac.decodeAudioData(song.bytes.slice(0)).then(b => { song.buf = b; song.state = 'ready'; }, () => { song.state = 'bad'; });
+}
+if (MAP.audio && location.protocol !== 'file:' && params.get('nosong') !== '1') {
+  song.state = 'fetching';
+  fetch(MAP.audio).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(b => loadSongBytes(b, MAP.audio), () => { song.state = 'missing'; });
+} else song.state = 'missing';
+const picker = document.createElement('input');
+picker.type = 'file'; picker.accept = 'audio/*,.mp3'; picker.style.display = 'none';
+document.body.appendChild(picker);
+picker.addEventListener('change', () => { const f = picker.files[0]; if (f) f.arrayBuffer().then(b => loadSongBytes(b, f.name)); });
+function pickSong() { picker.click(); }
+
+// ---- The song clock -------------------------------------------------------------------
+// state.songT runs on the fixed step and is pulled onto the audio clock when audio runs, so a
+// note that sounds on the beat is judged on the beat. acc: time since the last step.
+function songNow() {
+  if (scene === 'calib') return cal.t + acc;
+  if (audio && state.bus && audio.ac.state === 'running' && state.audioStart != null) return audio.ac.currentTime - state.audioStart;
+  return state.songT + acc;
+}
+function ensureBus() {
+  if (!aOK() || state.bus) return;
+  decodeSong();
+  const ac = audio.ac;
+  state.lp = ac.createBiquadFilter(); state.lp.type = 'lowpass'; state.lp.frequency.value = OPEN_HZ(); state.lp.connect(audio.out);
+  state.bus = ac.createGain(); state.bus.gain.value = tune.music_volume; state.bus.connect(state.lp);
+  state.audioStart = ac.currentTime - state.songT + 0.05;
+  if (song.buf) {
+    const s = ac.createBufferSource(); s.buffer = song.buf; s.connect(state.bus);
+    const when = state.audioStart; // song time 0 is the file's first sample
+    if (when >= ac.currentTime) s.start(when); else s.start(ac.currentTime, ac.currentTime - when);
+    state.src = s; state.hasSong = true;
+  }
+  // count-in clicks before the song when it starts late
+  for (let i = Math.ceil(state.songT / SPB); i < 0; i++) sClick(state.audioStart + i * SPB, i % 4 === 0 ? 1700 : 1150, 0.25, state.bus);
+}
+function syncClock() {
+  if (!state.bus || audio.ac.state !== 'running') return;
+  const target = audio.ac.currentTime - state.audioStart;
+  if (Math.abs(target - state.songT) < 0.25) state.songT = target;
+  else state.audioStart = audio.ac.currentTime - state.songT; // a stall: re-anchor, never jump
+}
+function stopMusic() {
+  if (state.bus && aOK()) { state.bus.gain.setTargetAtTime(0, audio.ac.currentTime, 0.08); }
+  if (state.src) { try { state.src.stop(audio.ac.currentTime + 0.5); } catch (e) { /* stopped */ } state.src = null; }
+}
+const OPEN_HZ = () => Math.min(20000, audio.ac.sampleRate / 2 - 50); // the filter wide open
+function muffle() { // a missed note: the song goes dull for a beat
+  if (!state.lp || !aOK()) return;
+  const f = state.lp.frequency, t = audio.ac.currentTime;
+  f.cancelScheduledValues(t); f.setValueAtTime(tune.miss_muffle_hz, t); f.exponentialRampToValueAtTime(OPEN_HZ(), t + SPB * 1.5);
+}
+const displayT = () => state.songT - tune.input_offset; // what the player hears now
+
+function sHatNow(open, v) { if (aOK()) sHat(now(), open, v, audio.drum); }
+
+// ---- The game: the dance floor and state ------------------------------------------------
+// World coordinates are screen pixels on a 2.5D floor: far edge at FY0, near edge at FY1.
+// Distances read the floor's depth squash, so a circle on the floor is an ellipse on screen.
+const FY0 = 150, FY1 = 585, FCX = 640, SQ = 0.6;
+const halfW = y => lerp(330, 412, clamp((y - FY0) / (FY1 - FY0), 0, 1));
+const depth = y => lerp(0.82, 1.1, clamp((y - FY0) / (FY1 - FY0), 0, 1));
+const fdist = (ax, ay, bx, by) => Math.hypot(ax - bx, (ay - by) / SQ);
+function clampFloor(o, m = 24) { o.y = clamp(o.y, FY0 + m * 0.6, FY1 - m * 0.4); const h = halfW(o.y) - m; o.x = clamp(o.x, FCX - h, FCX + h); }
+const COL = { bg: '#06050d', cyan: '#2bd9ff', pink: '#ff3d9a', gold: '#ffcc4d', white: '#f4f1ff', dim: '#a59fd0',
+  red: '#ff4058', green: '#7dff6a', perfect: '#ffe14d', good: '#2bd9ff', off: '#a59fd0' };
+let scene, state;
+const cal = { t: 0, anchor: null, taps: [], done: false, doneAt: 0, result: 0 };
+let best = { score: 0, combo: 0, pct: 0 };
+try { best = Object.assign(best, JSON.parse(localStorage.getItem('trongtran.best3')) || {}); } catch (e) { /* private mode */ }
+try { const o = localStorage.getItem('trongtran.offset'); if (o !== null) CONFIG.input_offset.value = clamp(Number(o) || 0, CONFIG.input_offset.min, CONFIG.input_offset.max); } catch (e) { /* none */ }
+const calibrated = () => { try { return localStorage.getItem('trongtran.offset') !== null; } catch (e) { return false; } };
+
+function reset() {
+  seed = Number(params.get('seed')) || CONFIG.seed;
+  if (state && state.bus) { stopMusic(); try { state.bus.disconnect(); } catch (e) { /* gone */ } }
+  const from = Number(params.get('from')) || 0; // a check (or a tester) may start mid-song
+  const notes = [], queue = [];
+  for (const d of MAP.enemies) {
+    if (d.notes[d.notes.length - 1][0] < from) continue;
+    const e = { def: d, notes: [] };
+    for (const [t, a] of d.notes) { const n = { t, a, e, sec: d.section, res: t < from ? 'skip' : null }; e.notes.push(n); notes.push(n); }
+    queue.push(e);
+  }
+  notes.sort((a, b) => a.t - b.t); queue.sort((a, b) => a.def.spawn - b.def.spawn);
+  state = {
+    t: 0, score: 0, gained: '', spb: SPB,
+    songT: from > 0 ? from - 2 * SPB : -tune.lead_in, audioStart: null, bus: null, lp: null, src: null, hasSong: false,
+    notes, ni: 0, queue, total: { notes: notes.filter(n => !n.res).length, enemies: queue.length },
+    combo: 0, bestCombo: 0, hp: tune.player_hp,
+    stats: { perfect: 0, good: 0, miss: 0, wrong: 0, kills: 0, fled: 0, counters: 0, dodges: 0 },
+    P: { x: FCX, y: 400, face: 1, swing: -99, dash: null, invuln: -99, hurtT: -99, dodgeT: -99 },
+    enemies: [], portals: [], parts: [], floats: [], nextId: 1,
+    secIdx: -1, won: false, sectionMiss: [],
+    banner: null, shake: 0, flash: 0, drumFlash: { c: COL.cyan, t: -99 },
+  };
+  if (song.buf || song.state === 'ready') state.hasSong = true;
+}
+function sectionAt(t) { let i = 0; for (let k = 0; k < MAP.sections.length; k++) if (MAP.sections[k].t <= t) i = k; return i; }
+function banner(s, c) { state.banner = { s, c, t: state.t }; }
+const songPending = () => ['fetching', 'loaded', 'decoding'].includes(song.state);
+function startPlay() { // waits for the MP3 to be read first, so the song and the notes start together
+  if (songPending() && !params.get('scene')) { decodeSong(); scene = 'loading'; return; }
+  reset(); ensureBus(); scene = 'play';
+}
+
+// ---- Enemies: each one is a few notes of the song ------------------------------------------
+const KINDS = {
+  bat: { name: 'Dơi Nhịp', speed: () => tune.bat_speed, dmg: () => tune.bat_dmg, orbit: 150 },
+  beetle: { name: 'Bọ Giáp', speed: () => tune.beetle_speed, dmg: () => tune.beetle_dmg, orbit: 130 },
+  spider: { name: 'Nhện Nhảy', speed: () => tune.spider_speed, dmg: () => tune.spider_dmg, orbit: 180 },
+  boss: { name: 'Trống Lớn', speed: () => tune.boss_speed, dmg: () => tune.boss_dmg, orbit: 210 },
+};
+function spawnPortal(q) {
+  const P = state.P, kind = q.def.kind;
+  let pick = null, bd = -1;
+  for (let i = 0; i < 6; i++) { // a few tries at the floor's edges, far from the player
+    const side = Math.floor(rng() * 3), o = {};
+    if (side === 0) { o.y = FY0 + 30; o.x = FCX + (rng() * 2 - 1) * (halfW(o.y) - 40); }
+    else { o.y = lerp(FY0 + 60, FY1 - 40, rng()); o.x = FCX + (side === 1 ? -1 : 1) * (halfW(o.y) - 40); }
+    if (kind === 'boss') { o.x = FCX; o.y = FY0 + 90; }
+    const d = fdist(o.x, o.y, P.x, P.y) + rng() * 40;
+    if (d > bd && !state.portals.some(p => fdist(p.x, p.y, o.x, o.y) < 60) && !state.enemies.some(e => fdist(e.x, e.y, o.x, o.y) < 70)) { bd = d; pick = o; }
+  }
+  if (!pick) pick = { x: FCX + (rng() * 2 - 1) * 200, y: FY0 + 40 };
+  state.portals.push({ x: pick.x, y: pick.y, kind, q, hatch: state.songT + tune.spawn_warn_beats * SPB, made: state.songT });
+}
+function hatch(p) {
+  const q = p.q, e = { id: state.nextId++, kind: q.def.kind, x: p.x, y: p.y, notes: q.notes, hp: q.notes.filter(n => !n.res).length, mode: 'move',
+    ang: Math.atan2(p.y - state.P.y, p.x - state.P.x), drift: (rng() < 0.5 ? -1 : 1) * (0.25 + rng() * 0.35),
+    stunUntil: -99, kbx: 0, kby: 0, hurt: -99, lunge: -99, face: 1, fade: null };
+  e.max = Math.max(1, e.hp);
+  for (const n of q.notes) n.enemy = e;
+  state.enemies.push(e);
+  burst(p.x, p.y, e.kind === 'boss' ? COL.red : COL.pink, e.kind === 'boss' ? 40 : 14, 220);
+}
+const nextNote = e => e.notes.find(n => !n.res);
+function updateEnemies(dt) {
+  const P = state.P, t = state.songT;
+  for (const e of state.enemies) {
+    const k = KINDS[e.kind], nn = nextNote(e);
+    e.face = P.x >= e.x ? 1 : -1;
+    // a counter note or a slam winds up as it comes close
+    e.mode = e.mode === 'stun' && t < e.stunUntil ? 'stun' : (nn && nn.a !== 'J' && nn.t - t <= tune.windup_beats * SPB ? 'windup' : 'move');
+    if (e.mode === 'stun') { e.x += e.kbx * dt; e.y += e.kby * dt; e.kbx *= 0.86; e.kby *= 0.86; }
+    else {
+      let tx, ty, sp = k.speed();
+      if (e.mode === 'windup' && e.kind !== 'boss') { // close in for the strike
+        const a = Math.atan2((e.y - P.y) / SQ, e.x - P.x); tx = P.x + Math.cos(a) * 70; ty = P.y + Math.sin(a) * 70 * SQ; sp *= 1.4;
+      } else if (e.mode === 'windup') { tx = e.x; ty = e.y; }
+      else { e.ang += e.drift * dt; tx = P.x + Math.cos(e.ang) * k.orbit; ty = P.y + Math.sin(e.ang) * k.orbit * SQ; }
+      const dx = tx - e.x, dy = (ty - e.y) / SQ, d = Math.hypot(dx, dy);
+      if (d > 4) { const s = Math.min(sp * dt, d); e.x += dx / d * s; e.y += dy / d * s * SQ; }
+    }
+    for (const o of state.enemies) { // keep apart
+      if (o === e) continue;
+      const dx = e.x - o.x, dy = (e.y - o.y) / SQ, d = Math.hypot(dx, dy), min = (e.kind === 'boss' || o.kind === 'boss') ? 110 : 64;
+      if (d > 0.01 && d < min) { const push = (min - d) * 0.5; e.x += dx / d * push; e.y += dy / d * push * SQ; }
+    }
+    clampFloor(e, e.kind === 'boss' ? 60 : 30);
+  }
+  // an enemy whose notes are all played and still stands slips away
+  for (const e of [...state.enemies]) {
+    if (e.fade === null && !nextNote(e) && e.hp > 0) { e.fade = t; state.stats.fled++; floatText('thoát mất', e.x, e.y - 60, COL.dim, 18, -30); events.push({ type: 'fled', kind: e.kind }); }
+    if (e.fade !== null && t - e.fade > 0.5) state.enemies.splice(state.enemies.indexOf(e), 1);
+  }
+}
+function hurtPlayer(dmg, from) {
+  const P = state.P;
+  if (state.songT < P.invuln || state.won) return false;
+  state.hp = Math.max(0, state.hp - dmg); P.invuln = state.songT + tune.hurt_invuln; P.hurtT = state.songT;
+  state.shake = 14; state.flash = 1; sHurt();
+  floatText('-' + dmg, P.x, P.y - 60, COL.red, 30, -40);
+  if (from) { const a = Math.atan2(P.y - from.y, P.x - from.x); P.x += Math.cos(a) * 40; P.y += Math.sin(a) * 24; clampFloor(P); }
+  events.push({ type: 'hurt', hp: state.hp });
+  if (state.hp <= 0) {
+    state.gained = `Bạn đã gục ở đoạn ${state.secIdx + 1}: ${MAP.sections[Math.max(0, state.secIdx)].name}`; stopMusic();
+    burst(P.x, P.y - 20, COL.cyan, 40, 260);
+    scene = 'over'; events.push({ type: 'over' });
+  }
+  return true;
+}
+
+// ---- The chart: enemies arrive ahead of their notes; a note not played is a miss -----------
+function runChart() {
+  const t = state.songT;
+  while (state.queue.length && state.queue[0].def.spawn <= t) spawnPortal(state.queue.shift());
+  for (const p of [...state.portals]) if (p.hatch <= t) { state.portals.splice(state.portals.indexOf(p), 1); hatch(p); }
+  const si = sectionAt(t);
+  if (si !== state.secIdx) {
+    const s = MAP.sections[si];
+    if (state.secIdx >= 0 && s.heal) { state.hp = Math.min(tune.player_hp, state.hp + s.heal); floatText(`+${s.heal} máu`, state.P.x, state.P.y - 110, COL.green, 22, -25); sChime(); }
+    state.secIdx = si; banner(`Đoạn ${si + 1}/${MAP.sections.length}: ${s.name}`, si === MAP.sections.length - 1 ? COL.gold : COL.cyan);
+    events.push({ type: 'section', section: si });
+  }
+  const late = t - tune.input_offset - tune.good_window;
+  while (state.ni < state.notes.length && state.notes[state.ni].t < late) {
+    const n = state.notes[state.ni++];
+    if (!n.res) missNote(n);
+    if (scene !== 'play') return;
+  }
+  const end = state.hasSong ? MAP.duration + 0.3 : (state.notes.length ? state.notes[state.notes.length - 1].t + 2 : MAP.duration);
+  if (t >= end) finish();
+}
+function missNote(n) {
+  n.res = 'miss'; state.stats.miss++; state.sectionMiss[n.sec] = (state.sectionMiss[n.sec] || 0) + 1;
+  const e = n.enemy, P = state.P;
+  breakCombo(); muffle();
+  events.push({ type: 'miss', a: n.a });
+  if (!e) return;
+  e.lunge = state.songT;
+  if (n.a === 'K') { hurtPlayer(KINDS[e.kind].dmg(), e); }
+  else if (n.a === 'L') { state.shake = 18; burst(e.x, e.y + 10, COL.red, 40, 380); sTom(); hurtPlayer(KINDS.boss.dmg(), e); }
+  else floatText('TRƯỢT', e.x, e.y - 60, COL.dim, 20, -30);
+  if (scene === 'play' && P) state.drumFlash = { c: COL.red, t: state.songT };
+}
+
+// ---- The player's moves: each press looks for the note it plays ----------------------------
+function breakCombo() {
+  if (state.combo >= 4) floatText('mất combo', state.P.x, state.P.y - 90, COL.dim, 18, -30);
+  state.combo = 0;
+}
+function gradeText(g, x, y) {
+  const c = g === 'perfect' ? COL.perfect : g === 'good' ? COL.good : COL.off;
+  const s = g === 'perfect' ? 'PERFECT' : g === 'good' ? 'GOOD' : g === 'wrong' ? 'SAI PHÍM' : 'LỆCH NHỊP';
+  floatText(s, x, y, c, g === 'perfect' ? 28 : g === 'good' ? 24 : 18, -30);
+  state.drumFlash = { c, t: state.songT };
+  if (g === 'perfect' || g === 'good') ring(state.P.x, state.P.y, g === 'perfect' ? COL.perfect : COL.cyan);
+}
+function findNote(j, a) { // the nearest open note in the window; one of this key if there is one
+  let mine = null, any = null;
+  for (let i = Math.max(0, state.ni - 4); i < state.notes.length; i++) {
+    const n = state.notes[i];
+    if (n.t - j > tune.good_window) break;
+    if (n.res || Math.abs(n.t - j) > tune.good_window || !n.enemy) continue;
+    if (n.a === a && (!mine || Math.abs(n.t - j) < Math.abs(mine.t - j))) mine = n;
+    if (!any || Math.abs(n.t - j) < Math.abs(any.t - j)) any = n;
+  }
+  return { mine, any };
+}
+function playerAct(act, t) {
+  const P = state.P, a = ACT_OF[act], j = t - tune.input_offset;
+  const { mine, any } = findNote(j, a);
+  if (!mine) { // no note for this key now: a dead stick click
+    const g = any ? 'wrong' : 'off';
+    if (any) state.stats.wrong++;
+    sTok(); gradeText(g, P.x, P.y - 70); if (any) breakCombo();
+    P.swing = state.songT;
+    events.push({ type: 'press', a, grade: g });
+    return;
+  }
+  const d = Math.abs(mine.t - j), g = d <= tune.perfect_window ? 'perfect' : 'good';
+  mine.res = g; state.stats[g]++;
+  state.combo++; state.bestCombo = Math.max(state.bestCombo, state.combo);
+  const mult = Math.min(tune.max_multiplier, 1 + Math.floor(state.combo / tune.combo_per_multiplier));
+  state.score += (g === 'perfect' ? tune.score_perfect : tune.score_good) * mult;
+  if (g === 'perfect') state.hp = Math.min(tune.player_hp, state.hp + tune.heal_perfect);
+  gradeText(g, P.x, P.y - 70);
+  events.push({ type: 'press', a, grade: g });
+  const e = mine.enemy;
+  // the drum this note is in the song
+  if (a === 'J') { if (e.kind === 'boss') { sKick(1); sTom(); } else sKick(1); }
+  else if (a === 'K') sSnare(1);
+  else { sKick(0.9); sCrash(); }
+  P.face = e.x >= P.x ? 1 : -1; P.swing = state.songT;
+  if (a === 'J') { // lunge to it
+    const dist = fdist(e.x, e.y, P.x, P.y);
+    if (dist > tune.attack_reach) {
+      const ang = Math.atan2((P.y - e.y) / SQ, P.x - e.x), stop = e.kind === 'boss' ? 95 : 55;
+      P.dash = { fx: P.x, fy: P.y, tx: e.x + Math.cos(ang) * stop, ty: e.y + Math.sin(ang) * stop * SQ, t0: state.songT, dur: tune.dash_time };
+    }
+    hitEnemy(e, g === 'perfect', 30);
+  } else if (a === 'K') {
+    P.counterT = state.songT; P.invuln = Math.max(P.invuln, state.songT + 0.25);
+    state.stats.counters++; floatText('PHẢN ĐÒN!', e.x, e.y - 70, COL.gold, 24, -30);
+    hitEnemy(e, g === 'perfect', 260);
+    if (e.hp > 0) { e.mode = 'stun'; e.stunUntil = state.songT + tune.counter_stun; }
+  } else { // dodge the slam: dash away from it
+    state.stats.dodges++;
+    const ang = Math.atan2((P.y - e.y) / SQ, P.x - e.x), to = { x: P.x + Math.cos(ang) * tune.dodge_dist, y: P.y + Math.sin(ang) * tune.dodge_dist * SQ }; clampFloor(to);
+    P.dash = { fx: P.x, fy: P.y, tx: to.x, ty: to.y, t0: state.songT, dur: tune.dodge_time, dodge: true };
+    P.invuln = Math.max(P.invuln, state.songT + tune.dodge_invuln); P.dodgeT = state.songT;
+    e.lunge = state.songT; state.shake = 16; burst(e.x, e.y + 10, COL.red, 30, 380);
+    floatText('NÉ!', P.x, P.y - 100, COL.cyan, 24, -30);
+    hitEnemy(e, g === 'perfect', 0);
+  }
+}
+function hitEnemy(e, perfect, kb) {
+  const P = state.P;
+  e.hp -= 1; e.hurt = state.songT;
+  const a = Math.atan2((e.y - P.y) / SQ, e.x - P.x);
+  if (e.kind !== 'boss' && kb) { e.kbx = Math.cos(a) * kb * 3; e.kby = Math.sin(a) * kb * 3 * SQ; if (e.mode !== 'stun') { e.mode = 'stun'; e.stunUntil = state.songT + 0.25; } }
+  burst(e.x, e.y - 20, perfect ? COL.perfect : COL.pink, perfect ? 16 : 10, 220);
+  state.shake = Math.max(state.shake, perfect ? 7 : 4);
+  if (e.hp > 0) return;
+  state.enemies.splice(state.enemies.indexOf(e), 1);
+  state.stats.kills++; state.score += tune.score_kill;
+  burst(e.x, e.y - 20, e.kind === 'bat' ? COL.pink : e.kind === 'beetle' ? COL.gold : e.kind === 'spider' ? COL.green : COL.red, e.kind === 'boss' ? 90 : 26, e.kind === 'boss' ? 460 : 280);
+  events.push({ type: 'kill', kind: e.kind });
+  if (e.kind === 'boss') { state.shake = 22; banner('TRỐNG LỚN ĐÃ VỠ!', COL.gold); }
+}
+function updatePlayer(dt) {
+  const P = state.P;
+  if (P.dash) {
+    const k = clamp((state.songT - P.dash.t0) / P.dash.dur, 0, 1), e = 1 - (1 - k) * (1 - k);
+    P.x = lerp(P.dash.fx, P.dash.tx, e); P.y = lerp(P.dash.fy, P.dash.ty, e);
+    if (vr() < 0.8) state.parts.push({ x: P.x, y: P.y - 20, vx: 0, vy: 0, life: 0.22, age: 0, c: P.dash.dodge ? COL.cyan : COL.pink, ghost: true, face: P.face });
+    if (k >= 1) P.dash = null;
+  } else {
+    const [mx, my] = moveInput();
+    P.x += mx * tune.move_speed * dt; P.y += my * tune.move_speed * dt * SQ;
+    if (mx) P.face = Math.sign(mx);
+    P.moving = !!(mx || my);
+    if (!P.moving) { P.x += (FCX - P.x) * tune.drift_home * dt; P.y += (400 - P.y) * tune.drift_home * dt; } // ease back to the middle
+  }
+  clampFloor(P);
+}
+function finish() {
+  const s = state.stats, total = Math.max(1, state.total.notes);
+  state.acc = (s.perfect + 0.8 * s.good) / total;
+  state.pct = (s.perfect + s.good) / total;
+  state.perfectSong = s.perfect + s.good === state.total.notes && state.total.notes > 0;
+  state.grade = state.perfectSong && s.good === 0 ? 'S+' : state.acc >= 0.9 ? 'S' : state.acc >= 0.75 ? 'A' : state.acc >= 0.6 ? 'B' : state.acc >= 0.4 ? 'C' : 'D';
+  state.won = true; stopMusic();
+  state.newBest = state.score > best.score;
+  best.score = Math.max(best.score, state.score); best.combo = Math.max(best.combo, state.bestCombo); best.pct = Math.max(best.pct || 0, state.pct);
+  try { localStorage.setItem('trongtran.best3', JSON.stringify(best)); } catch (e) { /* private mode */ }
+  if (state.perfectSong) sChime();
+  scene = 'results'; events.push({ type: 'results', grade: state.grade });
+}
+
+// ---- Effects ----
+function burst(x, y, c, n, spd) {
+  for (let i = 0; i < n; i++) {
+    const a = vr() * TAU, s = spd * (0.3 + vr() * 0.8);
+    state.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s * 0.75, life: 0.45 + vr() * 0.4, age: 0, c, sz: 2 + vr() * 4, star: vr() < 0.35 });
+  }
+}
+function ring(x, y, c) { state.parts.push({ x, y, vx: 0, vy: 0, life: 0.35, age: 0, c, ring: true }); }
+function floatText(s, x, y, c, size, vy) { state.floats.push({ s, x, y, c, size, vy, age: 0 }); }
+function updateFx(dt) {
+  for (const p of state.parts) { p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.9; p.vy *= 0.9; }
+  state.parts = state.parts.filter(p => p.age < p.life);
+  for (const f of state.floats) { f.age += dt; f.y += f.vy * dt; }
+  state.floats = state.floats.filter(f => f.age < 0.7);
+  state.shake = Math.max(0, state.shake - 60 * dt); state.flash = Math.max(0, state.flash - 2.5 * dt);
+}
+
+// ---- Drawing: the neon dance floor -----------------------------------------------------------
+function beatPhase(t) { const x = beatPos(t); return x - Math.floor(x); }
+let vign = null;
+function drawBackground() {
+  clear(COL.bg);
+  if (!vign) { vign = ctx.createRadialGradient(W / 2, H / 2, 120, W / 2, H / 2, 760); vign.addColorStop(0, '#1a1236'); vign.addColorStop(1, '#05040b'); }
+  ctx.fillStyle = vign; ctx.fillRect(0, 0, W, H);
+}
+const FROWS = 7, FCOLS = 10;
+function floorPt(u, v) { const y = lerp(FY0, FY1, v); return [FCX + (u * 2 - 1) * halfW(y), y]; }
+function drawFloor(px, py, t) {
+  const ph = beatPhase(t), pulse = Math.exp(-ph * 5), beat = Math.floor(beatPos(t));
+  // the back wall: speakers and light beams
+  ctx.fillStyle = '#0c0920'; ctx.fillRect(FCX - 360, 40, 720, FY0 - 40);
+  for (const s of [-1, 1]) {
+    const sx = FCX + s * 300, b = 1 + pulse * 0.08;
+    rr(sx - 34, 56, 68, 92, 8); fs('#151030', '#3b2f6e', 2);
+    ell(sx, 82, 14 * b, 14 * b); fs('#05030c', COL.pink, 2); ell(sx, 122, 20 * b, 20 * b); fs('#05030c', COL.cyan, 2.5);
+    ctx.globalAlpha = 0.05 + 0.08 * pulse; ctx.beginPath(); ctx.moveTo(sx, 60); ctx.lineTo(FCX + s * 40 - 120, FY1); ctx.lineTo(FCX + s * 40 + 120, FY1); ctx.closePath(); fs(s < 0 ? COL.pink : COL.cyan); ctx.globalAlpha = 1;
+  }
+  for (let r = 0; r < FROWS; r++) for (let c = 0; c < FCOLS; c++) {
+    const [x0, y0] = floorPt(c / FCOLS, r / FROWS), [x1] = floorPt((c + 1) / FCOLS, r / FROWS), [x2, y2] = floorPt((c + 1) / FCOLS, (r + 1) / FROWS), [x3] = floorPt(c / FCOLS, (r + 1) / FROWS);
+    ctx.beginPath(); ctx.moveTo(x0 + 2, y0 + 2); ctx.lineTo(x1 - 2, y0 + 2); ctx.lineTo(x2 - 2, y2 - 2); ctx.lineTo(x3 + 2, y2 - 2); ctx.closePath();
+    const lit = ((c * 3 + r * 5 + beat) % 7 === 0);
+    const cx = (x0 + x2) / 2, cy = (y0 + y2) / 2, d = fdist(cx, cy, px, py) / 90, w = Math.abs(d - ph * 5);
+    fs((c + r) % 2 ? '#15112c' : '#191434');
+    if (lit) { ctx.globalAlpha = 0.18 + 0.3 * pulse; fs((c + r) % 2 ? COL.pink : COL.cyan); ctx.globalAlpha = 1; }
+    if (w < 0.8) { ctx.globalAlpha = (1 - w / 0.8) * 0.25 * (1 - ph); fs(COL.pink); ctx.globalAlpha = 1; }
+    ctx.globalAlpha = 0.14 + 0.3 * pulse; fs(null, COL.cyan, 1.2); ctx.globalAlpha = 1;
+  }
+  ctx.beginPath(); const a = floorPt(0, 0), b = floorPt(1, 0), c2 = floorPt(1, 1), d2 = floorPt(0, 1);
+  ctx.moveTo(...a); ctx.lineTo(...b); ctx.lineTo(...c2); ctx.lineTo(...d2); ctx.closePath(); fs(null, COL.pink, 2 + pulse * 2);
+}
+function drawPortal(p, t) {
+  const k = clamp((t - p.made) / 0.3, 0, 1), rot = t * 4, big = p.kind === 'boss' ? 1.8 : 1;
+  ell(p.x, p.y, 30 * k * big, 13 * k * big); fs('#05030c');
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath(); ctx.ellipse(p.x, p.y, 32 * k * big, 14 * k * big, 0, rot + i * 2.1, rot + i * 2.1 + 1.2);
+    ctx.strokeStyle = i % 2 ? COL.cyan : (p.kind === 'boss' ? COL.red : COL.pink); ctx.lineWidth = 3; ctx.stroke();
+  }
+}
+
+// Figures: each drawn around its feet point minus ~24 (the old tile centre).
+function drawPlayer(x, y, face, bob, swing, counterK = 0) {
+  ctx.save(); ctx.translate(x, y);
+  ell(0, 26, 22, 7); fs('rgba(0,0,0,0.5)');
+  ctx.translate(0, -bob); ctx.scale(face, 1);
+  rr(-13, 8, 10, 17, 4); fs('#1b2b44', COL.cyan, 1.5);
+  rr(3, 8, 10, 17, 4); fs('#1b2b44', COL.cyan, 1.5);
+  ctx.beginPath(); ctx.moveTo(-15, -14); ctx.lineTo(15, -14); ctx.lineTo(12, 12); ctx.lineTo(-12, 12); ctx.closePath(); fs('#16405e', COL.cyan, 2);
+  line(-14, -10, 11, 10, COL.pink, 4);
+  rr(4, -2, 22, 16, 3); fs('#ff3d7f', '#ffd1e3', 1.5);
+  for (let i = 0; i < 4; i++) line(6 + i * 5, 0, 8.5 + i * 5, 12, '#ffffffaa', 1.2);
+  ell(15, -2, 11, 4); fs('#ffe9f1', '#ffd1e3', 1);
+  // the back arm: raised to block on a counter
+  if (counterK > 0) { line(-8, -10, -2, -26, '#ffd9b8', 5); line(-14, -32, 14, -22, '#f5e6c8', 4); }
+  else { line(-8, -10, -18, -2, '#ffd9b8', 5); line(-18, -2, -30, -14, '#f5e6c8', 3); ell(-30, -14, 3, 3); fs(COL.pink); }
+  ell(0, -28, 13, 13); fs('#ffd9b8', COL.cyan, 2);
+  ctx.beginPath(); ctx.arc(0, -30, 13, Math.PI * 1.05, Math.PI * 1.95); ctx.lineTo(10, -33); ctx.lineTo(-10, -33); ctx.closePath(); fs('#1d1438');
+  rr(-13, -35, 26, 5, 2); fs(COL.pink);
+  line(-13, -33, -24, -26 + Math.sin(state.t * 10) * 3, COL.pink, 3); line(-13, -31, -22, -21 + Math.sin(state.t * 10 + 1) * 3, COL.pink, 2.5);
+  ell(5, -26, 2, 3); fs('#1d1438'); ell(10, -26, 2, 3); fs('#1d1438');
+  const s = clamp(swing, 0, 1), ang = lerp(-1.1, 0.6, Math.sin(s * Math.PI));
+  line(8, -10, 18 + Math.sin(s * Math.PI) * 6, -6, '#ffd9b8', 5);
+  ctx.save(); ctx.translate(18 + Math.sin(s * Math.PI) * 6, -6); ctx.rotate(ang); line(0, 0, 22, 0, '#f5e6c8', 3.5); ell(22, 0, 3.5, 3.5); fs(COL.cyan); ctx.restore();
+  ctx.restore();
+}
+function drawBat(x, y, flap, hurt, ready) {
+  ctx.save(); ctx.translate(x, y - 8 + Math.sin(state.t * 6) * 3);
+  ell(0, 32, 14, 5); fs('rgba(0,0,0,0.45)');
+  const f = flap * 10;
+  for (const s of [-1, 1]) {
+    ctx.beginPath(); ctx.moveTo(s * 6, -6);
+    ctx.quadraticCurveTo(s * 22, -22 - f, s * 34, -12 - f);
+    ctx.quadraticCurveTo(s * 30, -2, s * 26, 2); ctx.quadraticCurveTo(s * 22, -2, s * 18, 6);
+    ctx.quadraticCurveTo(s * 14, 0, s * 8, 8); ctx.closePath();
+    fs(hurt ? '#ffffff' : '#3a1450', '#ff4fd8', 2);
+  }
+  ell(0, 0, 11, 13); fs(hurt ? '#ffffff' : '#24102f', '#ff4fd8', 2);
+  for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * 4, -11); ctx.lineTo(s * 9, -22); ctx.lineTo(s * 10, -9); ctx.closePath(); fs('#24102f', '#ff4fd8', 1.5); }
+  ctx.save(); ctx.shadowColor = '#ff4fd8'; ctx.shadowBlur = CHEAP ? 0 : 10;
+  ell(-4, -2, 3, 2.4); fs(ready ? '#ffffff' : '#ff4fd8'); ell(4, -2, 3, 2.4); fs(ready ? '#ffffff' : '#ff4fd8'); ctx.restore();
+  ctx.beginPath(); ctx.moveTo(-3, 5); ctx.lineTo(-2, 9); ctx.lineTo(-1, 5); ctx.moveTo(1, 5); ctx.lineTo(2, 9); ctx.lineTo(3, 5); fs('#ffffff');
+  ctx.restore();
+}
+function drawBeetle(x, y, hurt, cracked, squash) {
+  ctx.save(); ctx.translate(x, y + 4); ctx.scale(1 + squash * 0.1, 1 - squash * 0.1);
+  ell(0, 22, 24, 7); fs('rgba(0,0,0,0.5)');
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) {
+    const ly = -6 + i * 9; line(s * 16, ly, s * 27, ly - 4 + i * 4, '#ffb02e', 3); line(s * 27, ly - 4 + i * 4, s * 30, ly + 6 + i * 2, '#ffb02e', 2.5);
+  }
+  ell(0, 12, 12, 8); fs(hurt ? '#ffffff' : '#3a2412', '#ffb02e', 2);
+  line(-6, 18, -11, 26, '#ffb02e', 3); line(6, 18, 11, 26, '#ffb02e', 3);
+  ctx.beginPath(); ctx.ellipse(0, -2, 22, 18, 0, Math.PI, TAU); ctx.lineTo(22, 6); ctx.quadraticCurveTo(0, 14, -22, 6); ctx.closePath();
+  const g = ctx.createLinearGradient(0, -20, 0, 10); g.addColorStop(0, hurt ? '#ffffff' : '#6a4320'); g.addColorStop(1, '#2b1a0c');
+  fs(g, '#ffb02e', 2.5);
+  line(0, -20, 0, 10, '#ffb02e', 2);
+  ctx.beginPath(); ctx.ellipse(0, -2, 15, 11, 0, Math.PI * 1.1, Math.PI * 1.9); ctx.strokeStyle = '#ffb02e88'; ctx.lineWidth = 2; ctx.stroke();
+  if (cracked) { ctx.beginPath(); ctx.moveTo(-14, -10); ctx.lineTo(-8, -4); ctx.lineTo(-12, 2); ctx.lineTo(-5, 6); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke(); }
+  ell(-5, 12, 2.5, 2.5); fs('#ffe14d'); ell(5, 12, 2.5, 2.5); fs('#ffe14d');
+  ctx.restore();
+}
+function drawSpider(x, y, hurt, ready) {
+  ctx.save(); ctx.translate(x, y + 2);
+  ell(0, 24, 20, 6); fs('rgba(0,0,0,0.5)');
+  const k = ready ? 3 : 0;
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (let i = 0; i < 2; i++) {
+    const kx = sx * (10 + i * 4), ky = sy * (2 + i * 5);
+    line(kx * 0.6, ky * 0.6, sx * (22 + i * 4 + k), sy * (12 + i * 6) - 6, COL.green, 2.5);
+    line(sx * (22 + i * 4 + k), sy * (12 + i * 6) - 6, sx * (28 + i * 5 + k), sy * (20 + i * 6), COL.green, 2);
+  }
+  ell(0, -4, 14, 13); fs(hurt ? '#ffffff' : '#0f2412', COL.green, 2);
+  ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(-5, -4); ctx.lineTo(0, 4); ctx.lineTo(5, -4); ctx.closePath(); fs('#7dff6a66');
+  ell(0, 12, 8, 7); fs(hurt ? '#ffffff' : '#163a1b', COL.green, 2);
+  ctx.save(); ctx.shadowColor = COL.green; ctx.shadowBlur = CHEAP ? 0 : 8;
+  for (const [ex, ey] of [[-4, 11], [4, 11], [-2, 15], [2, 15]]) { ell(ex, ey, 1.8, 1.8); fs(ready ? '#ffffff' : '#c8ffb8'); }
+  ctx.restore(); ctx.restore();
+}
+function drawBoss(x, y, hurt, raise) {
+  ctx.save(); ctx.translate(x, y - 10); ctx.scale(1.35, 1.35);
+  ell(0, 32, 40, 10); fs('rgba(0,0,0,0.55)');
+  const arm = raise * 14;
+  for (const s of [-1, 1]) {
+    line(s * 32, -4, s * 46, -16 - arm, '#7a1030', 7);
+    ctx.save(); ctx.translate(s * 46, -16 - arm); ctx.rotate(s * (-0.6 - raise * 0.4));
+    line(0, 0, 0, -24, '#f5e6c8', 4); ell(0, -28, 7, 7); fs('#ffcc4d', '#7a1030', 2); ctx.restore();
+  }
+  rr(-34, -26, 68, 52, 8);
+  const g = ctx.createLinearGradient(-34, 0, 34, 0); g.addColorStop(0, '#4a0a1e'); g.addColorStop(0.5, hurt ? '#ffffff' : '#a8183f'); g.addColorStop(1, '#4a0a1e');
+  fs(g, COL.gold, 2.5);
+  ctx.beginPath(); for (let i = 0; i <= 8; i++) { const lx = -32 + i * 8; ctx.lineTo(lx, i % 2 ? 22 : -22); } ctx.strokeStyle = '#ffcc4d99'; ctx.lineWidth = 1.5; ctx.stroke();
+  ell(0, 26, 34, 8); fs('#4a0a1e', COL.gold, 2);
+  ell(0, -26, 34, 10); fs('#f2e4c9', COL.gold, 2.5);
+  for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(i * 9 - 4, -32); ctx.lineTo(i * 9, -44 - (i % 2 ? 0 : 4)); ctx.lineTo(i * 9 + 4, -32); ctx.closePath(); fs(COL.gold, '#7a1030', 1); }
+  ctx.save(); ctx.shadowColor = COL.red; ctx.shadowBlur = CHEAP ? 0 : 14;
+  for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * 20, -10); ctx.lineTo(s * 6, -4); ctx.lineTo(s * 18, -2); ctx.closePath(); fs('#ff2a3a'); }
+  ctx.restore();
+  ctx.beginPath(); ctx.moveTo(-16, 8); for (let i = 0; i <= 8; i++) ctx.lineTo(-16 + i * 4, i % 2 ? 14 : 8); ctx.lineTo(16, 16); ctx.lineTo(-16, 16); ctx.closePath(); fs('#1a0008', '#ffffff', 1.5);
+  ctx.restore();
+}
+function warnIcon(x, y, k, c) { // a drawn warning sign over an enemy that is winding up
+  ctx.save(); ctx.translate(x, y); const s = 1 + 0.25 * k;
+  ctx.scale(s, s); ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(15, 11); ctx.lineTo(-15, 11); ctx.closePath(); fs(c, '#05030c', 2.5);
+  rr(-2.5, -7, 5, 11, 2); fs('#05030c'); ell(0, 7, 2.6, 2.6); fs('#05030c');
+  ctx.restore();
+}
+function drawEnemy(e) {
+  const hurt = state.songT - e.hurt < 0.1, t = displayT(), flap = Math.exp(-beatPhase(t) * 4), sc = depth(e.y);
+  const wind = e.mode === 'windup';
+  if (e.fade !== null) ctx.globalAlpha = clamp(1 - (state.songT - e.fade) / 0.5, 0, 1);
+  let x = e.x, y = e.y - 24;
+  const l = clamp((state.songT - e.lunge) / 0.18, 0, 1);
+  if (l < 1) { const a = Math.atan2(state.P.y - e.y, state.P.x - e.x), d = Math.sin(l * Math.PI) * 26; x += Math.cos(a) * d; y += Math.sin(a) * d; }
+  if (wind) x += Math.sin(state.t * 60) * 1.5;
+  ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.translate(-x, -y);
+  if (e.kind === 'bat') drawBat(x, y, wind ? 1 : flap * 0.5, hurt, wind);
+  else if (e.kind === 'beetle') drawBeetle(x, y, hurt, e.hp < e.max, wind ? 0.6 : flap * 0.3);
+  else if (e.kind === 'spider') drawSpider(x, y, hurt, wind);
+  else drawBoss(x, y, hurt, wind ? 1 : flap * 0.3);
+  ctx.restore();
+  if (e.mode === 'stun') { for (let i = 0; i < 3; i++) { const a = state.t * 5 + i * 2.1; ell(x + Math.cos(a) * 18, y - 50 * sc + Math.sin(a) * 5, 3, 3); fs(COL.gold); } }
+  if (e.fade !== null) { ctx.globalAlpha = 1; return; }
+  const nn = nextNote(e);
+  if (nn && tune.guide_on) { // the note's key over its head, lit as the note comes
+    const A = ACT[nn.a], left = nn.t - t, hy = y - (e.kind === 'boss' ? 118 : 62) * sc, near = left <= tune.ring_beats * SPB;
+    if (nn.a !== 'J' && near) warnIcon(x - 22, hy, Math.exp(-beatPhase(t) * 5), A.c);
+    ctx.globalAlpha = near ? 1 : 0.55;
+    ell(x + (nn.a !== 'J' && near ? 10 : 0), hy, 15, 15); fs('#05030c', A.c, 3);
+    text(touchMode ? A.touch[0] : A.key, x + (nn.a !== 'J' && near ? 10 : 0), hy + 1, 17, A.c);
+    ctx.globalAlpha = 1;
+    const left2 = e.notes.filter(n => !n.res).length;
+    for (let i = 0; i < Math.min(left2, 8); i++) { ell(x - (Math.min(left2, 8) - 1) * 5 + i * 10, hy - 24, 3.2, 3.2); fs(i === 0 ? A.c : '#6a6390'); }
+  }
+}
+// The approach ring: shrinks onto the enemy and lands on it when its note is due.
+function drawRings() {
+  const t = displayT(), span = tune.ring_beats * SPB;
+  for (const e of state.enemies) {
+    const nn = e.fade === null && nextNote(e);
+    if (!nn) continue;
+    const left = nn.t - t;
+    if (left > span || left < -tune.good_window) continue;
+    const k = clamp(left / span, 0, 1), A = ACT[nn.a], r0 = e.kind === 'boss' ? 70 : 38, r = r0 + 110 * k;
+    ctx.globalAlpha = 0.35 + 0.65 * (1 - k);
+    ell(e.x, e.y, r, r * SQ); fs(null, A.c, 3 + 3 * (1 - k));
+    ell(e.x, e.y, r0, r0 * SQ); fs(null, k < 0.08 ? COL.white : A.c, 2);
+    ctx.globalAlpha = 1;
+  }
+}
+function drawZones() {
+  const t = displayT();
+  for (const e of state.enemies) {
+    if (e.mode !== 'windup' || e.fade !== null) continue;
+    const nn = nextNote(e); if (!nn) continue;
+    const k = clamp(1 - (nn.t - t) / (tune.windup_beats * SPB), 0, 1);
+    const r = e.kind === 'boss' ? tune.boss_slam_radius : tune.enemy_reach;
+    ell(e.x, e.y, r, r * SQ); ctx.globalAlpha = 0.08 + 0.2 * k; fs(COL.red); ctx.globalAlpha = 0.4 + 0.4 * Math.exp(-beatPhase(t) * 5); fs(null, COL.red, 2); ctx.globalAlpha = 1;
+  }
+}
+function nextOpenNote(t) { // the next note the player can play
+  for (let i = Math.max(0, state.ni - 4); i < state.notes.length; i++) { const n = state.notes[i]; if (!n.res && n.enemy && n.t >= t - tune.good_window) return n; }
+  return null;
+}
+function drawGuides(t) {
+  const P = state.P, bp = beatPos(t), k = Math.ceil(bp) - bp;
+  // the beat ring: shrinks onto the player and lands on each beat of the song
+  ctx.globalAlpha = 0.18 + 0.35 * (1 - k);
+  ell(P.x, P.y, 26 + 50 * k, (26 + 50 * k) * SQ); fs(null, COL.cyan, 2);
+  ctx.globalAlpha = 1;
+  const n = nextOpenNote(t), e = n && n.enemy;
+  if (e && e.fade === null && n.t - t < 2 * tune.ring_beats * SPB) { // who the next note is on
+    const c = ACT[n.a].c;
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + state.t * 2, r = e.kind === 'boss' ? 80 : 44; line(e.x + Math.cos(a) * r, e.y + Math.sin(a) * r * SQ, e.x + Math.cos(a) * (r + 12), e.y + Math.sin(a) * (r + 12) * SQ, c, 3); }
+  }
+}
+function drawWorld() {
+  const t = displayT(), P = state.P;
+  ctx.save();
+  if (state.shake > 0) ctx.translate((vr() - 0.5) * state.shake, (vr() - 0.5) * state.shake);
+  drawFloor(P.x, P.y, t);
+  for (const p of state.portals) drawPortal(p, state.songT);
+  drawZones();
+  if (tune.guide_on) { drawGuides(t); drawRings(); }
+  const list = [];
+  for (const e of state.enemies) list.push({ y: e.y, f: () => drawEnemy(e) });
+  for (const p of state.parts) if (p.ghost) list.push({ y: p.y + 19, f: () => { ctx.globalAlpha = (1 - p.age / p.life) * 0.4; ctx.save(); ctx.translate(p.x, p.y); ctx.scale(p.face, 1); rr(-14, -30, 28, 52, 12); fs(p.c); ctx.restore(); ctx.globalAlpha = 1; } });
+  if (scene !== 'over') {
+    const bob = P.moving ? Math.abs(Math.sin(state.t * 14)) * 4 : Math.exp(-beatPhase(t) * 6) * 5, sc = depth(P.y);
+    const blink = state.songT < P.invuln && state.songT - P.hurtT < tune.hurt_invuln && Math.floor(state.t * 20) % 2;
+    list.push({ y: P.y + 0.1, f: () => {
+      if (blink) return;
+      ctx.save(); ctx.translate(P.x, P.y - 24); ctx.scale(sc * 1.1, sc * 1.1);
+      drawPlayer(0, 0, P.face, bob, (state.songT - P.swing) / 0.16, clamp(1 - (state.songT - (P.counterT || -99)) / 0.3, 0, 1));
+      ctx.restore();
+    } });
+  }
+  list.sort((a, b) => a.y - b.y).forEach(o => o.f());
+  for (const p of state.parts) {
+    if (p.ghost) continue;
+    const a = 1 - p.age / p.life; ctx.globalAlpha = a;
+    if (p.ring) { ell(p.x, p.y, 20 + p.age * 180, (20 + p.age * 180) * SQ); fs(null, p.c, 3); }
+    else if (p.star) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.age * 6); ctx.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? p.sz * 0.4 : p.sz * 1.6; ctx.lineTo(Math.cos(i * Math.PI / 4) * r, Math.sin(i * Math.PI / 4) * r); } ctx.closePath(); fs(p.c); ctx.restore(); }
+    else { rr(p.x - p.sz / 2, p.y - p.sz / 2, p.sz, p.sz, 1); fs(p.c); }
+  }
+  ctx.globalAlpha = 1;
+  for (const f of state.floats) { ctx.globalAlpha = 1 - f.age / 0.7; ctx.save(); ctx.lineWidth = 4; ctx.strokeStyle = '#05030c'; ctx.font = `bold ${f.size}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeText(f.s, f.x, f.y); ctx.restore(); text(f.s, f.x, f.y, f.size, f.c); }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+function check(x, y, c) { ctx.beginPath(); ctx.moveTo(x - 6, y); ctx.lineTo(x - 2, y + 5); ctx.lineTo(x + 7, y - 6); ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.stroke(); }
+function drawHUD() {
+  const si = Math.max(0, state.secIdx), S = MAP.sections;
+  text(`ĐOẠN ${si + 1}/${S.length}`, 122, 82, 18, COL.cyan);
+  text(S[si].name, 122, 110, 22, COL.white);
+  // health
+  text('MÁU', 30, 146, 16, COL.dim, 'left');
+  rr(30, 158, 184, 20, 8); fs('#2a0a14', '#5a3060', 2);
+  const hf = state.hp / tune.player_hp;
+  rr(32, 160, Math.max(0, 180 * hf), 16, 7); fs(hf > 0.35 ? COL.green : COL.red);
+  text(`${Math.ceil(state.hp)}`, 122, 168, 14, '#05030c');
+  // the drum part so far
+  const st = state.stats, tot = Math.max(1, state.total.notes);
+  text('TRỐNG CỦA BẠN', 122, 210, 16, COL.dim);
+  rr(30, 222, 184, 14, 6); fs('#100d22', '#2a2550', 2);
+  let x0 = 32;
+  for (const [v, c] of [[st.perfect, COL.perfect], [st.good, COL.good], [st.miss, COL.red]]) { const w = 180 * v / tot; if (w > 0.5) { rr(x0, 224, w, 10, 3); fs(c); } x0 += w; }
+  text(`${st.perfect + st.good}/${state.total.notes} nốt · ${st.kills}/${state.total.enemies} quái`, 122, 254, 15, COL.white);
+  // the song's sections: done clean, with misses, now, to come
+  for (let i = 0; i < S.length; i++) {
+    const y = 290 + i * 26, sec = state.sectionMiss[i] || 0, past = i < si, now = i === si;
+    if (now) { rr(24, y - 12, 196, 24, 8); fs('#1c1640', COL.cyan, 1.5); }
+    text(S[i].name, 44, y, 15, now ? COL.white : past ? COL.dim : '#6a6390', 'left');
+    if (past && !sec) check(206, y, COL.green);
+    else if (sec) text(`-${sec}`, 214, y, 14, COL.red, 'right');
+  }
+  text(`Độ trễ: ${Math.round(tune.input_offset * 1000)} ms`, 122, 290 + S.length * 26 + 10, 14, '#8f88b8');
+  const mult = Math.min(tune.max_multiplier, 1 + Math.floor(state.combo / tune.combo_per_multiplier));
+  text('ĐIỂM', 1158, 92, 18, COL.dim);
+  text(String(state.score), 1158, 124, 32, COL.white);
+  text('COMBO', 1158, 178, 18, COL.dim);
+  glowText(String(state.combo), 1158, 222, 50, state.combo >= 16 ? COL.gold : COL.white, COL.pink);
+  text(`x${mult}`, 1158, 268, 24, COL.pink);
+  text(`Cao nhất: ${state.bestCombo}`, 1158, 304, 17, COL.dim);
+  if (!touchMode) { // the keys, lit for the next note
+    const n = nextOpenNote(displayT()), on = n && n.t - displayT() < tune.ring_beats * SPB ? n.a : '';
+    const rows = [['J / Space', 'Đánh', 'J'], ['K', 'Phản đòn', 'K'], ['L / Shift', 'Né', 'L']];
+    rows.forEach(([k, v, a], i) => {
+      const y = 372 + i * 50, lit = on === a, c = ACT[a].c;
+      rr(1072, y - 18, 172, 38, 10); fs(lit ? '#2a1428' : '#100d22', lit ? c : '#2a2550', lit ? 3 : 2);
+      text(k, 1084, y, 15, lit ? c : COL.dim, 'left'); text(v, 1234, y, 17, COL.white, 'right');
+    });
+  }
+  const boss = state.enemies.find(e => e.kind === 'boss' && e.fade === null);
+  const b = state.banner, bAge = b ? state.t - b.t : 99;
+  if (b && bAge < 2.4) { ctx.globalAlpha = clamp(2.4 - bAge, 0, 1); glowText(b.s, 640, 24, 26, b.c, b.c); ctx.globalAlpha = 1; }
+  else if (boss) {
+    text('TRỐNG LỚN', 470, 24, 20, COL.red, 'right');
+    rr(484, 14, 320, 20, 8); fs('#2a0a14', COL.red, 2);
+    rr(486, 16, 316 * Math.max(0, boss.hp) / boss.max, 16, 7); fs(COL.red);
+  }
+  const first = state.notes.length ? state.notes[0].t : 0;
+  if (state.songT < first + 4 * SPB) {
+    const msg = state.songT < first - 2 * tune.ring_beats * SPB
+      ? (state.hasSong ? 'Nghe nhạc đã. Quái đến thì nhìn vòng sáng thu vào nó.' : 'Chưa có nhạc: chỉ nghe tiếng trống của bạn (F ở màn đầu để chọn file).')
+      : (touchMode ? 'Chạm nửa trái (ĐÁNH) đúng lúc vòng hồng thu vào con quái' : 'Bấm J đúng lúc vòng hồng thu vào con quái: tiếng trống khớp bài');
+    text(msg, 640, 604, 17, COL.white);
+  }
+}
+// The note lane: each note slides to the drum and is due as it reaches it.
+function drawLane() {
+  const t = displayT(), y = 660, DX = 208, SPEED = tune.lane_speed, X1 = 1030;
+  rr(150, 626, 900, 68, 16); fs('#0b0a18', '#2a2550', 2);
+  // the beats, thin
+  const b0 = Math.ceil(beatPos(t - 0.1));
+  for (let n = b0; ; n++) {
+    const x = DX + (beatTime(n) - t) * SPEED; if (x > X1) break;
+    const down = ((n - MAP.bar_offset) % 4 + 4) % 4 === 0;
+    line(x, y - (down ? 22 : 14), x, y + (down ? 22 : 14), down ? '#4a4380' : '#2a2550', down ? 3 : 2);
+  }
+  for (let i = Math.max(0, state.ni - 6); i < state.notes.length; i++) {
+    const n = state.notes[i], x = DX + (n.t - t) * SPEED;
+    if (x > X1) break;
+    if (x < DX - 40 || n.res === 'skip' || (n.res && n.res !== 'miss')) continue;
+    const A = ACT[n.a], a = x < DX ? clamp(1 - (DX - x) / 40, 0, 1) : clamp((X1 - x) / 80, 0, 1);
+    ctx.globalAlpha = a * (n.res === 'miss' ? 0.4 : 1);
+    ell(x, y, 20, 20); fs(n.res === 'miss' ? '#3a3a3a' : '#160c22', n.res === 'miss' ? '#777' : A.c, 3.5);
+    text(touchMode ? A.touch[0] : A.key, x, y + 1, 18, n.res === 'miss' ? '#999' : A.c);
+  }
+  ctx.globalAlpha = 1;
+  const f = clamp(1 - (state.songT - state.drumFlash.t) / 0.25, 0, 1), beat = Math.exp(-beatPhase(t) * 6);
+  ell(DX, y + 4, 40, 36); fs('#3a1230', COL.pink, 3);
+  ell(DX, y - 2, 36 + beat * 3, 30 + beat * 3); fs('#f2e4c9', '#ffcc4d', 3);
+  if (f > 0) { ctx.globalAlpha = f; ell(DX, y - 2, 36, 30); fs(state.drumFlash.c); ctx.globalAlpha = 1; }
+  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; ell(DX + Math.cos(a) * 38, y + 2 + Math.sin(a) * 33, 2.5, 2.5); fs('#ffcc4d'); }
+}
+function drawTouch() {
+  if (!touchMode) return;
+  ctx.globalAlpha = 0.85;
+  for (const b of BTNS) {
+    const n = nextOpenNote(displayT()), lit = n && n.t - displayT() < tune.ring_beats * SPB && ACT[n.a].act === b.act;
+    const pressedNow = state.t - (b.down || -9) < 0.1;
+    ell(b.x, b.y, b.r * (pressedNow ? 0.92 : 1), b.r * (pressedNow ? 0.92 : 1)); fs(lit ? '#2a1428' : '#14112b', lit ? ACT[ACT_OF[b.act]].c : '#4a4380', lit ? 5 : 3);
+    text(b.label, b.x, b.y, b.r > 45 ? 22 : 17, COL.white);
+  }
+  ctx.globalAlpha = 0.25; text('chạm nửa trái = ĐÁNH', 380, 600, 18, COL.white); ctx.globalAlpha = 0.85;
+  ell(PAUSE_BTN.x, PAUSE_BTN.y, 22, 22); fs('#14112b', COL.dim, 2); rr(PAUSE_BTN.x - 8, PAUSE_BTN.y - 9, 5, 18, 2); fs(COL.white); rr(PAUSE_BTN.x + 3, PAUSE_BTN.y - 9, 5, 18, 2); fs(COL.white);
+  ell(MUTE_BTN.x, MUTE_BTN.y, 22, 22); fs('#14112b', COL.dim, 2);
+  ctx.beginPath(); ctx.moveTo(MUTE_BTN.x - 10, MUTE_BTN.y - 4); ctx.lineTo(MUTE_BTN.x - 4, MUTE_BTN.y - 4); ctx.lineTo(MUTE_BTN.x + 4, MUTE_BTN.y - 11); ctx.lineTo(MUTE_BTN.x + 4, MUTE_BTN.y + 11); ctx.lineTo(MUTE_BTN.x - 4, MUTE_BTN.y + 4); ctx.lineTo(MUTE_BTN.x - 10, MUTE_BTN.y + 4); ctx.closePath(); fs(COL.white);
+  if (muted) line(MUTE_BTN.x - 12, MUTE_BTN.y + 12, MUTE_BTN.x + 12, MUTE_BTN.y - 12, COL.red, 3);
+  ctx.globalAlpha = 1;
+}
+function drawPlay() {
+  drawBackground(); drawWorld(); drawHUD(); drawLane(); drawTouch();
+  if (state.flash > 0) { ctx.globalAlpha = state.flash * 0.35; clear(COL.red); ctx.globalAlpha = 1; }
+}
+function dim(a = 0.65) { ctx.globalAlpha = a; clear('#05030c'); ctx.globalAlpha = 1; }
+function portraitHint() {
+  if (touchMode && innerHeight > innerWidth) { dim(0.85); text('Xoay ngang điện thoại để chơi', W / 2, H / 2, 44, COL.white); }
+}
+
+// ---- Calibration: tap with the clicks; the median delay becomes input_offset -------------
+function startCalib() {
+  cal.t = -0.8; cal.taps = []; cal.done = false; cal.anchor = null; scene = 'calib';
+  calSchedule();
+}
+function calSchedule() {
+  if (!aOK()) return;
+  cal.anchor = audio.ac.currentTime - cal.t;
+  for (let k = 0; k < 16; k++) sClick(cal.anchor + k * tune.calib_interval, k % 4 === 0 ? 1700 : 1150, 0.4, audio.out);
+}
+function calTap(t) {
+  if (cal.done) return;
+  const iv = tune.calib_interval, k = Math.round(t / iv), d = t - k * iv;
+  if (k < 1 || Math.abs(d) > 0.3) return;
+  cal.taps.push(d); cal.flash = state.t;
+  if (cal.taps.length >= tune.calib_taps) {
+    const s = [...cal.taps].sort((a, b) => a - b), med = s[Math.floor(s.length / 2)];
+    cal.result = clamp(med, CONFIG.input_offset.min, CONFIG.input_offset.max);
+    CONFIG.input_offset.value = Math.round(cal.result * 200) / 200;
+    try { localStorage.setItem('trongtran.offset', String(CONFIG.input_offset.value)); } catch (e) { /* private mode */ }
+    cal.done = true; cal.doneAt = cal.t;
+  }
+}
+
+// ---- Scenes ---------------------------------------------------------------------------------
+const anyTap = () => tapQ.length > 0;
+const scenes = {
+  figures: {
+    update(dt) { state.t += dt; state.songT += dt; },
+    draw() {
+      drawBackground();
+      text('Nhân vật của Trống Trận', W / 2, 70, 34, COL.white);
+      const xs = [220, 430, 640, 850, 1060], names = ['Tay Trống (bạn)', 'Dơi Nhịp', 'Bọ Giáp', 'Nhện Nhảy', 'Trống Lớn (boss)'];
+      const subs = ['J kick · K snare · L crash', '1–2 nốt ĐÁNH', '3–4 nốt ĐÁNH liền nhau', 'lao vào: PHẢN (K)', 'đập đất: NÉ (L), còn lại ĐÁNH'];
+      xs.forEach((x, i) => {
+        rr(x - 95, 190, 190, 260, 16); fs('#100d22', '#2a2550', 2);
+        const y = 320;
+        if (i === 0) drawPlayer(x, y, 1, 0, 0.5);
+        else if (i === 1) drawBat(x, y, 0.6, false, false);
+        else if (i === 2) drawBeetle(x, y, false, false, 0);
+        else if (i === 3) drawSpider(x, y, false, false);
+        else drawBoss(x, y + 10, false, 0.5);
+        text(names[i], x, 490, 22, COL.white);
+        text(subs[i], x, 522, 15, COL.dim);
+      });
+    },
+  },
+  title: {
+    update(dt) {
+      state.t += dt; state.songT += dt;
+      if (pressed('KeyC')) { startCalib(); return; }
+      if (pressed('KeyF') || tapQ.some(q => q.y > 560 && q.y < 590 && Math.abs(q.x - W / 2) < 240 && song.state !== 'ready')) { pickSong(); return; }
+      if (aOK()) decodeSong();
+      if (pressed('Enter') || pressed('Space') || pressed('KeyJ') || anyTap()) {
+        if (touchMode) { try { document.documentElement.requestFullscreen().catch(() => {}); screen.orientation.lock('landscape').catch(() => {}); } catch (e) { /* not offered */ } }
+        if (calibrated()) startPlay(); else startCalib();
+      }
+    },
+    draw() {
+      drawBackground();
+      const t = state.songT;
+      drawFloor(FCX, 420, t);
+      dim(0.55);
+      glowText('TRỐNG TRẬN', W / 2, 130, 92, COL.white, COL.pink);
+      text('Mỗi con quái là vài tiếng trống của bài. Hạ hết quái: bài nhạc trọn vẹn.', W / 2, 206, 26, COL.cyan);
+      drawPlayer(360, 320, 1, Math.exp(-beatPhase(t) * 6) * 6, (beatPhase(t * 0.5) < 0.12) ? 0.4 : 0);
+      drawBat(520, 310, Math.exp(-beatPhase(t) * 4), false, false);
+      drawBeetle(660, 320, false, false, 0);
+      drawSpider(800, 320, false, false);
+      drawBoss(950, 330, false, Math.exp(-beatPhase(t) * 4) * 0.5);
+      CONTROLS.forEach((c, i) => text(c, W / 2, 430 + i * 36, 22, i === 3 ? COL.dim : COL.white));
+      const ss = song.state, sMsg = ss === 'ready' ? `Nhạc: ${song.name.split('/').pop()} · ${MAP.enemies.length} quái · ${MAP.enemies.reduce((k, e) => k + e.notes.length, 0)} nốt`
+        : ss === 'fetching' || ss === 'decoding' ? 'Đang tải nhạc…' : ss === 'loaded' ? 'Đã có nhạc: bấm phím bất kỳ để nạp' : ss === 'bad' ? 'File nhạc không đọc được: bấm F để chọn file khác'
+        : 'Chưa có nhạc: bấm F (hoặc chạm vào đây) để chọn file MP3';
+      text(sMsg, W / 2, 575, 19, ss === 'ready' ? COL.green : COL.gold);
+      if (best.score) text(`Kỷ lục: ${best.score} điểm · combo ${best.combo} · ${Math.round((best.pct || 0) * 100)}% nốt`, W / 2, 610, 18, COL.gold);
+      const blink = Math.exp(-beatPhase(t) * 3);
+      ctx.globalAlpha = 0.55 + 0.45 * blink;
+      glowText(touchMode ? 'Chạm để bắt đầu' : 'Enter hoặc chạm để bắt đầu', W / 2, 660, 32, COL.pink, COL.pink);
+      ctx.globalAlpha = 1;
+      portraitHint();
+    },
+  },
+  loading: {
+    update(dt) { state.t += dt; decodeSong(); if (!songPending()) startPlay(); },
+    draw() { drawBackground(); glowText('Đang nạp nhạc…', W / 2, H / 2, 44, COL.white, COL.cyan); },
+  },
+  calib: {
+    update(dt) {
+      state.t += dt; cal.t += dt;
+      if (cal.anchor !== null && audio && audio.ac.state === 'running') {
+        const target = audio.ac.currentTime - cal.anchor;
+        if (Math.abs(target - cal.t) < 0.25) cal.t = target;
+      }
+      if (pressed('Enter') || tapQ.some(q => q.x > SKIP_BTN.x && q.y > SKIP_BTN.y && q.x < SKIP_BTN.x + SKIP_BTN.w && q.y < SKIP_BTN.y + SKIP_BTN.h)) { startPlay(); return; }
+      for (const code of hit) if (code === 'Space' || code === 'KeyJ' || code.startsWith('Arrow')) calTap(pressT.has(code) ? pressT.get(code) : cal.t);
+      for (const q of tapQ) calTap(q.t);
+      if (!cal.done && cal.t > 15.5 * tune.calib_interval) { cal.t = -0.6; cal.taps = []; calSchedule(); }
+      if (cal.done && cal.t - cal.doneAt > 1.4) startPlay();
+    },
+    draw() {
+      drawBackground();
+      glowText('ĐO ĐỘ TRỄ CỦA MÁY', W / 2, 120, 50, COL.white, COL.cyan);
+      text('Bấm Space (hoặc chạm màn hình) đúng mỗi tiếng "tíc".', W / 2, 200, 26, COL.white);
+      text('Tai nghe không dây và loa TV làm âm đến muộn; game sẽ bù lại.', W / 2, 240, 20, COL.dim);
+      const iv = tune.calib_interval, ph = cal.t >= 0 ? (cal.t / iv) % 1 : 1, k = Math.exp(-ph * 6);
+      ell(W / 2, 380, 70 + k * 12, 60 + k * 10); fs('#3a1230', COL.pink, 3);
+      ell(W / 2, 372, 62 + k * 12, 50 + k * 10); fs(cal.flash && state.t - cal.flash < 0.12 ? COL.cyan : '#f2e4c9', COL.gold, 3);
+      const n = tune.calib_taps;
+      for (let i = 0; i < n; i++) { ell(W / 2 - (n - 1) * 20 + i * 40, 500, 12, 12); fs(i < cal.taps.length ? COL.cyan : '#221d40', COL.cyan, 2); }
+      if (cal.done) glowText(`Xong! Độ trễ: ${Math.round(CONFIG.input_offset.value * 1000)} ms`, W / 2, 570, 30, COL.green, COL.green);
+      else text(`${cal.taps.length}/${n} lần bấm`, W / 2, 570, 22, COL.dim);
+      rr(SKIP_BTN.x, SKIP_BTN.y, SKIP_BTN.w, SKIP_BTN.h, 12); fs('#14112b', COL.dim, 2);
+      text('Bỏ qua (Enter)', SKIP_BTN.x + SKIP_BTN.w / 2, SKIP_BTN.y + SKIP_BTN.h / 2, 18, COL.white);
+      portraitHint();
+    },
+  },
+  play: {
+    update(dt) {
+      if (pressed('KeyP') || pressed('Escape') || tapQ.some(q => q.btn === 'pause')) { enterPause(); return; }
+      if (tapQ.some(q => q.btn === 'mute')) setMuted(!muted);
+      if (pressed('KeyC')) { stopMusic(); startCalib(); return; }
+      ensureBus();
+      state.t += dt; state.songT += dt; syncClock();
+      const acts = [];
+      for (const code of hit) if (ACT_KEYS[code]) acts.push({ a: ACT_KEYS[code], t: pressT.has(code) ? pressT.get(code) : state.songT });
+      for (const q of actQ) acts.push(q);
+      acts.sort((a, b) => a.t - b.t);
+      for (const a of acts) { playerAct(a.a, a.t); if (scene !== 'play') return; }
+      updatePlayer(dt);
+      updateEnemies(dt);
+      runChart();
+      if (scene !== 'play') return;
+      updateFx(dt);
+    },
+    draw() { drawPlay(); portraitHint(); },
+  },
+  pause: {
+    update() { if (pressed('KeyP') || pressed('Escape') || pressed('Enter') || anyTap()) { scene = 'play'; if (audio) audio.ac.resume(); } },
+    draw() { drawPlay(); dim(0.6); glowText('TẠM DỪNG', W / 2, H / 2 - 20, 56, COL.white, COL.cyan); text('P, Enter hoặc chạm để chơi tiếp', W / 2, H / 2 + 44, 24, COL.dim); },
+  },
+  over: {
+    update(dt) {
+      state.t += dt; updateFx(dt); state.songT += dt;
+      if (pressed('KeyR') || pressed('Enter') || anyTap()) startPlay();
+    },
+    draw() {
+      drawPlay(); dim(0.6);
+      glowText('BẠN ĐÃ GỤC', W / 2, H / 2 - 70, 64, COL.red, COL.red);
+      text(state.gained, W / 2, H / 2, 26, COL.white);
+      text(`Combo cao nhất ${state.bestCombo}  ·  Điểm ${state.score}`, W / 2, H / 2 + 42, 22, COL.dim);
+      text(`Đã đánh ${state.stats.perfect + state.stats.good}/${state.total.notes} nốt · hạ ${state.stats.kills} quái`, W / 2, H / 2 + 76, 20, COL.dim);
+      text('R, Enter hoặc chạm: chơi lại cả bài', W / 2, H / 2 + 120, 24, COL.pink);
+    },
+  },
+  results: {
+    update(dt) { state.t += dt; updateFx(dt); if (pressed('Enter') || pressed('KeyR') || anyTap()) startPlay(); },
+    draw() {
+      drawPlay(); dim(0.72);
+      const s = state.stats, gc = { 'S+': COL.gold, S: COL.gold, A: COL.green, B: COL.cyan, C: COL.white, D: COL.dim }[state.grade];
+      glowText(state.perfectSong ? 'BÀI NHẠC HOÀN HẢO!' : 'HẾT BÀI!', W / 2, 92, 50, state.perfectSong ? COL.gold : COL.white, COL.pink);
+      glowText(state.grade, W / 2, 220, 140, gc, gc);
+      text(`Tiếng trống khớp bài: ${s.perfect + s.good}/${state.total.notes} nốt (${Math.round(state.pct * 100)}%)`, W / 2, 334, 28, COL.white);
+      text(`PERFECT ${s.perfect}`, W / 2 - 240, 384, 24, COL.perfect); text(`GOOD ${s.good}`, W / 2 - 80, 384, 24, COL.good);
+      text(`TRƯỢT ${s.miss}`, W / 2 + 80, 384, 24, COL.red); text(`SAI PHÍM ${s.wrong}`, W / 2 + 240, 384, 24, COL.off);
+      text(`Hạ ${s.kills}/${state.total.enemies} quái · ${s.fled} con thoát · combo cao nhất ${state.bestCombo}`, W / 2, 432, 24, COL.white);
+      if (!state.perfectSong) text('Hạ hết quái (không trượt nốt nào) để tiếng trống của bạn thành cả bộ trống của bài.', W / 2, 470, 18, COL.dim);
+      text(`Điểm ${state.score}${state.newBest ? '   ·   KỶ LỤC MỚI!' : ''}`, W / 2, 516, 30, state.newBest ? COL.gold : COL.white);
+      text('Enter hoặc chạm: chơi lại', W / 2, 600, 26, COL.pink);
+    },
+  },
+};
+function enterPause() { scene = 'pause'; if (audio && audio.ac.state === 'running') audio.ac.suspend(); }
+document.addEventListener('visibilitychange', () => { if (document.hidden && scene === 'play') enterPause(); });
+
+// ---- Loop: fixed step, frame time clamped ---------------------------------------------
+function step() {
+  if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
+  scenes[scene].update(STEP); hit.clear(); pressT.clear(); actQ.length = 0; tapQ.length = 0;
+}
+let last, acc = 0, ALPHA = 1;
+function tick() {
+  const nowT = clock.now();
+  acc += Math.min(nowT - last, 0.25); last = nowT;
+  while (acc >= STEP) { step(); acc -= STEP; }
+  ALPHA = acc / STEP;
+  drawFrame();
+}
+function drawFrame() { scenes[scene].draw(); }
+function frame() { tick(); requestAnimationFrame(frame); }
+function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
+
+// ---- What a check can read and drive (?manual=1 stops the loop; players never see it) ----
+window.game = {
+  get scene() { return scene; },
+  get state() { return state; },
+  press(code) { hit.add(code); },
+  hold(code, on) { on ? down.add(code) : down.delete(code); },
+  get events() { return events; },
+  step(n = 1, draw = true, alpha = 1) {
+    for (let i = 0; i < n; i++) step();
+    if (draw) { ALPHA = alpha; drawFrame(); }
+  },
+};
+
+reset();
+scene = params.get('scene') || 'title';
+if (scene === 'play') ensureBus();
+last = clock.now();
+if (params.get('manual') === '1') drawFrame();
+else { requestAnimationFrame(frame); setInterval(timer, 50); }
+</script>
+</body>
+</html>

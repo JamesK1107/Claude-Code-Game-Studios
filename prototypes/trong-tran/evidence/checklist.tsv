@@ -1,0 +1,23 @@
+L1	broken	evidence/play.png	neon crypt floor with cyan edges pulsing each beat, drummer with hip drum and sticks, neon-eyed enemies bobbing, rings and PERFECT text, all drawn; but the beat markers run right-to-left into a drum head at the left, not into the centre, so the beat bar is not NecroDancer's centred heart
+L2	pass	evidence/play.png	grid moves on the beat with per-kind stepping (index.html:362) and PERFECT/GOOD grades (index.html:480); nothing copied from either game
+L3	pass	evidence/play.png	2D top-down, static camera, whole 11x7 room in one frame
+F1	pass	index.html:244	song made from pad, bass, hats, melody and arpeggio with no kick or snare (SONG index.html:232), scheduled on the audio clock and the game clock pulled onto it (index.html:273); in the browser the bus ran with songT synced
+F2	pass	index.html:461	each press plays its drum at the press moment: step kick (index.html:192), strike snare, perfect kill crash (index.html:504), boss tom
+F3	pass	index.html:480	PERFECT, GOOD and MISS float at the player on each press; drum head flashes the grade colour
+F4	pass	evidence/play.png	one step or strike per beat on the grid, judged against the beat (index.html:452)
+F5	pass	evidence/figures.png	bat every 2 beats, beetle every beat with 2 hp and knockback, spider diagonal every beat, boss every 2 beats and summons (index.html:338, index.html:362)
+F6	pass	index.html:475	every 8 in a row adds a layer on the next bar line; a miss or a hit drops one (index.html:457); HUD shows the band layers
+F7	pass	index.html:1029	hearts, combo, score in the HUD; results screen with grade, accuracy, best combo; Enter, R or a tap replays (checked in the browser: boss kill led to results, then over and R restarted)
+F8	pass	index.html:885	tap test before the first song: 8 taps to clicks, median delay saved as input_offset; seen in the browser
+F9	not_assessed	index.html:109	swipe, tap-toward and on-screen arrow buttons are built (index.html:861); no check plays touch on a phone
+M1	pass	index.html:885	after the title, the calibration screen asks for 8 taps with the clicks
+M2	pass	evidence/play.png	room 1 opens with pad and bass only (layer 0), the beat markers flow into the drum head; markers run to the left, not the middle (see L1)
+M3	not_assessed	index.html:192	the kick sounds on a step; whether it sounds in time with the song is heard, not shown
+M4	not_assessed	index.html:461	a feel line: heard in play
+M5	pass	config.js:57	room 1 first wave is two bats moving every 2 beats; a strike plays the snare and they burst (index.html:497)
+M6	pass	index.html:475	combo 8 adds hi-hat, combo 16 adds the melody, on the bar line
+M7	not_assessed	-	a feel line: only play shows it
+C1	pass	config.js:57	rooms 1-2 hold bats then beetles with bats, small waves
+C2	pass	config.js:57	room 3 mixes spiders, beetles and bats in larger waves; room 4 is the boss on the chorus section D, every 2 beats, summoning every 2 bars (index.html:429)
+C3	pass	index.html:394	an enemy reaching you takes a heart and the combo; an off-beat press is a MISS, combo 0 and one layer down
+C4	pass	index.html:403	no hearts: music stops, game over, R or Enter or a tap restarts the whole song (checked in the browser)

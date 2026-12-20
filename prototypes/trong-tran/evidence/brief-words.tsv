@@ -1,0 +1,6 @@
+web	plays in the browser from index.html, no server needed	evidence/play.png
+device như android	touch controls: swipe, tap toward a side, on-screen arrow buttons, pause and mute buttons, landscape and fullscreen on first touch (index.html canvas pointer handlers, drawTouch)	evidence/play.png
+Đánh nhau theo nhịp	you step and strike on a grid only on the beat; enemies move on the beat	evidence/play.png
+âm thanh của trống	the song is made without drums; the player's steps play a kick, strikes a snare, perfect kills a crash, the boss a tom (sKick, sSnare, sCrash, sTom)	evidence/play.png
+timing chuẩn thì âm đánh ra mới khớp với bài hát	each drum sounds at the moment of the press, not snapped to the beat, so an off-time press sounds off; presses are judged against the song's audio clock	evidence/play.png
+magic tile 3	reference only: the press-in-time feel and the PERFECT/GOOD grades	evidence/play.png

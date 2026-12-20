@@ -1,0 +1,29 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "giu-lua-nha",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8123", "--bind", "127.0.0.1", "--directory", "prototypes/giu-lua-nha"],
+      "port": 8123
+    },
+    {
+      "name": "trong-tran",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8124", "--bind", "127.0.0.1", "--directory", "prototypes/trong-tran"],
+      "port": 8124
+    },
+    {
+      "name": "quan-sushi-nho",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8125", "--bind", "127.0.0.1", "--directory", "prototypes/quan-sushi-nho"],
+      "port": 8125
+    },
+    {
+      "name": "sushi-kim",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8126", "--bind", "127.0.0.1", "--directory", "prototypes/sushi-kim"],
+      "port": 8126
+    }
+  ]
+}
