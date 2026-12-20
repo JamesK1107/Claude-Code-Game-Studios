@@ -1,0 +1,128 @@
+# The one-shot's small check (check-run/1).
+# Written by one-shot-check.sh --record: the results are /prototype's reading of
+# evidence/self-check.tsv; never edited by hand.
+kind: check-run/1
+engine: web
+browser: "HeadlessChrome/159.0.0.0"
+time: "2026-12-20 23:57:05"
+checks:
+  - id: boots
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: shot
+    result: pass
+    evidence:
+      - "evidence/play.png"
+  - id: outlines
+    result: pass
+    evidence:
+      - "evidence/figures.png"
+  - id: brief-words
+    result: pass
+    evidence:
+      - "evidence/brief-words.tsv"
+  - id: emoji
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: nearest-game
+    result: pass
+    evidence:
+      - "evidence/nearest-game.txt"
+brief_checklist:
+  - id: L1
+    result: fail
+    why: broken
+    evidence: "evidence/play.png"
+    item: "Look: anime/manga có màu, kiểu phim hoạt hình Ghibli. Nét mực gọn, dày mỏng tự nhiên; tô màu cel-shading (một lớp bóng phẳng, một vệt sáng), nền màu nước dịu. Quán sushi nhìn nghiêng nửa trên xuống như một căn phòng cắt ngang: gỗ sáng có vân, rèm noren chàm có chữ, đèn lồng giấy đỏ phát sáng, chiếu tatami, cửa giấy shoji, chậu cây, mèo thần tài. Bảng màu: kem và gỗ mật ong cho tường và sàn; đỏ son và chàm cho điểm nhấn; xanh lá nhạt cho cây cối. Phòng chưa dọn thì tối, phủ bụi xám và đồ đạc ngổn ngang; món cần tìm tô cùng tông với đồ xung quanh để giấu khéo. Đầu bếp và khách là nhân vật chibi anime, mắt to, má hồng. Đồng xu vàng có vệt sáng lấp lánh. Chi tiết đặc trưng: dọn xong một phòng là một \"khoảnh khắc anime\": tia sáng tỏa ra sau, lấp lánh \"kira\", đèn lồng bật sáng, rồi đĩa sushi bắt đầu chạy. Mọi hình đều được vẽ: không emoji, không chấm tròn trơn."
+  - id: L2
+    result: pass
+    evidence: "evidence/s-bep.png"
+    item: "References: Ghibli (cảm giác ấm áp, nền màu nước); Hidden Folks (bấm vào cảnh vật để nó mở ra, gợi ý cho từng món); Find Out (cảnh nhỏ gọn, phóng to bằng hai ngón, hợp điện thoại); My Sushi Story / My Hotpot Story (quán tự kiếm tiền, nâng cấp từng khu); A Little to the Left (âm thanh \"tách\" dễ chịu khi làm đúng)."
+  - id: L3
+    result: pass
+    evidence: "evidence/play.png"
+    item: "View: 2D · Camera: tĩnh, cả quán trong một màn hình dọc; khi tìm đồ thì phóng to vào một phòng, kéo và phóng to được *(provisional)*"
+  - id: F1
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Quán sushi một màn hình dọc với 4 khu: quầy băng chuyền (mở sẵn), Nhà bếp, Kho, Phòng tatami; màn \"Đại khai trương\" khi hoàn thành"
+  - id: F2
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Idle: băng chuyền tự kiếm xu, chạm đĩa kiếm thêm, 4 loại nâng cấp giá tăng dần, số lớn rút gọn (nghìn, triệu), bộ đếm tăng mượt"
+  - id: F3
+    result: pass
+    evidence: "evidence/s-tatami.png"
+    item: "Tìm đồ: mỗi phòng 6 đến 12 món hiện bằng hình ở thanh bên; cảnh có tủ, nắp nồi, rèm, hộp chạm vào để mở; không phạt khi chạm sai"
+  - id: F4
+    result: pass
+    evidence: "evidence/s-bep.png"
+    item: "Gợi ý theo yêu cầu: chạm hình món đồ để nó lóe sáng trong cảnh, chờ 30 giây mới dùng tiếp"
+  - id: F5
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Mốc nâng cấp: thanh tiến độ cho mỗi quầy; đạt mốc thì tiền quầy đó nhân lên kèm hiệu ứng và tiếng chuông"
+  - id: F6
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Khách bỏ quên đồ: thỉnh thoảng một món xuất hiện trong phòng đã dọn, tìm được thì nhận tiền boa"
+  - id: F7
+    result: pass
+    evidence: "index.html:716"
+    item: "Tiền lúc vắng mặt: lưu tiến trình trên máy, quay lại hiện \"Bạn đi vắng 2 giờ, quán kiếm được …\""
+  - id: M1
+    result: pass
+    evidence: "evidence/play.png"
+    item: "Quán mở ra chỉ có một quầy sushi nhỏ đang chạy: một đĩa sushi trượt chậm trên băng chuyền, khách ngồi ăn, đồng xu bay lên bộ đếm."
+  - id: M2
+    result: pass
+    evidence: "index.html:923"
+    item: "Chạm vào đĩa sushi thì rơi thêm xu."
+  - id: M3
+    result: pass
+    evidence: "index.html:1284"
+    item: "Sau khoảng 20 giây đủ 50 xu, nút \"Thuê đầu bếp\" sáng lên; mua xong, đầu bếp xuất hiện và tốc độ kiếm tiền tăng rõ."
+  - id: M4
+    result: pass
+    evidence: "index.html:1284"
+    item: "Khoảng 40 giây, cánh cửa \"Nhà bếp\" bị khóa sáng lên: \"Dọn bếp\"."
+  - id: M5
+    result: pass
+    evidence: "evidence/s-bep.png"
+    item: "Bấm vào, màn hình phóng to vào căn bếp bừa bộn, thanh bên hiện 6 hình món đồ cần tìm."
+  - id: M6
+    result: pass
+    evidence: "evidence/s-bep.png"
+    item: "Chạm vào chiếc tủ, cửa tủ mở ra lộ con dao sushi; món đó bay vào thanh kèm tiếng \"tách\"."
+  - id: M7
+    result: pass
+    evidence: "index.html:1597"
+    item: "Tìm đủ 6 món, bụi bay đi, bếp sáng đèn, và tiền kiếm được nhân đôi ngay trước mắt."
+  - id: C1
+    result: pass
+    evidence: "evidence/s-bep.png"
+    item: "Hai phòng đầu dễ: đồ to, ít ngụy trang."
+  - id: C2
+    result: pass
+    evidence: "evidence/s-kho.png"
+    item: "Phòng thứ ba (kho) và phòng cuối (tatami) đông đồ hơn, món cần tìm nhỏ hơn, cùng màu với đồ xung quanh, có món phải mở 2 lớp (mở tủ rồi mở hộp)."
+  - id: C3
+    result: pass
+    evidence: "index.html:733"
+    item: "Giá mở phòng và giá nâng cấp tăng dần, nên phải chờ quán kiếm tiền hoặc làm thêm việc phụ."
+  - id: C4
+    result: pass
+    evidence: "index.html:816"
+    item: "Không thua: không đồng hồ, chạm sai không bị phạt."
+  - id: C5
+    result: pass
+    evidence: "index.html:840"
+    item: "Nút gợi ý chỉ ra vị trí một món rồi phải chờ 30 giây *(provisional)*."
+measures:
+  - id: step-time
+    value: 1.000
+    unit: ms
+    by: browser
+    detail: "mean 0.019 ms, slowest 1.000 ms, 164 steps"

@@ -1,0 +1,22 @@
+L1	broken	evidence/play.png	ink lines, cel shading, chibi folk, watercolour sky, noren, lanterns, tatami, shoji, maneki-neko, dark dusty locked rooms, kira and rays on a cleared room are all there; but the noren carries a drawn emblem, not lettering, there is no potted plant, and the lanterns are lit from the start rather than lighting up on a clear
+L2	pass	evidence/s-bep.png	containers open on tap and a hint per item (index.html:840); pinch and wheel zoom (index.html:785); shop earns and grows by area; "tách" sound on a find (index.html:821)
+L3	pass	evidence/play.png	2D portrait 720x1280, whole shop on one static screen; rooms zoom and pan (index.html:785)
+F1	pass	evidence/play.png	conveyor bar open, kitchen, storeroom and tatami room locked; Grand Opening screen at the end (index.html:1339)
+F2	pass	evidence/play.png	income per second, tap plates (index.html:923), four helpers with rising costs (index.html:733), short numbers in nghìn/triệu (index.html:198), counter eases (index.html:902)
+F3	pass	evidence/s-tatami.png	6/9/12 items per room in a picture strip; cupboard, pot lid, curtain, fridge, barrel, drawers, screen, closet and a box inside a cabinet open on tap; a miss only shows a ring (index.html:816)
+F4	pass	evidence/s-bep.png	tapping a card or the hint button rings the item (or its closed container) for 3.5 s, then a 30 s wait (index.html:840)
+F5	pass	evidence/play.png	milestone bar per helper; at 10/25/50 that helper's output x2 with sparkles and a chime (index.html:747)
+F6	pass	evidence/play.png	a guest forgets an item in a cleaned room every 60-120 s; a bubble marks the room; finding it pays a tip (index.html:891, index.html:818)
+F7	pass	index.html:716	progress saved to the device every 5 s and on leaving; on return a "Chào mừng trở lại" panel shows time away and coins earned (index.html:1318); not observed in a real wait
+M1	pass	evidence/play.png	the conveyor runs with plates, a guest eats, coins pop above guests
+M2	pass	index.html:923	tapping a plate pays at least 3 coins with a coin pop and sound
+M3	pass	index.html:1284	the Thuê đầu bếp button glows when 50 coins are there and an arrow points at it; a hired chef appears behind the counter and the rate rises
+M4	pass	index.html:1284	the kitchen's hanging sign glows when 80 coins are there, with an arrow and "Nhà bếp bừa bộn quá: vào dọn thôi!"
+M5	pass	evidence/s-bep.png	the dusty kitchen opens with 6 pictured items; the strip sits under the room, not beside it, to fit a portrait phone
+M6	pass	evidence/s-bep.png	tapping the cupboard opens its doors and shows the knife; a found item flies to its card with a "tách" (index.html:818)
+M7	pass	index.html:1597	the dirt lifts as items are found (index.html:1527); the clear screen shows rays and kira, "cả quán kiếm tiền x2", and the hall room plays the anime moment (index.html:1204)
+C1	pass	evidence/s-bep.png	the kitchen's items are drawn largest (scale 1.15), 6 of them
+C2	pass	evidence/s-kho.png	storeroom 9 and tatami 12 items at smaller scales among similar clutter; the wasabi sits in a box inside a cabinet, the cat in a box inside the closet
+C3	pass	index.html:733	room costs 80 / 1 000 / 15 000 and each helper costs x1.15 more than the last
+C4	pass	index.html:816	no clock, no failure; a wrong tap only shows a ring
+C5	pass	index.html:840	hint shows one item's spot then waits 30 s
