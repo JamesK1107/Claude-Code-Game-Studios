@@ -86,11 +86,20 @@ window.CONFIG = {
   charm_pay: { value: 0.04, min: 0, max: 0.3, step: 0.01 },        // each charm point: groups pay this much more
   charm_sat: { value: 0.5, min: 0, max: 5, step: 0.5 },            // each charm point: every guest starts this much happier
   charm_patience: { value: 0.03, min: 0, max: 0.2, step: 0.01 },   // each charm point: groups wait this much longer
-  kim_speed: { value: 210, min: 40, max: 400, step: 10 },          // world units a second Kim walks
-  staff_speed: { value: 120, min: 20, max: 300, step: 5 },          // world units a second the waiters walk
-  guest_walk: { value: 85, min: 20, max: 200, step: 5 },           // world units a second guests walk in and out
+  kim_speed: { value: 170, min: 40, max: 400, step: 10 },          // world units a second Kim walks
+  staff_speed: { value: 100, min: 20, max: 300, step: 5 },          // world units a second the waiters walk
+  guest_walk: { value: 70, min: 20, max: 200, step: 5 },           // world units a second guests walk in and out
   cook_secs: { value: 2.5, min: 0.5, max: 10, step: 0.5 },         // seconds the chef takes over one dish
   clean_secs: { value: 1.5, min: 0.2, max: 6, step: 0.1 },         // seconds a waiter takes to clear a seat
+  slide_speed: { value: 150, min: 30, max: 600, step: 10 },       // world units a second a finished plate slides along the counter to its guest
+  greet_window: { value: 1.5, min: 0, max: 6, step: 0.1 },        // a waiter at the seat within this many seconds of the guest sitting greets them
+  greet_sat: { value: 4, min: 0, max: 20, step: 1 },              // satisfaction a guest gains from being shown to the seat
+  drink_chance: { value: 0.5, min: 0, max: 1, step: 0.05 },       // chance a guest raises a cup during each course
+  pour_secs: { value: 1.2, min: 0.2, max: 5, step: 0.1 },         // seconds a waiter takes to pour
+  drink_sat: { value: 5, min: 0, max: 20, step: 1 },              // satisfaction from a poured cup
+  drink_tip: { value: 2, min: 0, max: 20, step: 1 },              // coins for each cup poured
+  thirst_secs: { value: 7, min: 2, max: 20, step: 0.5 },          // seconds a raised cup waits before the guest gives up
+  drink_miss: { value: 6, min: 0, max: 30, step: 1 },             // satisfaction lost when nobody pours
   food_wait: { value: 9, min: 2, max: 30, step: 0.5 },             // seconds an ordered guest waits for the dish before getting cross
   boost_mult: { value: 1.6, min: 1, max: 3, step: 0.1 },           // how much faster someone works when Kim hurries them
   boost_secs: { value: 5, min: 1, max: 20, step: 1 },              // how long the hurry lasts
@@ -135,4 +144,15 @@ window.CONFIG = {
   goals_per_day: { value: 3, min: 1, max: 5, step: 1 },
   tet_gift_mult: { value: 2, min: 1, max: 5, step: 0.5 },      // Tết (20/1 to 20/2): daily gift multiplier
   tet_lixi: { value: 10, min: 0, max: 100, step: 5 },          // Tết: lucky money each guest leaves on the way out
+  incident_day: { value: 3, min: 1, max: 20, step: 1 },         // the first evening with trouble on the floor
+  incident_max: { value: 2, min: 0, max: 4, step: 1 },          // most troubles in one evening
+  incident_first: { value: 15, min: 2, max: 90, step: 1 },      // seconds into the evening before the first (plus up to 15)
+  incident_gap: { value: 30, min: 5, max: 120, step: 1 },       // seconds between troubles (plus up to 15)
+  incident_reward: { value: 8, min: 0, max: 100, step: 1 },     // xu for putting one right
+  fire_burn: { value: 12, min: 3, max: 60, step: 1 },           // seconds a fire takes to burn the dish on the stove
+  fire_sat: { value: 10, min: 0, max: 50, step: 1 },            // satisfaction the waiting guest loses to a burnt dish
+  cat_speed: { value: 16, min: 4, max: 60, step: 1 },           // world units a second the cat creeps toward the pass
+  dark_drain: { value: 1.2, min: 0, max: 10, step: 0.1 },       // satisfaction a second each waiting guest loses in the dark
+  spill_slow: { value: 0.35, min: 0.1, max: 1, step: 0.05 },    // walking speed over spilt tea
+  auto_hit: { value: 0.5, min: 0.1, max: 3, step: 0.05 },       // seconds between AUTO's taps on a trouble
 };

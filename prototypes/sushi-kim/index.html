@@ -846,7 +846,33 @@ function beltRate() {
 }
 function criticNeed() { return Math.max(50, tune.critic_need - tune.decor_sat * ((state.resto && state.resto.decor) || 0)); }
 function earn(n) { state.coins += n; state.earned += n; state.score = Math.floor(state.earned); }
-function toast(s, t = 2.6) { vis.toast = s; vis.toastT = t; }
+function toast(s, t = 2.6) {
+  if ((scene === 'play' || scene === 'morning') && W === LW) return news(s);
+  vis.toast = s; vis.toastT = t;
+}
+function news(s) { // the shop's news strip: the newest line shows, a tap opens the last few
+  const L = vis.log || (vis.log = []);
+  if (L.length && L[L.length - 1].s === s && state.t - L[L.length - 1].t < 3) { L[L.length - 1].t = state.t; return; }
+  L.push({ s, t: state.t }); if (L.length > 30) L.shift();
+}
+const TICK_Y = 542, TICK_H = 22, BAND_Y = 566, BAND_H = 102; // the strip, then the tray under it
+function drawTicker() {
+  const L = vis.log || [], last = L[L.length - 1], fresh = last && state.t - last.t < 6;
+  ctx.fillStyle = '#1f1830'; ctx.fillRect(12, TICK_Y, W - 24, TICK_H);
+  if (last) {
+    ctx.save(); ctx.globalAlpha = fresh ? 1 : 0.55;
+    if (fresh) { ctx.fillStyle = C.star; ctx.fillRect(12, TICK_Y, 4, TICK_H); }
+    fitText('▸ ' + last.s, 26, TICK_Y + 16, 15, fresh ? '#fff6e0' : '#c8bce0', W - 120, 'left', 800, null);
+    ctx.restore();
+    if (L.length > 1) text(`☰ ${Math.min(L.length, 6)}`, W - 40, TICK_Y + 16, 14, '#8a84a8', 'center', 800, null);
+  }
+  addBtn(12, TICK_Y, W - 24, TICK_H, 'log');
+  if ((vis.logOpen || 0) > state.t && L.length) { // the last few lines, opened over the floor for a moment
+    const show = L.slice(-6).reverse(), h = 12 + show.length * 24;
+    box(12, TICK_Y - h - 4, W - 24, h, '#2a2140');
+    show.forEach((m, i) => fitText(m.s, 28, TICK_Y - h + 14 + i * 24, 15, i ? '#c8bce0' : '#fff6e0', W - 64, 'left', 800, null));
+  }
+}
 function float(x, y, s, c = '#ffe14d', size = 26) { vis.floats.push({ x, y, s, c, size, t: 0 }); }
 
 // ---- The day's plan: who comes tonight, what is in the market ------------------------------
@@ -1094,7 +1120,8 @@ function startEvening() {
   const n = seatsToday();
   eve = { queue: state.plan.queue.map(q => ({ ...q })), qi: 0, seats: Array.from({ length: n }, (_, i) => ({ g: null, gap: 2.2 + i * 2.4, dirty: false, claim: null })),
     stock, sel: null, cut: null, read: null, book: false, endT: 0, tips: 0, coursePay: 0, guests: 0, praised: 0, rare: !!stock.toro,
-    kim: newKim(DOOR_X, n > 1 ? (seatX(0, n) + seatX(1, n)) / 2 : seatX(0, n) + 50), chefs: makeChefs(), cookQ: [], staff: makeStaff(), pass: [], floor: 1, up: state.resto.floor2 ? makeUp(true) : null, upPay: 0, groups: 0 };
+    kim: newKim(KIM_POST, KIM_POST), chefs: makeChefs(), cookQ: [], staff: makeStaff(), pass: [], inc: [], incPlan: [], clock: 0, incFixed: 0, floor: 1, up: state.resto.floor2 ? makeUp(true) : null, upPay: 0, groups: 0 };
+  eve.incPlan = planIncidents();
   vis.deco = null; vis.camHold = 0; camTo(eve.kim.tx - LBW / 2);
   sayTo(eve.kim, 'Mở cửa! Irasshaimase~! Mọi người vào vị trí!', 2.4);
   state.phase = 'evening'; scene = 'play'; vis.floats = [];
@@ -1116,7 +1143,7 @@ function updateEvening(dt) {
   if (e.read !== null || e.book) return; // reading a guest stops the clock
   updateKim(dt); if (scene !== 'play' || !eve || e.read !== null) return;
   for (const p of e.pass) p.t = (p.t || 0) + dt;
-  autoRun(); updateChefs(dt); for (const s of e.staff) updateStaff(s, dt); updateUp(dt);
+  updateIncidents(dt); autoRun(); updateChefs(dt); for (const s of e.staff) updateStaff(s, dt); updateUp(dt);
   e.seats.forEach((s, i) => {
     const gu = s.g;
     if (!gu) { if (e.qi < e.queue.length && !s.dirty) { s.gap -= dt; if (s.gap <= 0) seatGuest(i); } return; }
@@ -1138,9 +1165,11 @@ function updateEvening(dt) {
       if (!gu.exprT) gu.expr = gu.foodT > foodWait() ? 'sweat' : (Math.floor(state.t * 0.8 + i) % 6 === 0 ? 'blink' : 'idle');
       return;
     }
+    if (gu.thirst && !gu.thirst.by) { gu.thirst.t += dt; if (gu.thirst.t > tune.thirst_secs) { gu.thirst = null; gu.sat = Math.max(0, gu.sat - tune.drink_miss); gu.said = 'Ano… trà đâu rồi ta…'; gu.sayT = 1.8; } }
     if (gu.st === 'eat') {
       if (!gu.exprT) gu.expr = 'eat';
-      if (gu.t >= tune.eat_secs) { if (gu.course >= gu.courses) leaveGuest(i); else { gu.st = 'wait'; gu.waitT = 0; gu.t = 0; } }
+      if (!gu.thirst && !gu.drank && gu.t > 0.6) { gu.drank = true; if (rng() < tune.drink_chance) gu.thirst = { t: 0, by: null }; }
+      if (gu.t >= tune.eat_secs) { gu.drank = false; if (gu.course >= gu.courses) { gu.thirst = null; leaveGuest(i); } else { gu.st = 'wait'; gu.waitT = 0; gu.t = 0; } }
       return;
     }
     if (gu.st === 'out') { gu.x += tune.guest_walk * dt; if (gu.x >= DOOR_X) { s.g = null; s.gap = tune.guest_gap; } }
@@ -1176,18 +1205,19 @@ function serve(i, dk, sup) { // the dish reaches the guest: they taste it
   if (G0.critic && j.dis.includes('ngọt')) { line = G0.fakeLine; gu.fake = gu.fake.filter(t => t !== 'ngọt'); }
   if (sup || dishLv(dk)) gu.sat = Math.min(100, gu.sat + dishLv(dk) * tune.dish_lv_sat + (sup ? 6 : 0));
   const pay = tune.course_pay * { wow: 3, happy: 2, ok: 1, bad: 0 }[j.grade] * (gu.vip ? tune.vip_mult : 1) * (1 + dishLv(dk) * tune.dish_lv_pay) * (sup ? 2 : 1);
-  if (sup) { float(x, 168, '✨ SIÊU PHẨM x2', C.star, 28); state.dex.super++; }
+  if (sup) state.dex.super++;
   state.dex.dishes[dk] = 1;
   partyServe(dk, j.grade);
   if (pay) { earn(pay); e.coursePay += pay; }
   gu.st = 'eat'; gu.t = 0; gu.expr = j.grade === 'ok' ? 'idle' : j.grade; gu.exprT = 1.6;
   const big = j.grade === 'wow' || j.grade === 'bad' && !state.auto || G0.critic;
   if (big) e.cut = { kind: gu.kind, vip: gu.vip, grade: j.grade, line, t: 0, delta: Math.round(j.delta), tags: j, seat: i };
-  else { gu.said = line; gu.sayT = 2.2; float(x, 140, { happy: 'UMAI!', ok: 'Maa maa…', bad: 'MAZUI…', wow: 'OISHII!!' }[j.grade], j.grade === 'bad' ? '#9fffb0' : C.star, 30); }
+  else { gu.said = line; gu.sayT = 2.2; }
   if (j.grade === 'bad') { vis.shake = 0.25; SFX.bad(); } else if (j.grade === 'wow') { vis.shake = 0.15; SFX.wow(); } else if (j.grade === 'happy') SFX.happy(); else SFX.serve();
   const bits = []; if (j.pace) bits.push('Đúng nhịp'); if (!j.order) bits.push('Đậm trước nhạt sau…'); if (j.rep) bits.push('Lại món này?');
-  if (bits.length) float(x, 232, bits.join(' · '), j.order ? '#9fffb0' : '#ffb38a', 22);
-  float(x, 200, (j.delta >= 0 ? '+' : '') + Math.round(j.delta), j.delta >= 0 ? '#9fffb0' : '#ff8a7a', 34);
+  const word = { happy: 'UMAI!', ok: 'Maa maa…', bad: 'MAZUI…', wow: 'OISHII!!' }[j.grade];
+  gu.flash = { s: `${sup ? '✨' : ''}${j.delta >= 0 ? '+' : ''}${Math.round(j.delta)}`, c: j.delta >= 0 ? '#7cff9a' : '#ff8a7a', until: state.t + 1.4 }; // the change shows in the badge, not over the face
+  news(`${G0.name}: ${DISHES[dk].name} → ${word}${sup ? ' (siêu phẩm x2)' : ''}${bits.length ? ' · ' + bits.join(' · ') : ''}`);
   state.served++; events.push({ type: 'serve', kind: gu.kind, dish: dk, grade: j.grade, sat: Math.round(gu.sat) });
   if (state.tut < 4) state.tut = 4;
 }
@@ -1197,8 +1227,9 @@ function leaveGuest(i) {
   let praise = gu.sat >= tune.praise_at;
   if (praise) { tip *= 1.5; e.praised++; SFX.fanfare(); } else SFX.coin();
   tip = Math.round(tip); earn(tip); e.tips += tip; e.guests++;
-  if (isTet() && tune.tet_lixi) { earn(tune.tet_lixi); e.tips += tune.tet_lixi; float(x, 150, `Lì xì +${tune.tet_lixi}`, '#ff6a5a', 26); }
-  float(x, 210, `+${tip} xu`, '#ffe14d', 34); if (praise) float(x, 176, 'Khen bếp trưởng!', '#ffe14d', 28);
+  const lixi = isTet() && tune.tet_lixi ? tune.tet_lixi : 0; if (lixi) { earn(lixi); e.tips += lixi; }
+  float(x, 330, `+${tip + lixi} xu${praise ? ' · Khen!' : ''}`, '#ffe14d', 28);
+  news(`${G0.name} về: tip ${tip} xu${praise ? ', khen bếp trưởng' : ''}${lixi ? `, lì xì ${lixi}` : ''}`);
   befriend(gu.kind, gu.sat, praise);
   e.seats[i].dirty = true; gu.x = seatX(i);
   gu.st = 'out'; gu.t = 0; gu.said = G0.say.out; gu.sayT = 2; gu.expr = gu.sat >= 50 ? 'happy' : 'sweat';
@@ -1207,7 +1238,7 @@ function leaveGuest(i) {
 }
 function endEvening() {
   const e = eve;
-  state.today.tips = e.tips + e.coursePay + (e.upPay || 0); vis.deco = null; state.today.guests = e.guests; state.today.praised = e.praised;
+  state.today.tips = e.tips + e.coursePay + (e.upPay || 0); state.today.incFixed = e.incFixed || 0; vis.deco = null; state.today.guests = e.guests; state.today.praised = e.praised;
   if (state.fridge) for (const k in e.stock) if (e.stock[k] !== Infinity && e.stock[k] > 0) state.leftover[k] = Math.min(e.stock[k], tune.portions);
   state.phase = 'night'; eve = null;
   if (state.star && state.starDay === state.day && !state.gained) { state.gained = `Sushi Kim nhận ngôi sao đầu tiên sau ${state.day} ngày!`; scene = 'results'; vis.resT = 0; SFX.fanfare(); }
@@ -1357,7 +1388,7 @@ const RESTO = [
   { id: 'seats', name: 'Thêm ghế quầy', max: 3, desc: lv => `+1 khách mỗi tối (đang +${lv})`, need: lv => state.resto.decor >= lv ? '' : `Cần trang trí cấp ${lv}` },
   { id: 'decor', name: 'Trang trí', max: 4, desc: lv => `${['Rèm noren', 'Đèn lồng đỏ', 'Chậu bonsai', 'Mèo thần tài', 'Đủ bộ'][lv]} · khách vui hơn +${tune.decor_sat}`, need: () => '' },
   { id: 'plates', name: 'Đĩa băng chuyền', max: 4, desc: lv => `Đĩa ${['xanh', 'đỏ', 'vàng', 'cầu vồng', 'cầu vồng'][lv]} · băng chuyền +${Math.round(tune.plates_mult * 100)}% xu`, need: () => '' },
-  { id: 'staff', name: 'Thuê nhân viên', max: 3, desc: lv => ['Kiên-kun: phục vụ thứ hai, bưng món nhanh', 'Hậu-san: đầu bếp thứ hai, nấu song song', 'Tam-kun: đầu bếp thứ ba (học việc, ganbarimasu)'][lv], need: () => '' },
+  { id: 'staff', name: 'Thuê nhân viên', max: 3, desc: lv => ['Kiên-kun: phục vụ thứ hai, đón khách và rót trà', 'Hậu-san: đầu bếp thứ hai, nấu song song', 'Tam-kun: đầu bếp thứ ba (học việc, ganbarimasu)'][lv], need: () => '' },
   { id: 'floor2', name: 'Tầng hai: phòng tatami', max: 3, desc: lv => lv ? `+1 bàn chiếu cho khách đoàn (đang ${lv} bàn)` : 'Khách đoàn gọi mâm, trả đậm; tự bày đồ trang trí', need: () => state.resto.decor >= 1 ? '' : 'Cần Trang trí cấp 1' },
   { id: 'kitchen', name: 'Bếp sau', max: 3, desc: lv => `+${tune.kitchen_portions} phần mỗi nguyên liệu (đang +${lv * tune.kitchen_portions})`, need: () => '' },
 ];
@@ -1531,7 +1562,7 @@ function tickWorld(dt) { // the belt earns in every scene but the title
   for (const f of vis.fly) f.t += dt; vis.fly = vis.fly.filter(f => f.t < f.d + 0.6);
   state.hintCd = Math.max(0, state.hintCd - dt);
   vis.beltX = (vis.beltX + dt * 14) % 24;
-  for (const f of vis.floats) f.t += dt; vis.floats = vis.floats.filter(f => f.t < 1.4);
+  for (const f of vis.floats) f.t += dt; vis.floats = vis.floats.filter(f => f.t < (W === LW ? 1.1 : 1.4));
   for (const r of vis.rings) r.t += dt; vis.rings = vis.rings.filter(r => r.t < 0.5);
   for (const f of vis.fx) f.t += dt; vis.fx = vis.fx.filter(f => f.t < 1);
   if (vis.toastT > 0) vis.toastT -= dt;
@@ -1672,7 +1703,7 @@ function drawHud(label) {
   ctx.fillStyle = C.paper; for (let i = 0; i < 3; i++) ctx.fillRect(636, 32 + i * 15, 44, 7);
 }
 function drawFloats() {
-  for (const f of vis.floats) { ctx.save(); ctx.globalAlpha = Math.max(0, 1 - f.t / 1.4); text(f.s, f.x, f.y - f.t * 50, W === LW ? Math.round(f.size * 0.8) : f.size, f.c, 'center', 900); ctx.restore(); }
+  for (const f of vis.floats) { const land = W === LW; ctx.save(); ctx.globalAlpha = Math.max(0, 1 - f.t / (land ? 1.1 : 1.4)); text(f.s, f.x, f.y - f.t * (land ? 34 : 50), land ? Math.round(f.size * 0.75) : f.size, f.c, 'center', 900); ctx.restore(); }
   for (const r of vis.rings) { ctx.save(); ctx.globalAlpha = 1 - r.t / 0.5; ctx.strokeStyle = r.c; ctx.lineWidth = 6; ctx.strokeRect(r.x - 18 - r.t * 30, r.y - 18 - r.t * 30, 36 + r.t * 60, 36 + r.t * 60); ctx.restore(); }
   for (const f of vis.fx) if (f.kind === 'find') {
     for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + f.t * 2, d = 20 + f.t * 70; ctx.fillStyle = i % 2 ? C.star : '#fff'; ctx.fillRect(Math.round((f.x + Math.cos(a) * d) / 3) * 3, Math.round((f.y + Math.sin(a) * d) / 3) * 3, 9, 9); }
@@ -1896,8 +1927,9 @@ function drawLetter() {
 // counter; Kim, the chef and the waiters work the floor in front of it. Tap where Kim should go.
 const LBW = 470, LBH = 225, LW = LBW * PX, LH = LBH * PX, WORLD_H = 180;
 const lbuf = pixCanvas(LBW, LBH), lg = lbuf.getContext('2d');
-const FLOOR_Y = 178, PASS_X = 144, DOOR_X = 572, CHEF_X = 62;
-const SW = 670, KW = 134; // the shop floor is SW units wide, the view shows LBW of it; the kitchen ends at KW
+const FLOOR_Y = 178, DOOR_X = 435;
+const SW = LBW; // the whole shop fits the view: the chefs work behind the counter between the seats, the door is on the right
+const SEAT_XS = [95, 215, 335], CHEF_XS = { 1: [155], 2: [155, 275], 3: [35, 155, 275] }, COUNTER_L = 8, COUNTER_R = 398;
 // The view follows where Kim is going; a swipe, the wheel or the arrow keys look around for a while.
 function camX() { const o = shopObj(); return !o || o.floor === 2 ? 0 : (vis.cam || 0); }
 function scrX(x) { return (x - camX()) * PX; } // a world x on the screen, logical
@@ -1918,39 +1950,39 @@ function edgeHints(o) { // arrows at the screen edges for what needs Kim out of 
   if (o.floor === 2) return;
   const c = camX(), L = [], Rr = [];
   if (o === eve) {
-    if (o.pass.some(p => !p.by) && PASS_X < c + 8) L.push('Món ra rồi');
     o.seats.forEach((st, i) => { const gu = st.g, x = seatX(i); if (!(gu && gu.st === 'wait') && !st.dirty) return; const lbl = st.dirty && !gu ? 'Ghế bẩn' : 'Khách chờ'; if (x < c + 20) L.push(lbl); else if (x > c + LBW - 20) Rr.push(lbl); });
   }
-  if (jarLevel() >= 8 && 630 > c + LBW) Rr.push('Hũ xu đầy');
+  if (o === eve) for (const inc of o.inc) if (inc.st === 'on') { if (inc.x < c + 10) L.push(INC[inc.kind].icon + ' ' + INC[inc.kind].name); else if (inc.x > c + LBW - 10) Rr.push(INC[inc.kind].icon + ' ' + INC[inc.kind].name); }
   if (o.chefs.some(ch => ch.doneT > 0) && 60 < c) L.push('Bếp');
   const pulse = 0.7 + 0.3 * Math.sin(state.t * 6);
   if (L.length) { ctx.save(); ctx.globalAlpha = pulse; box(8, 300, 170, 50, C.star); ctx.restore(); fitText('◀ ' + [...new Set(L)].join(', '), 93, 326, 17, '#2b1d14', 156, 'center', 900, null); addBtn(8, 300, 170, 50, 'cam', 0); }
   if (Rr.length) { ctx.save(); ctx.globalAlpha = pulse; box(W - 178, 300, 170, 50, C.star); ctx.restore(); fitText([...new Set(Rr)].join(', ') + ' ▶', W - 93, 326, 17, '#2b1d14', 156, 'center', 900, null); addBtn(W - 178, 300, 170, 50, 'cam', SW - LBW); }
 }
-function seatX(i, n = eve ? eve.seats.length : 1) { return 246 + i * 100 + (3 - n) * 50; }
+function seatX(i, n = eve ? eve.seats.length : 1) { return n === 1 ? SEAT_XS[1] : SEAT_XS[i]; }
 // Kim stands to the left of a seat and the waiters to the right, so neither hides the guest or the plate.
 const SIDE = 40;
 function kimSpot(i) { return seatX(i) - SIDE; }
 function staffSpot(i) { return seatX(i) + SIDE; }
+const KIM_POST = 175; // Kim's stand on the floor, between the first two seats
 function shopObj() { return scene === 'morning' ? morn : eve; }
 const STAFF_INFO = { // the crew, and what they say when Kim stops for a chat in the morning
-  nhu: { name: 'Như-chan', idle: ['Như-chan lau bàn bóng loáng rồi desu!', 'Kim-san, hôm nay có khách VIP không ne?', 'Như-chan bưng ba đĩa một lúc được đó, sugoi đúng không?'] },
-  kien: { name: 'Kiên-kun', idle: ['Kiên-kun chạy nhanh nhất xóm desu!', 'Đĩa nào ra là Kiên-kun bưng liền, hai!', 'Kim-san, cho Kiên-kun ăn thử một miếng toro thôi… onegai?'] },
+  nhu: { name: 'Như-chan', idle: ['Như-chan lau bàn bóng loáng rồi desu!', 'Kim-san, hôm nay có khách VIP không ne?', 'Như-chan rót trà không rớt một giọt, sugoi đúng không?'] },
+  kien: { name: 'Kiên-kun', idle: ['Kiên-kun chạy nhanh nhất xóm desu!', 'Khách giơ chén là Kiên-kun rót liền, hai!', 'Kim-san, cho Kiên-kun ăn thử một miếng toro thôi… onegai?'] },
   tomo: { name: 'Tomo-san', idle: ['Dao bén rồi desu. Cá đâu, Kim-san?', 'Hắt… XÌ! Daijoubu, daijoubu!', 'Cơm hôm nay dẻo nhất tháng, sugoi ne!'] },
   hau: { name: 'Hậu-san', idle: ['Hậu-san cuộn maki nhanh như ninja!', 'Wasabi để Hậu-san lo, yoshi!', 'Kim-san, cá hồi hôm nay kawaii quá trời.'] },
   tam: { name: 'Tam-kun', idle: ['Tam-kun mới học việc nhưng ganbarimasu!', 'Kính mờ quá… đây là cá hay tay Tam-kun vậy?', 'Tomo-san nói Tam-kun cắt cá như cắt giấy. Khen hả?'] },
 };
 function makeStaff() {
-  const list = [{ id: 'nhu', role: 'wait', home: 172 }];
-  if (state.resto.staff >= 1) list.push({ id: 'kien', role: 'wait', home: 524 });
+  const list = [{ id: 'nhu', role: 'wait', home: 18 }];
+  if (state.resto.staff >= 1) list.push({ id: 'kien', role: 'wait', home: 392 });
   return list.map(s => ({ ...s, x: s.home, tx: s.home, face: 1, task: null, carry: null, boost: 0, cd: 0, say: null, sayT: 0, moving: false }));
 }
 function makeChefs() { // Tomo-san, then Hậu-san and Tam-kun once hired; each cooks one order at a time
   const ids = ['tomo'].concat(state.resto.staff >= 2 ? ['hau'] : [], state.resto.staff >= 3 ? ['tam'] : []);
-  const xs = { 1: [62], 2: [40, 94], 3: [26, 66, 106] }[ids.length];
+  const xs = CHEF_XS[ids.length];
   return ids.map((id, i) => ({ id, x: xs[i], cur: null, t: 0, boost: 0, cd: 0, say: null, sayT: 0, doneT: 0 }));
 }
-function chefOf(o, x) { return o.chefs.find(c => Math.abs(x - c.x) < (o.chefs.length > 1 ? 19 : 24)); }
+function chefOf(o, x) { return o.chefs.find(c => Math.abs(x - c.x) < 22); }
 function newKim(x, tx) { return { x, tx, face: -1, act: null, carry: null, say: null, sayT: 0, moving: false }; }
 function walk(o, sp, dt) { // step toward tx; true once there
   const d = o.tx - o.x;
@@ -1959,10 +1991,11 @@ function walk(o, sp, dt) { // step toward tx; true once there
   return Math.abs(o.tx - o.x) < 0.5;
 }
 function sayTo(o, s, t = 2.4) { o.say = s; o.sayT = t; }
-function kimGo(x, act) { const k = shopObj().kim; k.tx = Math.max(12, Math.min(458, x)); k.act = act; }
+function kimGo(x, act) { const k = shopObj().kim; k.tx = Math.max(12, Math.min(SW - 20, x)); k.act = act; }
 function kimDo(a) {
   const e = eve, k = e.kim;
   if (a.kind === 'jar') return collectJar(scrX(k.x), 320);
+  if (a.kind === 'fix') { const inc = a.inc; if (inc.st !== 'on') return; if (incNear(inc)) return hitIncident(inc); return kimGo(incSpot(inc), a); } // the cat moved: after it
   if (a.kind === 'read') return openRead(a.i);
   if (a.kind === 'order') return placeOrder(a.i, a.dk);
   if (a.kind === 'take') {
@@ -1982,8 +2015,8 @@ function placeOrder(i, dk) {
   if (e.stock[dk] !== Infinity) { e.stock[dk]--; if (e.stock[dk] <= 0) delete e.stock[dk]; }
   e.sel = null; gu.st = 'order'; gu.order = dk; gu.foodT = 0;
   e.cookQ.push({ dk, i });
-  const c = e.chefs.find(q => !q.cur) || e.chefs[0];
-  sayTo(e.kim, `${STAFF_INFO[c.id].name}! Một ${DISHES[dk].name}, onegai!`, 1.8); sayTo(c, 'Hai!!', 1.2); SFX.tap();
+  const c = nearChef(e, i); e.kim.face = seatX(i) < e.kim.x ? -1 : 1;
+  sayTo(e.kim, `Hai! ${SHORT[dk] || DISHES[dk].name} ichi! ${STAFF_INFO[c.id].name}, onegai!`, 1.8); sayTo(c, 'Hai!!', 1.2); SFX.tap();
   if (state.tut === 3) state.tut = 4;
   events.push({ type: 'order', dish: dk, seat: i });
 }
@@ -2001,15 +2034,24 @@ function cheer(s) { // Kim hurries someone on (in the morning, just a chat)
 }
 function updateKim(dt) {
   const k = eve.kim; k.sayT -= dt;
-  if (walk(k, tune.kim_speed, dt) && k.act) { const a = k.act; k.act = null; kimDo(a); }
+  if (walk(k, tune.kim_speed * slipAt(k.x), dt) && k.act) { const a = k.act; k.act = null; kimDo(a); }
+  if (!k.act && eve.floor !== 2 && !eve.inc.some(i => i.st === 'on')) k.tx = KIM_POST; // back to her stand
+}
+function nearChef(o, i) { // the free chef closest to seat i (any chef when all are busy)
+  const free = o.chefs.filter(c => !c.cur), pool = free.length ? free : o.chefs, x = seatX(i);
+  return pool.reduce((a, c) => Math.abs(c.x - x) < Math.abs(a.x - x) ? c : a);
 }
 function updateChefs(dt) {
+  while (eve.cookQ.length && eve.chefs.some(c => !c.cur)) { const q = eve.cookQ.shift(), c = nearChef(eve, q.i); c.cur = q; c.t = 0; }
+  for (const p of eve.pass.slice()) { // a finished plate slides along the counter to its guest
+    const to = seatX(p.i); p.x += Math.sign(to - p.x) * Math.min(Math.abs(to - p.x), tune.slide_speed * dt);
+    if (Math.abs(to - p.x) < 0.5 && p.t > 0.25) { eve.pass.splice(eve.pass.indexOf(p), 1); deliver(p); }
+  }
   for (const c of eve.chefs) {
     c.sayT -= dt; c.boost = Math.max(0, c.boost - dt); c.cd = Math.max(0, c.cd - dt); c.doneT = Math.max(0, c.doneT - dt);
-    if (!c.cur && eve.cookQ.length) { c.cur = eve.cookQ.shift(); c.t = 0; }
-    if (!c.cur) continue;
+    if (!c.cur || chefOnFire(c.id)) continue;
     c.t += dt * (c.boost > 0 ? tune.boost_mult : 1) * crewSpeed(c.id);
-    if (c.t >= tune.cook_secs) { const sup = rng() < superChance(c.id); eve.pass.push({ dk: c.cur.dk, i: c.cur.i, by: null, sup }); if (sup) sayTo(c, 'Siêu phẩm desu!! ✨', 1.4); c.cur = null; c.doneT = 0.8; SFX.serve(); }
+    if (c.t >= tune.cook_secs) { const sup = rng() < superChance(c.id); eve.pass.push({ dk: c.cur.dk, i: c.cur.i, by: c.id, sup, x: c.x + 15, t: 0 }); sayTo(c, sup ? 'Siêu phẩm desu!! ✨' : pick(['Hai, dozo!', 'Omachi desu!', 'Dozo~']), 1.2); c.cur = null; c.doneT = 0.8; SFX.serve(); }
   }
 }
 function updateStaff(s, dt) {
@@ -2017,32 +2059,49 @@ function updateStaff(s, dt) {
   const fast = s.boost > 0 ? tune.boost_mult : 1;
   if (s.task && s.task.kind === 'clean' && !e.seats[s.task.i].dirty) s.task = null; // Kim got there first
   if (!s.task) {
-    const p = s.role === 'wait' && e.pass.find(q => !q.by);
-    if (p) { p.by = s.id; s.task = { kind: 'fetch', p }; s.tx = PASS_X + 4; }
-    else {
-      const i = e.seats.findIndex(st => st.dirty && !st.claim);
-      if (i >= 0) { e.seats[i].claim = s.id; s.task = { kind: 'clean', i, t: 0 }; s.tx = staffSpot(i); }
-      else s.tx = s.home;
-    }
+    const gi = e.seats.findIndex(st => st.g && st.g.st === 'in' && !st.g.host);
+    const ti = e.seats.findIndex(st => st.g && st.g.thirst && !st.g.thirst.by);
+    const ci = e.seats.findIndex(st => st.dirty && !st.claim);
+    if (gi >= 0) { e.seats[gi].g.host = s.id; s.task = { kind: 'greet', i: gi, g: e.seats[gi].g }; s.tx = staffSpot(gi); }
+    else if (ti >= 0) { e.seats[ti].g.thirst.by = s.id; s.task = { kind: 'pour', i: ti, g: e.seats[ti].g, t: 0 }; s.tx = staffSpot(ti); }
+    else if (ci >= 0) { e.seats[ci].claim = s.id; s.task = { kind: 'clean', i: ci, t: 0 }; s.tx = staffSpot(ci); }
+    else s.tx = s.home;
   }
-  const at = walk(s, tune.staff_speed * fast * crewSpeed(s.id), dt);
+  const at = walk(s, tune.staff_speed * fast * crewSpeed(s.id) * slipAt(s.x), dt);
   if (!s.task || !at) return;
   const tk = s.task;
-  if (tk.kind === 'fetch') { const ix = e.pass.indexOf(tk.p); if (ix < 0) { s.task = null; return; } e.pass.splice(ix, 1); s.carry = tk.p; s.task = { kind: 'deliver', p: tk.p }; s.tx = staffSpot(tk.p.i); return; }
-  if (tk.kind === 'deliver') { s.carry = null; s.task = null; deliver(tk.p); return; }
+  if (tk.kind === 'greet') { // waits by the seat and pulls the chair out as the guest arrives
+    const gu = tk.g; if (e.seats[tk.i].g !== gu || gu.st === 'out') { s.task = null; return; }
+    if (gu.st === 'in') return;
+    if (gu.waitT <= tune.greet_window) { gu.sat = Math.min(100, gu.sat + tune.greet_sat); gu.flash = { s: `+${tune.greet_sat}`, c: '#7cff9a', until: state.t + 1.2 }; sayTo(s, pick(['Dozo, kochira e~', 'Mời ngồi, dozo!', 'Irasshai, chỗ này nha!']), 1.4); }
+    s.task = null; return;
+  }
+  if (tk.kind === 'pour') { // tea or sake, poured at the seat
+    const gu = tk.g; if (e.seats[tk.i].g !== gu || !gu.thirst) { s.task = null; return; }
+    s.pourT = state.t; tk.t += dt * fast;
+    if (tk.t >= tune.pour_secs) { gu.thirst = null; gu.sat = Math.min(100, gu.sat + tune.drink_sat); earn(tune.drink_tip); e.tips += tune.drink_tip; gu.flash = { s: `🍵+${tune.drink_sat}`, c: '#7cff9a', until: state.t + 1.2 }; s.task = null; SFX.coin(); }
+    return;
+  }
   if (tk.kind === 'clean') { tk.t += dt * fast * (s.id === 'nhu' && crewLv('nhu') >= 3 ? 2 : 1); if (tk.t >= tune.clean_secs) { e.seats[tk.i].dirty = false; e.seats[tk.i].claim = null; s.task = null; SFX.tap(); } }
 }
 function shopSeat(i) { // what a tap on seat i means, given what Kim holds
   const e = eve, s = e.seats[i]; if (!s) return;
   const gu = s.g, sx = seatX(i);
-  if (e.kim.carry) return kimGo(kimSpot(e.kim.carry.i), { kind: 'serve' });
-  if (!gu) { if (s.dirty) kimGo(kimSpot(i), { kind: 'clean', i }); return; }
+  if (!gu) { if (s.dirty) callClean(i); return; }
   if (gu.st === 'in' || gu.st === 'out') return;
   if (e.sel) {
-    if (gu.st === 'wait') return kimGo(kimSpot(i), { kind: 'order', i, dk: e.sel });
+    if (gu.st === 'wait') return placeOrder(i, e.sel);
     SFX.deny(); float(scrX(sx), 230, gu.st === 'eat' ? 'Chờ khách ăn xong đã' : 'Bếp đang làm món rồi', '#fff6e0', 20); return;
   }
-  kimGo(kimSpot(i), { kind: 'read', i });
+  openRead(i);
+}
+function callClean(i) { // Kim calls a waiter over to a seat that needs clearing
+  const e = eve, st = e.seats[i]; if (st.claim) { SFX.tap(); return; }
+  const w = e.staff.filter(s => !s.task || s.task.kind === 'clean').sort((a, b) => Math.abs(a.x - seatX(i)) - Math.abs(b.x - seatX(i)))[0];
+  if (!w) { SFX.deny(); sayTo(e.kim, 'Mọi người bận hết rồi, chút nữa dọn nha!', 1.4); return; }
+  if (w.task) e.seats[w.task.i].claim = null;
+  st.claim = w.id; w.task = { kind: 'clean', i, t: 0 }; w.tx = staffSpot(i);
+  sayTo(e.kim, `${STAFF_INFO[w.id].name}, dọn ghế này nha!`, 1.4); sayTo(w, 'Hai!', 1); SFX.tap();
 }
 function shopTap(lx, ly, b) {
   const e = eve;
@@ -2051,21 +2110,20 @@ function shopTap(lx, ly, b) {
   if (b) {
     if (b.id === 'dish') { e.sel = e.sel === b.data ? null : b.data; SFX.tap(); if (state.tut === 2 && e.sel) state.tut = 3; return; }
     if (b.id === 'book') { e.book = true; SFX.tap(); return; }
+    if (b.id === 'log') { vis.logOpen = (vis.logOpen || 0) > state.t ? 0 : state.t + 4; SFX.tap(); return; }
     if (b.id === 'party') { vis.partyUntil = (vis.partyUntil || 0) > state.t ? 0 : state.t + 4; SFX.tap(); return; }
     if (b.id === 'jar') return collectJar(lx, ly - 40);
     if (b.id === 'beltup') return buyUpg(0);
     if (b.id === 'auto') return toggleAuto();
     if (b.id === 'menu') { pauseFrom = scene; scene = 'pause'; }
+    if (b.id === 'cam') { camTo(b.data); vis.camHold = 3; SFX.tap(); }
     return;
   }
-  if (b && b.id === 'cam') { camTo(b.data); vis.camHold = 3; SFX.tap(); return; }
   const u = lx / PX + camX(), v = ly / PX; if (v > WORLD_H) return;
+  const inc = incAt(u, v); if (inc) return tapIncident(inc);
   for (const s of e.staff) if (Math.abs(u - s.x) < 12 && v > FLOOR_Y - 58 && v < FLOOR_Y + 2) return cheer(s);
-  if (u < KW && v > 96 && v < 150) { const c = chefOf(e, u); if (c) return cheer(c); }
-  if (u > 600 && v < 150) return kimGo(640, { kind: 'jar' });
-  for (let j = 0; j < e.pass.length; j++) if (Math.abs(u - (134 + j * 11)) < 7 && v > 112 && v < 136) return kimGo(PASS_X + 6, { kind: 'take', p: e.pass[j] });
+  if (v > 60 && v < 134) { const c = chefOf(e, u); if (c) return cheer(c); }
   for (let i = 0; i < e.seats.length; i++) if (Math.abs(u - seatX(i)) < 36 && v > 20 && v < 140) return shopSeat(i);
-  kimGo(u, null);
 }
 // ---- Floor two: the tatami room upstairs, where groups order a platter and the player decorates ----
 // Kim is on one floor at a time: while she serves a group upstairs, the crew below keeps cooking and
@@ -2361,7 +2419,7 @@ function startMorning() {
   if (!state.plan || state.plan.day !== state.day) { state.plan = makePlan(state.day); state.found = {}; }
   state.phase = 'market'; scene = 'morning'; vis.floats = [];
   if (state.day >= tune.party_day && (!state.party || state.party.day !== state.day)) state.party = makeParty();
-  morn = { kim: newKim(420, 420), chefs: makeChefs(), staff: makeStaff(), pass: [], seats: [], t: 0, floor: 1, up: state.resto.floor2 ? makeUp(false) : null }; vis.deco = null; vis.camHold = 0; camTo(DOOR_X + 40 - LBW); // the morning opens on the door out to the market
+  morn = { kim: newKim(300, 300), chefs: makeChefs(), staff: makeStaff(), pass: [], seats: [], t: 0, floor: 1, up: state.resto.floor2 ? makeUp(false) : null }; vis.deco = null; vis.camHold = 0; camTo(0);
   sayTo(morn.kim, state.day === 1 ? 'Ohayou! Ngày đầu Kim-san làm quản lý, đi chợ trước đã!' : 'Ohayou gozaimasu! Ra chợ lựa cá thôi!', 3.2);
   save(); events.push({ type: 'morning', day: state.day });
 }
@@ -2372,6 +2430,7 @@ function mornTap(lx, ly) {
   if (m.floor === 2 && !m.book && upTap(m, lx, ly, b)) return;
   if (b) {
     if (b.id === 'market') return goMarket();
+    if (b.id === 'log') { vis.logOpen = (vis.logOpen || 0) > state.t ? 0 : state.t + 4; SFX.tap(); return; }
     if (b.id === 'cam') { camTo(b.data); vis.camHold = 3; SFX.tap(); return; }
     if (b.id === 'jar') return collectJar(lx, ly - 40);
     if (b.id === 'beltup') return buyUpg(0);
@@ -2384,9 +2443,8 @@ function mornTap(lx, ly) {
   if (m.book) return;
   const u = lx / PX + camX(), v = ly / PX; if (v > WORLD_H) return;
   for (const s of m.staff) if (Math.abs(u - s.x) < 12 && v > FLOOR_Y - 58) return cheer(s);
-  if (u < KW && v > 96 && v < 150) { const c = chefOf(m, u); if (c) return cheer(c); }
-  if (u > 600 && v < 150) return kimGo(640, { kind: 'jar' });
-  if (u > 546 && u <= 600 && v > 24 && v < 150) return goMarket();
+  if (u > DOOR_X - 26 && v > 24 && v < 150) return goMarket();
+  if (v > 60 && v < 134) { const c = chefOf(m, u); if (c) return cheer(c); }
   kimGo(u, null);
 }
 function updateMorning(dt) {
@@ -2423,15 +2481,11 @@ function shopBg(night) {
   if (SHOP_BG.has(key)) return SHOP_BG.get(key);
   const c = pixCanvas(SW, WORLD_H), prev = G; G = c.getContext('2d'); const r = makeRng(31);
   P(0, 0, SW, WORLD_H, '#4a2e22'); for (let x = 0; x < SW; x += 12) P(x, 14, 1, 112, '#3a2219');
-  // the kitchen wall: pale tiles
-  P(0, 14, KW, 126, '#cfdcd8');
-  for (let y = 14; y < 140; y += 8) { P(0, y, KW, 0.5, '#a8bcb8'); for (let x = ((y - 14) / 8) % 2 * 6; x < KW; x += 12) P(x, y, 0.5, 8, '#a8bcb8'); }
-  P(KW, 14, 2, 126, C.woodD);
-  // the rice cooker and a shelf of bowls, in the wider kitchen
-  P(100, 48, 30, 2, C.woodL); for (let i = 0; i < 4; i++) { E(105 + i * 7, 45, 3, 2, ['#f4f4f4', '#2b6bd0', '#f4f4f4', '#d9412b'][i]); }
-  P(102, 78, 26, 2, C.woodL); E(115, 70, 9, 7, '#e8e8f0'); P(106, 69, 18, 2, '#c8c8d8'); P(113, 61, 4, 3, '#5a5a6a'); E(110, 72, 2, 1.5, '#ff6a5a');
+  // the fish tank on the back wall, by the first seat
+  P(6, 58, 50, 40, '#2a5a7a'); P(8, 60, 46, 36, '#5ab0d0'); P(8, 60, 46, 2, '#9fe0f0'); P(8, 92, 46, 4, '#e8d0a0');
+  for (const x of [13, 24, 48]) for (let j = 0; j < 12; j++) P(x + Math.sin(j * 0.9) * 1.2, 92 - j, 1.5, 1, '#2f8a4a');
   // the window onto the street: dusk or night, the town beyond, a shoji frame
-  const wx = 190, wy = 26, ww = 290, wh = 62, sky = night ? ['#141030', '#1f1a40', '#2a2350'] : ['#ffd8a0', '#ffc8a0', '#f8b0a0'];
+  const wx = 70, wy = 26, ww = 268, wh = 62, sky = night ? ['#141030', '#1f1a40', '#2a2350'] : ['#ffd8a0', '#ffc8a0', '#f8b0a0'];
   P(wx - 4, wy - 4, ww + 8, wh + 8, C.woodD);
   for (let i = 0; i < 3; i++) P(wx, wy + i * wh / 3, ww, wh / 3 + 0.5, sky[i]);
   if (night) { for (let i = 0; i < 26; i++) P(wx + r() * ww, wy + r() * wh * 0.5, 0.5, 0.5, '#fff6c0'); E(wx + 130, wy + 13, 6, 6, '#fff6d0'); E(wx + 133, wy + 11, 5, 5, sky[0]); }
@@ -2444,48 +2498,34 @@ function shopBg(night) {
   }
   for (let k = 1; k < 4; k++) P(wx + k * ww / 4, wy, 1, wh, C.woodD); P(wx, wy + wh / 2, ww, 1, C.woodD);
   P(wx - 6, wy + wh + 3, ww + 12, 3, C.woodL);
-  // shelves of sake either side of the window
-  for (const sx0 of [146, 494]) {
-    P(sx0, 46, 30, 2, C.woodL); P(sx0, 78, 30, 2, C.woodL);
-    for (let i = 0; i < 4; i++) { const col = ['#e8f4ff', '#4f8f4a', C.paper, '#c48a4a'][(i + sx0) % 4]; P(sx0 + 2 + i * 7, 34, 5, 12, col); P(sx0 + 3 + i * 7, 30, 3, 4, col); P(sx0 + 3 + i * 7, 38, 3, 4, C.red); }
-    for (let i = 0; i < 3; i++) P(sx0 + 3 + i * 9, 66, 7, 12, ['#ffd23a', C.paper, '#e8584a'][i]);
-  }
-  if (state.resto.decor >= 3) { P(152, 92, 14, 8, '#8a4a2a'); P(158, 82, 1.5, 10, '#5a3320'); E(155, 82, 6, 3.5, '#2f6b4f'); E(163, 78, 5, 3, '#3f8b5f'); } // the bonsai
+  // a shelf of sake and the rice cooker, between the window and the door
+  { const sx0 = 348; P(sx0, 46, 32, 2, C.woodL); P(sx0, 78, 32, 2, C.woodL);
+    for (let i = 0; i < 4; i++) { const col = ['#e8f4ff', '#4f8f4a', C.paper, '#c48a4a'][i]; P(sx0 + 2 + i * 7, 34, 5, 12, col); P(sx0 + 3 + i * 7, 30, 3, 4, col); P(sx0 + 3 + i * 7, 38, 3, 4, C.red); }
+    E(sx0 + 16, 70, 9, 7, '#e8e8f0'); P(sx0 + 7, 69, 18, 2, '#c8c8d8'); P(sx0 + 14, 61, 4, 3, '#5a5a6a'); E(sx0 + 11, 72, 2, 1.5, '#ff6a5a'); }
+  if (state.resto.decor >= 3) { P(342, 92, 14, 8, '#8a4a2a'); P(348, 82, 1.5, 10, '#5a3320'); E(345, 82, 6, 3.5, '#2f6b4f'); E(353, 78, 5, 3, '#3f8b5f'); } // the bonsai
   // the ceiling, its beams, the name board
   P(0, 0, SW, 14, '#2a1810'); P(0, 12, SW, 2, '#5a3320'); for (let x = 20; x < SW; x += 60) P(x, 0, 6, 14, '#3a2418');
-  P(273, 2, 124, 19, C.woodD); P(275, 4, 120, 15, C.woodL); P(275, 4, 120, 1.5, C.lamp);
-  // the kitchen: fridge, hood, pans, the fish tank
-  P(4, 50, 24, 90, '#b8c4cc'); P(5, 51, 22, 88, '#d8e0e6'); P(5, 92, 22, 1, '#8a96a0'); P(23, 60, 2, 20, '#8a96a0'); P(23, 100, 2, 20, '#8a96a0');
-  P(36, 14, 52, 13, '#9aa6ae'); P(40, 27, 44, 4, '#7a868e');
-  for (const [x, rr] of [[44, 5], [60, 6], [76, 4]]) { P(x - 0.25, 31, 0.5, 7, '#5a5a6a'); E(x, 42, rr, rr * 0.6, '#3a3a4a'); E(x, 41.5, rr - 1, rr * 0.4, '#5a5a6a'); }
-  P(32, 58, 64, 40, '#2a5a7a'); P(34, 60, 60, 36, '#5ab0d0'); P(34, 60, 60, 2, '#9fe0f0'); P(34, 92, 60, 4, '#e8d0a0');
-  for (const x of [40, 52, 86]) for (let j = 0; j < 12; j++) P(x + Math.sin(j * 0.9) * 1.2, 92 - j, 1.5, 1, '#2f8a4a');
+  P(153, 2, 124, 19, C.woodD); P(155, 4, 120, 15, C.woodL); P(155, 4, 120, 1.5, C.lamp);
   // the door: a dark way out, the street beyond, the noren
-  P(546, 14, 54, 126, '#2a1a14'); P(552, 30, 42, 110, '#120c18'); P(552, 100, 42, 40, night ? '#1f1a33' : '#e8c8a0');
+  P(DOOR_X - 25, 14, 54, 126, '#2a1a14'); P(DOOR_X - 19, 30, 42, 110, '#120c18'); P(DOOR_X - 19, 100, 42, 40, night ? '#1f1a33' : '#e8c8a0');
   const nc = state.resto.decor >= 1 ? '#d9412b' : '#2b4a7a';
-  for (let k = 0; k < 4; k++) { P(553 + k * 10.5, 30, 9.5, 34, nc); P(553 + k * 10.5, 30, 9.5, 2, shade(nc, -0.3)); }
-  E(573, 47, 5, 5, C.paper); E(573, 47, 3, 3, nc);
-  P(540, 22, 1, 8, C.woodD); E(540, 39, 6, 9, C.red); P(534, 36, 13, 1, '#a8322a'); P(534, 42, 13, 1, '#a8322a'); P(538, 34, 2, 4, '#ff7a6a');
+  for (let k = 0; k < 4; k++) { P(DOOR_X - 18 + k * 10.5, 30, 9.5, 34, nc); P(DOOR_X - 18 + k * 10.5, 30, 9.5, 2, shade(nc, -0.3)); }
+  E(DOOR_X + 2, 47, 5, 5, C.paper); E(DOOR_X + 2, 47, 3, 3, nc);
+  P(SW - 6, 14, 6, 126, '#2a1a14'); // the wall past the door
   // lanterns along the ceiling: more as the decor grows
-  for (let d = 0; d < 1 + Math.min(3, state.resto.decor); d++) { const lx = 200 + d * 80; P(lx, 14, 0.5, 4, C.woodD); E(lx, 22, 4, 5, d % 2 ? C.paper : C.red); P(lx - 4, 20, 9, 0.5, '#8a3a2a'); }
-  if (isTet()) for (let x = 146; x < 540; x += 16) { P(x, 14, 0.5, 3, C.woodD); E(x, 19, 3, 3.5, '#d9412b'); P(x - 0.5, 22, 1.5, 2, '#e8b020'); }
-  // outside the door: the street, and the cheap conveyor booth where walk-in diners eat (the idle)
-  P(600, 0, 70, 150, night ? '#1f1a33' : '#f8c8a0'); if (night) for (let i = 0; i < 8; i++) P(604 + (i * 23) % 62, 3 + (i * 7) % 12, 0.5, 0.5, '#fff6c0');
-  P(600, 18, 70, 132, night ? '#3a2f52' : '#c89a8a'); P(600, 18, 1, 132, '#2a1a14');
-  for (let x = 600; x < 670; x += 10) { P(x, 33, 5, 9, C.red); P(x + 5, 33, 5, 9, C.paper); E(x + 2.5, 42, 2.5, 1.5, C.red); E(x + 7.5, 42, 2.5, 1.5, C.paper); }
-  P(602, 46, 66, 66, '#5a3a2a'); for (let x = 602; x < 668; x += 11) P(x, 46, 0.5, 66, '#4a2e22'); dithE(635, 70, 30, 24, 'rgba(255,214,120,0.12)'); P(604, 48, 62, 12, C.woodD); P(605, 49, 60, 10, '#ffe14d');
-  P(600, 116, 70, 34, C.woodD); P(600, 116, 70, 1, C.woodL); for (let x = 604; x < 670; x += 16) P(x, 120, 10, 26, '#4a2a18');
+  for (let d = 0; d < 1 + Math.min(3, state.resto.decor); d++) { const lx = 60 + d * 90; P(lx, 14, 0.5, 4, C.woodD); E(lx, 22, 4, 5, d % 2 ? C.paper : C.red); P(lx - 4, 20, 9, 0.5, '#8a3a2a'); }
+  if (isTet()) for (let x = 20; x < 400; x += 16) { P(x, 14, 0.5, 3, C.woodD); E(x, 19, 3, 3.5, '#d9412b'); P(x - 0.5, 22, 1.5, 2, '#e8b020'); }
   // the floor where the staff work
   P(0, 150, SW, 30, '#7a4a2a'); for (let y = 150; y < 180; y += 6) P(0, y, SW, 0.5, '#5a3418');
-  for (let i = 0; i < 56; i++) P((i * 47) % SW, 150 + (i % 5) * 6, 0.5, 6, '#5a3418');
+  for (let i = 0; i < 40; i++) P((i * 47) % SW, 150 + (i % 5) * 6, 0.5, 6, '#5a3418');
   P(0, 150, SW, 1, '#a86a3a');
-  P(600, 150, 70, 30, '#5a5a6a'); for (let x = 600; x < 670; x += 10) P(x, 150, 0.5, 30, '#4a4a5a'); P(600, 165, 70, 0.5, '#4a4a5a'); // the pavement
   G = prev; SHOP_BG.set(key, c); return c;
 }
-function drawCounter() {
-  P(128, 124, 418, 6, C.lamp); P(128, 124, 418, 1, '#fff0c8'); for (let x = 131; x < 546; x += 17) P(x, 127, 9, 0.5, '#d8a860');
-  P(128, 130, 418, 20, C.wood); P(128, 130, 418, 1.5, C.woodD); for (let x = 128; x < 546; x += 41) P(x, 132, 1, 18, C.woodD); P(128, 148, 418, 2, '#5a3320');
-  P(128, 124, 30, 1, '#8a96a0'); // the pass: plates for the floor wait here
+function drawCounter(o) {
+  const L = COUNTER_L, Wd = COUNTER_R - COUNTER_L;
+  P(L, 124, Wd, 6, C.lamp); P(L, 124, Wd, 1, '#fff0c8'); for (let x = L + 3; x < COUNTER_R; x += 17) P(x, 127, 9, 0.5, '#d8a860');
+  P(L, 130, Wd, 20, C.wood); P(L, 130, Wd, 1.5, C.woodD); for (let x = L; x < COUNTER_R; x += 41) P(x, 132, 1, 18, C.woodD); P(L, 148, Wd, 2, '#5a3320');
+  for (const c of o.chefs) { P(c.x - 13, 122, 26, 2.5, '#e8c890'); P(c.x - 13, 122, 26, 0.5, '#fff0c8'); if (c.cur) blit(dishSpr(c.cur.dk), c.x - 2, 123, 0.5, false, lg); } // each chef's board
 }
 function personBob(o) { return o.moving ? Math.abs(Math.sin(state.t * 12)) * 1.5 : 0; }
 function drawCarry(p, x, top) { P(x - 9, top, 18, 1.5, '#8a96a0'); blit(dishSpr(p.dk), x, top, 0.62, false, lg); }
@@ -2495,10 +2535,10 @@ function drawShopWorld(o, night) {
   lg.save(); lg.translate(sh - Math.round(camX() * SS) / SS, 0);
   lg.drawImage(shopBg(night), 0, 0, SW, WORLD_H);
   for (let i = 0; i < 3; i++) { // the tank's fish
-    const t = state.t * (0.3 + i * 0.12) + i * 2, x = 64 + Math.sin(t) * 24, y = 70 + i * 8 + Math.sin(t * 2.3) * 2, dir = Math.cos(t) > 0 ? 1 : -1, col = ['#ff8a3a', '#ffd23a', '#e8584a'][i];
+    const t = state.t * (0.3 + i * 0.12) + i * 2, x = 31 + Math.sin(t) * 17, y = 70 + i * 8 + Math.sin(t * 2.3) * 2, dir = Math.cos(t) > 0 ? 1 : -1, col = ['#ff8a3a', '#ffd23a', '#e8584a'][i];
     E(x, y, 4, 2, col); P(x - dir * 5, y - 1.5, 1.5, 3, col); P(x + dir * 2, y - 0.5, 1, 1, C.ink);
   }
-  for (let i = 0; i < 4; i++) { const t = (state.t * 0.5 + i / 4) % 1; P(40 + i * 15, 92 - t * 30, 1, 1, '#e8f8ff'); }
+  for (let i = 0; i < 4; i++) { const t = (state.t * 0.5 + i / 4) % 1; P(14 + i * 10, 92 - t * 30, 1, 1, '#e8f8ff'); }
   // guests: seated across the counter, or walking along behind it
   o.seats.forEach((s, i) => {
     const gu = s.g; if (!gu) return;
@@ -2507,7 +2547,13 @@ function drawShopWorld(o, night) {
     lg.save(); if (gu.st === 'out' && x > DOOR_X - 24) lg.globalAlpha = Math.max(0, (DOOR_X - x) / 24);
     blit(guestSpr(gu.kind, gu.expr, gu.vip), x, 136 - bob, 1.45, false, lg); lg.restore();
   });
-  drawCounter();
+  // the chefs behind the counter, between the seats, chopping when there is an order
+  o.chefs.forEach((c, ci) => {
+    const cx = c.x, cexpr = c.doneT > 0 ? 'happy' : (!c.cur && Math.floor(state.t / 6 + ci) % 4 === 3 && ((state.t + ci) % 6) < 0.6) ? 'sneeze' : c.boost > 0 ? 'happy' : 'idle';
+    blit(chefSpr(cexpr, c.id), cx, 140, 1.3, false, lg);
+  });
+  drawCounter(o);
+  o.chefs.forEach((c, ci) => { if (!c.cur) return; const cx = c.x, up = Math.floor(state.t * 10 + ci) % 2; P(cx + 9, 112 + up * 3, 1, 7, '#e8f0f4'); P(cx + 9, 119 + up * 3, 1, 3, C.woodD); for (let i = 0; i < 3; i++) { const t = (state.t * 0.8 + i / 3 + ci * 0.3) % 1; E(cx - 4 + i * 5, 112 - t * 26, 2 + t * 3, 1.5 + t * 2, 'rgba(232,240,248,0.6)'); } });
   o.seats.forEach((s, i) => { // what is on the counter in front of each seat
     const px = seatX(i), gu = s.g;
     if (s.dirty) { E(px, 124, 9, 2, '#a89a88'); E(px, 123, 8, 1.5, '#d8d0c0'); E(px - 2, 121, 7, 1.5, '#e8e0d0'); P(px + 5, 122, 1, 1, C.rice); P(px - 7, 123, 1, 1, C.rice); P(px + 8, 120, 0.5, 4, C.woodL); return; }
@@ -2516,32 +2562,75 @@ function drawShopWorld(o, night) {
     if (gu.st === 'eat' && gu.t < tune.eat_secs * 0.7) blit(dishSpr(gu.ate), px, 125, 0.7, false, lg);
     P(px + 13, 121, 0.5, 4, C.woodL); P(px + 14.5, 121, 0.5, 4, C.woodL);
   });
-  o.pass.forEach((p, j) => { E(134 + j * 11, 124.5, 5.5, 1.2, '#f4f4f4'); blit(dishSpr(p.dk), 134 + j * 11, 125, 0.4, false, lg); if (p.sup && Math.floor(state.t * 6) % 2) pixelStar(134 + j * 11 + 3, 117, 2.5, C.star); });
-  if (state.resto.decor >= 4) { const wv = Math.round(Math.sin(state.t * 5) * 2) / 2; E(530, 118, 5, 6, C.paper); E(530, 111, 4, 3.5, C.paper); P(527, 109, 1.5, 2, C.ink); P(531.5, 109, 1.5, 2, C.ink); P(526, 115, 8, 1.5, C.red); P(534, 104 + wv, 2, 6, C.paper); } // the lucky cat
-  // the chef behind the prep table, chopping when there is an order
-  const ck = o.chefs.length > 1 ? 1 : 1.1;
-  o.chefs.forEach((c, ci) => {
-    const cx = c.x, cexpr = c.doneT > 0 ? 'happy' : (!c.cur && Math.floor(state.t / 6 + ci) % 4 === 3 && ((state.t + ci) % 6) < 0.6) ? 'sneeze' : c.boost > 0 ? 'happy' : 'idle';
-    blit(chefSpr(cexpr, c.id), cx, 154, ck, false, lg);
-    if (c.cur) { const up = Math.floor(state.t * 10 + ci) % 2; P(cx + 8, 128 + up * 3, 1, 7, '#e8f0f4'); P(cx + 8, 135 + up * 3, 1, 3, C.woodD); for (let i = 0; i < 3; i++) { const t = (state.t * 0.8 + i / 3 + ci * 0.3) % 1; E(cx - 4 + i * 5, 128 - t * 26, 2 + t * 3, 1.5 + t * 2, 'rgba(232,240,248,0.6)'); } }
-  });
-  P(4, 138, 126, 4, '#c8d0d6'); P(4, 142, 126, 12, '#8a96a0'); P(4, 142, 126, 1, '#a8b4bc'); P(8, 154, 3, 10, '#5a5a6a'); P(122, 154, 3, 10, '#5a5a6a');
-  for (const c of o.chefs) { P(c.x - 12, 135, 24, 3, '#e8c890'); P(c.x - 12, 135, 24, 0.5, '#fff0c8'); if (c.cur) blit(dishSpr(c.cur.dk), c.x - 1, 136, 0.5, false, lg); }
-  drawBooth(o);
+  o.pass.forEach(p => { const px = p.x; E(px, 124.5, 5.5, 1.2, '#f4f4f4'); blit(dishSpr(p.dk), px, 125, 0.45, false, lg); if (p.sup && Math.floor(state.t * 6) % 2) pixelStar(px + 3, 117, 2.5, C.star); });
+  if (state.resto.decor >= 4) { const wv = Math.round(Math.sin(state.t * 5) * 2) / 2; E(390, 118, 5, 6, C.paper); E(390, 111, 4, 3.5, C.paper); P(387, 109, 1.5, 2, C.ink); P(391.5, 109, 1.5, 2, C.ink); P(386, 115, 8, 1.5, C.red); P(394, 104 + wv, 2, 6, C.paper); } // the lucky cat
   // the staff and Kim on the floor; each waiter waits on a mat of their own, clear of the seats
+  if (scene === 'play') { const px = KIM_POST + 24; P(px, FLOOR_Y - 26, 12, 26, '#6a3a1a'); P(px - 1.5, FLOOR_Y - 28, 15, 3, '#8a5a2a'); P(px + 2, FLOOR_Y - 31, 8, 3, C.red); P(px + 3, FLOOR_Y - 18, 6, 1, '#8a5a2a'); }
   for (const s of o.staff) { P(s.home - 13, FLOOR_Y - 1.5, 26, 3, '#5a2a1a'); P(s.home - 13, FLOOR_Y - 1.5, 26, 0.75, '#8a4a2a'); P(s.home - 1, FLOOR_Y - 1, 2, 2, s.id === 'nhu' ? C.red : '#2b6bd0'); }
   for (const s of o.staff) {
     const ex = s.boost > 0 ? 'wow' : s.carry ? 'happy' : s.task && s.task.kind === 'clean' ? 'sweat' : Math.floor(state.t * 0.7 + s.home) % 5 === 0 ? 'blink' : 'idle';
     blit(staffSpr(s.id, ex), s.x, FLOOR_Y - personBob(s), 1.1, s.face < 0, lg);
     if (s.carry) drawCarry(s.carry, s.x + s.face * 3, FLOOR_Y - 40 - personBob(s));
+    if (s.task && s.task.kind === 'pour' && !s.moving) { const tx = s.x - 9, ty = FLOOR_Y - 34 - personBob(s); E(tx, ty, 4, 3, '#4a7a5a'); P(tx - 6, ty - 2, 3, 1.2, '#4a7a5a'); P(tx - 1.5, ty - 4, 3, 1.5, '#2b4a3a'); if (Math.floor(state.t * 8) % 2) P(tx - 7, ty - 1, 0.8, 3, '#9fd4ee'); }
     if (s.task && s.task.kind === 'clean' && !s.moving) { const t = Math.floor(state.t * 8) % 2; P(s.x - 6 + t * 4, FLOOR_Y - 50, 4, 2, '#e8f8ff'); }
   }
+  if (o === eve) drawIncidents(o);
   const k = o.kim;
   blit(staffSpr('kim', k.sayT > 0 ? 'happy' : Math.floor(state.t * 0.6) % 6 === 0 ? 'blink' : 'idle'), k.x, FLOOR_Y - personBob(k), 1.14, k.face < 0, lg);
   if (k.carry) drawCarry(k.carry, k.x + k.face * 3, FLOOR_Y - 42 - personBob(k));
   if (k.act && k.moving) { const tx = k.tx; P(tx - 3, FLOOR_Y + 0.5, 6, 0.5, C.star); P(tx - 0.5, FLOOR_Y - 2, 1, 2, C.star); } // where she is headed
   lg.restore();
   P(0, WORLD_H, LBW, LBH - WORLD_H, '#1f1830'); P(0, WORLD_H, LBW, 1, '#4a3a6a');
+}
+function drawIncidents(o) {
+  // the fuse box is always on the wall by the door
+  P(FUSE_X - 6, 64, 12, 18, '#6a6a7a'); P(FUSE_X - 6, 64, 12, 1, '#9a9aaa'); P(FUSE_X - 4, 67, 8, 12, '#3a3a4a');
+  const dark = isDark(); P(FUSE_X - 1, dark ? 74 : 69, 2, 5, dark ? '#ff6a5a' : '#7cff9a'); E(FUSE_X + 3, 68, 1, 1, dark ? '#ff3a2a' : '#7cff9a');
+  for (const inc of o.inc) {
+    const x = inc.x, f = Math.floor(state.t * 10);
+    if (inc.kind === 'fire') {
+      const sx = x; P(sx - 6, 123, 12, 2, "#3a3a4a"); // the pan beside the chef, alight
+      for (let i = 0; i < 4; i++) { const h = 6 + ((f + i * 3) % 4) * 2 + (i === 1 ? 3 : 0), fx = sx - 6 + i * 4; E(fx, 121 - h / 2, 2.6, h / 2, '#e8402a'); E(fx, 122 - h / 3, 1.6, h / 3, '#ffb03a'); E(fx, 123 - h / 5, 0.8, h / 5, '#fff08a'); }
+      for (let i = 0; i < 3; i++) { const t = (state.t * 0.6 + i / 3) % 1; E(sx - 4 + i * 4 + t * 3, 100 - t * 26, 3 + t * 4, 2 + t * 3, `rgba(70,60,70,${0.6 - t * 0.6})`); }
+    } else if (inc.kind === 'cat') {
+      const y = FLOOR_Y, step = Math.floor(state.t * (inc.st === 'flee' ? 16 : 8)) % 2, fl = inc.face > 0 ? 1 : -1;
+      P(x - 7, y - 9, 14, 6, '#e89a4a'); P(x - 7, y - 9, 14, 1, '#ffc07a'); for (const sx of [-5, -1, 3]) P(x + sx * fl - (fl < 0 ? 1 : 0), y - 8, 1.5, 4, '#c8702a');
+      P(x + fl * 6 - 3, y - 14, 7, 6, '#e89a4a'); P(x + fl * 6 - 3, y - 16, 2, 2, '#e89a4a'); P(x + fl * 6 + 2, y - 16, 2, 2, '#e89a4a');
+      P(x + fl * 6 + (fl > 0 ? 1 : -2), y - 12, 1, 1, '#2b1d14'); P(x + fl * 6 + (fl > 0 ? 3 : -4), y - 11, 1, 1, '#ff9aa0');
+      P(x - fl * 8 - 1, y - 13 + step, 2, 6, '#e89a4a');
+      P(x - 6, y - 3, 2, 3 - step, '#c8702a'); P(x - 2, y - 3, 2, 2 + step, '#c8702a'); P(x + 2, y - 3, 2, 3 - step, '#c8702a'); P(x + 5, y - 3, 2, 2 + step, '#c8702a');
+      if (inc.stole) blit(dishSpr('sake'), x + fl * 9, y - 9, 0.35, false, lg);
+    } else if (inc.kind === 'spill') {
+      E(x, FLOOR_Y - 0.5, 17, 2.6, '#6aa8d0'); E(x, FLOOR_Y - 0.6, 15, 2, '#8ac0e0'); E(x - 4, FLOOR_Y - 1, 7, 0.9, '#d0f0ff'); E(x - 20, FLOOR_Y - 0.3, 2.5, 0.8, '#8ac0e0'); P(x + 8, FLOOR_Y - 4, 5, 3, '#e8e0d0'); P(x + 8, FLOOR_Y - 4, 5, 1, '#8a5a3a');
+      if (f % 6 < 3) P(x - 6 + (f % 3) * 5, FLOOR_Y - 2, 1, 1, '#ffffff');
+    } else if (inc.kind === 'dark' && inc.st === 'on' && f % 4 < 2) { P(FUSE_X - 5, 62, 1, 2, C.star); P(FUSE_X + 5, 61, 1, 2, C.star); P(FUSE_X + 2, 60, 1, 1, '#fff'); }
+  }
+}
+function drawDark(e) {
+  if (isDark()) { // the lights are out: only a little glow around Kim
+    const kx = scrX(e.kim.x), ky = (FLOOR_Y - 30) * PX, g2 = ctx.createRadialGradient(kx, ky, 40, kx, ky, 260);
+    g2.addColorStop(0, 'rgba(10,8,30,0)'); g2.addColorStop(1, 'rgba(10,8,30,0.82)'); ctx.fillStyle = g2; ctx.fillRect(0, 0, LW, WORLD_H * PX);
+    const fx = scrX(FUSE_X); ctx.save(); ctx.globalAlpha = 0.5 + 0.3 * Math.sin(state.t * 8); ctx.fillStyle = C.star; ctx.strokeStyle = C.star; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(fx, 73 * PX, 40, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+  }
+}
+function drawIncLabels(e) { // over each trouble: what it is and how many taps are left
+  for (const inc of e.inc) {
+    if (inc.st !== 'on') continue;
+    const D = INC[inc.kind], x = scrX(inc.x), y = inc.kind === 'dark' ? 262 : inc.kind === 'fire' ? 186 : (FLOOR_Y - 40) * PX;
+    if (x < 30 || x > W - 30) continue; // out of view: the edge arrow says it
+    const pulse = 0.75 + 0.25 * Math.sin(state.t * 8), burn = inc.kind === 'fire', low = inc.kind === 'cat' || inc.kind === 'spill';
+    if (low) { // on the floor: a small tag by the feet, icon and taps left
+      const ty = (FLOOR_Y - 2) * PX - 40; ctx.save(); ctx.globalAlpha = pulse; box(x - 44, ty, 88, 38, '#d9412b', C.ink); ctx.restore();
+      text(D.icon, x - 26, ty + 21, 18, '#fff6e0', 'center', 900, null);
+      for (let i = 0; i < D.hits; i++) { ctx.fillStyle = i < D.hits - inc.hp ? '#5a2a2a' : C.star; ctx.fillRect(x - 10 + i * 18, ty + 15, 12, 9); }
+      continue;
+    }
+    const w = 150, bh = burn ? 74 : 52;
+    ctx.save(); ctx.globalAlpha = pulse; box(x - w / 2, y, w, bh, '#d9412b', C.ink); ctx.restore();
+    fitText(`${D.icon} ${D.name}`, x, y + 20, 17, '#fff6e0', w - 12, 'center', 900, null);
+    for (let i = 0; i < D.hits; i++) { ctx.fillStyle = i < D.hits - inc.hp ? '#5a2a2a' : C.star; ctx.fillRect(x - D.hits * 9 + i * 18 + 3, y + 34, 12, 8); }
+    if (burn) { const c = eve.chefs.find(q => q.id === inc.chef); text(c && c.cur ? `cháy món sau ${Math.ceil(tune.fire_burn - inc.burnT)}s` : 'bếp đang dừng', x, y + 62, 15, '#fff0c0', 'center', 800, null); }
+  }
 }
 function drawBooth() { // walk-in diners at the belt outside; each in turn takes a plate, and a coin hops into the box
   ['anhta', 'laplanh', 'bong'].forEach((k, i) => {
@@ -2575,15 +2664,107 @@ function autoPick(gu) { // what Kim chooses on her own: what the notebook says t
   }
   return best;
 }
-function autoRun() { // the shop runs itself: Kim orders for whoever waits longest, carries a plate left waiting, clears a seat
+// ---- Trouble on the floor: from day 3, one or two things go wrong each evening ----
+// A fire on a chef's stove, a stray cat after the plates, the lights going out, a spilt tea. Kim walks
+// over and the player taps it a few times to put it right; left alone, each one costs something.
+const INC = {
+  fire: { name: 'Bếp bốc lửa', icon: '🔥', hits: 5, say: 'Kaji da!! Bếp cháy rồi, mizu, mizu!', done: 'Phù… dập rồi desu!' },
+  cat: { name: 'Mèo hoang', icon: '🐈', hits: 2, say: 'Neko!! Con mèo đó nhắm đĩa cá kìa!', done: 'Shoo shoo! Đi chỗ khác chơi!' },
+  dark: { name: 'Cúp điện', icon: '💡', hits: 3, say: 'Teiden?! Cúp điện rồi minna-san!', done: 'Hikari! Có điện lại rồi!' },
+  spill: { name: 'Đổ trà', icon: '💧', hits: 2, say: 'Ara ara, trà đổ lênh láng rồi!', done: 'Pika pika! Sàn khô ráo!' },
+};
+const FUSE_X = 404; // the fuse box on the wall by the door
+function planIncidents() {
+  if (params.get('inc')) return [{ at: 2, kind: params.get('inc') }];
+  if (state.day < tune.incident_day) return [];
+  const n = Math.min(tune.incident_max, state.day >= tune.incident_day + 2 && rng() < 0.5 ? 2 : 1), kinds = shuffle(Object.keys(INC));
+  const out = []; let t = tune.incident_first + rng() * 15;
+  for (let i = 0; i < n; i++) { out.push({ at: t, kind: kinds[i] }); t += tune.incident_gap + rng() * 15; }
+  return out;
+}
+function incSpot(inc) { return inc.kind === 'fire' ? inc.x + 16 : inc.kind === 'cat' ? inc.x + 10 : inc.kind === 'spill' ? inc.x - 14 : inc.x; }
+function incNear(inc) { const k = eve.kim; return Math.abs(k.x - (inc.kind === 'cat' ? inc.x : incSpot(inc))) < (inc.kind === 'cat' ? 26 : 12); }
+function startIncident(kind) {
+  const e = eve, D = INC[kind];
+  const inc = { kind, hp: D.hits, t: 0, burnT: 0, st: 'on' };
+  if (kind === 'fire') { const c = pick(e.chefs); inc.chef = c.id; inc.x = c.x; sayTo(c, 'Atsui!! Atsui!!', 1.8); }
+  else if (kind === 'cat') { inc.x = DOOR_X; inc.face = -1; }
+  else if (kind === 'dark') inc.x = FUSE_X;
+  else { const i = Math.floor(rng() * e.seats.length); inc.x = seatX(i) + 18; }
+  e.inc.push(inc);
+  news(`${D.icon} ${D.name}! Chạm vào để xử lý`); sayTo(e.floor === 2 && e.up ? e.up.kim : e.kim, e.floor === 2 ? 'Ối, dưới nhà có chuyện rồi!' : D.say, 2.2);
+  vis.shake = 0.2; SFX.bad();
+  if (e.floor !== 2) { camTo(inc.x - LBW / 2); vis.camHold = 1.6; }
+  events.push({ type: 'incident', kind });
+}
+function hitIncident(inc) {
+  const e = eve; if (inc.st !== 'on') return;
+  inc.hp--; SFX.tap(); vis.fx.push({ kind: 'find', x: scrX(inc.x), y: inc.kind === 'dark' ? 230 : inc.kind === 'fire' ? 360 : 500, t: 0 });
+  if (inc.hp > 0) return;
+  inc.st = inc.kind === 'cat' ? 'flee' : 'gone'; inc.face = 1;
+  const pay = tune.incident_reward; earn(pay); e.tips += pay; e.incFixed = (e.incFixed || 0) + 1;
+  float(scrX(inc.x), 290, `+${pay} xu`, '#ffe14d', 30); sayTo(e.kim, INC[inc.kind].done, 1.8); SFX.chime();
+  events.push({ type: 'fixed', kind: inc.kind });
+}
+function tapIncident(inc) {
+  if (incNear(inc)) return hitIncident(inc);
+  kimGo(incSpot(inc), { kind: 'fix', inc });
+}
+function incAt(u, v) {
+  return eve.inc.find(inc => {
+    if (inc.st !== 'on') return false;
+    if (inc.kind === 'fire') return Math.abs(u - inc.x) < 20 && v > 80 && v < 140;
+    if (inc.kind === 'cat') return Math.abs(u - inc.x) < 22 && v > FLOOR_Y - 36 && v < FLOOR_Y + 2;
+    if (inc.kind === 'dark') return Math.abs(u - inc.x) < 16 && v > 56 && v < 100;
+    return Math.abs(u - inc.x) < 16 && v > FLOOR_Y - 16 && v < FLOOR_Y + 2;
+  });
+}
+function chefOnFire(id) { return eve && eve.inc && eve.inc.some(i => i.kind === 'fire' && i.st === 'on' && i.chef === id); }
+function isDark() { return eve && eve.inc && eve.inc.some(i => i.kind === 'dark' && i.st === 'on'); }
+function slipAt(x) { return eve && eve.inc && eve.inc.some(i => i.kind === 'spill' && i.st === 'on' && Math.abs(x - i.x) < 14) ? tune.spill_slow : 1; }
+function updateIncidents(dt) {
+  const e = eve; e.clock += dt;
+  const live = e.qi < e.queue.length || e.seats.some(st => st.g && st.g.st !== 'out');
+  while (e.incPlan.length && e.clock >= e.incPlan[0].at) { const p = e.incPlan.shift(); if (live) startIncident(p.kind); }
+  for (const inc of e.inc) {
+    inc.t += dt;
+    if (inc.kind === 'fire' && inc.st === 'on') {
+      inc.burnT += dt; const c = e.chefs.find(q => q.id === inc.chef);
+      if (inc.burnT >= tune.fire_burn && c && c.cur) { // the dish on the stove burns: start it again, the guest waits longer
+        inc.burnT = 0; c.t = 0; const gu = e.seats[c.cur.i] && e.seats[c.cur.i].g; if (gu) gu.sat = Math.max(0, gu.sat - tune.fire_sat);
+        toast(`Cháy khét món ${DISHES[c.cur.dk].name}! Làm lại…`, 2); sayTo(c, 'Kogeta!! Gomen nasai!', 1.6); SFX.miss();
+      }
+    }
+    if (inc.kind === 'cat') {
+      if (inc.st === 'on') {
+        inc.x -= tune.cat_speed * dt;
+        const tp = e.pass.find(q => !q.by), tgt = tp ? tp.x : e.chefs[0].x;
+        if (inc.x <= tgt + 10) { // got there: off with a plate, or a fish from the stock
+          inc.st = 'flee'; inc.face = 1; inc.stole = true;
+          const p = tp || e.pass[0];
+          if (p) { e.pass.splice(e.pass.indexOf(p), 1); const gu = e.seats[p.i].g; if (gu && gu.st === 'order' && gu.order === p.dk) e.cookQ.push({ dk: p.dk, i: p.i }); toast(`Mèo cuỗm mất đĩa ${DISHES[p.dk].name}! Bếp làm lại`, 2.4); }
+          else { const ks = Object.keys(e.stock).filter(k => e.stock[k] !== Infinity && e.stock[k] > 0); if (ks.length) { const k = pick(ks); e.stock[k]--; if (e.stock[k] <= 0) delete e.stock[k]; toast(`Mèo tha mất một phần ${DISHES[k].name}!`, 2.4); } else toast('Mèo chạy mất, may mà không lấy được gì', 2); }
+          SFX.miss(); events.push({ type: 'missed', kind: 'cat' });
+        }
+      } else if (inc.st === 'flee') { inc.x += tune.cat_speed * 3 * dt; if (inc.x > DOOR_X + 10) inc.st = 'gone'; }
+    }
+    if (inc.kind === 'dark' && inc.st === 'on') for (const st of e.seats) { const gu = st.g; if (gu && (gu.st === 'wait' || gu.st === 'order')) gu.sat = Math.max(0, gu.sat - tune.dark_drain * dt); }
+  }
+  e.inc = e.inc.filter(i => i.st !== 'gone');
+  // AUTO puts things right too, a little slower than quick fingers
+  const k = e.kim, on = e.inc.find(i => i.st === 'on');
+  if (on && state.auto && state.day >= tune.auto_day && e.floor !== 2) {
+    if (incNear(on)) { k.hitT = (k.hitT || 0) + dt; if (k.hitT >= tune.auto_hit) { k.hitT = 0; hitIncident(on); } }
+    else if (!k.act && !k.carry) kimGo(incSpot(on), { kind: 'fix', inc: on });
+  }
+}
+function autoRun() { // the shop runs itself: from her stand, Kim orders for whoever waits longest
   const e = eve, k = e.kim;
   if (!state.auto || state.day < tune.auto_day || k.act) return;
-  if (k.carry) { kimGo(kimSpot(k.carry.i), { kind: 'serve' }); return; }
+  if (e.inc.some(i => i.st === 'on') && !k.carry) return; // trouble first
   let bi = -1;
   e.seats.forEach((s, i) => { const gu = s.g; if (gu && gu.st === 'wait' && gu.waitT >= tune.auto_delay && (bi < 0 || gu.waitT > e.seats[bi].g.waitT)) bi = i; });
-  if (bi >= 0) { const dk = autoPick(e.seats[bi].g); if (dk) { kimGo(kimSpot(bi), { kind: 'order', i: bi, dk }); return; } }
-  const p = e.pass.find(q => !q.by && (q.t || 0) > 1.5); if (p) { kimGo(PASS_X + 6, { kind: 'take', p }); return; }
-  const di = e.seats.findIndex(s => s.dirty && !s.claim); if (di >= 0) kimGo(kimSpot(di), { kind: 'clean', i: di });
+  if (bi >= 0) { const dk = autoPick(e.seats[bi].g); if (dk) placeOrder(bi, dk); }
 }
 function bubble(s, x, y, maxW = 260) {
   const lines = wrap(s, 18, maxW).slice(0, 2), w = Math.min(maxW + 28, Math.max(...lines.map(l => textW(l, 18))) + 28), h = 16 + lines.length * 24;
@@ -2623,44 +2804,45 @@ function staffLabels(o) {
   const many = o.chefs.length > 1;
   o.chefs.forEach((c, ci) => {
     const cx = scrX(c.x);
-    if (c.sayT > 0 && c.say) bubble(c.say, cx + 40, 288 - (many ? ci % 2 * 40 : 0), 200);
-    if ((c.nameUntil || 0) > state.t || c.boost > 0) fitText(((c.nameUntil || 0) > state.t ? STAFF_INFO[c.id].name + (crewLv(c.id) ? ` ${crewLv(c.id)}` : '') : '') + (c.boost > 0 ? ' ⚡' : ''), cx, 446, many ? 14 : 17, c.boost > 0 ? '#d9412b' : '#2b1d14', many ? 84 : 140, 'center', 900, null);
+    if (c.sayT > 0 && c.say) bubble(c.say, cx, 180, 200);
+    if ((c.nameUntil || 0) > state.t || c.boost > 0) fitText(((c.nameUntil || 0) > state.t ? STAFF_INFO[c.id].name + (crewLv(c.id) ? ` ${crewLv(c.id)}` : '') : '') + (c.boost > 0 ? ' ⚡' : ''), cx, 420, 17, c.boost > 0 ? '#d9412b' : '#2b1d14', many ? 84 : 140, 'center', 900, null);
     if (c.cur) {
-      const f = Math.min(1, c.t / tune.cook_secs), bw = many ? 80 : 120, bx = cx - bw / 2, by = many ? 222 - (ci % 2) * 48 : 222;
+      const f = Math.min(1, c.t / tune.cook_secs), bw = 96, bx = cx - bw / 2, by = 186;
       box(bx - 6, by, bw + 12, 46, '#2a2140'); fitText(DISHES[c.cur.dk].name, cx, by + 16, 15, C.paper, bw);
       ctx.fillStyle = '#3a2f52'; ctx.fillRect(bx, by + 28, bw, 10); ctx.fillStyle = '#7cff9a'; ctx.fillRect(bx, by + 28, Math.round(bw * f / 3) * 3, 10);
     }
   });
-  if (eve && o === eve && eve.cookQ.length) text(`Chờ nấu: ${eve.cookQ.length}`, scrX(66), 300, 18, C.star);
+  if (eve && o === eve && eve.cookQ.length) text(`Chờ nấu: ${eve.cookQ.length}`, scrX(o.chefs[0].x), 470, 18, C.star);
   const k = o.kim, kx = scrX(k.x), ky = (FLOOR_Y - 62) * PX;
-  if (k.sayT > 0 && k.say) bubble(k.say, kx, ky - 6, 380);
+  if (k.sayT > 0 && k.say) { if (o === eve && Math.abs(k.x - KIM_POST) < 2) bubble(k.say, kx + 170, 414, 320); else bubble(k.say, kx, ky - 6, 380); } // at her stand she speaks over the counter front, clear of the chefs' faces
   else { text('Kim', kx, ky + 6, 18, C.star, 'center', 900); ctx.fillStyle = C.star; ctx.fillRect(kx - 6, ky + 18, 12, 4); }
 }
 function jarBand(x0) { // the coin jar and the belt upgrade, in the band's right corner
   const n = Math.floor(state.jar || 0), s = jarSpr(jarLevel()), wob = jarLevel() >= 8 ? Math.round(Math.sin(state.t * 10)) * 3 : 0;
-  ctx.drawImage(s.c, x0 + wob, 552, s.w * 3, s.h * 3); addBtn(x0, 548, s.w * 3, 124, 'jar');
-  text(n ? `${fmt(n)} xu` : 'trống', x0 + s.w * 1.5, 614, 20, n ? C.star : '#8a8494', 'center', 900);
-  if (n >= 1) { ctx.save(); ctx.globalAlpha = 0.6 + 0.4 * Math.sin(state.t * 6); text('Chạm thu', x0 + s.w * 1.5, 648, 17, '#fff6e0', 'center', 900); ctx.restore(); }
+  const jk = Math.min(3, BAND_H / s.h); ctx.drawImage(s.c, x0 + wob + (3 - jk) * s.w / 2, BAND_Y, s.w * jk, s.h * jk); addBtn(x0, BAND_Y - 4, s.w * 3, BAND_H + 6, 'jar');
+  text(n ? `${fmt(n)} xu` : 'trống', x0 + s.w * 1.5, BAND_Y + 56, 20, n ? C.star : '#8a8494', 'center', 900);
+  if (n >= 1) { ctx.save(); ctx.globalAlpha = 0.6 + 0.4 * Math.sin(state.t * 6); text('Chạm thu', x0 + s.w * 1.5, BAND_Y + 88, 17, '#fff6e0', 'center', 900); ctx.restore(); }
   const u = UPG[0], c = u.cost(), can = state.coins >= c, x = x0 + 110, w = 170;
-  box(x, 552, w, 116, can ? '#5a8a4a' : '#3a3450');
-  text('Băng chuyền', x + w / 2, 576, 17, C.paper, 'center', 900);
-  text(`+${rate(beltRate())}→${rate(beltRate() + tune.belt_step)}/s`, x + w / 2, 604, 16, '#e8dcc8', 'center', 800);
-  text(`${fmt(c)} xu`, x + w / 2, 640, 22, can ? C.star : '#a8a0b8', 'center', 900);
-  addBtn(x, 552, w, 116, 'beltup');
+  box(x, BAND_Y, w, BAND_H, can ? '#5a8a4a' : '#3a3450');
+  text('Băng chuyền', x + w / 2, BAND_Y + 22, 17, C.paper, 'center', 900);
+  text(`+${rate(beltRate())}→${rate(beltRate() + tune.belt_step)}/s`, x + w / 2, BAND_Y + 48, 16, '#e8dcc8', 'center', 800);
+  text(`${fmt(c)} xu`, x + w / 2, BAND_Y + 80, 22, can ? C.star : '#a8a0b8', 'center', 900);
+  addBtn(x, BAND_Y, w, BAND_H, 'beltup');
   const ax = x + w + 12, aw = W - ax - 12, on = !!state.auto, open = state.day >= tune.auto_day;
-  if (on && open) { ctx.save(); ctx.globalAlpha = 0.35 + 0.3 * Math.sin(state.t * 6); ctx.fillStyle = '#9fd4ee'; ctx.fillRect(ax - 6, 546, aw + 12, 128); ctx.restore(); }
-  box(ax, 552, aw, 116, !open ? '#3a3450' : on ? '#2b6bd0' : '#5a4a7a');
-  text('AUTO', ax + aw / 2, 586, 30, open ? C.paper : '#8a84a8', 'center', 900);
-  fitText(!open ? `mở từ ngày ${tune.auto_day}` : on ? 'BẬT · quán tự chạy' : 'TẮT · chạm để bật', ax + aw / 2, 626, 16, on ? C.star : '#e8dcc8', aw - 16);
-  if (on && open) { const d = Math.floor(state.t * 3) % 4; text('●'.repeat(d), ax + aw / 2, 652, 14, C.star); }
-  addBtn(ax, 552, aw, 116, 'auto');
+  if (on && open) { ctx.save(); ctx.globalAlpha = 0.35 + 0.3 * Math.sin(state.t * 6); ctx.fillStyle = '#9fd4ee'; ctx.fillRect(ax - 5, BAND_Y - 4, aw + 10, BAND_H + 8); ctx.restore(); }
+  box(ax, BAND_Y, aw, BAND_H, !open ? '#3a3450' : on ? '#2b6bd0' : '#5a4a7a');
+  text('AUTO', ax + aw / 2, BAND_Y + 32, 30, open ? C.paper : '#8a84a8', 'center', 900);
+  fitText(!open ? `mở từ ngày ${tune.auto_day}` : on ? 'BẬT · quán tự chạy' : 'TẮT · chạm để bật', ax + aw / 2, BAND_Y + 68, 16, on ? C.star : '#e8dcc8', aw - 16);
+  if (on && open) { const d = Math.floor(state.t * 3) % 4; text('●'.repeat(d), ax + aw / 2, BAND_Y + 92, 14, C.star); }
+  addBtn(ax, BAND_Y, aw, BAND_H, 'auto');
 }
 function drawShop() {
   btns = []; const e = eve, f2 = e.floor === 2;
   if (f2) drawUpWorld(e, true); else drawShopWorld(e, true);
   if (e.cut) drawCutL();
   ctx.imageSmoothingEnabled = false; ctx.drawImage(lbuf, 0, 0, LW, LH);
-  if (!f2) { text('SUSHI KIM', scrX(335), 34, 30, '#7a2a20', 'center', 900, null); text('BĂNG CHUYỀN', scrX(635), 163, 16, '#7a2a20', 'center', 900, null); }
+  if (!f2) drawDark(e);
+  if (!f2) { text('SUSHI KIM', scrX(215), 34, 30, '#7a2a20', 'center', 900, null); }
   partyBox();
   floorBtns(e);
   hudL(`${f2 ? 'Tầng 2 · ' : ''}Tối ngày ${state.day} · Khách ${Math.min(e.qi, e.queue.length)}/${e.queue.length}${state.auto && state.day >= tune.auto_day ? ' · AUTO' : ''}`);
@@ -2681,7 +2863,14 @@ function drawShop() {
       ctx.fillStyle = waitNow ? (late ? '#ff8a3a' : C.star) : '#7cff9a'; ctx.beginPath(); ctx.arc(ix, iy, r, 0, Math.PI * 2); ctx.fill();
       text(waitNow ? (late ? '!!' : '!') : '♪', ix, iy + 1, 20, '#2b1d14', 'center', 900, null);
     }
-    text(`${Math.min(gu.course + (gu.st === 'eat' ? 0 : 1), gu.courses)}/${gu.courses}`, cx + 80, cy + 20, 19, C.paper, 'center', 900);
+    if (gu.thirst) { // a raised cup: tea, please
+      const bob = Math.round(Math.sin(state.t * 6) * 2), bx = cx - 44, by = cy + 2 + bob, urgent = gu.thirst.t > tune.thirst_secs * 0.6;
+      box(bx, by, 40, 44, urgent ? '#ffb347' : '#9fd4ee');
+      ctx.fillStyle = '#f4f4f4'; ctx.fillRect(bx + 9, by + 18, 22, 18); ctx.fillStyle = '#5a9a4a'; ctx.fillRect(bx + 9, by + 18, 22, 5); ctx.fillStyle = '#c8c8c8'; ctx.fillRect(bx + 9, by + 33, 22, 3);
+      if (Math.floor(state.t * 3) % 2) { ctx.fillStyle = '#ffffff'; ctx.fillRect(bx + 14, by + 8, 3, 7); ctx.fillRect(bx + 23, by + 6, 3, 7); }
+    }
+    if (gu.flash && gu.flash.until > state.t) text(gu.flash.s, cx + 80, cy + 21, 22, gu.flash.c, 'center', 900);
+    else text(`${Math.min(gu.course + (gu.st === 'eat' ? 0 : 1), gu.courses)}/${gu.courses}`, cx + 80, cy + 20, 19, C.paper, 'center', 900);
     if (gu.vip) text('★', cx + 108, cy + 13, 15, C.star, 'center', 900);
     const f = gu.sat / 100; ctx.fillStyle = '#3a2f52'; ctx.fillRect(cx + 10, cy + 36, 100, 8);
     ctx.fillStyle = f >= 0.8 ? '#7cff9a' : f >= 0.5 ? C.star : f >= 0.3 ? '#ffb347' : '#ff6a5a'; ctx.fillRect(cx + 10, cy + 36, Math.round(100 * f / 2) * 2, 8);
@@ -2689,20 +2878,20 @@ function drawShop() {
     if (G0.critic) text(`cần ${criticNeed()}`, lx, cy - 12, 16, C.star);
     if (gu.sayT > 0 && gu.said) bubble(gu.said, lx, cy - (G0.critic ? 24 : 4), 280);
   });
-  if (f2) upLabels(e); else staffLabels(e);
+  if (f2) upLabels(e); else { drawIncLabels(e); staffLabels(e); }
   // the tray: today's dishes, light to rich
   const keys = trayKeys();
   if (f2 && vis.deco) decoBand(); else keys.forEach((k, i) => {
-    const slot = Math.min(114, 916 / keys.length), sel = e.sel === k, w = slot - 6, h = 118, x = 12 + i * slot, y = 552 - (sel ? 8 : 0);
+    const slot = Math.min(114, 916 / keys.length), sel = e.sel === k, w = slot - 6, h = BAND_H, x = 12 + i * slot, y = BAND_Y - (sel ? 6 : 0);
     box(x, y, w, h, sel ? '#ffe9a0' : '#fff6e0', sel ? '#d9412b' : C.ink);
-    const s = dishSpr(k), sk = 3.2 * Math.min(1, w / 104); ctx.drawImage(s.c, x + w / 2 - s.w * sk / 2, y + 4 + (3.2 - sk) * 9, s.w * sk, s.h * sk);
+    const s = dishSpr(k), sk = 2.8 * Math.min(1, w / 104); ctx.drawImage(s.c, x + w / 2 - s.w * sk / 2, y + 3 + (2.8 - sk) * 9, s.w * sk, s.h * sk);
     if (dishLv(k)) text('★' + dishLv(k), x + w - 16, y + 16, 15, '#d9412b', 'center', 900, null);
-    fitText(w < 90 ? SHORT[k] || DISHES[k].name : DISHES[k].name, x + w / 2, y + 78, w < 90 ? 14 : 16, '#2b1d14', w - 10, 'center', 800, null);
+    fitText(w < 90 ? SHORT[k] || DISHES[k].name : DISHES[k].name, x + w / 2, y + 68, w < 90 ? 14 : 16, '#2b1d14', w - 10, 'center', 800, null);
     for (let d = 0; d < 3; d++) { ctx.fillStyle = d < DISHES[k].w ? '#d9412b' : '#d8ccb8'; ctx.fillRect(x + 8 + d * (w < 90 ? 9 : 13), y + h - 22, w < 90 ? 7 : 9, 9); }
     text(e.stock[k] === Infinity ? '∞' : `×${e.stock[k]}`, x + w - (w < 90 ? 16 : 22), y + h - 18, 18, '#2b1d14', 'center', 900, null);
     const ql = state.plan && state.plan.quality ? state.plan.quality[k] : null;
     if (ql) text(ql === 'fresh' ? 'tươi' : 'ôi', x + 22, y + 14, 15, ql === 'fresh' ? '#2f8a3a' : '#8a7a3a', 'center', 900, null);
-    addBtn(x, 544, w, h + 8, 'dish', k);
+    addBtn(x, BAND_Y - 4, w, h + 6, 'dish', k);
   });
   if (!(f2 && vis.deco)) jarBand(12 + 8 * 114 + 4);
   // the first evening, step by step
@@ -2712,10 +2901,12 @@ function drawShop() {
       if (state.tut <= 1) { hand(gx, 290); tip('Chạm vào khách: Kim tới xem kỹ, tìm manh mối', 500); }
       else if (state.tut === 2) { const i = keys.indexOf('tamago'); if (i >= 0) hand(12 + i * Math.min(114, 916 / keys.length) + 50, 560); tip('Bà thích đồ mềm: chọn Trứng cuộn…', 500); }
       else if (state.tut === 3) { hand(gx, 290); tip('…rồi chạm vào bà: Kim gọi món cho Tomo-san nấu', 500); }
-      else if (state.tut === 4 && gu.course < 2) tip('Như-chan tự bưng món ra. Chạm nhân viên để giục: Ganbatte!', 500);
+      else if (state.tut === 4 && gu.course < 2) tip('Đầu bếp đưa món tận tay khách. Khách giơ chén 🍵 là Như-chan tới rót trà', 500);
     }
-  } else if (state.day === 2 && e.read === null && !e.cut && e.pass.length && !e.kim.carry) tip('Phục vụ bận? Chạm đĩa trên quầy để Kim tự bưng', 500);
+  } else if (state.day === 2 && e.read === null && !e.cut && e.staff.some(s => s.task)) tip('Phục vụ bận? Chạm vào Như-chan để giục: Ganbatte!', 500);
   if (!e.cut) edgeHints(e);
+  if (f2 && e.inc.some(i => i.st === 'on')) { ctx.save(); ctx.globalAlpha = 0.7 + 0.3 * Math.sin(state.t * 6); box(W / 2 - 170, 300, 340, 50, '#d9412b'); ctx.restore(); text('Dưới nhà có sự cố! Xuống ngay', W / 2, 326, 18, '#fff6e0', 'center', 900, null); addBtn(W / 2 - 170, 300, 340, 50, 'floor', 1); }
+  if (!(f2 && vis.deco)) drawTicker();
   drawFloats(); drawFly(); drawToast(460);
   if (e.cut) drawCutText();
 }
@@ -2725,7 +2916,7 @@ function drawMorning() {
   const f2 = m.floor === 2;
   if (f2) drawUpWorld(m, false); else drawShopWorld(m, false);
   ctx.imageSmoothingEnabled = false; ctx.drawImage(lbuf, 0, 0, LW, LH);
-  if (!f2) { text('SUSHI KIM', scrX(335), 34, 30, '#7a2a20', 'center', 900, null); text('BĂNG CHUYỀN', scrX(635), 163, 16, '#7a2a20', 'center', 900, null); }
+  if (!f2) { text('SUSHI KIM', scrX(215), 34, 30, '#7a2a20', 'center', 900, null); }
   floorBtns(m);
   hudL(`${f2 ? 'Tầng 2 · ' : ''}Sáng ngày ${state.day} · Quán chưa mở`);
   if (f2) { upLabels(m); if (vis.deco) { decoBand(); drawFloats(); drawFly(); drawToast(460); return; } } else staffLabels(m);
@@ -2736,15 +2927,16 @@ function drawMorning() {
   }
   // the band: what today holds, the market button, the jar
   const p = state.plan, nG = p ? p.queue.length : 0;
-  box(12, 552, 520, 116, '#2a2140');
-  text(`Hôm nay: ${nG} khách đặt chỗ tối nay`, 272, 584, 22, C.paper, 'center', 900);
+  box(12, BAND_Y, 520, BAND_H, '#2a2140');
+  text(`Hôm nay: ${nG} khách đặt chỗ tối nay`, 272, BAND_Y + 28, 22, C.paper, 'center', 900);
   const pt = state.party && state.party.day === state.day ? state.party : null;
-  fitText(pt ? `Đặt tiệc: ${pt.name} cần ${pt.need} món "${pt.tag}" · thưởng ${pt.reward} xu` : 'Kim-san đi chợ, Tomo-san mài dao, Như-chan lau bàn', 272, 620, 17, pt ? '#ffe0a0' : '#c8bce0', 490);
-  fitText('Chạm nhân viên để nói chuyện', 272, 648, 16, '#8a84a8', 490);
-  button(548, 556, 368, 108, 'Đi chợ', 'market', null, { glow: true, size: 34 });
+  fitText(pt ? `Đặt tiệc: ${pt.name} cần ${pt.need} món "${pt.tag}" · thưởng ${pt.reward} xu` : 'Kim-san đi chợ, Tomo-san mài dao, Như-chan lau bàn', 272, BAND_Y + 62, 17, pt ? '#ffe0a0' : '#c8bce0', 490);
+  fitText('Chạm nhân viên để nói chuyện', 272, BAND_Y + 88, 16, '#8a84a8', 490);
+  button(548, BAND_Y + 2, 368, BAND_H - 4, 'Đi chợ', 'market', null, { glow: true, size: 34 });
   jarBand(12 + 8 * 114 + 4);
   if (state.day === 1 && !m.kim.act) hand(scrX(DOOR_X), 250);
   edgeHints(m);
+  drawTicker();
   drawFloats(); drawFly(); drawToast(460);
 }
 function drawCutL() { // the tasting close-up across the shop: the guest's face slides in over speed lines
@@ -3073,7 +3265,7 @@ function drawNight(under = false) {
   if (under) return;
   const td = state.today || { tips: 0, belt: 0, guests: 0, praised: 0, crit: null };
   box(24, 540, 672, 110, '#2a2140');
-  fitText(`Hôm nay: ${td.guests} khách · tip ${fmt(td.tips)} xu · băng chuyền ${fmt(td.belt)} xu`, 360, 576, 21, C.paper, 640);
+  fitText(`Hôm nay: ${td.guests} khách · tip ${fmt(td.tips)} xu · băng chuyền ${fmt(td.belt)} xu${td.incFixed ? ` · dẹp ${td.incFixed} sự cố` : ''}`, 360, 576, 21, C.paper, 640);
   fitText(td.crit !== null ? `Nhà phê bình: ${td.crit}/100 (cần ${criticNeed()})` : td.praised ? `Được khen ${td.praised} lần!` : state.star ? 'Quán đã có 1 sao. Khách quen vẫn đợi.' : `Nhà phê bình sẽ tới ngày ${tune.critic_day}`, 360, 616, 21, C.star, 640);
   drawShopText();
   // the night card: four tabs
