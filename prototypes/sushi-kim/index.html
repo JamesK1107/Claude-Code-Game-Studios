@@ -1094,7 +1094,7 @@ function startEvening() {
   const n = seatsToday();
   eve = { queue: state.plan.queue.map(q => ({ ...q })), qi: 0, seats: Array.from({ length: n }, (_, i) => ({ g: null, gap: 2.2 + i * 2.4, dirty: false, claim: null })),
     stock, sel: null, cut: null, read: null, book: false, endT: 0, tips: 0, coursePay: 0, guests: 0, praised: 0, rare: !!stock.toro,
-    kim: newKim(DOOR_X, 240), chefs: makeChefs(), cookQ: [], staff: makeStaff(), pass: [] };
+    kim: newKim(DOOR_X, seatX(n - 1, n) + 30), chefs: makeChefs(), cookQ: [], staff: makeStaff(), pass: [] };
   sayTo(eve.kim, 'Mở cửa! Irasshaimase~! Mọi người vào vị trí!', 2.4);
   state.phase = 'evening'; scene = 'play'; vis.floats = [];
   state.today = { tips: 0, belt: 0, guests: 0, praised: 0, crit: null };
@@ -1888,6 +1888,10 @@ const LBW = 470, LBH = 225, LW = LBW * PX, LH = LBH * PX, WORLD_H = 180;
 const lbuf = pixCanvas(LBW, LBH), lg = lbuf.getContext('2d');
 const FLOOR_Y = 178, PASS_X = 114, DOOR_X = 372, CHEF_X = 52;
 function seatX(i, n = eve ? eve.seats.length : 1) { return 166 + i * 56 + (3 - n) * 28; }
+// Kim stands to the left of a seat and the waiters to the right, so neither hides the guest or the plate.
+const SIDE = 26;
+function kimSpot(i) { return seatX(i) - SIDE; }
+function staffSpot(i) { return seatX(i) + SIDE; }
 function shopObj() { return scene === 'morning' ? morn : eve; }
 const STAFF_INFO = { // the crew, and what they say when Kim stops for a chat in the morning
   nhu: { name: 'Như-chan', idle: ['Như-chan lau bàn bóng loáng rồi desu!', 'Kim-san, hôm nay có khách VIP không ne?', 'Như-chan bưng ba đĩa một lúc được đó, sugoi đúng không?'] },
@@ -1898,7 +1902,7 @@ const STAFF_INFO = { // the crew, and what they say when Kim stops for a chat in
 };
 function makeStaff() {
   const list = [{ id: 'nhu', role: 'wait', home: 140 }];
-  if (state.resto.staff >= 1) list.push({ id: 'kien', role: 'wait', home: 300 });
+  if (state.resto.staff >= 1) list.push({ id: 'kien', role: 'wait', home: 334 });
   return list.map(s => ({ ...s, x: s.home, tx: s.home, face: 1, task: null, carry: null, boost: 0, cd: 0, say: null, sayT: 0, moving: false }));
 }
 function makeChefs() { // Tomo-san, then Hậu-san and Tam-kun once hired; each cooks one order at a time
@@ -1977,28 +1981,28 @@ function updateStaff(s, dt) {
     if (p) { p.by = s.id; s.task = { kind: 'fetch', p }; s.tx = PASS_X + 4; }
     else {
       const i = e.seats.findIndex(st => st.dirty && !st.claim);
-      if (i >= 0) { e.seats[i].claim = s.id; s.task = { kind: 'clean', i, t: 0 }; s.tx = seatX(i); }
+      if (i >= 0) { e.seats[i].claim = s.id; s.task = { kind: 'clean', i, t: 0 }; s.tx = staffSpot(i); }
       else s.tx = s.home;
     }
   }
   const at = walk(s, tune.staff_speed * fast * crewSpeed(s.id), dt);
   if (!s.task || !at) return;
   const tk = s.task;
-  if (tk.kind === 'fetch') { const ix = e.pass.indexOf(tk.p); if (ix < 0) { s.task = null; return; } e.pass.splice(ix, 1); s.carry = tk.p; s.task = { kind: 'deliver', p: tk.p }; s.tx = seatX(tk.p.i); return; }
+  if (tk.kind === 'fetch') { const ix = e.pass.indexOf(tk.p); if (ix < 0) { s.task = null; return; } e.pass.splice(ix, 1); s.carry = tk.p; s.task = { kind: 'deliver', p: tk.p }; s.tx = staffSpot(tk.p.i); return; }
   if (tk.kind === 'deliver') { s.carry = null; s.task = null; deliver(tk.p); return; }
   if (tk.kind === 'clean') { tk.t += dt * fast * (s.id === 'nhu' && crewLv('nhu') >= 3 ? 2 : 1); if (tk.t >= tune.clean_secs) { e.seats[tk.i].dirty = false; e.seats[tk.i].claim = null; s.task = null; SFX.tap(); } }
 }
 function shopSeat(i) { // what a tap on seat i means, given what Kim holds
   const e = eve, s = e.seats[i]; if (!s) return;
   const gu = s.g, sx = seatX(i);
-  if (e.kim.carry) return kimGo(seatX(e.kim.carry.i), { kind: 'serve' });
-  if (!gu) { if (s.dirty) kimGo(sx, { kind: 'clean', i }); return; }
+  if (e.kim.carry) return kimGo(kimSpot(e.kim.carry.i), { kind: 'serve' });
+  if (!gu) { if (s.dirty) kimGo(kimSpot(i), { kind: 'clean', i }); return; }
   if (gu.st === 'in' || gu.st === 'out') return;
   if (e.sel) {
-    if (gu.st === 'wait') return kimGo(sx, { kind: 'order', i, dk: e.sel });
+    if (gu.st === 'wait') return kimGo(kimSpot(i), { kind: 'order', i, dk: e.sel });
     SFX.deny(); float(sx * PX, 230, gu.st === 'eat' ? 'Chờ khách ăn xong đã' : 'Bếp đang làm món rồi', '#fff6e0', 20); return;
   }
-  kimGo(sx, { kind: 'read', i });
+  kimGo(kimSpot(i), { kind: 'read', i });
 }
 function shopTap(lx, ly, b) {
   const e = eve;
@@ -2234,12 +2238,12 @@ function autoPick(gu) { // what Kim chooses on her own: what the notebook says t
 function autoRun() { // the shop runs itself: Kim orders for whoever waits longest, carries a plate left waiting, clears a seat
   const e = eve, k = e.kim;
   if (!state.auto || state.day < tune.auto_day || k.act) return;
-  if (k.carry) { kimGo(seatX(k.carry.i), { kind: 'serve' }); return; }
+  if (k.carry) { kimGo(kimSpot(k.carry.i), { kind: 'serve' }); return; }
   let bi = -1;
   e.seats.forEach((s, i) => { const gu = s.g; if (gu && gu.st === 'wait' && gu.waitT >= tune.auto_delay && (bi < 0 || gu.waitT > e.seats[bi].g.waitT)) bi = i; });
-  if (bi >= 0) { const dk = autoPick(e.seats[bi].g); if (dk) { kimGo(seatX(bi), { kind: 'order', i: bi, dk }); return; } }
+  if (bi >= 0) { const dk = autoPick(e.seats[bi].g); if (dk) { kimGo(kimSpot(bi), { kind: 'order', i: bi, dk }); return; } }
   const p = e.pass.find(q => !q.by && (q.t || 0) > 1.5); if (p) { kimGo(PASS_X + 6, { kind: 'take', p }); return; }
-  const di = e.seats.findIndex(s => s.dirty && !s.claim); if (di >= 0) kimGo(seatX(di), { kind: 'clean', i: di });
+  const di = e.seats.findIndex(s => s.dirty && !s.claim); if (di >= 0) kimGo(kimSpot(di), { kind: 'clean', i: di });
 }
 function bubble(s, x, y, maxW = 260) {
   const lines = wrap(s, 18, maxW).slice(0, 2), w = Math.min(maxW + 28, Math.max(...lines.map(l => textW(l, 18))) + 28), h = 16 + lines.length * 24;
@@ -2595,7 +2599,7 @@ function updateIzakaya(dt) {
 function izServe(i) {
   const z = iz, s = z.seats[i], g = s && s.g; if (!g || g.out > 0) return;
   if (!z.sel) { SFX.deny(); float(izSeatX(i) * PX, 112, 'Chọn món ở dưới trước', '#fff6e0', 20); return; }
-  z.kim.tx = izSeatX(i);
+  z.kim.tx = izSeatX(i) - 22;
   if (z.sel !== g.want) { g.say = pick(IZ_SAY.bad); g.sayT = 1.2; z.combo = 0; g.pat -= 1.5; SFX.deny(); return; }
   const it = IZ_ITEMS.find(q => q.id === g.want), pay = Math.round(tune.iz_pay * it.pay * (1 + Math.min(z.combo, 10) * 0.1) * (1 + 0.2 * state.iz.karaoke));
   earn(pay); z.coins += pay; z.combo++; z.best = Math.max(z.best, z.combo); z.served++; SFX.coin();
