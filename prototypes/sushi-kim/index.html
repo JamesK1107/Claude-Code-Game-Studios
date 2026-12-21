@@ -310,12 +310,12 @@ const SFX = {
   miss() { tone(196, 0.08, 'triangle', 0.1); },
   coin() { tone(1568, 0.06, 'square', 0.08); tone(2093, 0.1, 'square', 0.07, 0.05); },
   serve() { tone(523, 0.06, 'triangle', 0.15); tone(784, 0.08, 'triangle', 0.12, 0.05); },
-  wow() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.14, 'square', 0.1, i * 0.06)); },
+  wow() { music.duck(0.4, 0.5); [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.14, 'square', 0.1, i * 0.06)); },
   happy() { tone(880, 0.1, 'square', 0.1); tone(1175, 0.14, 'square', 0.09, 0.08); },
   bad() { tone(220, 0.3, 'sawtooth', 0.08, 0, 0.5); tone(160, 0.3, 'square', 0.05, 0.12, 0.7); },
   deny() { tone(150, 0.1, 'square', 0.08); },
-  chime() { tone(1319, 0.35, 'triangle', 0.12); tone(1760, 0.45, 'triangle', 0.08, 0.05); },
-  fanfare() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 0.3, 'square', 0.1, i * 0.1)); tone(2093, 0.8, 'triangle', 0.1, 0.6); },
+  chime() { music.duck(0.6, 0.4); tone(1319, 0.35, 'triangle', 0.12); tone(1760, 0.45, 'triangle', 0.08, 0.05); },
+  fanfare() { music.duck(0.3, 1.2); [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 0.3, 'square', 0.1, i * 0.1)); tone(2093, 0.8, 'triangle', 0.1, 0.6); },
   sneeze() { tone(900, 0.05, 'square', 0.05); tone(300, 0.25, 'sawtooth', 0.1, 0.12, 0.4); },
 };
 
@@ -331,16 +331,23 @@ const music = (() => {
     market: { bpm: 132, scale: 'yo', root: 62, seed: 5, lead: 'pluck', v: 0.11, lead2: 'flute', lead2On: 'C', lead2V: 0.05,
       mel: { A: '5-7-8-7.5-3-5---', B: '7-8-a-8.7-5-7---', C: '8-7-5-3.2-3-5---', D: '3-5-3-2.0-2-0---' },
       arr: 'ABACABAD', drum: 'T.k.k.T.T.k.kkK.', bass: '0...0.3.0...3.0.', bassInst: 'pluck', bassV: 0.07 },
-    counter: { bpm: 96, scale: 'yo', root: 55, seed: 9, lead: 'pluck', v: 0.10, swing: 0.14, pad: [0, 3, 0, 2], padV: 0.035,
-      mel: { A: '5.5.7.8.7-5.3.5.', B: '7.7.8.a.8-7.5---', C: '3.5.7.5.3-2.0.2.', D: '3.2.0.2.3---5---' },
-      arr: 'ABACABCD', drum: 'T...k.k.T.k.K...', bass: '0.......0...3...', bassInst: 'pluck', bassV: 0.06 },
+    counter: { bpm: 96, scale: 'yo', root: 55, seed: 9, lead: 'pluck', v: 0.10, swing: 0.14, pad: [0, 3, 0, 2, 3, 2, 0, 0], padV: 0.035, lead2: 'flute', lead2On: 'EF', lead2V: 0.045,
+      mel: { A: '5.5.7.8.7-5.3.5.', B: '7.7.8.a.8-7.5---', C: '3.5.7.5.3-2.0.2.', D: '3.2.0.2.3---5---',
+        E: '8---7-5-7---8---', F: 'a---8-7-5---3---', G: '5.7.8.7.5.3.2.3.', H: '5-3-2-0-2---0---' },
+      arr: 'ABACABCDEFEFGBGH', drum: 'T...k.k.T.k.K...', drum2: '..k...k...k.k.kK', bass: '0.......0...3...', bassInst: 'pluck', bassV: 0.06 },
+    morning: { bpm: 80, scale: 'yo', root: 62, seed: 11, lead: 'flute', v: 0.09, pad: [0, 2, 3, 0], padV: 0.04,
+      mel: { A: '0---2-3-5-------', B: '3---5-7-5---3---', C: '7---5-3-2-3-----', D: '2-3-2-0---------' },
+      arr: 'ABACABCD', drum: '..........k.....', bass: '0.......2.......', bassInst: 'pluck', bassV: 0.05 },
+    izakaya: { bpm: 112, scale: 'in', root: 52, seed: 13, lead: 'pluck', v: 0.10, swing: 0.22, lead2: 'flute', lead2On: 'C', lead2V: 0.05,
+      mel: { A: '5.7.8-7.5.3.2.3.', B: '5.5.7.8.a-8.7---', C: '8-7-5-7-8-a-8---', D: '7.5.3.2.0-2.0---' },
+      arr: 'ABABCDAD', drum: 'T.kKT.k.T.kKT.kk', drum2: 'k.k.k.k.k.k.k.k.', bass: '0...3...0...2...', bassInst: 'pluck', bassV: 0.07 },
     fanfare: { bpm: 140, scale: 'yo', root: 60, seed: 1, lead: 'pluck', v: 0.13, lead2: 'flute', lead2On: 'A', lead2V: 0.06,
       loop: false, delay: 1.0, next: 'calm', vary: false,
       mel: { A: '0.2.3.5.7-a-----' }, arr: 'A', drum: 'T.T.T.TTT---T...', bass: '0.......0.......', bassInst: 'pluck', bassV: 0.07 },
   };
   const FADE = 1.2, LOOK = 0.25;
   let bus = null, noise = null, cur = null, curName = null, step = 0, nextT = 0, pass = 0, rnd = null, timer = null;
-  let pauseMul = 1, duckMul = 1;
+  let pauseMul = 1, duckMul = 1, level = 0; const resume = {}; // resume: where each looping track left off
 
   function mrng(s) { return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -360,9 +367,9 @@ const music = (() => {
   const INST = {
     pluck(t, f, dur, v, dst) { // koto/shamisen: saw through a closing lowpass, fast decay
       const ac = audio.ac, o = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain(), d = Math.min(Math.max(dur, 0.25), 1.2);
-      o.type = 'sawtooth'; o.frequency.value = f; lp.type = 'lowpass'; lp.Q.value = 2;
-      lp.frequency.setValueAtTime(Math.min(f * 8, 9000), t); lp.frequency.exponentialRampToValueAtTime(f * 1.5, t + 0.25);
-      env(g, t, 0.004, v, d); o.connect(lp).connect(g).connect(dst); o.start(t); o.stop(t + d + 0.05);
+      o.type = 'triangle'; o.frequency.value = f; lp.type = 'lowpass'; lp.Q.value = 1; // triangle and a low filter: a soft koto, not a buzz
+      lp.frequency.setValueAtTime(Math.min(f * 4, 3500), t); lp.frequency.exponentialRampToValueAtTime(Math.max(200, f * 1.2), t + 0.3);
+      env(g, t, 0.004, v * 1.6 * (f > 700 ? 0.65 : 1), d); o.connect(lp).connect(g).connect(dst); o.start(t); o.stop(t + d + 0.05);
     },
     flute(t, f, dur, v, dst) { // shakuhachi: sine + delayed vibrato + bandpassed breath
       const ac = audio.ac, o = ac.createOscillator(), lfo = ac.createOscillator(), lg = ac.createGain(), g = ac.createGain();
@@ -401,18 +408,21 @@ const music = (() => {
     const p = Math.floor(s / 16), i = s % 16, key = tr.arr[p], ph = tr.mel[key], dst = tr.g;
     if (tr.swing && i % 2 === 1) t += sp * tr.swing;
     const c = ph[i];
+    const lv = tr.loop === false ? 0 : level;
     if (isNote(c)) {
       let deg = parseInt(c, 36), skip = false;
       if (tr.vary !== false && pass > 0) { const r = rnd(); if (r < 0.07) skip = true; else if (r > 0.95) deg += 1; else if (r > 0.92) deg += 5; }
       if (!skip) {
         const dur = holdLen(ph, i) * sp;
-        INST[tr.lead](t, noteHz(tr, deg, 0), dur, tr.v, dst);
+        INST[tr.lead](t, noteHz(tr, deg, 0), dur, tr.v * (lv < 0 ? 0.7 : 1), dst);
         if (tr.lead2 && tr.lead2On.includes(key)) INST[tr.lead2](t, noteHz(tr, deg, 1), dur, tr.lead2V, dst);
       }
     }
     const b = tr.bass && tr.bass[i];
     if (isNote(b)) INST[tr.bassInst](t, noteHz(tr, parseInt(b, 36), -1), sp * 4, tr.bassV, dst);
-    const d = tr.drum[i];
+    const d = lv < 0 ? '.' : tr.drum[i], d2 = lv >= 1 && tr.drum2 ? tr.drum2[i] : '.';
+    if (d2 === 'k') INST.block(t, 2300, 0.3, dst); else if (d2 === 'K') INST.block(t, 1300, 0.35, dst);
+    if (lv >= 2 && i % 4 === 0 && d !== 'T') INST.taiko(t, 0.22, dst);
     if (d === 'T') INST.taiko(t, 0.35, dst);
     else if (d === 'k') INST.block(t, 1900, 0.5, dst);
     else if (d === 'K') INST.block(t, 1100, 0.5, dst);
@@ -421,14 +431,14 @@ const music = (() => {
 
   function tick() {
     if (!cur || !audio) return;
-    const ac = audio.ac, sp = 60 / cur.bpm / 2;
+    const ac = audio.ac, sp = 60 / (cur.bpm * (cur.loop === false ? 1 : 1 + 0.06 * Math.max(0, level))) / 2;
     if (muted || document.hidden || ac.state !== 'running') { nextT = ac.currentTime + 0.1; return; } // idle while silent
     if (nextT < ac.currentTime - 0.1) nextT = ac.currentTime + 0.05; // recover after a stall
     while (nextT < ac.currentTime + LOOK) {
       playStep(cur, step, nextT, sp);
       step++; nextT += sp;
       if (step >= cur.len) {
-        if (cur.loop === false) { const nx = cur.next; curName = null; cur = null; if (nx) start(nx); return; }
+        if (cur.loop === false) { const nx = cur.next, og = cur.g; setTimeout(() => { try { og.disconnect(); } catch (_) { /* gone */ } }, 2000); curName = null; cur = null; if (nx) start(nx); return; }
         step = 0; pass++; rnd = mrng(cur.seed * 31 + pass);
       }
     }
@@ -440,12 +450,12 @@ const music = (() => {
   function start(name) {
     if (!ensure() || name === curName) return;
     const ac = audio.ac, now = ac.currentTime;
-    if (cur) fadeOut(cur, now);
+    if (cur) { if (cur.loop !== false) resume[curName] = { step, pass }; fadeOut(cur, now); }
     curName = name; const tr = TRACKS[name];
     if (!tr) { cur = null; return; }
     const g = ac.createGain(); g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(1, now + (tr.loop === false ? 0.05 : FADE)); g.connect(bus);
     cur = Object.assign({}, tr, { g, len: tr.arr.length * 16 });
-    step = 0; pass = 0; rnd = mrng(tr.seed * 31); nextT = now + 0.08 + (tr.delay || 0);
+    const rs = tr.loop === false ? null : resume[name]; step = rs ? rs.step - rs.step % 16 : 0; pass = rs ? rs.pass : 0; rnd = mrng(tr.seed * 31 + pass); nextT = now + 0.08 + (tr.delay || 0);
     applyVol();
     if (!timer) timer = setInterval(tick, 50);
   }
@@ -458,13 +468,19 @@ const music = (() => {
     if (!bus) return; const t = audio.ac.currentTime, v = baseVol();
     bus.gain.cancelScheduledValues(t); bus.gain.setTargetAtTime(v * amount, t, 0.02); bus.gain.setTargetAtTime(v, t + secs, 0.15);
   }
-  return { start, stop, setPaused, duck, applyVol, get playing() { return curName; } };
+  /** How lively the shop is: -1 winding down, 0 normal, 1 busy, 2 trouble. */
+  function setLevel(l) { level = l; }
+  return { start, stop, setPaused, duck, setLevel, applyVol, get playing() { return curName; } };
 })();
 addEventListener('tune', () => music.applyVol());
-const SCENE_MUSIC = { title: 'calm', market: 'market', play: 'counter', night: 'calm', results: 'fanfare' };
+const SCENE_MUSIC = { title: 'calm', morning: 'morning', market: 'market', play: 'counter', izakaya: 'izakaya', night: 'calm', results: 'fanfare' };
 let musicScene = null;
 /** Follow the scene with the matching track; the pause menu only lowers it. */
 function syncMusic() {
+  if (audio && scene === 'play' && eve) { // the evening's mood follows the floor
+    const e = eve, trouble = e.inc && e.inc.some(i => i.st === 'on'), waiting = e.seats.filter(st => st.g && (st.g.st === 'wait' || st.g.st === 'order')).length;
+    music.setLevel(trouble ? 2 : e.qi >= e.queue.length && waiting === 0 ? -1 : waiting >= 2 ? 1 : 0);
+  } else if (audio) music.setLevel(scene === 'izakaya' ? 1 : 0);
   if (!audio || scene === musicScene) return;
   musicScene = scene;
   music.setPaused(scene === 'pause');
@@ -925,7 +941,7 @@ function makePlan(day) {
   return { day, mseed: Math.floor(rng() * 1e9), targets, queue, rumors };
 }
 function coursesToday() { return Math.min(tune.courses_max, state.day + 2); }
-function seatsToday() { return state.day >= 4 ? 3 : state.day >= 2 ? 2 : 1; }
+function seatsToday() { return Math.min(SEAT_MAX, (state.day >= 4 ? 4 : state.day >= 2 ? 3 : 2) + (state.resto.seats || 0)); } // the counter seats tonight: more with the days, and one more for each upgrade
 
 // ---- Morning: the market -----------------------------------------------------------------
 const MV = { x: 0, y: 34, w: 240, h: 294 }; // the stall's window in the buffer; h grows on tall phones
@@ -1401,10 +1417,10 @@ function drawJarText(btnId = 'jar') { // the panel's labels and buttons (ctx par
 
 // ---- Restaurant upgrades, ads, daily goals, the daily gift, Tết -----------------------------
 const RESTO = [
-  { id: 'seats', name: 'Thêm ghế quầy', max: 3, desc: lv => `+1 khách mỗi tối (đang +${lv})`, need: lv => state.resto.decor >= lv ? '' : `Cần trang trí cấp ${lv}` },
+  { id: 'seats', name: 'Thêm ghế quầy', max: 3, desc: lv => `+1 ghế quầy và +1 khách mỗi tối (đang +${lv})`, need: lv => state.resto.decor >= lv ? '' : `Cần trang trí cấp ${lv}` },
   { id: 'decor', name: 'Trang trí', max: 4, desc: lv => `${['Rèm noren', 'Đèn lồng đỏ', 'Chậu bonsai', 'Mèo thần tài', 'Đủ bộ'][lv]} · khách vui hơn +${tune.decor_sat}`, need: () => '' },
   { id: 'plates', name: 'Đĩa băng chuyền', max: 4, desc: lv => `Đĩa ${['xanh', 'đỏ', 'vàng', 'cầu vồng', 'cầu vồng'][lv]} · băng chuyền +${Math.round(tune.plates_mult * 100)}% xu`, need: () => '' },
-  { id: 'staff', name: 'Thuê nhân viên', max: 3, desc: lv => ['Kiên-kun: phục vụ thứ hai, đón khách và rót trà', 'Hậu-san: đầu bếp thứ hai, nấu song song', 'Tam-kun: đầu bếp thứ ba (học việc, ganbarimasu)'][lv], need: () => '' },
+  { id: 'staff', name: 'Thuê nhân viên', max: 3, desc: lv => ['Kiên-kun: phục vụ thứ hai, bưng món và rót trà', 'Hậu-san: đầu bếp thứ hai, nấu song song', 'Tam-kun: đầu bếp thứ ba (học việc, ganbarimasu)'][lv], need: () => '' },
   { id: 'floor2', name: 'Tầng hai: phòng tatami', max: 3, desc: lv => lv ? `+1 bàn chiếu cho khách đoàn (đang ${lv} bàn)` : 'Khách đoàn gọi mâm, trả đậm; tự bày đồ trang trí', need: () => state.resto.decor >= 1 ? '' : 'Cần Trang trí cấp 1' },
   { id: 'kitchen', name: 'Bếp sau', max: 3, desc: lv => `+${tune.kitchen_portions} phần mỗi nguyên liệu (đang +${lv * tune.kitchen_portions})`, need: () => '' },
 ];
@@ -1945,8 +1961,8 @@ const LBW = 470, LBH = 225, LW = LBW * PX, LH = LBH * PX, WORLD_H = 180;
 const lbuf = pixCanvas(LBW, LBH), lg = lbuf.getContext('2d');
 const FLOOR_Y = 178, DOOR_X = 435;
 const SW = LBW; // the whole shop fits the view, in zones: the open kitchen at the left end, the guests' seats along the right, the door past them
-const SEAT_XS = [215, 290, 365], CHEF_XS = { 1: [80], 2: [50, 115], 3: [30, 80, 130] }, COUNTER_L = 8, COUNTER_R = 398;
-const KITCHEN_R = 152, TEA_X = 171; // where the kitchen ends; the tea station on the floor between kitchen and guests
+const SEAT_MAX = 6, SEAT_MID = 290, SEAT_SPAN = 216, CHEF_XS = { 1: [80], 2: [50, 115], 3: [30, 80, 130] }, COUNTER_L = 8, COUNTER_R = 398;
+const KITCHEN_R = 152, TEA_X = 171, PASS_X = 144; // PASS_X: the end of the kitchen counter, where plates wait for a waiter // where the kitchen ends; the tea station on the floor between kitchen and guests
 // The view follows where Kim is going; a swipe, the wheel or the arrow keys look around for a while.
 function camX() { const o = shopObj(); return !o || o.floor === 2 ? 0 : (vis.cam || 0); }
 function scrX(x) { return (x - camX()) * PX; } // a world x on the screen, logical
@@ -1975,15 +1991,16 @@ function edgeHints(o) { // arrows at the screen edges for what needs Kim out of 
   if (L.length) { ctx.save(); ctx.globalAlpha = pulse; box(8, 300, 170, 50, C.star); ctx.restore(); fitText('◀ ' + [...new Set(L)].join(', '), 93, 326, 17, '#2b1d14', 156, 'center', 900, null); addBtn(8, 300, 170, 50, 'cam', 0); }
   if (Rr.length) { ctx.save(); ctx.globalAlpha = pulse; box(W - 178, 300, 170, 50, C.star); ctx.restore(); fitText([...new Set(Rr)].join(', ') + ' ▶', W - 93, 326, 17, '#2b1d14', 156, 'center', 900, null); addBtn(W - 178, 300, 170, 50, 'cam', SW - LBW); }
 }
-function seatX(i, n = eve ? eve.seats.length : 1) { return n === 1 ? SEAT_XS[1] : SEAT_XS[i]; }
+function seatGap(n = eve ? eve.seats.length : 1) { return Math.min(52, SEAT_SPAN / n); }
+function seatX(i, n = eve ? eve.seats.length : 1) { return SEAT_MID + (i - (n - 1) / 2) * seatGap(n); }
 // Kim stands to the left of a seat and the waiters to the right, so neither hides the guest or the plate.
 const SIDE = 40;
 function kimSpot(i) { return seatX(i) - SIDE; }
-function staffSpot(i) { return seatX(i) - 30; } // a waiter stands just left of the seat, on the kitchen side
-const KIM_POST = 408; // Kim's host stand by the door, clear of the seats
+function staffSpot(i) { return seatX(i) - seatGap() / 2; } // a waiter stands just left of the seat, on the kitchen side
+const KIM_POST = 426; // Kim's host stand by the door, clear of the seats
 function shopObj() { return scene === 'morning' ? morn : eve; }
 const STAFF_INFO = { // the crew, and what they say when Kim stops for a chat in the morning
-  nhu: { name: 'Như-chan', idle: ['Như-chan lau bàn bóng loáng rồi desu!', 'Kim-san, hôm nay có khách VIP không ne?', 'Như-chan rót trà không rớt một giọt, sugoi đúng không?'] },
+  nhu: { name: 'Như-chan', idle: ['Như-chan lau bàn bóng loáng rồi desu!', 'Kim-san, hôm nay có khách VIP không ne?', 'Như-chan bưng ba đĩa một lúc được đó, sugoi đúng không?'] },
   kien: { name: 'Kiên-kun', idle: ['Kiên-kun chạy nhanh nhất xóm desu!', 'Khách giơ chén là Kiên-kun rót liền, hai!', 'Kim-san, cho Kiên-kun ăn thử một miếng toro thôi… onegai?'] },
   tomo: { name: 'Tomo-san', idle: ['Dao bén rồi desu. Cá đâu, Kim-san?', 'Hắt… XÌ! Daijoubu, daijoubu!', 'Cơm hôm nay dẻo nhất tháng, sugoi ne!'] },
   hau: { name: 'Hậu-san', idle: ['Hậu-san cuộn maki nhanh như ninja!', 'Wasabi để Hậu-san lo, yoshi!', 'Kim-san, cá hồi hôm nay kawaii quá trời.'] },
@@ -2060,15 +2077,15 @@ function nearChef(o, i) { // the free chef closest to seat i (any chef when all 
 }
 function updateChefs(dt) {
   while (eve.cookQ.length && eve.chefs.some(c => !c.cur)) { const q = eve.cookQ.shift(), c = nearChef(eve, q.i); c.cur = q; c.t = 0; }
-  for (const p of eve.pass.slice()) { // a finished plate slides along the counter to its guest
-    const to = seatX(p.i); p.x += Math.sign(to - p.x) * Math.min(Math.abs(to - p.x), tune.slide_speed * dt);
-    if (Math.abs(to - p.x) < 0.5 && p.t > 0.25) { eve.pass.splice(eve.pass.indexOf(p), 1); deliver(p); }
-  }
+  eve.pass.forEach((p, k) => { // a finished plate slides along the kitchen counter to the pass, in a row with the others
+    const to = PASS_X - k * 12; p.x += Math.sign(to - p.x) * Math.min(Math.abs(to - p.x), tune.slide_speed * dt);
+    p.ready = Math.abs(to - p.x) < 0.5;
+  });
   for (const c of eve.chefs) {
     c.sayT -= dt; c.boost = Math.max(0, c.boost - dt); c.cd = Math.max(0, c.cd - dt); c.doneT = Math.max(0, c.doneT - dt);
     if (!c.cur || chefOnFire(c.id)) continue;
     c.t += dt * (c.boost > 0 ? tune.boost_mult : 1) * crewSpeed(c.id);
-    if (c.t >= tune.cook_secs) { const sup = rng() < superChance(c.id); eve.pass.push({ dk: c.cur.dk, i: c.cur.i, by: c.id, sup, x: c.x + 15, t: 0 }); sayTo(c, sup ? 'Siêu phẩm desu!! ✨' : pick(['Hai, dozo!', 'Omachi desu!', 'Dozo~']), 1.2); c.cur = null; c.doneT = 0.8; SFX.serve(); }
+    if (c.t >= tune.cook_secs) { const sup = rng() < superChance(c.id); eve.pass.push({ dk: c.cur.dk, i: c.cur.i, by: null, sup, x: c.x + 15, t: 0 }); if (sup || rng() < 0.35) sayTo(c, sup ? 'Siêu phẩm desu!! ✨' : pick(['Hai, agari!', 'Omachi desu!', 'Món ra rồi!']), 1.2); c.cur = null; c.doneT = 0.8; SFX.serve(); }
   }
 }
 function updateStaff(s, dt) {
@@ -2076,10 +2093,12 @@ function updateStaff(s, dt) {
   const fast = s.boost > 0 ? tune.boost_mult : 1;
   if (s.task && s.task.kind === 'clean' && !e.seats[s.task.i].dirty) s.task = null; // Kim got there first
   if (!s.task) {
+    const p = e.pass.find(q => q.ready && !q.by);
     const gi = e.seats.findIndex(st => st.g && st.g.st === 'in' && !st.g.host);
     const ti = e.seats.findIndex(st => st.g && st.g.thirst && !st.g.thirst.by);
     const ci = e.seats.findIndex(st => st.dirty && !st.claim);
-    if (gi >= 0) { e.seats[gi].g.host = s.id; s.task = { kind: 'greet', i: gi, g: e.seats[gi].g }; s.tx = staffSpot(gi); }
+    if (p) { p.by = s.id; s.task = { kind: 'fetch', p }; s.tx = PASS_X + 6; }
+    else if (gi >= 0) { e.seats[gi].g.host = s.id; s.task = { kind: 'greet', i: gi, g: e.seats[gi].g }; s.tx = staffSpot(gi); }
     else if (ti >= 0) { e.seats[ti].g.thirst.by = s.id; s.task = { kind: 'pour', i: ti, g: e.seats[ti].g, t: 0 }; s.tx = staffSpot(ti); }
     else if (ci >= 0) { e.seats[ci].claim = s.id; s.task = { kind: 'clean', i: ci, t: 0 }; s.tx = staffSpot(ci); }
     else s.tx = s.home;
@@ -2087,6 +2106,8 @@ function updateStaff(s, dt) {
   const at = walk(s, tune.staff_speed * fast * crewSpeed(s.id) * slipAt(s.x), dt);
   if (!s.task || !at) return;
   const tk = s.task;
+  if (tk.kind === 'fetch') { const ix = e.pass.indexOf(tk.p); if (ix < 0) { s.task = null; return; } e.pass.splice(ix, 1); s.carry = tk.p; s.task = { kind: 'deliver', p: tk.p }; s.tx = staffSpot(tk.p.i); return; }
+  if (tk.kind === 'deliver') { s.carry = null; s.task = null; if (rng() < 0.3) sayTo(s, pick(['Omatase shimashita~', 'Dozo~', 'Meshiagare!']), 1.1); deliver(tk.p); return; }
   if (tk.kind === 'greet') { // waits by the seat and pulls the chair out as the guest arrives
     const gu = tk.g; if (e.seats[tk.i].g !== gu || gu.st === 'out') { s.task = null; return; }
     if (gu.st === 'in') return;
@@ -2140,7 +2161,7 @@ function shopTap(lx, ly, b) {
   const inc = incAt(u, v); if (inc) return tapIncident(inc);
   for (const s of e.staff) if (Math.abs(u - s.x) < 12 && v > FLOOR_Y - 58 && v < FLOOR_Y + 2) return cheer(s);
   if (v > 60 && v < 134) { const c = chefOf(e, u); if (c) return cheer(c); }
-  for (let i = 0; i < e.seats.length; i++) if (Math.abs(u - seatX(i)) < 36 && v > 20 && v < 140) return shopSeat(i);
+  for (let i = 0; i < e.seats.length; i++) if (Math.abs(u - seatX(i)) < seatGap() / 2 && v > 20 && v < 140) return shopSeat(i);
 }
 // ---- Floor two: the tatami room upstairs, where groups order a platter and the player decorates ----
 // Kim is on one floor at a time: while she serves a group upstairs, the crew below keeps cooking and
@@ -2549,6 +2570,65 @@ function drawCounter(o) {
   P(L, 130, Wd, 20, C.wood); P(L, 130, Wd, 1.5, C.woodD); for (let x = L; x < COUNTER_R; x += 41) P(x, 132, 1, 18, C.woodD); P(L, 148, Wd, 2, '#5a3320');
   for (const c of o.chefs) { P(c.x - 13, 122, 26, 2.5, '#e8c890'); P(c.x - 13, 122, 26, 0.5, '#fff0c8'); if (c.cur) blit(dishSpr(c.cur.dk), c.x - 2, 123, 0.5, false, lg); } // each chef's board
 }
+// ---- Kitchen effects: a knife that flashes, bits that fly off the board, the torch on grilled
+// dishes, steam, a burst when a plate is done and fire around a chef who was cheered on.
+// Looks only: its own random stream, so it never touches the game's rng().
+const KFX_RNG = makeRng(77), KFX_COL = { tamago: '#ffd84a', kappa: '#5a9a3a', sake: '#ff8a5a', akami: '#d9412b', ikura: '#ff6a2a', unagi: '#8a4a2a', hotate: '#f4e8d8', tempura: '#e8b050', toro: '#f4a0a0', saba: '#9ab0c8', tako: '#e86a8a', uni: '#f0a830', hirame: '#f4f4f4', cali: '#ff9a7a' };
+function kfxAdd(p) { const L = vis.kfx || (vis.kfx = []); if (L.length < 160) L.push(p); }
+function kitchenFx(o) {
+  const now = state.t, dt = Math.min(0.1, Math.max(0, now - (vis.kfxT || now))); vis.kfxT = now;
+  const r = KFX_RNG;
+  vis.kfxEm = vis.kfxEm || {};
+  const every = (key, gap) => { const t = (vis.kfxEm[key] || 0) + dt; if (t >= gap) { vis.kfxEm[key] = t - gap; return true; } vis.kfxEm[key] = t; return false; };
+  // the hood's warm light and the rice cooker's steam, all evening
+  { const fl = 0.55 + 0.1 * Math.sin(now * 13) + 0.05 * Math.sin(now * 31); lg.save(); lg.globalAlpha = fl * 0.3; E(76, 47, 58, 3.5, '#ffd890'); lg.restore(); P(18, 44, 116, 1, '#ffe8b0'); }
+  if (every('rice', 0.35)) kfxAdd({ x: 104 + (r() - 0.5) * 4, y: 47, vx: (r() - 0.5) * 4, vy: -9 - r() * 5, g: 0, t: 0, life: 1.8, kind: 'steam', s: 1.5 });
+  o.chefs.forEach((c, ci) => {
+    const cx = c.x, fire = typeof chefOnFire === 'function' && o === eve && chefOnFire(c.id);
+    if (c.cur && !fire) {
+      const dk = c.cur.dk, col = KFX_COL[dk] || C.rice, grill = DISHES[dk].tags.includes('nướng'), beat = Math.floor(now * 10 + ci) % 2, f = Math.min(1, c.t / tune.cook_secs);
+      // the knife: up and down, a white swish trailing it, a glint on each cut
+      const ky = 111 + beat * 3; P(cx + 8, ky, 1.2, 8, '#e8f0f4'); P(cx + 8, ky + 8, 1.2, 3, C.woodD); P(cx + 8.3, ky, 0.5, 8, '#ffffff');
+      lg.save(); lg.globalAlpha = 0.45; for (let i = 1; i < 4; i++) P(cx + 8 + i * 1.5, ky - 2 + i * 2 - beat * 4, 1, 1.5, '#ffffff'); lg.restore();
+      if (every('cut' + ci, 0.07)) {
+        for (let i = 0; i < 3; i++) kfxAdd({ x: cx + (r() - 0.5) * 6, y: 120, vx: (r() - 0.5) * 50, vy: -30 - r() * 35, g: 170, t: 0, life: 0.55, kind: 'bit', c: r() < 0.6 ? col : C.rice, s: 1.5 + r() * 1.2 });
+        if (beat) { kfxAdd({ x: cx + 9, y: ky + 1, vx: 0, vy: 0, g: 0, t: 0, life: 0.15, kind: 'glint' }); kfxAdd({ x: cx, y: 118, vx: 0, vy: 0, g: 0, t: 0, life: 0.12, kind: 'slash' }); }
+      }
+      if (grill) { // the torch: a blue-cored flame licking the fish, sparks and smoke
+        const tx = cx - 9, ty = 119, fl = Math.sin(now * 40) * 0.8;
+        P(tx - 7, ty - 2, 7, 3, '#5a5a6a'); P(tx - 9, ty - 1.5, 3, 2, '#d9412b');
+        lg.save(); lg.globalAlpha = 0.35 + 0.15 * Math.sin(now * 25); E(cx - 2, 121, 12, 4, '#ffb050'); lg.restore();
+        E(tx + 3 + fl, ty, 3.5, 1.5, '#6ab0ff'); E(tx + 5 + fl, ty + 1.5, 3, 2, '#ffd84a'); E(tx + 4, ty + 3, 2, 1.5, '#ff8a2a');
+        if (every('torch' + ci, 0.05)) kfxAdd({ x: cx - 2 + (r() - 0.5) * 8, y: 119, vx: (r() - 0.5) * 30, vy: -25 - r() * 30, g: 40, t: 0, life: 0.45, kind: 'spark', c: r() < 0.5 ? '#ffd84a' : '#ff8a2a', s: 1.2 });
+        if (every('smoke' + ci, 0.22)) kfxAdd({ x: cx - 12 - r() * 4, y: 118, vx: -6 - r() * 4, vy: -10, g: 0, t: 0, life: 0.9, kind: 'smoke', s: 1.6 }); // drifts off to the side, clear of the face
+      } else if (every('steam' + ci, 0.3)) kfxAdd({ x: cx + (r() < 0.5 ? -1 : 1) * (8 + r() * 5), y: 120, vx: (r() - 0.5) * 5, vy: -10 - r() * 5, g: 0, t: 0, life: 0.7, kind: 'steam', s: 1.1 });
+      // nearly done: the board glows
+      if (f > 0.75) { lg.save(); lg.globalAlpha = (f - 0.75) * 2 * (0.5 + 0.5 * Math.sin(now * 20)); P(cx - 13, 121, 26, 1, '#ffe14d'); lg.restore(); }
+    }
+    // a plate just finished: a ring of sparkles (gold and bigger for a masterpiece)
+    if (c.doneT > 0.75 && !c.fxDone) { c.fxDone = true; const sup = o.pass.length && o.pass[o.pass.length - 1].sup, n = sup ? 16 : 9;
+      for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, sp = (sup ? 55 : 38) + r() * 15; kfxAdd({ x: cx + 15, y: 119, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.6 - 15, g: 30, t: 0, life: sup ? 0.8 : 0.5, kind: 'star', c: sup ? C.star : '#fff6c0', s: sup ? 2 : 1.4 }); }
+      kfxAdd({ x: cx + 15, y: 119, vx: 0, vy: 0, g: 0, t: 0, life: 0.35, kind: 'ring', c: sup ? C.star : '#ffffff' }); }
+    if (c.doneT <= 0) c.fxDone = false;
+    // cheered on: flames run up the chef's back
+    if (c.boost > 0 && every('boost' + ci, 0.03)) kfxAdd({ x: cx + (r() < 0.5 ? -1 : 1) * (14 + r() * 4), y: 124, vx: (r() - 0.5) * 6, vy: -30 - r() * 20, g: -10, t: 0, life: 0.6, kind: 'aura', c: r() < 0.5 ? '#ff6a2a' : '#ffd84a', s: 1.6 });
+  });
+  // move and draw the particles
+  const L = vis.kfx || [];
+  for (const p of L) { p.t += dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; if ((p.kind === 'bit' || p.kind === 'spark') && p.vy > 0 && p.y > 123) p.t = p.life; } // bits land on the counter
+  vis.kfx = L.filter(p => p.t < p.life);
+  for (const p of vis.kfx) {
+    const k = p.t / p.life; lg.save();
+    if (p.kind === 'steam' || p.kind === 'smoke') { lg.globalAlpha = (1 - k) * (p.kind === 'smoke' ? 0.4 : 0.5); E(p.x, p.y, p.s + k * 3, p.s * 0.8 + k * 2, p.kind === 'smoke' ? '#8a8a96' : '#f0f8ff'); }
+    else if (p.kind === 'bit' || p.kind === 'spark') { lg.globalAlpha = 1 - k * 0.6; P(p.x, p.y, p.s, p.s, p.c); }
+    else if (p.kind === 'glint') { lg.globalAlpha = 1 - k; P(p.x - 3.5, p.y, 8, 0.8, '#ffffff'); P(p.x, p.y - 3.5, 0.8, 8, '#ffffff'); P(p.x - 1, p.y - 1, 2.5, 2.5, '#fff6c0'); }
+    else if (p.kind === 'star') { lg.globalAlpha = 1 - k; pixelStar(p.x, p.y, p.s * (1 - k * 0.5), p.c); }
+    else if (p.kind === 'ring') { lg.globalAlpha = (1 - k) * 0.8; lg.strokeStyle = p.c; lg.lineWidth = 0.8; lg.beginPath(); lg.ellipse(p.x, p.y, 3 + k * 22, 1.5 + k * 9, 0, 0, Math.PI * 2); lg.stroke(); }
+    else if (p.kind === 'slash') { lg.globalAlpha = (1 - k) * 0.85; for (let i = 0; i < 7; i++) P(p.x - 9 + i * 3, p.y - Math.sin(i / 6 * Math.PI) * 4, 3, 0.8, i % 3 ? '#ffffff' : '#bfe8ff'); }
+    else if (p.kind === 'aura') { lg.globalAlpha = (1 - k) * 0.8; P(p.x, p.y, p.s * 0.7, p.s * (1.5 - k), p.c); }
+    lg.restore();
+  }
+}
 function personBob(o) { return o.moving ? Math.abs(Math.sin(state.t * 12)) * 1.5 : 0; }
 function drawCarry(p, x, top) { P(x - 9, top, 18, 1.5, '#8a96a0'); blit(dishSpr(p.dk), x, top, 0.62, false, lg); }
 function drawShopWorld(o, night) {
@@ -2567,22 +2647,22 @@ function drawShopWorld(o, night) {
     const walking = gu.st === 'in' || gu.st === 'out', x = walking ? gu.x : seatX(i);
     const bob = walking ? Math.abs(Math.sin(state.t * 10)) * 1.5 : gu.st === 'eat' ? Math.round(Math.sin(state.t * 12)) * 0.5 : 0;
     lg.save(); if (gu.st === 'out' && x > DOOR_X - 24) lg.globalAlpha = Math.max(0, (DOOR_X - x) / 24);
-    blit(guestSpr(gu.kind, gu.expr, gu.vip), x, 136 - bob, 1.15, false, lg); lg.restore();
+    blit(guestSpr(gu.kind, gu.expr, gu.vip), x, 136 - bob, 0.85, false, lg); lg.restore();
   });
   // the chefs behind the counter, between the seats, chopping when there is an order
   o.chefs.forEach((c, ci) => {
     const cx = c.x, cexpr = c.doneT > 0 ? 'happy' : (!c.cur && Math.floor(state.t / 6 + ci) % 4 === 3 && ((state.t + ci) % 6) < 0.6) ? 'sneeze' : c.boost > 0 ? 'happy' : 'idle';
-    blit(chefSpr(cexpr, c.id), cx, 138, 1.05, false, lg);
+    blit(chefSpr(cexpr, c.id), cx, 137, 0.88, false, lg);
   });
   drawCounter(o);
-  o.chefs.forEach((c, ci) => { if (!c.cur) return; const cx = c.x, up = Math.floor(state.t * 10 + ci) % 2; P(cx + 9, 112 + up * 3, 1, 7, '#e8f0f4'); P(cx + 9, 119 + up * 3, 1, 3, C.woodD); for (let i = 0; i < 3; i++) { const t = (state.t * 0.8 + i / 3 + ci * 0.3) % 1; E(cx - 4 + i * 5, 112 - t * 26, 2 + t * 3, 1.5 + t * 2, 'rgba(232,240,248,0.6)'); } });
+  kitchenFx(o);
   o.seats.forEach((s, i) => { // what is on the counter in front of each seat
     const px = seatX(i), gu = s.g;
     if (s.dirty) { E(px, 124, 9, 2, '#a89a88'); E(px, 123, 8, 1.5, '#d8d0c0'); E(px - 2, 121, 7, 1.5, '#e8e0d0'); P(px + 5, 122, 1, 1, C.rice); P(px - 7, 123, 1, 1, C.rice); P(px + 8, 120, 0.5, 4, C.woodL); return; }
     if (!gu || gu.st === 'in' || gu.st === 'out') return;
-    E(px, 124.5, 11, 1.5, '#2b4a7a'); E(px, 124, 10, 1, '#4a6a9a');
-    if (gu.st === 'eat' && gu.t < tune.eat_secs * 0.7) blit(dishSpr(gu.ate), px, 125, 0.7, false, lg);
-    P(px + 13, 121, 0.5, 4, C.woodL); P(px + 14.5, 121, 0.5, 4, C.woodL);
+    E(px, 124.5, 8, 1.3, '#2b4a7a'); E(px, 124, 7, 1, '#4a6a9a');
+    if (gu.st === 'eat' && gu.t < tune.eat_secs * 0.7) blit(dishSpr(gu.ate), px, 125, 0.55, false, lg);
+    P(px + 10, 121, 0.5, 4, C.woodL); P(px + 11.5, 121, 0.5, 4, C.woodL);
   });
   o.pass.forEach(p => { const px = p.x; E(px, 124.5, 5.5, 1.2, '#f4f4f4'); blit(dishSpr(p.dk), px, 125, 0.45, false, lg); if (p.sup && Math.floor(state.t * 6) % 2) pixelStar(px + 3, 117, 2.5, C.star); });
   if (state.resto.decor >= 4) { const wv = Math.round(Math.sin(state.t * 5) * 2) / 2; E(158, 118, 5, 6, C.paper); E(158, 111, 4, 3.5, C.paper); P(155, 109, 1.5, 2, C.ink); P(159.5, 109, 1.5, 2, C.ink); P(154, 115, 8, 1.5, C.red); P(162, 104 + wv, 2, 6, C.paper); } // the lucky cat
@@ -2592,14 +2672,14 @@ function drawShopWorld(o, night) {
   for (const s of o.staff) { P(s.home - 13, FLOOR_Y - 1.5, 26, 3, '#5a2a1a'); P(s.home - 13, FLOOR_Y - 1.5, 26, 0.75, '#8a4a2a'); P(s.home - 1, FLOOR_Y - 1, 2, 2, s.id === 'nhu' ? C.red : '#2b6bd0'); }
   for (const s of o.staff) {
     const ex = s.boost > 0 ? 'wow' : s.carry ? 'happy' : s.task && s.task.kind === 'clean' ? 'sweat' : Math.floor(state.t * 0.7 + s.home) % 5 === 0 ? 'blink' : 'idle';
-    blit(staffSpr(s.id, ex), s.x, FLOOR_Y - personBob(s), 0.92, s.face < 0, lg);
-    if (s.carry) drawCarry(s.carry, s.x + s.face * 3, FLOOR_Y - 40 - personBob(s));
-    if (s.task && s.task.kind === 'pour' && !s.moving) { const tx = s.x - 9, ty = FLOOR_Y - 28 - personBob(s); E(tx, ty, 4, 3, '#4a7a5a'); P(tx - 6, ty - 2, 3, 1.2, '#4a7a5a'); P(tx - 1.5, ty - 4, 3, 1.5, '#2b4a3a'); if (Math.floor(state.t * 8) % 2) P(tx - 7, ty - 1, 0.8, 3, '#9fd4ee'); }
-    if (s.task && s.task.kind === 'clean' && !s.moving) { const t = Math.floor(state.t * 8) % 2; P(s.x - 6 + t * 4, FLOOR_Y - 42, 4, 2, '#e8f8ff'); }
+    blit(staffSpr(s.id, ex), s.x, FLOOR_Y - personBob(s), 0.76, s.face < 0, lg);
+    if (s.carry) drawCarry(s.carry, s.x + s.face * 10, FLOOR_Y - 15 - personBob(s)); // held at chest height, in front
+    if (s.task && s.task.kind === 'pour' && !s.moving) { const tx = s.x - 9, ty = FLOOR_Y - 23 - personBob(s); E(tx, ty, 4, 3, '#4a7a5a'); P(tx - 6, ty - 2, 3, 1.2, '#4a7a5a'); P(tx - 1.5, ty - 4, 3, 1.5, '#2b4a3a'); if (Math.floor(state.t * 8) % 2) P(tx - 7, ty - 1, 0.8, 3, '#9fd4ee'); }
+    if (s.task && s.task.kind === 'clean' && !s.moving) { const t = Math.floor(state.t * 8) % 2; P(s.x - 6 + t * 4, FLOOR_Y - 35, 4, 2, '#e8f8ff'); }
   }
   if (o === eve) drawIncidents(o);
   const k = o.kim;
-  blit(staffSpr('kim', k.sayT > 0 ? 'happy' : Math.floor(state.t * 0.6) % 6 === 0 ? 'blink' : 'idle'), k.x, FLOOR_Y - personBob(k), 0.96, k.face < 0, lg);
+  blit(staffSpr('kim', k.sayT > 0 ? 'happy' : Math.floor(state.t * 0.6) % 6 === 0 ? 'blink' : 'idle'), k.x, FLOOR_Y - personBob(k), 0.8, k.face < 0, lg);
   if (k.carry) drawCarry(k.carry, k.x + k.face * 3, FLOOR_Y - 42 - personBob(k));
   if (k.act && k.moving) { const tx = k.tx; P(tx - 3, FLOOR_Y + 0.5, 6, 0.5, C.star); P(tx - 0.5, FLOOR_Y - 2, 1, 2, C.star); } // where she is headed
   lg.restore();
@@ -2790,11 +2870,15 @@ function autoRun() { // the shop runs itself: from her stand, Kim orders for who
   if (bi >= 0) { const dk = autoPick(e.seats[bi].g); if (dk) placeOrder(bi, dk); }
 }
 function bubble(s, x, y, maxW = 260) {
-  const lines = wrap(s, 18, maxW).slice(0, 2), w = Math.min(maxW + 28, Math.max(...lines.map(l => textW(l, 18))) + 28), h = 16 + lines.length * 24;
+  const fs = W === LW ? 14 : 18, lh = W === LW ? 18 : 24; // the landscape shop speaks smaller
+  if (W === LW) maxW = Math.min(maxW, 220);
+  const lines = wrap(s, fs, maxW).slice(0, 2), w = Math.min(maxW + 22, Math.max(...lines.map(l => textW(l, fs))) + 22), h = 12 + lines.length * lh;
   const bx = Math.max(8, Math.min(W - w - 8, x - w / 2));
   box(bx, y - h, w, h, '#fff6e0'); ctx.fillStyle = '#fff6e0'; ctx.fillRect(Math.max(bx + 10, Math.min(bx + w - 22, x - 6)), y - 4, 12, 10);
-  lines.forEach((l, i) => text(l, bx + w / 2, y - h + 21 + i * 24, 18, '#2b1d14', 'center', 800, null));
+  lines.forEach((l, i) => text(l, bx + w / 2, y - h + 6 + lh * 0.85 + i * lh, fs, '#2b1d14', 'center', 800, null));
 }
+// Who may speak this frame: the newest few lines of a group (by time left to show), the rest wait
+function speakers(list, n) { return new Set(list.filter(o => o && o.sayT > 0 && (o.say || o.said)).sort((a, b) => b.sayT - a.sayT).slice(0, n)); }
 function partyBox() {
   const pt = state.party; if (!pt || pt.day !== state.day) return;
   if ((vis.partyUntil || 0) > state.t) {
@@ -2818,21 +2902,22 @@ function hudL(label) {
   ctx.fillStyle = C.paper; for (let i = 0; i < 3; i++) ctx.fillRect(W - 80, 28 + i * 14, 44, 7);
 }
 function staffLabels(o) {
+  const talkS = speakers(o.staff, 1), talkC = speakers(o.chefs, 1);
   for (const s of o.staff) {
-    const x = scrX(s.x), y = (FLOOR_Y - 60) * PX;
-    if (s.sayT > 0 && s.say) bubble(s.say, x, y - 4, 300);
+    const x = scrX(s.x), y = (FLOOR_Y - 42) * PX; // just over the head: the counter front, clear of the guests' faces
+    if (talkS.has(s)) bubble(s.say, x, y + 14, 300);
     else if ((s.nameUntil || 0) > state.t) text(STAFF_INFO[s.id].name + (crewLv(s.id) ? ` Lv${crewLv(s.id)}` : '') + (s.boost > 0 ? ' ⚡' : ''), x, y + 8, 16, s.boost > 0 ? C.star : '#e8dcc8');
     else if (s.boost > 0) text('⚡', x, y + 8, 18, C.star);
   }
   const many = o.chefs.length > 1;
   o.chefs.forEach((c, ci) => {
     const cx = scrX(c.x);
-    if (c.sayT > 0 && c.say) bubble(c.say, cx, 180, 200);
-    if ((c.nameUntil || 0) > state.t || c.boost > 0) fitText(((c.nameUntil || 0) > state.t ? STAFF_INFO[c.id].name + (crewLv(c.id) ? ` ${crewLv(c.id)}` : '') : '') + (c.boost > 0 ? ' ⚡' : ''), cx, 420, 17, c.boost > 0 ? '#d9412b' : '#2b1d14', many ? 84 : 140, 'center', 900, null);
+    if (talkC.has(c)) bubble(c.say, cx, 200, 200);
+    if ((c.nameUntil || 0) > state.t || c.boost > 0) fitText(((c.nameUntil || 0) > state.t ? STAFF_INFO[c.id].name + (crewLv(c.id) ? ` ${crewLv(c.id)}` : '') : '') + (c.boost > 0 ? ' ⚡' : ''), cx, 420, 14, c.boost > 0 ? '#d9412b' : '#2b1d14', many ? 84 : 140, 'center', 900, null);
     if (c.cur) {
-      const f = Math.min(1, c.t / tune.cook_secs), bw = 96, bx = cx - bw / 2, by = 186;
-      box(bx - 6, by, bw + 12, 46, '#2a2140'); fitText(DISHES[c.cur.dk].name, cx, by + 16, 15, C.paper, bw);
-      ctx.fillStyle = '#3a2f52'; ctx.fillRect(bx, by + 28, bw, 10); ctx.fillStyle = '#7cff9a'; ctx.fillRect(bx, by + 28, Math.round(bw * f / 3) * 3, 10);
+      const f = Math.min(1, c.t / tune.cook_secs), bw = 84, bx = cx - bw / 2, by = 210;
+      box(bx - 4, by, bw + 8, 34, '#2a2140'); fitText(SHORT[c.cur.dk] || DISHES[c.cur.dk].name, cx, by + 13, 12, C.paper, bw);
+      ctx.fillStyle = '#3a2f52'; ctx.fillRect(bx, by + 21, bw, 7); ctx.fillStyle = '#7cff9a'; ctx.fillRect(bx, by + 21, Math.round(bw * f / 3) * 3, 7);
     }
   });
   if (eve && o === eve && eve.cookQ.length) text(`Chờ nấu: ${eve.cookQ.length}`, scrX(o.chefs[0].x), 470, 18, C.star);
@@ -2870,36 +2955,38 @@ function drawShop() {
   floorBtns(e);
   hudL(`${f2 ? 'Tầng 2 · ' : ''}Tối ngày ${state.day} · Khách ${Math.min(e.qi, e.queue.length)}/${e.queue.length}${state.auto && state.day >= tune.auto_day ? ' · AUTO' : ''}`);
   // a card over each guest: name, satisfaction, what they wait for, what the notebook knows
+  const talkG = speakers(e.seats.map(s => s.g).filter(g => g && g.st !== 'in' && g.st !== 'out'), 2);
   if (!f2) e.seats.forEach((s, i) => {
     const gu = s.g, lx = scrX(seatX(i));
-    if (!gu && s.dirty) { box(lx - 60, 290, 120, 36, '#ffb347'); text('Cần dọn', lx, 309, 18, '#2b1d14', 'center', 900, null); addBtn(lx - 60, 290, 120, 36, 'seat', i); }
+    if (!gu && s.dirty) { box(lx - 44, 300, 88, 28, '#ffb347'); text('Cần dọn', lx, 315, 14, '#2b1d14', 'center', 900, null); addBtn(lx - 44, 300, 88, 28, 'seat', i); }
     if (!gu || gu.st === 'in' || gu.st === 'out') return;
     const G0 = GUESTS[gu.kind], late = gu.st === 'wait' && gu.waitT > tune.pace_window || gu.st === 'order' && gu.foodT > foodWait();
     // a small badge over the head: what they need, the course, how happy; the full story is a tap away
-    const cx = lx - 60, cy = 128, waitNow = gu.st === 'wait';
-    if (e.sel && waitNow) { ctx.save(); ctx.globalAlpha = 0.4 + 0.3 * Math.sin(state.t * 8); ctx.fillStyle = C.star; ctx.fillRect(cx - 6, cy - 6, 132, 62); ctx.restore(); }
-    box(cx, cy, 120, 50, '#2a2140', late ? '#ffb347' : gu.vip ? C.star : C.ink);
-    const ix = cx + 25, iy = cy + 22;
-    if (gu.st === 'order') { const sp = dishSpr(gu.order); ctx.drawImage(sp.c, ix - sp.w * 0.85, iy - sp.h * 0.85, sp.w * 1.7, sp.h * 1.7); }
+    const BW = Math.min(100, seatGap() * PX - 8), cx = lx - BW / 2, cy = 196, waitNow = gu.st === 'wait', sm = BW / 120;
+    if (e.sel && waitNow) { ctx.save(); ctx.globalAlpha = 0.4 + 0.3 * Math.sin(state.t * 8); ctx.fillStyle = C.star; ctx.fillRect(cx - 4, cy - 4, BW + 8, 48); ctx.restore(); }
+    box(cx, cy, BW, 40, '#2a2140', late ? '#ffb347' : gu.vip ? C.star : C.ink);
+    const ix = cx + 18, iy = cy + 17;
+    if (gu.st === 'order') { const sp = dishSpr(gu.order); ctx.drawImage(sp.c, ix - sp.w * 0.65, iy - sp.h * 0.65, sp.w * 1.3, sp.h * 1.3); }
     else {
-      const r = waitNow ? 13 + Math.round(Math.abs(Math.sin(state.t * 4)) * 2) : 12;
+      const r = waitNow ? 10 + Math.round(Math.abs(Math.sin(state.t * 4)) * 2) : 9;
       ctx.fillStyle = waitNow ? (late ? '#ff8a3a' : C.star) : '#7cff9a'; ctx.beginPath(); ctx.arc(ix, iy, r, 0, Math.PI * 2); ctx.fill();
-      text(waitNow ? (late ? '!!' : '!') : '♪', ix, iy + 1, 20, '#2b1d14', 'center', 900, null);
+      text(waitNow ? (late ? '!!' : '!') : '♪', ix, iy + 1, 15, '#2b1d14', 'center', 900, null);
     }
     if (gu.thirst) { // a raised cup: tea, please
-      const bob = Math.round(Math.sin(state.t * 6) * 2), bx = cx - 44, by = cy + 2 + bob, urgent = gu.thirst.t > tune.thirst_secs * 0.6;
-      box(bx, by, 40, 44, urgent ? '#ffb347' : '#9fd4ee');
-      ctx.fillStyle = '#f4f4f4'; ctx.fillRect(bx + 9, by + 18, 22, 18); ctx.fillStyle = '#5a9a4a'; ctx.fillRect(bx + 9, by + 18, 22, 5); ctx.fillStyle = '#c8c8c8'; ctx.fillRect(bx + 9, by + 33, 22, 3);
-      if (Math.floor(state.t * 3) % 2) { ctx.fillStyle = '#ffffff'; ctx.fillRect(bx + 14, by + 8, 3, 7); ctx.fillRect(bx + 23, by + 6, 3, 7); }
+      const bob = Math.round(Math.sin(state.t * 6) * 2), bx = cx + BW - 26, by = cy - 30 + bob, urgent = gu.thirst.t > tune.thirst_secs * 0.6; // a small cup over the badge's corner
+      box(bx, by, 28, 28, urgent ? '#ffb347' : '#9fd4ee');
+      ctx.fillStyle = '#f4f4f4'; ctx.fillRect(bx + 7, by + 12, 14, 11); ctx.fillStyle = '#5a9a4a'; ctx.fillRect(bx + 7, by + 12, 14, 3); ctx.fillStyle = '#c8c8c8'; ctx.fillRect(bx + 7, by + 21, 14, 2);
+      if (Math.floor(state.t * 3) % 2) { ctx.fillStyle = '#ffffff'; ctx.fillRect(bx + 10, by + 5, 2, 5); ctx.fillRect(bx + 16, by + 4, 2, 5); }
     }
-    if (gu.flash && gu.flash.until > state.t) text(gu.flash.s, cx + 80, cy + 21, 22, gu.flash.c, 'center', 900);
-    else text(`${Math.min(gu.course + (gu.st === 'eat' ? 0 : 1), gu.courses)}/${gu.courses}`, cx + 80, cy + 20, 19, C.paper, 'center', 900);
-    if (gu.vip) text('★', cx + 108, cy + 13, 15, C.star, 'center', 900);
-    const f = gu.sat / 100; ctx.fillStyle = '#3a2f52'; ctx.fillRect(cx + 10, cy + 36, 100, 8);
-    ctx.fillStyle = f >= 0.8 ? '#7cff9a' : f >= 0.5 ? C.star : f >= 0.3 ? '#ffb347' : '#ff6a5a'; ctx.fillRect(cx + 10, cy + 36, Math.round(100 * f / 2) * 2, 8);
-    if (e.sel && waitNow) { const kc = knownChips(gu); box(cx + 10, cy + 54, 100, 30, '#3a2f52'); text(`♥${kc.likes} ✗${kc.dislikes}`, lx, cy + 70, 16, '#e8dcc8', 'center', 900); }
-    if (G0.critic) text(`cần ${criticNeed()}`, lx, cy - 12, 16, C.star);
-    if (gu.sayT > 0 && gu.said) bubble(gu.said, lx, cy - (G0.critic ? 24 : 4), 280);
+    const tx = cx + 18 + (BW - 18) / 2 + 4;
+    if (gu.flash && gu.flash.until > state.t) text(gu.flash.s, tx, cy + 18, 16, gu.flash.c, 'center', 900);
+    else text(`${Math.min(gu.course + (gu.st === 'eat' ? 0 : 1), gu.courses)}/${gu.courses}`, tx, cy + 17, 14, C.paper, 'center', 900);
+    if (gu.vip) text('★', cx + BW - 8, cy + 10, 12, C.star, 'center', 900);
+    const f = gu.sat / 100, bw2 = BW - 14; ctx.fillStyle = '#3a2f52'; ctx.fillRect(cx + 7, cy + 29, bw2, 6);
+    ctx.fillStyle = f >= 0.8 ? '#7cff9a' : f >= 0.5 ? C.star : f >= 0.3 ? '#ffb347' : '#ff6a5a'; ctx.fillRect(cx + 7, cy + 29, Math.round(bw2 * f / 2) * 2, 6);
+    if (e.sel && waitNow) { const kc = knownChips(gu); box(cx, cy + 44, BW, 24, '#3a2f52'); text(`♥${kc.likes} ✗${kc.dislikes}`, lx, cy + 57, 13, '#e8dcc8', 'center', 900); }
+    if (G0.critic) text(`cần ${criticNeed()}`, lx, cy - 8, 13, C.star);
+    if (talkG.has(gu)) bubble(gu.said, lx, cy - (G0.critic ? 18 : 4), 220);
   });
   if (f2) upLabels(e); else { drawIncLabels(e); staffLabels(e); }
   // the tray: today's dishes, light to rich
@@ -2924,7 +3011,7 @@ function drawShop() {
       if (state.tut <= 1) { hand(gx, 290); tip('Chạm vào khách: Kim tới xem kỹ, tìm manh mối', 500); }
       else if (state.tut === 2) { const i = keys.indexOf('tamago'); if (i >= 0) hand(12 + i * Math.min(114, 916 / keys.length) + 50, 560); tip('Bà thích đồ mềm: chọn Trứng cuộn…', 500); }
       else if (state.tut === 3) { hand(gx, 290); tip('…rồi chạm vào bà: Kim gọi món cho Tomo-san nấu', 500); }
-      else if (state.tut === 4 && gu.course < 2) tip('Đầu bếp đưa món tận tay khách. Khách giơ chén 🍵 là Như-chan tới rót trà', 500);
+      else if (state.tut === 4 && gu.course < 2) tip('Như-chan bưng món từ bếp ra. Chạm Như-chan để giục: Ganbatte!', 500);
     }
   } else if (state.day === 2 && e.read === null && !e.cut && e.staff.some(s => s.task)) tip('Phục vụ bận? Chạm vào Như-chan để giục: Ganbatte!', 500);
   if (!e.cut) edgeHints(e);

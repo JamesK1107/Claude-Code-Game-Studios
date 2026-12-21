@@ -25,7 +25,7 @@ window.CONFIG = {
   // --- Evening: the omakase counter ---
   courses_max: { value: 5, min: 2, max: 7, step: 1 },         // courses per guest from day 3 (day 1: 3, day 2: 4)
   day1_guests: { value: 3, min: 1, max: 6, step: 1 },
-  guests_per_day: { value: 4, min: 2, max: 8, step: 1 },
+  guests_per_day: { value: 6, min: 2, max: 12, step: 1 },
   critic_day: { value: 5, min: 2, max: 10, step: 1 },         // the day the critic comes
   critic_need: { value: 80, min: 40, max: 100, step: 5 },     // satisfaction the critic must reach for the star
   pace_window: { value: 4, min: 1, max: 12, step: 0.5 },      // seconds after chopsticks go down that count as "on the beat"
@@ -91,7 +91,7 @@ window.CONFIG = {
   guest_walk: { value: 70, min: 20, max: 200, step: 5 },           // world units a second guests walk in and out
   cook_secs: { value: 2.5, min: 0.5, max: 10, step: 0.5 },         // seconds the chef takes over one dish
   clean_secs: { value: 1.5, min: 0.2, max: 6, step: 0.1 },         // seconds a waiter takes to clear a seat
-  slide_speed: { value: 220, min: 30, max: 600, step: 10 },       // world units a second a finished plate slides along the counter to its guest
+  slide_speed: { value: 120, min: 30, max: 600, step: 10 },       // world units a second a finished plate slides from the chef's board to the pass
   greet_window: { value: 1.5, min: 0, max: 6, step: 0.1 },        // a waiter at the seat within this many seconds of the guest sitting greets them
   greet_sat: { value: 4, min: 0, max: 20, step: 1 },              // satisfaction a guest gains from being shown to the seat
   drink_chance: { value: 0.5, min: 0, max: 1, step: 0.05 },       // chance a guest raises a cup during each course
