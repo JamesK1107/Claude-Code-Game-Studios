@@ -65,7 +65,9 @@ Từ ngày 2 có hai ghế cùng lúc và khách mới chưa có trong sổ; kh�
 - [x] Khách quen: độ thân 4 tim mỗi khách, mỗi tim mở một chuyện riêng (ghi trong sổ khách) và tip +10%
 - [x] Sổ sưu tập (tab Sưu tập): 10 thành tích có thưởng xu (đủ món, gặp đủ khách, tri kỷ, siêu phẩm, tiệc, nhân viên Lv5, khách izakaya, một sao)
 - [x] Quán nhậu Izakaya Kim: mua ở tab Izakaya, mỗi đêm một ca khuya 40 giây (chọn bia, đậu nành, xiên nướng, sake rồi chạm khách đang gọi đúng món, combo tăng xu); nâng món nhậu, ghế, góc karaoke; cộng thu nhập idle
-- [ ] Sau: mở rộng quán tầng hai, tự đặt đồ trang trí; vẽ quán izakaya ngoài phố ban đêm
+- [x] Tầng hai: phòng tatami mua ở tab Quán (1-3 bàn chiếu); khách đoàn 2-3 người gọi một mâm theo vị (béo, nướng, nhạt…), chọn món ở khay rồi chạm bàn, xong mâm trả đậm, chờ lâu thì bỏ về; Kim chỉ ở một tầng mỗi lúc, nút Tầng 2 nhấp nháy khi có đoàn chờ; AUTO cũng lo phần trên lầu
+- [x] Tự đặt đồ trang trí trên tầng hai: 7 ô (treo trần, treo tường, đặt sàn), 10 món đồ (đèn lồng, chuông gió, cờ cá chép, quạt, thư pháp, tranh sóng, Daruma, bonsai, đèn đá, bể cá Koi); điểm duyên dáng làm đoàn trả nhiều hơn, chờ lâu hơn và mọi khách vui hơn
+- [ ] Sau: vẽ quán izakaya ngoài phố ban đêm; trang trí tầng một
 - [x] Đọc khách: chạm khách để mở màn xem kỹ; đồ của khách (gói kẹo, cuốn sổ, bình lắc…) bày to hai bên, viền vàng lấp lánh; chạm một món hiện thẻ to có hình và ý nghĩa; sổ khẩu vị ghi lại
 - [x] Chợ cá buổi sáng: một dãy 3-4 sạp, mỗi sạp một người bán hài hước (Bà Năm Loa la hét, Chú Tư Ngủ Gật phải gọi dậy, Ông Sáu Lươn, kho lạnh của Anh Đá từ ngày 3) và 8 món vẽ to trên đá; vuốt ngang qua sạp; chạm cá để soi mắt, mang, thớ thịt rồi chọn con tươi; người bán có dấu ! kể tin đồn; chú Tám ló đầu ở một sạp; người bán phản ứng khi chạm nhầm hoặc mua; gợi ý dẫn tới đúng sạp
 - [x] 5 khách quen có vị thích, món kỵ, câu thoại và phản ứng riêng: Bà Tư Kính Dày, Anh Tạ, Chị Lấp Lánh, Ông Ba Lưới, Ngài Bông (mèo mặc vest); và Nhà phê bình ngày 5

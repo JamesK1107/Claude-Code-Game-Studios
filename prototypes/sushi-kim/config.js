@@ -75,6 +75,17 @@ window.CONFIG = {
   resto_plates_cost: { value: 100, min: 20, max: 1000, step: 10 }, // base cost, Đĩa băng chuyền (belt earns more)
   resto_kitchen_cost: { value: 90, min: 20, max: 1000, step: 10 }, // base cost, Bếp sau (more portions)
   resto_staff_cost: { value: 150, min: 20, max: 1000, step: 10 },  // base cost, Thuê nhân viên (a second waiter, then a dishwasher)
+  resto_floor2_cost: { value: 450, min: 50, max: 3000, step: 10 }, // base cost, Tầng hai (each level one more tatami table)
+  up_groups: { value: 2, min: 1, max: 5, step: 1 },                // groups each tatami table hosts an evening
+  up_gap: { value: 6, min: 1, max: 30, step: 1 },                  // seconds before a cleared table takes the next group
+  up_patience: { value: 40, min: 10, max: 120, step: 5 },          // seconds a group waits for its whole platter
+  up_dishes: { value: 3, min: 1, max: 6, step: 1 },                // dishes in a platter (one more every 5 days)
+  up_dishes_max: { value: 6, min: 2, max: 8, step: 1 },            // the most dishes a platter asks for
+  up_pay: { value: 10, min: 1, max: 60, step: 1 },                 // coins per platter dish; a quick platter pays up to 25% more
+  deco_cost: { value: 70, min: 10, max: 500, step: 5 },            // a decoration costs this times its charm
+  charm_pay: { value: 0.04, min: 0, max: 0.3, step: 0.01 },        // each charm point: groups pay this much more
+  charm_sat: { value: 0.5, min: 0, max: 5, step: 0.5 },            // each charm point: every guest starts this much happier
+  charm_patience: { value: 0.03, min: 0, max: 0.2, step: 0.01 },   // each charm point: groups wait this much longer
   kim_speed: { value: 150, min: 40, max: 400, step: 10 },          // world units a second Kim walks
   staff_speed: { value: 85, min: 20, max: 300, step: 5 },          // world units a second the waiters walk
   guest_walk: { value: 60, min: 20, max: 200, step: 5 },           // world units a second guests walk in and out
