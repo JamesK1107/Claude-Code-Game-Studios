@@ -7,6 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Sushi Kim</title>
+<meta name="claude:search" content="A pixel-art omakase sushi counter game for phone or computer. Each morning you search a crowded fish market for hidden ingredients; each evening you read the clues on each quirky guest and choose their courses from light to rich. Comic close-ups show their reactions, and a conveyor belt earns coins while you are away. A hidden-object, idle and restaurant game.">
 <style>
   html, body { margin: 0; height: 100%; background: #0e0b1a; overflow: hidden; }
   body { font-variant-numeric: tabular-nums; -webkit-user-select: none; user-select: none; }
@@ -32,7 +33,7 @@ const BW = 240, PX = 3; let BH = 427; // the pixel buffer: every world pixel is 
 const PIXEL = true;
 const FONT = '"Trebuchet MS", "Segoe UI", Arial, sans-serif';
 const TITLE = 'Sushi Kim';
-const CONTROLS = ['Chạm hoặc bấm chuột', 'Chợ: vuốt lên xuống · chạm đồ để nhặt', 'Quầy: chạm khách để xem kỹ', 'chạm món rồi chạm khách để mời'];
+const CONTROLS = ['Chạm hoặc bấm chuột', 'Chợ: vuốt ngang qua sạp · chạm cá để soi', 'Quầy: chạm khách để xem kỹ', 'chạm món rồi chạm khách để mời'];
 const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 };
 const CHEAP = params.get('render') === 'cheap';
 let seed;
@@ -51,79 +52,130 @@ function pick(a, r = rng) { return a[Math.floor(r() * a.length)]; }
 const events = [];
 
 // ---- Screen: the pixel buffer, scaled up without smoothing ------------------------------
-const canvas = document.getElementById('game');
+const view = document.getElementById('game'); // what the player sees
+const vctx = view.getContext('2d');
+const canvas = document.createElement('canvas'); // the portrait frame every scene draws on
 const ctx = canvas.getContext('2d');
-const buf = document.createElement('canvas'); buf.width = BW; buf.height = BH;
+// On a wide computer screen the evening splits: the counter on the left, the guests' notes, the
+// tray and the coin jar on the right, both large. Other scenes show the whole frame by height.
+const SPLIT_Y = 700; // logical row where the evening frame is cut in two
+let WIDE = false, LAY = { split: false, s: 1, ox: 0, oy: 0, oyR: 0 };
+// World units: 240 across, 3 logical pixels each. Every unit is drawn as SS x SS real pixels, so
+// shapes, outlines and curves have twice the detail of a 240-pixel screen while layouts keep
+// their 240-unit numbers. All pixel canvases (buffer, sprites, market, backdrops) carry scale SS.
+const SS = 2;
+const buf = document.createElement('canvas'); buf.width = BW * SS; buf.height = BH * SS;
 const g = buf.getContext('2d'); g.imageSmoothingEnabled = false;
-// Fit: fill the phone's width, and its height up to a 9:19.5 screen. Every world pixel becomes a
+function pixCanvas(w, h) { const c = document.createElement('canvas'); c.width = Math.ceil(w * SS); c.height = Math.ceil(h * SS); const x = c.getContext('2d'); x.setTransform(SS, 0, 0, SS, 0, 0); x.imageSmoothingEnabled = false; return c; }
+function unitCtx(c) { const x = c.getContext('2d'); x.setTransform(SS, 0, 0, SS, 0, 0); x.imageSmoothingEnabled = false; return x; }
+// Fit: fill the phone's width, and its height up to a 9:19.5 screen. Every buffer pixel becomes a
 // whole number of screen pixels when that costs under a tenth of the size (even, crisp pixels);
 // on dense phone screens the size wins, where the unevenness is too small to see.
 let RS = 1, OY = 0; // logical-to-device scale; the current scene's vertical offset (for taps too)
 function fit() {
-  const dpr = devicePixelRatio || 1, dw = innerWidth * dpr, dh = innerHeight * dpr, sf = Math.min(dw / BW, dh / 427);
-  let s = Math.floor(sf); if (s < 2 || s / sf < 0.9) s = sf;
-  BH = Math.max(427, Math.min(520, Math.floor(dh / s))); H = BH * PX; EX = H - 1280;
-  buf.height = BH; g.imageSmoothingEnabled = false;
-  canvas.width = Math.round(BW * s); canvas.height = Math.round(BH * s);
-  canvas.style.width = canvas.width / dpr + 'px'; canvas.style.height = canvas.height / dpr + 'px';
-  canvas.style.marginTop = Math.max(0, Math.floor((innerHeight - canvas.height / dpr) / 2)) + 'px';
-  RS = s / PX; ctx.setTransform(RS, 0, 0, RS, 0, 0); ctx.imageSmoothingEnabled = false;
+  const dpr = devicePixelRatio || 1, dw = Math.round(innerWidth * dpr), dh = Math.round(innerHeight * dpr);
+  WIDE = dw / dh > 1.25 && !params.has('portrait');
+  let fs; // frame device pixels per logical pixel
+  if (WIDE) { BH = 427; fs = Math.min(dw / (2 * W), dh / 640); }
+  else {
+    const sf = Math.min(dw / (BW * SS), dh / (427 * SS));
+    let s = Math.floor(sf); if (s < 1 || s / sf < 0.9) s = sf;
+    BH = Math.max(427, Math.min(520, Math.floor(dh / (s * SS)))); fs = s * SS / PX;
+  }
+  H = BH * PX; EX = H - 1280;
+  buf.width = BW * SS; buf.height = BH * SS; unitCtx(buf);
+  canvas.width = Math.round(W * fs); canvas.height = Math.round(H * fs);
+  RS = fs; ctx.setTransform(RS, 0, 0, RS, 0, 0); ctx.imageSmoothingEnabled = false;
+  if (WIDE) { view.width = dw; view.height = dh; view.style.width = innerWidth + 'px'; view.style.height = innerHeight + 'px'; view.style.marginTop = '0px'; }
+  else { view.width = canvas.width; view.height = canvas.height; view.style.width = view.width / dpr + 'px'; view.style.height = view.height / dpr + 'px'; view.style.marginTop = Math.max(0, Math.floor((innerHeight - view.height / dpr) / 2)) + 'px'; }
+}
+// Where each screen is cut in two on a wide screen (logical row), or null to show it whole.
+function splitAt() {
+  if (!WIDE) return null;
+  if (scene === 'play' && eve) { if (eve.cut || eve.book) return null; return eve.read !== null ? 1020 : SPLIT_Y; } // reading: guest and props left, notes and Xong right
+  if (scene === 'market') return market && market.inspect ? null : 990; // the fish close-up shows whole  // the aisle left, the shopping list and buttons right
+  if (scene === 'night') return 680;   // the shop and the day's sums left, upgrades and jar right
+  if (scene === 'title') return 990;   // the shop left, how to play and Mở quán right
+  return null;
+}
+function presentView() { // copy the frame to the screen: whole, or cut in two side by side
+  const vw = view.width, vh = view.height, Y = splitAt();
+  if (!WIDE) { vctx.drawImage(canvas, 0, 0); LAY = { split: false, s: RS, ox: 0, oy: 0 }; return; }
+  vctx.fillStyle = '#0e0b1a'; vctx.fillRect(0, 0, vw, vh);
+  if (Y !== null) {
+    const hR = H - Y, s = Math.min(vw / (2 * W), vh / Math.max(Y, hR)), ox = Math.round((vw - 2 * W * s) / 2), oy = Math.round((vh - Y * s) / 2), oyR = Math.round((vh - hR * s) / 2);
+    vctx.imageSmoothingEnabled = Math.abs(s - RS) > 0.01; vctx.imageSmoothingQuality = 'high';
+    vctx.drawImage(canvas, 0, 0, canvas.width, Math.round(Y * RS), ox, oy, Math.round(W * s), Math.round(Y * s));
+    vctx.drawImage(canvas, 0, Math.round(Y * RS), canvas.width, Math.round(hR * RS), ox + Math.round(W * s), oyR, Math.round(W * s), Math.round(hR * s));
+    // a thin seam so the two halves read as two panels
+    vctx.fillStyle = '#4a3a6a'; vctx.fillRect(ox + Math.round(W * s) - 1, Math.min(oy, oyR), 2, Math.max(Y, hR) * s);
+    LAY = { split: true, s, ox, oy, oyR, Y };
+  } else {
+    const s = Math.min(vw / W, vh / H), w = Math.round(W * s), h = Math.round(H * s), ox = Math.round((vw - w) / 2), oy = Math.round((vh - h) / 2);
+    vctx.imageSmoothingEnabled = true; vctx.imageSmoothingQuality = 'high';
+    vctx.drawImage(canvas, ox, oy, w, h);
+    LAY = { split: false, s, ox, oy };
+  }
 }
 function setOY(oy) { OY = Math.round(oy / PX) * PX; ctx.setTransform(RS, 0, 0, RS, 0, 0); ctx.translate(0, OY); }
 function dim(a) { ctx.save(); ctx.fillStyle = `rgba(14,11,26,${a})`; ctx.fillRect(0, -OY, W, H); ctx.restore(); }
 addEventListener('resize', fit); fit();
 function present() { ctx.imageSmoothingEnabled = false; ctx.drawImage(buf, 0, 0, BW * PX, BH * PX); }
 
-// ---- Pixel drawing: hard-edged rectangles only, so nothing blurs when scaled ---------------
-let G = g; // the context the pixel tools draw on
-function P(x, y, w, h, c) { G.fillStyle = c; G.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
-function E(cx, cy, rx, ry, c) { // a filled pixel ellipse, row by row
-  G.fillStyle = c;
-  for (let dy = -ry; dy <= ry; dy++) {
-    const dx = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy * dy) / ((ry + 0.5) * (ry + 0.5)))));
-    G.fillRect(Math.round(cx - dx), Math.round(cy + dy), 2 * dx + 1, 1);
+// ---- Pixel drawing: hard-edged shapes on the half-unit grid, so nothing blurs when scaled -----
+let G = g; // the context the pixel tools draw on (always in units, scaled by SS)
+const q = v => Math.round(v * SS) / SS; // snap to a real pixel
+function P(x, y, w, h, c) { G.fillStyle = c; const x0 = q(x), y0 = q(y); G.fillRect(x0, y0, q(x + w) - x0, q(y + h) - y0); }
+function ellRows(cx, cy, rx, ry, row) { // the rows of an ellipse covering [cx-rx, cx+rx+1] x [cy-ry, cy+ry+1]
+  const ax = rx + 0.5, ay = ry + 0.5, ox = cx + 0.5, n = Math.round((2 * ry + 1) * SS);
+  for (let j = 0; j < n; j++) {
+    const yc = (j + 0.5) / SS - ay, half = ax * Math.sqrt(Math.max(0, 1 - (yc * yc) / (ay * ay)));
+    const l = q(ox - half), r = q(ox + half); if (r > l) row(l, q(cy - ry) + j / SS, r - l);
   }
 }
-function L(x0, y0, x1, y1, c) { // Bresenham
-  G.fillStyle = c; x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
-  const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let err = dx + dy;
-  for (;;) { G.fillRect(x0, y0, 1, 1); if (x0 === x1 && y0 === y1) break; const e2 = 2 * err; if (e2 >= dy) { err += dy; x0 += sx; } if (e2 <= dx) { err += dx; y0 += sy; } }
-}
-function dith(x, y, w, h, c, ph = 0) { G.fillStyle = c; for (let j = 0; j < h; j++) for (let i = (j + ph) & 1; i < w; i += 2) G.fillRect(x + i, y + j, 1, 1); }
-function dithE(cx, cy, rx, ry, c) { // a checkerboard ellipse: the soft edge of lamplight
+function E(cx, cy, rx, ry, c) { G.fillStyle = c; ellRows(cx, cy, rx, ry, (l, y, w) => G.fillRect(l, y, w, 1 / SS)); }
+function L(x0, y0, x1, y1, c, th = 1) { // a line one unit thick, stepped on real pixels
   G.fillStyle = c;
-  for (let dy = -ry; dy <= ry; dy++) {
-    const dx = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy * dy) / ((ry + 0.5) * (ry + 0.5)))));
-    for (let x = -dx + ((dy + dx) & 1); x <= dx; x += 2) G.fillRect(cx + x, cy + dy, 1, 1);
-  }
+  let a = Math.round((x0 + 0.5) * SS), b = Math.round((y0 + 0.5) * SS); const e = Math.round((x1 + 0.5) * SS), f = Math.round((y1 + 0.5) * SS);
+  const dx = Math.abs(e - a), dy = -Math.abs(f - b), sx = a < e ? 1 : -1, sy = b < f ? 1 : -1; let err = dx + dy;
+  for (;;) { G.fillRect(a / SS - th / 2, b / SS - th / 2, th, th); if (a === e && b === f) break; const e2 = 2 * err; if (e2 >= dy) { err += dy; a += sx; } if (e2 <= dx) { err += dx; b += sy; } }
 }
-// A sprite: drawn once with the tools above into a small canvas, then outlined in its darkest
-// colour (never pure black) and cached. blit() puts it down by its bottom centre.
+let DPAT = new Map(); // a checkerboard of real pixels in a colour, for soft light and shadow
+function dpat(c, ph) {
+  const k = c + ph; let p = DPAT.get(k); if (p) return p;
+  const t = document.createElement('canvas'); t.width = 2; t.height = 2; const x = t.getContext('2d'); x.fillStyle = c; x.fillRect(ph & 1, 0, 1, 1); x.fillRect(1 - (ph & 1), 1, 1, 1);
+  p = G.createPattern(t, 'repeat'); if (p.setTransform) p.setTransform(new DOMMatrix().scale(1 / SS)); DPAT.set(k, p); return p;
+}
+function dith(x, y, w, h, c, ph = 0) { G.fillStyle = dpat(c, ph); G.fillRect(q(x), q(y), q(w), q(h)); }
+function dithE(cx, cy, rx, ry, c) { G.fillStyle = dpat(c, 0); ellRows(cx, cy, rx, ry, (l, y, w) => G.fillRect(l, y, w, 1 / SS)); }
+// A sprite: drawn once with the tools above into a small canvas (w x h units, SS real pixels each),
+// then outlined a unit wide in its darkest colour (never pure black) and cached. blit() puts it
+// down by its bottom centre; sizes stay in units.
 const SPR = new Map();
 function sprite(key, w, h, fn, out = '#140f0c') {
   let s = SPR.get(key); if (s) return s;
-  const a = document.createElement('canvas'); a.width = w; a.height = h;
+  const a = pixCanvas(w, h);
   const prev = G; G = a.getContext('2d'); fn(); G = prev;
-  const c = document.createElement('canvas'); c.width = w + 2; c.height = h + 2; const cg = c.getContext('2d');
+  const c = document.createElement('canvas'); c.width = (w + 2) * SS; c.height = (h + 2) * SS; const cg = c.getContext('2d');
   if (out) {
-    const t = document.createElement('canvas'); t.width = w; t.height = h; const tg = t.getContext('2d');
-    tg.drawImage(a, 0, 0); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = out; tg.fillRect(0, 0, w, h);
-    for (const [dx, dy] of [[0, 1], [2, 1], [1, 0], [1, 2]]) cg.drawImage(t, dx, dy);
+    const t = document.createElement('canvas'); t.width = a.width; t.height = a.height; const tg = t.getContext('2d');
+    tg.drawImage(a, 0, 0); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = out; tg.fillRect(0, 0, t.width, t.height);
+    for (const [dx, dy] of [[0, 1], [2, 1], [1, 0], [1, 2], [0.5, 0.5], [1.5, 0.5], [0.5, 1.5], [1.5, 1.5]]) cg.drawImage(t, dx * SS, dy * SS);
   }
-  cg.drawImage(a, 1, 1);
+  cg.drawImage(a, SS, SS);
   s = { c, w: w + 2, h: h + 2 }; SPR.set(key, s); return s;
 }
 function blit(s, x, y, k = 1, flip = false, ctx2 = g) {
-  const w = s.w * k, h = s.h * k, l = Math.round(x - w / 2), t = Math.round(y - h);
+  const w = s.w * k, h = s.h * k, l = q(x - w / 2), t = q(y - h);
   if (flip) { ctx2.save(); ctx2.translate(l + w, t); ctx2.scale(-1, 1); ctx2.drawImage(s.c, 0, 0, w, h); ctx2.restore(); }
   else ctx2.drawImage(s.c, l, t, w, h);
 }
-function pixelStar(cx, cy, r, c) { // a five-point star by testing each pixel: crisp at any size
+function pixelStar(cx, cy, r, c) { // a five-point star by testing each real pixel: crisp at any size
   const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]); }
-  G.fillStyle = c;
-  for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) {
-    let inside = false; for (let i = 0, j = 9; i < 10; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y + 0.5) !== (yj > y + 0.5) && x + 0.5 < (xj - xi) * (y + 0.5 - yi) / (yj - yi) + xi) inside = !inside; }
-    if (inside) G.fillRect(x, y, 1, 1);
+  G.fillStyle = c; const st = 1 / SS;
+  for (let y = q(cy - r); y <= cy + r; y += st) for (let x = q(cx - r); x <= cx + r; x += st) {
+    let inside = false; for (let i = 0, j = 9; i < 10; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y + st / 2) !== (yj > y + st / 2) && x + st / 2 < (xj - xi) * (y + st / 2 - yi) / (yj - yi) + xi) inside = !inside; }
+    if (inside) G.fillRect(x, y, st, st);
   }
 }
 
@@ -173,12 +225,16 @@ addEventListener('keydown', e => { startAudio(); if (!e.repeat) { down.add(e.cod
 addEventListener('keyup', e => down.delete(e.code));
 addEventListener('blur', () => down.clear());
 const ptrQ = [], ptrs = new Map();
-function toLogical(e) { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
-canvas.addEventListener('pointerdown', e => { startAudio(); ptrQ.push({ t: 'down', id: e.pointerId, ...toLogical(e) }); try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* fine */ } e.preventDefault(); });
-canvas.addEventListener('pointermove', e => ptrQ.push({ t: 'move', id: e.pointerId, ...toLogical(e) }));
+function toLogical(e) { // screen to the frame's logical pixels, through the split when there is one
+  const r = view.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * view.width, py = (e.clientY - r.top) / r.height * view.height, L = LAY;
+  if (L.split) { const right = px >= L.ox + W * L.s; return right ? { x: (px - L.ox - W * L.s) / L.s, y: L.Y + (py - L.oyR) / L.s } : { x: (px - L.ox) / L.s, y: (py - L.oy) / L.s }; }
+  return { x: (px - L.ox) / L.s, y: (py - L.oy) / L.s };
+}
+view.addEventListener('pointerdown', e => { startAudio(); ptrQ.push({ t: 'down', id: e.pointerId, ...toLogical(e) }); try { view.setPointerCapture(e.pointerId); } catch (_) { /* fine */ } e.preventDefault(); });
+view.addEventListener('pointermove', e => ptrQ.push({ t: 'move', id: e.pointerId, ...toLogical(e) }));
 addEventListener('pointerup', e => ptrQ.push({ t: 'up', id: e.pointerId, ...toLogical(e) }));
 addEventListener('pointercancel', e => ptrQ.push({ t: 'cancel', id: e.pointerId, ...toLogical(e) }));
-canvas.addEventListener('wheel', e => { ptrQ.push({ t: 'wheel', ...toLogical(e), dy: e.deltaY }); e.preventDefault(); }, { passive: false });
+view.addEventListener('wheel', e => { ptrQ.push({ t: 'wheel', ...toLogical(e), dy: e.deltaY }); e.preventDefault(); }, { passive: false });
 function handlePointers(onTap, onDrag) { // a tap is a press that moved under 16 px
   while (ptrQ.length) {
     const e = ptrQ.shift();
@@ -260,10 +316,10 @@ const GUESTS = {
   batu: {
     name: 'Bà Tư Kính Dày', likes: ['mềm'], dislikes: ['dai'], cravings: ['ngọt', 'nhạt', 'màu'],
     spots: [
-      { x: 33, y: 36, r: 4, kind: 'like', tag: 'mềm', text: 'Túi bà có gói kẹo dẻo mềm: bà thích đồ mềm.' },
-      { x: 4, y: 40, r: 5, kind: 'dislike', tag: 'dai', text: 'Sổ chấm điểm: con mực bị gạch đỏ. Bà ghét đồ dai.' },
-      { x: 24, y: 36, r: 3, kind: 'decoy', text: 'Trâm cài áo. Đẹp, nhưng chẳng nói gì về món ăn.' },
-      { x: 25, y: 22, r: 3, kind: 'decoy', text: 'Kính dày cộp. Bà nhìn thấu cả thớ cá.' },
+      { x: 33, y: 36, r: 4, kind: 'like', tag: 'mềm', prop: 'candy', text: 'Túi bà có gói kẹo dẻo mềm: bà thích đồ mềm.' },
+      { x: 4, y: 40, r: 5, kind: 'dislike', tag: 'dai', prop: 'scorebook', text: 'Sổ chấm điểm: con mực bị gạch đỏ. Bà ghét đồ dai.' },
+      { x: 24, y: 36, r: 3, kind: 'decoy', prop: 'brooch', text: 'Trâm cài áo. Đẹp, nhưng chẳng nói gì về món ăn.' },
+      { x: 25, y: 22, r: 3, kind: 'decoy', prop: 'glasses', text: 'Kính dày cộp. Bà nhìn thấu cả thớ cá.' },
     ],
     anchors: [[20, 4], [36, 46], [7, 31], [28, 31]],
     say: { in: 'Để xem cháu ông Kim tay nghề ra sao.', wow: 'Mười điểm… à, chín, để con còn cố.', happy: 'Được. Ghi một điểm cộng.', ok: 'Tạm.', bad: '…*gạch một dòng thật chậm*', out: 'Mai bà lại tới chấm tiếp.' },
@@ -271,10 +327,10 @@ const GUESTS = {
   anhta: {
     name: 'Anh Tạ', likes: ['đạm'], dislikes: ['béo'], cravings: ['cá xanh', 'mặn', 'nhạt'],
     spots: [
-      { x: 3, y: 35, r: 4, kind: 'like', tag: 'đạm', text: 'Bình lắc đạm whey: anh mê món giàu đạm.' },
-      { x: 20, y: 38, r: 4, kind: 'dislike', tag: 'béo', text: 'Áo in giọt mỡ bị gạch chéo: anh né đồ béo.' },
-      { x: 27, y: 30, r: 3, kind: 'decoy', text: 'Khăn lau mồ hôi. Anh vừa tập xong.' },
-      { x: 20, y: 16, r: 4, kind: 'decoy', text: 'Băng đô đỏ. Ngầu, nhưng không ăn được.' },
+      { x: 3, y: 35, r: 4, kind: 'like', tag: 'đạm', prop: 'shaker', text: 'Bình lắc đạm whey: anh mê món giàu đạm.' },
+      { x: 20, y: 38, r: 4, kind: 'dislike', tag: 'béo', prop: 'teeFat', text: 'Áo in giọt mỡ bị gạch chéo: anh né đồ béo.' },
+      { x: 27, y: 30, r: 3, kind: 'decoy', prop: 'towel', text: 'Khăn lau mồ hôi. Anh vừa tập xong.' },
+      { x: 20, y: 16, r: 4, kind: 'decoy', prop: 'headband', text: 'Băng đô đỏ. Ngầu, nhưng không ăn được.' },
     ],
     anchors: [[36, 34], [20, 5], [8, 46], [31, 45]],
     say: { in: 'Hôm nay ngày tập chân. Cho anh nạp năng lượng!', wow: 'CƠ BẮP NÓI CẢM ƠN EM!', happy: 'Ngon! Đếm được đạm luôn.', ok: 'Ừm, tạm ổn.', bad: '*tự phạt hít đất ngay tại quầy*', out: 'Mai anh tập lưng, nhớ anh nha.' },
@@ -282,10 +338,10 @@ const GUESTS = {
   laplanh: {
     name: 'Chị Lấp Lánh', likes: ['màu'], dislikes: ['nhạt'], cravings: ['béo', 'ngọt', 'nướng'],
     spots: [
-      { x: 33, y: 25, r: 4, kind: 'like', tag: 'màu', text: 'Ốp điện thoại toàn trứng cá cam rực: chị mê món nhiều màu.' },
-      { x: 4, y: 44, r: 4, kind: 'dislike', tag: 'nhạt', text: 'Túi vải in con cá trắng bị gạch: chị chê món nhạt.' },
-      { x: 28, y: 13, r: 3, kind: 'decoy', text: 'Kẹp tóc ngôi sao. Lấp lánh thật.' },
-      { x: 33, y: 17, r: 3, kind: 'decoy', text: 'Đèn ring: món nào cũng phải lên hình xinh.' },
+      { x: 33, y: 25, r: 4, kind: 'like', tag: 'màu', prop: 'phone', text: 'Ốp điện thoại toàn trứng cá cam rực: chị mê món nhiều màu.' },
+      { x: 4, y: 44, r: 4, kind: 'dislike', tag: 'nhạt', prop: 'tote', text: 'Túi vải in con cá trắng bị gạch: chị chê món nhạt.' },
+      { x: 28, y: 13, r: 3, kind: 'decoy', prop: 'starclip', text: 'Kẹp tóc ngôi sao. Lấp lánh thật.' },
+      { x: 33, y: 17, r: 3, kind: 'decoy', prop: 'ringlight', text: 'Đèn ring: món nào cũng phải lên hình xinh.' },
     ],
     anchors: [[10, 33], [20, 5], [36, 45], [24, 41]],
     say: { in: 'Khoan ăn! Để chị chụp thêm ba mươi tấm.', wow: 'Đăng liền! Triệu tim luôn!', happy: 'Lên hình xinh ghê.', ok: 'Ừm… để chị chỉnh màu.', bad: '*đăng ảnh với filter đen trắng*', out: 'Bài review lên tối nay nha!' },
@@ -293,10 +349,10 @@ const GUESTS = {
   ongba: {
     name: 'Ông Ba Lưới', likes: ['cá xanh'], dislikes: ['ngọt'], cravings: ['đậm', 'mặn', 'đạm'],
     spots: [
-      { x: 33, y: 20, r: 4, kind: 'like', tag: 'cá xanh', text: 'Mồi câu hình con cá thu trên nón: ông mê cá xanh.' },
-      { x: 34, y: 45, r: 4, kind: 'dislike', tag: 'ngọt', text: 'Gói kẹo bị vo tròn đẩy ra xa: ông không ưa đồ ngọt.' },
-      { x: 20, y: 36, r: 3, kind: 'decoy', text: 'Cúc áo mưa. Còn dính vảy cá.' },
-      { x: 9, y: 13, r: 3, kind: 'decoy', text: 'Vành nón vàng chóe. Ông bảo che được cả bão.' },
+      { x: 33, y: 20, r: 4, kind: 'like', tag: 'cá xanh', prop: 'lure', text: 'Mồi câu hình con cá thu trên nón: ông mê cá xanh.' },
+      { x: 34, y: 45, r: 4, kind: 'dislike', tag: 'ngọt', prop: 'crumple', text: 'Gói kẹo bị vo tròn đẩy ra xa: ông không ưa đồ ngọt.' },
+      { x: 20, y: 36, r: 3, kind: 'decoy', prop: 'button', text: 'Cúc áo mưa. Còn dính vảy cá.' },
+      { x: 9, y: 13, r: 3, kind: 'decoy', prop: 'hat', text: 'Vành nón vàng chóe. Ông bảo che được cả bão.' },
     ],
     anchors: [[7, 34], [20, 4], [8, 46], [27, 39]],
     say: { in: 'Hồi xưa tui câu được con bự hơn con trong tủ này.', wow: 'Con này bự cỡ NÀY nè!', happy: 'Có mùi biển. Được!', ok: 'Cũng tạm.', bad: 'Con này chắc thằng khác câu.', out: 'Mai tui ghé, kể chuyện con cá voi.' },
@@ -304,10 +360,10 @@ const GUESTS = {
   bong: {
     name: 'Ngài Bông', likes: ['nướng'], dislikes: ['mặn'], cravings: ['béo', 'mềm', 'ngọt'], cat: true,
     spots: [
-      { x: 24, y: 37, r: 3, kind: 'like', tag: 'nướng', text: 'Vệt sốt lươn nướng trên áo vest: ngài mê đồ nướng.' },
-      { x: 5, y: 45, r: 4, kind: 'dislike', tag: 'mặn', text: 'Chén nước tương bị gạt đổ: ngài ghét đồ mặn.' },
-      { x: 20, y: 31, r: 3, kind: 'decoy', text: 'Nơ đỏ. Ngài rất bảnh.' },
-      { x: 12, y: 11, r: 3, kind: 'decoy', text: 'Tai mèo. Ai trả tiền cho ngài thì không ai biết.' },
+      { x: 24, y: 37, r: 3, kind: 'like', tag: 'nướng', prop: 'stain', text: 'Vệt sốt lươn nướng trên áo vest: ngài mê đồ nướng.' },
+      { x: 5, y: 45, r: 4, kind: 'dislike', tag: 'mặn', prop: 'soy', text: 'Chén nước tương bị gạt đổ: ngài ghét đồ mặn.' },
+      { x: 20, y: 31, r: 3, kind: 'decoy', prop: 'bow', text: 'Nơ đỏ. Ngài rất bảnh.' },
+      { x: 12, y: 11, r: 3, kind: 'decoy', prop: 'ears', text: 'Tai mèo. Ai trả tiền cho ngài thì không ai biết.' },
     ],
     anchors: [[35, 35], [20, 4], [35, 46], [8, 36]],
     say: { in: '…Meo.', wow: '*lăn ngửa trên quầy, gừ gừ*', happy: 'Meo~', ok: '…Meo.', bad: '*gạt chén nước tương rớt xuống đất*', out: '*để lại một đồng xu… và lông mèo*' },
@@ -315,11 +371,11 @@ const GUESTS = {
   critic: {
     name: 'Nhà phê bình', likes: ['béo', 'đậm'], dislikes: ['nhạt', 'ngọt'], cravings: [], critic: true,
     spots: [
-      { x: 20, y: 36, r: 3, kind: 'like', tag: 'béo', text: 'Ghim cà vạt hình miếng toro: ông mê đồ béo.' },
-      { x: 13, y: 34, r: 3, kind: 'like', tag: 'đậm', text: 'Khăn cài túi dính sốt sẫm màu: ông thích vị đậm.' },
-      { x: 34, y: 38, r: 4, kind: 'dislike', tag: 'nhạt', text: 'Sổ ghi: "Nhạt nhẽo: 0 điểm". Ông ghét món nhạt.' },
-      { x: 12, y: 41, r: 3, kind: 'fake', tag: 'ngọt', text: 'Túi áo có kẹo… chắc ông thích đồ ngọt?' },
-      { x: 25, y: 22, r: 3, kind: 'decoy', text: 'Kính một mắt. Soi từng hạt cơm.' },
+      { x: 20, y: 36, r: 3, kind: 'like', tag: 'béo', prop: 'tiepin', text: 'Ghim cà vạt hình miếng toro: ông mê đồ béo.' },
+      { x: 13, y: 34, r: 3, kind: 'like', tag: 'đậm', prop: 'pocket', text: 'Khăn cài túi dính sốt sẫm màu: ông thích vị đậm.' },
+      { x: 34, y: 38, r: 4, kind: 'dislike', tag: 'nhạt', prop: 'zerobook', text: 'Sổ ghi: "Nhạt nhẽo: 0 điểm". Ông ghét món nhạt.' },
+      { x: 12, y: 41, r: 3, kind: 'fake', tag: 'ngọt', prop: 'candyPocket', text: 'Túi áo có kẹo… chắc ông thích đồ ngọt?' },
+      { x: 25, y: 22, r: 3, kind: 'decoy', prop: 'monocle', text: 'Kính một mắt. Soi từng hạt cơm.' },
     ],
     anchors: [], fakeLine: 'Kẹo đó ta mua cho cháu thôi!',
     say: { in: 'Hừm. Bắt đầu đi, cậu bếp.', wow: 'Ba… sao… à không, ta chưa nói gì.', happy: 'Khá. Rất khá.', ok: 'Bình thường.', bad: 'Ta sẽ ghi chuyện này lại.', out: 'Bài đánh giá sẽ lên báo sáng mai.' },
@@ -365,28 +421,78 @@ const IT = {
 const FAM_CLUTTER = { orange: ['tom', 'cam', 'carot', 'cua', 'tom'], red: ['ot', 'cachua', 'cado', 'ot'], silver: ['camoi', 'cabac', 'camoi'], white: ['cucai', 'trung', 'so', 'trung'], brown: ['nam', 'chai', 'dua', 'gung'], green: ['rong', 'dualeo', 'tia', 'wasabi'] };
 function itemSpr(k) { const t = IT[k]; return sprite('it:' + k, t.w, t.h, t.d, FAM_OUT[t.fam]); }
 
-// ---- Sprites: sushi (18 x 12) and a mini one for a guest's craving (9 x 6) -------------------
-const DISH_DRAW = {
-  tamago() { P(2, 3, 14, 7, '#ffd23a'); P(2, 3, 14, 1, '#fff08a'); P(7, 2, 4, 9, '#1f2a22'); },
-  kappa() { for (const x of [5, 13]) { E(x, 6, 4, 4, '#1f2a22'); E(x, 6, 3, 3, C.rice); P(x - 1, 5, 2, 2, '#4f8f4a'); } },
-  hirame() { P(1, 3, 16, 4, '#f4e8dc'); P(1, 3, 16, 1, '#f2b8b8'); P(4, 5, 8, 1, '#e8d8c8'); },
-  ika() { P(1, 3, 16, 4, '#fbf8f2'); for (const x of [4, 8, 12]) P(x, 4, 1, 2, '#d8d0c8'); },
-  sake() { P(1, 3, 16, 4, C.salmon); for (const x of [4, 8, 12]) P(x, 3, 1, 4, '#ffd2b8'); P(1, 6, 16, 1, '#d9733f'); },
-  ikura() { P(3, 3, 12, 8, '#1f2a22'); for (let i = 0; i < 5; i++) { P(3 + i * 2.4, 1, 2, 2, '#ff8a3a'); P(4 + i * 2.4, 2, 2, 2, '#ff6a2a'); } },
-  akami() { P(1, 3, 16, 4, C.tuna); P(1, 3, 16, 1, '#ff8a7a'); P(5, 5, 6, 1, '#b8404c'); },
-  saba() { P(1, 3, 16, 4, '#a8c8d8'); P(1, 3, 16, 1, '#2f5a7a'); P(4, 4, 2, 1, '#2f5a7a'); P(9, 4, 2, 1, '#2f5a7a'); P(13, 4, 2, 1, '#2f5a7a'); },
-  unagi() { P(1, 3, 16, 4, '#8a5530'); P(2, 3, 14, 1, '#c48a4a'); P(7, 2, 3, 9, '#1f2a22'); },
-  toro() { P(1, 3, 16, 4, '#f29aa0'); P(3, 4, 4, 1, '#fff0f0'); P(9, 5, 5, 1, '#fff0f0'); P(1, 3, 16, 1, '#ffc8cc'); },
-};
-function dishSpr(k) {
-  return sprite('dish:' + k, 18, 12, () => {
-    if (k !== 'kappa' && k !== 'ikura') { P(2, 6, 14, 5, C.rice); P(2, 10, 14, 1, '#d8d0c0'); }
-    DISH_DRAW[k]();
-  }, '#2b1d14');
+// ---- Sprites: sushi (26 x 18 units, drawn on the half-unit grid) and a mini one (13 x 9) ------
+// A nigiri reads as three parts: a grainy rice pillow, a glossy slice draped over it, and for some a
+// nori belt. The slice has its own grain lines and a white shine so each fish is told apart.
+function rice(cx = 13, cy = 13.5, rx = 10, ry = 3.5) {
+  E(cx, cy + 0.5, rx, ry, '#d8cfb8'); E(cx, cy, rx, ry, C.rice);
+  for (let i = 0; i < 14; i++) { const x = cx - rx + 1.5 + ((i * 7) % (rx * 2 - 2)), y = cy - 1 + ((i * 3) % 4) * 0.5; P(x, y, 1, 0.5, '#e6ddc8'); }
+  P(cx - rx + 2, cy - ry + 1, 3, 0.5, '#ffffff');
 }
-function miniSpr(k) {
-  const col = { tamago: '#ffd23a', kappa: '#4f8f4a', hirame: '#f4e8dc', ika: '#fbf8f2', sake: C.salmon, ikura: '#ff8a3a', akami: C.tuna, saba: '#a8c8d8', unagi: '#8a5530', toro: '#f29aa0' }[k];
-  return sprite('mini:' + k, 9, 6, () => { P(1, 3, 7, 3, C.rice); P(0, 1, 9, 3, col); if (k === 'ikura') { P(1, 0, 2, 2, '#ff6a2a'); P(5, 0, 2, 2, '#ff6a2a'); } }, '#2b1d14');
+function slice(col, hi, lo, y = 8) { // the draped fish: thick in the middle, thinner at the tips
+  E(13, y + 1, 12, 3.5, lo); E(13, y, 12, 3, col); P(3, y - 1.5, 20, 1, hi);
+  P(6, y - 2, 6, 0.5, '#ffffff'); P(14, y - 2, 2, 0.5, '#ffffff');
+}
+function noriBelt(x = 11, y = 4, h = 11) { P(x, y, 4, h, '#1f2a22'); P(x + 0.5, y, 0.5, h, '#3a4a3a'); P(x, y + h - 0.5, 4, 0.5, '#101810'); }
+const DISH_DRAW = {
+  tamago() { rice(); P(2, 4, 22, 6.5, '#f0b828'); P(2, 4, 22, 5, '#ffd23a'); P(2, 4, 22, 1, '#fff08a'); for (const y of [6, 7.5]) P(3, y, 20, 0.5, '#e8a820'); noriBelt(11, 3, 12); },
+  kappa() { for (const x of [7, 19]) { E(x, 9, 6, 6, '#1f2a22'); E(x, 9, 5, 5, C.rice); for (let i = 0; i < 6; i++) P(x - 3.5 + (i % 3) * 3, 6.5 + Math.floor(i / 3) * 4.5, 1, 0.5, '#e2dccb'); E(x, 9, 2, 2, '#4f8f4a'); P(x - 1, 8, 1.5, 1, '#9ad08a'); P(x - 5.5, 6, 0.5, 3, '#3a4a3a'); } },
+  hirame() { rice(); slice('#f4ece0', '#ffffff', '#d8c8b8'); for (const x of [6, 11, 16]) L(x, 6.5, x + 2, 9.5, '#f2c0c0'); },
+  ika() { rice(); slice('#fbf8f2', '#ffffff', '#d8d0c8'); for (const x of [5, 8, 11, 14, 17, 20]) P(x, 6.5, 0.5, 3, '#cfc6bc'); },
+  sake() { rice(); slice(C.salmon, '#ffc29e', '#d9733f'); for (const x of [6, 10.5, 15, 19.5]) L(x, 5.5, x + 2, 10, '#fff0e0'); },
+  ikura() { E(13, 12, 10, 5, '#1f2a22'); P(3, 7, 20, 7, '#1f2a22'); P(4, 8, 18, 0.5, '#3a4a3a'); E(13, 7.5, 9, 2.5, '#d84a1a');
+    for (let i = 0; i < 9; i++) { const x = 5.5 + i * 1.9, y = 5 + (i % 2) * 1.5; E(x, y, 1.5, 1.5, '#ff6a2a'); P(x - 0.5, y - 1, 0.5, 0.5, '#fff0d0'); } P(19, 4, 4, 2, '#4f9a4a'); },
+  akami() { rice(); slice(C.tuna, '#ff8a7a', '#a8303c'); for (const x of [7, 12, 17]) L(x, 6, x + 1.5, 9.5, '#c83848'); },
+  saba() { rice(); slice('#c8dae4', '#e8f4fa', '#7a98a8'); P(2, 5.5, 22, 1.5, '#2f5a7a'); for (const x of [4, 8, 12, 16, 20]) { P(x, 6.5, 1.5, 1, '#2f5a7a'); P(x + 1, 7.5, 0.5, 0.5, '#2f5a7a'); } P(5, 9.5, 16, 0.5, '#f4f8fa'); },
+  unagi() { rice(); slice('#8a5530', '#c48a4a', '#4a2a18'); for (const x of [5, 9, 13, 17, 21]) P(x, 6.5, 1, 3, '#5a3418'); P(4, 5, 18, 0.5, '#e8b070'); noriBelt(11, 3, 12); },
+  toro() { rice(); slice('#f29aa0', '#ffc8cc', '#c86870'); for (const [x, y, w] of [[4, 7, 5], [10, 8, 6], [17, 6.5, 5], [6, 9, 4]]) P(x, y, w, 0.5, '#fff0f0'); },
+};
+function dishSpr(k) { return sprite('dish:' + k, 26, 18, () => DISH_DRAW[k](), '#2b1d14'); }
+function miniSpr(k) { // the same dish at half size: a sprite of the dish scaled into a 13 x 9 frame
+  const d = dishSpr(k);
+  return sprite('mini:' + k, 13, 9, () => { G.imageSmoothingEnabled = false; G.drawImage(d.c, -0.5, -0.5, d.w / 2, d.h / 2); }, null);
+}
+
+// ---- Sprites: clue props (28 x 28 units) -----------------------------------------------------
+// Every clue is a thing the guest carries, set out large beside them: a bag of candy, a scored
+// notebook, a protein shaker. A red cross on a thing means "hates".
+function redX(cx, cy, r = 6) { for (let i = -r; i <= r; i += 0.5) { P(cx + i - 0.75, cy + i - 0.75, 1.5, 1.5, '#d9412b'); P(cx + i - 0.75, cy - i - 0.75, 1.5, 1.5, '#d9412b'); } }
+function bookBase(col = '#f4ecd8') { P(4, 3, 20, 23, '#7a4a3a'); P(5, 3, 19, 22, col); for (let y = 8; y < 24; y += 3) P(7, y, 15, 0.5, '#c8b890'); P(4, 3, 2, 23, '#5a3428'); for (let y = 5; y < 25; y += 3) P(3, y, 3, 1, '#a8a0a0'); }
+function candyPc(x, y, c) { E(x, y, 3, 2, c); P(x - 5, y - 1.5, 2, 3, c); P(x + 3, y - 1.5, 2, 3, c); P(x - 1.5, y - 1, 2, 0.5, '#ffffff'); }
+const PROP_DRAW = {
+  candy() { P(5, 8, 18, 18, '#d9412b'); P(5, 8, 18, 2, '#ff7a5a'); P(7, 4, 14, 5, '#b8302b'); P(11, 2, 6, 3, '#ffe14d'); candyPc(10, 16, '#ff9ad0'); candyPc(18, 20, '#9fffb0'); candyPc(12, 22, '#ffe14d'); E(17, 14, 2, 1.5, '#ffffff'); },
+  scorebook() { bookBase(); E(15, 13, 5, 3, '#f0e8e0'); for (const x of [11, 13, 15, 17]) P(x, 15, 0.5, 5, '#d8d0c8'); redX(15, 15, 6); P(8, 22, 12, 1, '#d9412b'); },
+  brooch() { E(14, 14, 9, 9, '#b8862b'); E(14, 14, 8, 8, '#ffe14d'); E(14, 14, 5, 5, '#5a9ad0'); E(12.5, 12.5, 1.5, 1.5, '#ffffff'); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; E(14 + Math.cos(a) * 7, 14 + Math.sin(a) * 7, 1, 1, '#fff6e0'); } },
+  glasses() { for (const x of [8, 20]) { E(x, 14, 6, 6, '#2b1d14'); E(x, 14, 4.5, 4.5, '#bfe8f8'); E(x, 14, 3, 3, '#dff6ff'); P(x - 3, 11, 2, 1, '#ffffff'); } P(13, 13, 2, 1.5, '#2b1d14'); P(0, 12, 3, 1.5, '#2b1d14'); P(25, 12, 3, 1.5, '#2b1d14'); },
+  shaker() { P(8, 8, 12, 18, '#2f8ad0'); P(8, 8, 3, 18, '#5ab0f0'); P(7, 4, 14, 5, '#1f2a3a'); P(11, 1, 6, 4, '#3a4a5a'); P(9, 13, 10, 7, '#fff6e0'); P(10, 14.5, 8, 1, '#2f8ad0'); P(10, 17, 6, 1, '#2f8ad0'); P(10, 22, 8, 2, '#a8d8f8'); },
+  teeFat() { P(6, 6, 16, 20, '#f4f4f4'); P(1, 6, 6, 7, '#f4f4f4'); P(21, 6, 6, 7, '#f4f4f4'); E(14, 6, 3, 1.5, '#d8d8d8'); E(14, 17, 3, 4, '#f0c020'); E(14, 15, 1.5, 2, '#f0c020'); P(13, 15, 1, 2, '#ffffff'); redX(14, 16, 7); },
+  towel() { P(4, 6, 20, 18, '#e8f0f8'); for (let y = 8; y < 24; y += 4) P(4, y, 20, 1, '#a8c8e8'); P(4, 6, 20, 2, '#ffffff'); for (const x of [7, 14, 20]) E(x, 12, 1, 1.5, '#8ac8f0'); },
+  headband() { E(14, 15, 12, 7, '#d9412b'); P(4, 13, 20, 1, '#ff7a5a'); G.globalCompositeOperation = 'destination-out'; E(14, 15, 9, 4.5, '#000'); G.globalCompositeOperation = 'source-over'; P(22, 17, 5, 3, '#d9412b'); P(24, 20, 3, 6, '#b8302b'); P(26, 19, 2, 5, '#d9412b'); },
+  phone() { P(8, 2, 13, 24, '#ff7ab0'); P(9, 3, 11, 22, '#ffb0d0'); for (const [x, y] of [[11, 6], [15, 7], [12, 11], [17, 12], [11, 16], [15, 18], [18, 22], [12, 21]]) { E(x, y, 1.5, 1.5, '#ff6a2a'); P(x - 0.5, y - 1, 0.5, 0.5, '#fff0d0'); } P(17, 3.5, 2, 2, '#2b1d14'); },
+  tote() { P(4, 10, 20, 16, '#e8dcc0'); P(4, 10, 20, 1.5, '#c8b890'); L(8, 10, 10, 3, '#a88a5a'); L(10, 3, 18, 3, '#a88a5a'); L(18, 3, 20, 10, '#a88a5a'); E(13, 18, 6, 3, '#ffffff'); P(18, 16, 3, 4, '#ffffff'); E(11, 17, 0.5, 0.5, '#2b1d14'); redX(14, 18, 7); },
+  starclip() { P(3, 13, 14, 2, '#c8c8d8'); pixelStar(18, 14, 9, '#ffe14d'); pixelStar(18, 14, 5, '#fff6a0'); P(16, 11, 1, 1, '#ffffff'); },
+  ringlight() { E(14, 11, 10, 10, '#f8f8ff'); G.globalCompositeOperation = 'destination-out'; E(14, 11, 6, 6, '#000'); G.globalCompositeOperation = 'source-over'; E(14, 11, 2, 2, '#2b1d14'); P(13, 21, 2, 6, '#5a5a6a'); P(9, 26, 10, 1.5, '#5a5a6a'); },
+  lure() { E(13, 13, 10, 5, '#5a9a8a'); E(13, 15, 9, 3, '#e8f4f8'); for (const x of [8, 12, 16]) P(x, 9, 1.5, 4, '#1f4a5a'); P(23, 9, 4, 8, '#5a9a8a'); E(7, 12, 1.5, 1.5, '#ffffff'); P(7, 12, 1, 1, '#2b1d14'); L(13, 18, 13, 24, '#a8a8b8'); L(13, 24, 16, 22, '#a8a8b8'); },
+  crumple() { E(14, 15, 10, 9, '#ff9ad0'); for (const [x, y, w] of [[8, 10, 6], [14, 13, 7], [9, 18, 8], [16, 20, 5]]) P(x, y, w, 1, '#d86aa0'); P(8, 8, 4, 1, '#ffffff'); P(22, 6, 3, 3, '#ff9ad0'); P(2, 22, 3, 3, '#ff9ad0'); redX(14, 15, 7); },
+  button() { E(14, 14, 10, 10, '#c89a20'); E(14, 14, 9, 9, '#ffd23a'); for (const [x, y] of [[11, 11], [17, 11], [11, 17], [17, 17]]) E(x, y, 1.5, 1.5, '#8a6a10'); E(20, 7, 3, 2, '#c8e8f0'); E(6, 21, 2.5, 1.5, '#c8e8f0'); },
+  hat() { E(14, 18, 13, 5, '#e8b818'); E(14, 17, 13, 4, '#ffd23a'); E(14, 12, 7, 8, '#ffd23a'); P(7, 12, 14, 8, '#ffd23a'); P(7, 16, 14, 2, '#c89a20'); P(9, 7, 3, 1, '#fff6a0'); },
+  stain() { P(4, 3, 20, 23, '#3a3a4a'); P(13, 3, 2, 23, '#2a2a3a'); P(9, 3, 4, 8, '#f4f4f4'); P(15, 3, 4, 8, '#f4f4f4'); E(9, 16, 4, 2, '#8a4a20'); E(8, 18, 2.5, 3, '#6a3418'); P(7, 15, 2, 0.5, '#c87a3a'); },
+  soy() { E(14, 20, 12, 4, '#2b4a7a'); E(14, 19, 11, 3, '#e8f0f8'); E(14, 19, 8, 2, '#3a1a10'); E(22, 24, 5, 2, '#3a1a10'); E(5, 25, 3, 1.5, '#3a1a10'); P(9, 18, 3, 0.5, '#8a5a40'); },
+  bow() { for (const d of [-1, 1]) { E(14 + d * 7, 14, 6, 6, '#d9412b'); E(14 + d * 8, 12, 2, 2, '#ff7a5a'); } E(14, 14, 3, 3.5, '#a82a20'); P(13, 13, 2, 1, '#ff7a5a'); },
+  ears() { for (const x of [8, 20]) { for (let i = 0; i < 12; i++) P(x - (12 - i) / 2, 4 + i * 1.6, 12 - i, 1.6, '#f4f0e8'); for (let i = 3; i < 10; i++) P(x - (10 - i) / 3, 8 + i * 1.3, (10 - i) / 1.5, 1.3, '#ffb0c0'); } P(2, 23, 24, 3, '#2b1d14'); },
+  tiepin() { P(2, 12, 24, 3, '#c8c8d8'); P(2, 12, 24, 1, '#ffffff'); E(14, 13.5, 7, 4, '#f29aa0'); for (const [x, w] of [[9, 4], [15, 3]]) P(x, 12.5, w, 0.5, '#fff0f0'); E(14, 15.5, 5, 1.5, '#c86870'); },
+  pocket() { P(3, 12, 22, 14, '#2a2a3a'); P(3, 12, 22, 1.5, '#4a4a5a'); for (let i = 0; i < 4; i++) P(8 + i * 3, 4 + (i % 2) * 2, 4, 10, '#f4f4f4'); E(13, 8, 3, 2, '#5a2a10'); E(16, 10, 2, 1.5, '#3a1a08'); },
+  zerobook() { bookBase(); P(8, 8, 8, 1, '#5a5048'); P(8, 11, 6, 1, '#5a5048'); E(17, 18, 4, 5, '#d9412b'); E(17, 18, 2.5, 3.5, '#f4ecd8'); P(8, 24, 14, 1, '#d9412b'); },
+  candyPocket() { P(3, 10, 22, 16, '#2a2a3a'); P(3, 10, 22, 1.5, '#4a4a5a'); candyPc(10, 9, '#ff9ad0'); candyPc(19, 7, '#ffe14d'); P(5, 18, 18, 0.5, '#4a4a5a'); },
+  monocle() { E(12, 12, 9, 9, '#c89a20'); E(12, 12, 7.5, 7.5, '#bfe8f8'); E(12, 12, 5, 5, '#dff6ff'); P(8, 7, 3, 1, '#ffffff'); L(19, 18, 26, 27, '#c89a20'); L(20, 18, 27, 27, '#c89a20'); },
+  vipcard() { P(2, 7, 24, 15, '#b8862b'); P(3, 8, 22, 13, '#ffd23a'); P(3, 8, 22, 1.5, '#fff6a0'); P(5, 11, 6, 5, '#c89a20'); P(13, 12, 10, 1.5, '#8a6a10'); P(13, 15, 8, 1, '#8a6a10'); pixelStar(8, 13.5, 2.5, '#fff6a0'); },
+  thought() { E(15, 11, 12, 9, '#ffffff'); E(4, 24, 2, 2, '#ffffff'); E(8, 21, 3, 2.5, '#ffffff'); },
+};
+function propSpr(k, craving) {
+  return sprite('prop:' + k + (craving || ''), 28, 28, () => {
+    PROP_DRAW[k]();
+    if (craving) { const d = dishSpr(craving); G.drawImage(d.c, 3, 3, d.w * 0.8, d.h * 0.8); }
+  }, '#2b1d14');
 }
 
 // ---- Sprites: people (40 x 50, head 45% of the height) ---------------------------------------
@@ -398,9 +504,11 @@ function face(expr, o = {}) {
     if (expr === 'happy' || expr === 'eat') { P(x - 2, ey, 1, 1, C.D); P(x - 1, ey - 1, 3, 1, C.D); P(x + 2, ey, 1, 1, C.D); }
     else if (expr === 'wow') { P(x - 1, ey - 2, 1, 5, C.star); P(x - 3, ey, 5, 1, C.star); P(x - 1, ey, 1, 1, '#fff'); }
     else if (expr === 'bad' || expr === 'blink') { P(x - 2, ey, 4, 1, C.D); }
-    else { P(x - 1, ey - 1, 2, 3, C.D); P(x - 1, ey - 1, 1, 1, '#fff'); if (o.lens) P(x - 2, ey - 2, 4, 5, C.D), P(x - 2, ey - 2, 1, 1, '#fff'); }
+    else if (o.lens) { P(x - 2, ey - 2, 4, 5, C.D); P(x - 1.5, ey - 1, 3, 3, '#4a2a1a'); P(x - 1.5, ey - 1.5, 1.5, 1.5, '#fff'); P(x + 1, ey + 1.5, 0.5, 0.5, '#fff'); }
+    else { P(x - 1.5, ey - 1.5, 3, 4, C.D); P(x - 1, ey, 2, 2, '#5a3a2a'); P(x - 1, ey - 1, 1, 1, '#fff'); P(x + 0.5, ey + 1.5, 0.5, 0.5, '#fff'); P(x - 2, ey - 3.5, 4, 0.5, C.D); }
   }
-  if (!o.noBlush) { P(10, 25, 2, 1, '#ff9a9a'); P(28, 25, 2, 1, '#ff9a9a'); }
+  if (!o.noBlush) { E(11, 25.5, 1.5, 0.5, '#ff9a9a'); E(29, 25.5, 1.5, 0.5, '#ff9a9a'); P(10, 25, 0.5, 0.5, '#ffd0d0'); P(28, 25, 0.5, 0.5, '#ffd0d0'); }
+  if (!o.cat) P(20, 24.5, 1, 0.5, 'rgba(120,60,40,0.45)'); // the nose: a soft shadow
   const my = o.my || 27;
   if (o.cat) { P(18, my - 1, 1, 1, C.D); P(19, my, 1, 1, C.D); P(20, my - 1, 1, 1, C.D); P(21, my, 1, 1, C.D); P(22, my - 1, 1, 1, C.D); }
   else if (expr === 'happy') { P(18, my, 4, 2, '#7a2a2a'); P(19, my + 1, 2, 1, C.tuna); }
@@ -412,13 +520,23 @@ function face(expr, o = {}) {
   if (expr === 'wow') { P(9, 24, 1, 4, C.sweat); P(30, 24, 1, 4, C.sweat); }
   if (expr === 'sweat') { P(31, 12, 1, 2, C.sweat); P(30, 14, 3, 3, C.sweat); P(31, 14, 1, 1, '#fff'); }
 }
+function shade(c, k) { // a colour darker (k < 0) or lighter (k > 0); for folds and rim light
+  const n = parseInt(c.slice(1, 7), 16), f = v => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k)));
+  return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => f(v).toString(16).padStart(2, '0')).join('');
+}
 function bodyBase(outfit, skin, armsOut = false) {
   E(20, 33, 11, 4, outfit); P(9, 33, 22, 17, outfit);
   P(6, 34, 4, 10, outfit); P(30, 34, 4, 10, outfit);
-  P(6, 44, 4, 3, skin); P(30, 44, 4, 3, skin);
+  // folds: shade down the right side and under the arms, light along the left shoulder
+  const dk = shade(outfit, -0.22), lt = shade(outfit, 0.18);
+  P(27, 36, 3.5, 14, dk); P(32.5, 34, 1.5, 10, dk); P(10, 44, 4, 0.5, dk); P(26, 44, 4, 0.5, dk);
+  P(9.5, 31.5, 6, 1, lt); P(6.5, 34, 1, 6, lt); P(11, 33, 0.5, 6, lt);
+  P(6, 44, 4, 3, skin); P(30, 44, 4, 3, skin); P(6, 46.5, 4, 0.5, shade(skin, -0.2)); P(30, 46.5, 4, 0.5, shade(skin, -0.2));
   void armsOut;
 }
-function headBase(skin) { E(20, 22, 10, 9, skin); }
+function headBase(skin) { // a shaded head: darker rim at lower right, a soft light on the brow
+  E(20, 22, 10, 9, shade(skin, -0.16)); E(19.5, 21.5, 9.5, 8.5, skin); E(16, 16, 4, 2, shade(skin, 0.18));
+}
 const GUEST_DRAW = {
   batu(expr, skin) {
     const hair = '#d8d4e8';
@@ -517,9 +635,9 @@ function freshState() {
   const book = {}; for (const k of Object.keys(GUESTS)) book[k] = { met: false, likes: [], dislikes: [] };
   return { t: 0, coins: 0, earned: 0, score: 0, gained: '', day: 1, phase: 'market', star: false, starDay: 0,
     beltLv: 1, knife: 0, lens: 0, fridge: 0, book, plan: null, found: {}, leftover: {}, hintCd: 0,
-    today: null, served: 0, criticBest: 0, letter: true, away: null, tut: 0 };
+    today: null, served: 0, criticBest: 0, letter: true, away: null, tut: 0, jar: 0 };
 }
-function resetVis() { vis = { floats: [], rings: [], fx: [], toast: '', toastT: 0, shake: 0, confirm: 0, beltX: 0 }; }
+function resetVis() { vis = { floats: [], rings: [], fx: [], toast: '', toastT: 0, shake: 0, confirm: 0, beltX: 0, hops: [], fly: [], walkT: 0, walkI: 0 }; }
 function reset() { seed = Number(params.get('seed')) || CONFIG.seed; state = freshState(); resetVis(); eve = null; market = null; }
 function save() {
   if (NOSAVE) return;
@@ -548,7 +666,8 @@ function float(x, y, s, c = '#ffe14d', size = 26) { vis.floats.push({ x, y, s, c
 function makePlan(day) {
   const pool = Object.keys(DISHES).filter(k => DISHES[k].item && (DISHES[k].day || 1) <= day);
   const targets = shuffle(pool.slice()).slice(0, tune.search_items).map(k => ({ id: k, item: DISHES[k].item, dish: k }));
-  for (let i = 0; i < tune.rumors; i++) targets.push({ id: 'giay' + i, item: 'giay', rumor: i });
+  const nHate = Math.min(tune.rumors, tune.rumor_dislike); // the first rumor notes tell a dislike, the rest a craving
+  for (let i = 0; i < tune.rumors; i++) targets.push({ id: 'giay' + i, item: 'giay', rumor: i < nHate ? 0 : i - nHate, hate: i < nHate });
   targets.push({ id: 'tam', item: 'tam' });
   let kinds;
   if (day === 1) kinds = ['batu', 'anhta', 'laplanh'].slice(0, tune.day1_guests);
@@ -563,104 +682,190 @@ function makePlan(day) {
     const G0 = GUESTS[kind];
     return { kind, craving: G0.cravings.length ? pick(G0.cravings) : null, anchor: Math.floor(rng() * 4), vip: false, cravingKnown: false };
   });
-  if (day >= 3) { const cands = queue.filter(q => q.kind !== 'critic'); if (cands.length) pick(cands).vip = true; }
+  if (day >= tune.vip_day) {
+    const cands = queue.filter(q => q.kind !== 'critic');
+    if (cands.length) { // the VIP has a second liked flavour tonight, drawn from their cravings
+      const v = pick(cands), G0 = GUESTS[v.kind]; v.vip = true;
+      const opts = G0.cravings.filter(t => t !== v.craving && !G0.likes.includes(t) && !G0.dislikes.includes(t));
+      if (opts.length) { v.like2 = pick(opts); v.like2Known = false; }
+    }
+  }
   const withCraving = queue.map((q, i) => i).filter(i => queue[i].craving);
-  const rumors = shuffle(withCraving).slice(0, tune.rumors);
+  const rumors = shuffle(withCraving).slice(0, tune.rumors - nHate);
   return { day, mseed: Math.floor(rng() * 1e9), targets, queue, rumors };
 }
 function coursesToday() { return Math.min(tune.courses_max, state.day + 2); }
 function seatsToday() { return state.day >= 2 ? 2 : 1; }
 
 // ---- Morning: the market -----------------------------------------------------------------
-const MV = { x: 0, y: 34, w: 240, h: 294 }; // the market's window in the buffer; h grows on tall phones
-// The market is one aisle of six trays, top to bottom, shown at x2 so every item is finger-sized
-// on a portrait phone; the player swipes up and down along it.
-const MKW = 120, TRAY_STEP = 84, MKH = 40 + 6 * TRAY_STEP;
-const mk = document.createElement('canvas'); mk.width = MKW; mk.height = MKH;
-let market = null; // { bg, items, cam: {x, y, z, ty} }
+const MV = { x: 0, y: 34, w: 240, h: 294 }; // the stall's window in the buffer; h grows on tall phones
+// The market is a row of stalls, one on screen at a time, each with a vendor behind a counter of
+// eight big things. Swipe sideways (or the arrows) to walk the row; tap a fish to look it over.
+const COLD_DISHES = ['saba', 'unagi', 'toro']; // the rich fish kept in the cold room
+function coldOpen(day) { return day >= tune.cold_day; }
+const STALLS = [
+  { id: 'nam', name: 'Sạp Bà Năm Loa', col: '#d9412b', wall: '#c48a4a', ice: true, sells: ['cahoi', 'cangu', 'trungca', 'toro'], clutter: ['tom', 'cua', 'cado', 'tom'],
+    idle: ['Cá tươi đây! Tươi hơn người yêu cũ!', 'Mua đi cưng, bà bớt cho!', 'CÁ HỒI! CÁ NGỪ! TRỨNG CÁ!'], wrong: 'Món đó không có trong danh sách đâu cưng!',
+    fresh: 'Mắt tinh đấy! Con đó sáng nay mới lên bờ.', stale: 'Hehe… bà không nói gì nha.', gossip: 'Nghe nè, bà kể cho nghe…', none: 'Hôm nay bà hết chuyện rồi. Mua cá đi!' },
+  { id: 'tu', name: 'Sạp Chú Tư Ngủ Gật', col: '#2b6bd0', wall: '#b8a07a', ice: true, sleepy: true, sells: ['cathu', 'cabon'], clutter: ['camoi', 'cabac', 'so', 'camoi'],
+    idle: ['Khò… khò…'], awake: ['Cá thu, cá bơn, lựa đi con.', 'Chú thức dậy từ ba giờ sáng đó…', '*ngáp dài*'], wake: 'Hả?! Ai đó? À, khách! Mời mời!', wrong: 'Ơ… cái đó chú bày cho đẹp thôi.',
+    fresh: 'Con đó ngon. Chú biết mà, chú chỉ… nhắm mắt thôi.', stale: 'Ủa, con đó còn ở đây hả? Thôi kệ…', gossip: 'Chú nằm mơ nghe được chuyện này…', none: '*ngáy tiếp*' },
+  { id: 'sau', name: 'Sạp Ông Sáu Lươn', col: '#8a5530', wall: '#8a6a4a', ice: false, sells: ['luon', 'muc'], clutter: ['nam', 'gung', 'chai', 'nam'],
+    idle: ['Lươn quẫy mạnh lắm, cẩn thận ngón tay!', 'Mực câu đêm qua, còn bóng loáng.', 'Ông bán lươn bốn chục năm rồi.'], wrong: 'Cái đó để nấu súp, không phải sushi đâu.',
+    fresh: 'Hà! Cậu biết chọn đấy.', stale: 'Ông tưởng cậu không để ý chứ…', gossip: 'Lại đây, ông kể nhỏ…', none: 'Ông chỉ biết chuyện lươn thôi.' },
+  { id: 'da', name: 'Kho lạnh của Anh Đá', col: '#4f7fa8', wall: '#9fc8e0', ice: true, cold: true, sells: [], clutter: ['camoi', 'cado', 'so', 'cabac'],
+    idle: ['Brrr… vào nhanh ra nhanh, lạnh lắm!', 'Cá đậm, cá béo, giữ đá hết đó.', 'Râu anh đóng băng rồi nè.'], wrong: 'Cái đó đông cứng rồi, khỏi mua.',
+    fresh: 'Chuẩn! Lạnh mà tươi.', stale: 'Ờ… con đó rã đông hai lần rồi.', gossip: 'Brrr… nghe nè…', none: 'Lạnh quá, anh quên hết rồi.' },
+];
+const SLOT_X = [33, 91, 149, 207]; // slot centres across the counter, units
+function counterY() { return MV.y + MV.h - 124; }
+function slotRect(s) { const cy = counterY(), row = s >> 2; return { x: SLOT_X[s & 3] - 28, y: cy + 6 + row * 58, w: 56, h: 52 }; }
+let market = null; // { stalls: [{ ..., items, rumor, tam, asleep }], si, slide, say, inspect }
 function buildMarket() {
-  const r = makeRng(state.plan.mseed), fams = shuffle(['orange', 'red', 'silver', 'white', 'brown', 'green'], r);
-  const trays = [];
-  for (let i = 0; i < 6; i++) trays.push({ x: 3, y: 40 + i * TRAY_STEP, w: 114, h: 76, fam: fams[i] });
-  const items = [];
-  for (const t of trays) {
-    const list = FAM_CLUTTER[t.fam], other = Object.keys(FAM_CLUTTER);
-    for (let rr = 0; rr < 5; rr++) for (let c = 0; c < 7; c++) { // packed and overlapping: the crowd hides things
-      let k = r() < 0.8 ? list[Math.floor(r() * list.length)] : pick(FAM_CLUTTER[pick(other, r)], r);
-      items.push({ k, x: t.x + 11 + c * 15 + Math.round((r() - 0.5) * 8), y: t.y + 16 + rr * 14 + Math.round((r() - 0.5) * 5), tray: t, flip: r() < 0.5 });
+  const r = makeRng(state.plan.mseed), cold = coldOpen(state.day);
+  const stalls = STALLS.filter(s => !s.cold || cold).map(s => ({ ...s, items: [], rumor: [], tam: null, asleep: !!s.sleepy }));
+  const free = st => [0, 1, 2, 3, 4, 5, 6, 7].filter(i => !st.items.some(it => it.slot === i));
+  const put = (st, o) => { const f = free(st); if (!f.length) return null; const it = { ...o, slot: f[Math.floor(r() * f.length)] }; st.items.push(it); return it; };
+  for (const tg of state.plan.targets) {
+    if (!tg.dish) continue;
+    const st = (cold && COLD_DISHES.includes(tg.dish) && stalls.find(s => s.cold)) || stalls.find(s => s.sells.includes(tg.item)) || stalls[0];
+    const real = put(st, { k: tg.item, target: tg.id });
+    if (real && FRESH_FLESH[tg.item]) { // look-alikes: one fresh, the rest stale, each with its tell
+      real.copyOf = tg.id; real.bad = [];
+      for (let c = 1; c < tune.fresh_copies; c++) { const signs = shuffle([0, 1, 2], r); if (!put(st, { k: tg.item, copyOf: tg.id, bad: signs.slice(0, Math.min(3, tune.fresh_bad)) })) break; }
     }
   }
-  // each target hides in a tray of its own colour family, in place of a clutter item
+  for (const st of stalls) while (free(st).length) put(st, { k: st.clutter[Math.floor(r() * st.clutter.length)] });
   for (const tg of state.plan.targets) {
-    const fam = IT[tg.item].fam === 'pet' ? 'red' : tg.item === 'giay' ? pick(['white', 'brown'], r) : IT[tg.item].fam;
-    const tray = trays.find(t => t.fam === fam) || pick(trays, r);
-    const slots = items.filter(it => it.tray === tray && !it.target);
-    const inner = slots.filter(it => it.y > tray.y + 24 && it.y < tray.y + tray.h - 6); // not on the front row: something always overlaps it
-    const s = (inner.length ? inner : slots)[Math.floor(r() * (inner.length || slots.length))];
-    s.k = tg.item; s.target = tg.id; s.flip = r() < 0.5;
+    if (tg.rumor !== undefined) pick(stalls, r).rumor.push(tg.id); // a vendor who knows some gossip
+    if (tg.id === 'tam') { const st = pick(stalls, r); st.tam = Math.floor(r() * 8); }
   }
-  items.sort((a, b) => a.y - b.y);
-  // the stall behind: awning, wall, crates of ice or woven baskets
-  const bg = document.createElement('canvas'); bg.width = MKW; bg.height = MKH;
-  const prev = G; G = bg.getContext('2d');
-  P(0, 0, MKW, MKH, '#c48a4a'); for (let x = 0; x < MKW; x += 12) P(x, 18, 1, MKH, '#a8743a');
-  for (let x = 0; x < MKW; x += 20) { P(x, 0, 10, 16, C.red); P(x + 10, 0, 10, 16, C.paper); E(x + 5, 16, 5, 2, C.red); E(x + 15, 16, 5, 2, C.paper); }
-  P(0, 0, MKW, 2, C.woodD);
-  for (const lx of [20, 60, 100]) { P(lx, 20, 1, 6, C.woodD); E(lx, 30, 4, 5, C.red); P(lx - 4, 28, 9, 1, C.woodD); P(lx - 4, 32, 9, 1, C.woodD); }
-  for (const t of trays) {
-    P(t.x - 2, t.y - 2, t.w + 4, t.h + 4, C.woodD); P(t.x, t.y, t.w, t.h, C.wood);
-    const fish = ['orange', 'red', 'silver', 'white'].includes(t.fam);
-    if (fish) { P(t.x + 3, t.y + 3, t.w - 6, t.h - 6, '#cfe8f0'); for (let i = 0; i < 60; i++) P(t.x + 4 + Math.floor(r() * (t.w - 8)), t.y + 4 + Math.floor(r() * (t.h - 8)), 1, 1, i % 2 ? '#ffffff' : '#a8d0dc'); }
-    else { P(t.x + 3, t.y + 3, t.w - 6, t.h - 6, '#b87a3a'); for (let y = t.y + 4; y < t.y + t.h - 4; y += 3) for (let x = t.x + 4 + (y % 2) * 2; x < t.x + t.w - 4; x += 4) P(x, y, 2, 1, '#8a5530'); }
-    P(t.x + t.w / 2 - 12, t.y + t.h - 1, 24, 6, C.paper); P(t.x + t.w / 2 - 12, t.y + t.h + 4, 24, 1, '#c8b890');
-  }
-  G = prev;
-  market = { bg, items, cam: { x: 0, y: 0, z: tune.zoom, ty: null } };
+  market = { stalls, si: 0, slide: 0, say: null, sayT: 0, inspect: null, dragX: 0 };
 }
-function scrollMarketTo(it, now = false) { // centre an item in the window
-  const c = market.cam; c.ty = Math.max(0, Math.min(MKH - MV.h / c.z, it.y - 6 - MV.h / c.z / 2));
-  if (now) { c.y = c.ty; c.ty = null; }
+function stallNow() { return market.stalls[market.si]; }
+function goStall(d) {
+  const n = market.stalls.length, ni = Math.max(0, Math.min(n - 1, market.si + d));
+  if (ni === market.si) { SFX.deny(); return; }
+  market.si = ni; market.slide = 240 * Math.sign(d); market.say = null; market.sayT = 0.6; state.scrolled = true; SFX.tap();
 }
+function vendorSay(s, t = 3) { market.say = s; market.sayT = t; }
 function startMarket() {
   if (!state.plan || state.plan.day !== state.day) { state.plan = makePlan(state.day); state.found = {}; }
   state.phase = 'market'; scene = 'market'; buildMarket(); save();
-  if (state.day === 1 && state.tut === 0) { const it = market.items.find(i => i.target && marketTarget(i.target).dish); if (it) scrollMarketTo(it, true); }
   events.push({ type: 'market', day: state.day });
 }
 function marketTarget(id) { return state.plan.targets.find(t => t.id === id); }
-function toMarket(lx, ly) { const c = market.cam; return { x: c.x + (lx / PX - MV.x) / c.z, y: c.y + (ly / PX - MV.y) / c.z }; }
-function clampCam() { const c = market.cam; c.z = tune.zoom; c.x = Math.max(0, Math.min(MKW - MV.w / c.z, c.x)); c.y = Math.max(0, Math.min(MKH - MV.h / c.z, c.y)); }
+function itemPos(it) { const r = slotRect(it.slot); return { x: (r.x + r.w / 2) * PX, y: (r.y + r.h - 14) * PX }; }
+// ---- Picking the fresh fish: three signs to read on each look-alike -----------------------
+const FRESH_FLESH = { cahoi: C.salmon, cangu: C.tuna, cathu: '#a8c8d8', cabon: '#f4ece0', luon: '#a86a40', muc: '#fbf8f2' };
+const SIGNS = ['Mắt', 'Mang', 'Thớ thịt'];
+const SIGN_SAY = [['mắt trong veo', 'mắt đục như sữa'], ['mang đỏ tươi', 'mang thâm nâu'], ['thịt bóng, chắc', 'thịt xỉn, có đốm']];
+function signSpr(i, good, item) { // a close-up of one sign, 22 x 22 units
+  return sprite(`sign${i}${good ? 1 : 0}${item}`, 22, 22, () => {
+    const fl = FRESH_FLESH[item] || C.salmon;
+    if (i === 0) {
+      P(0, 0, 22, 22, '#7a98a8'); dith(0, 0, 22, 22, '#8ab0c0');
+      E(11, 11, 8, 8, '#2b3a44'); E(11, 11, 7, 7, good ? '#f8f8f4' : '#d8d8d0');
+      E(11, 11, 4.5, 4.5, good ? '#101418' : '#8a96a0');
+      if (good) { E(9, 9, 1.5, 1.5, '#ffffff'); P(13, 13, 1, 1, '#ffffff'); } else { dithE(11, 11, 6, 6, '#e8ece8'); E(9, 8.5, 2, 1, '#c8ccd0'); }
+    } else if (i === 1) {
+      P(0, 0, 22, 22, '#9ab0b8'); E(4, 11, 7, 11, '#7a90a0');
+      for (let k = 0; k < 5; k++) { const y = 3 + k * 3.5; E(13, y + 1, 7, 1.5, good ? '#c8202a' : '#6a4a38'); P(7, y + 0.5, 12, 0.5, good ? '#ff7a7a' : '#8a6a58'); }
+      if (!good) { dith(6, 2, 16, 18, '#5a5a48'); }
+    } else {
+      P(0, 0, 22, 22, good ? fl : shade(fl, -0.3));
+      for (let k = 0; k < 5; k++) L(-2 + k * 6, 22, 6 + k * 6, 0, good ? shade(fl, 0.35) : shade(fl, -0.4));
+      if (good) { P(3, 3, 8, 1.5, '#ffffff'); P(5, 6, 4, 1, '#ffffff'); E(16, 15, 1.5, 2, '#dff6ff'); P(15.5, 14, 0.5, 1, '#ffffff'); }
+      else { dith(0, 0, 22, 22, '#7a7a5a'); for (const [x, y] of [[5, 6], [14, 4], [9, 14], [17, 17]]) E(x, y, 1.5, 1.5, '#4a3a2a'); for (let k = 0; k < 3; k++) for (let j = 0; j < 6; j++) P(4 + k * 6 + (j % 2), 1 + j * 1.5, 1, 1.5, '#7ac84a'); }
+    }
+  }, '#1f1a14');
+}
+function openInspect(it) { market.inspect = { it, t: 0 }; SFX.tap(); }
+function inspectTap(b) {
+  const ins = market.inspect; if (!b || ins.t < 0.2) return;
+  if (b.id === 'leave') { ins.it.checked = true; market.inspect = null; SFX.tap(); return; }
+  if (b.id !== 'buy') return;
+  const it = ins.it, id = it.copyOf, fresh = !it.bad.length, st = stallNow(), tg = marketTarget(id);
+  market.inspect = null;
+  for (const o of st.items) if (o.copyOf === id) o.gone = true;
+  state.plan.quality = state.plan.quality || {}; state.plan.quality[tg.dish] = fresh ? 'fresh' : 'stale';
+  const p = itemPos(it); foundTarget(id, p.x, p.y);
+  if (fresh) { toast(`Tươi rói! ${DISHES[tg.dish].name} tối nay ngon hơn`, 2.6); SFX.chime(); vendorSay(st.fresh); market.mood = 'happy'; }
+  else { toast(`Ối… ${SIGN_SAY[it.bad[0]][1]}. ${DISHES[tg.dish].name} tối nay kém ngon`, 3); SFX.miss(); vis.shake = 0.25; vendorSay(st.stale); market.mood = 'sweat'; }
+  market.moodT = 2.5;
+  events.push({ type: 'pick', id, fresh });
+}
+function drawInspect() {
+  const ins = market.inspect, it = ins.it, pop = Math.min(1, ins.t / 0.15);
+  btns = []; dim(0.7);
+  const x = 50, y = 150 + (1 - pop) * 40, w = 620, h = 900;
+  box(x, y, w, h, '#fff6e0');
+  text(`Soi kỹ: ${IT[it.k].name}`, x + w / 2, y + 44, 32, '#2b1d14', 'center', 900, null);
+  const s = bigSpr(it.k), k = Math.min(520 / s.w, 180 / s.h); ctx.fillStyle = '#cfe8f0'; ctx.fillRect(x + 30, y + 80, w - 60, 200);
+  ctx.drawImage(s.c, x + w / 2 - s.w * k / 2, y + 180 - s.h * k / 2, s.w * k, s.h * k);
+  const pw = 180;
+  SIGNS.forEach((name, i) => {
+    const px = x + 25 + i * (pw + 15), py = y + 310, sp = signSpr(i, !it.bad.includes(i), it.k);
+    box(px, py, pw, 236, '#efe2c4');
+    ctx.drawImage(sp.c, px + 8, py + 8, pw - 16, pw - 16);
+    text(name, px + pw / 2, py + 210, 24, '#2b1d14', 'center', 900, null);
+  });
+  wrap('Cá tươi: mắt trong, mang đỏ, thịt bóng. Chỉ một chỗ xấu là cá đã ôi.', 24, w - 60).forEach((l, i) => text(l, x + w / 2, y + 590 + i * 32, 24, '#5a4a3a', 'center', 700, null));
+  if (state.day === 1 && state.tut === 0) text(it.bad.length ? 'Có một chỗ xấu: để lại, tìm con khác' : 'Cả 3 chỗ đều đẹp: bấm Mua', x + w / 2, y + 680, 24, it.bad.length ? '#a8302a' : '#3a7a3a', 'center', 900, null);
+  button(x + 40, y + h - 150, 260, 100, 'Mua', 'buy', null, { c: '#5a8a4a', size: 32 });
+  button(x + w - 300, y + h - 150, 260, 100, 'Để lại', 'leave', null, { c: '#7a6a8a', size: 30 });
+}
 function marketTap(lx, ly) {
   const b = btnAt(lx, ly);
   if (state.letter) { if (b && b.id === 'letter') { state.letter = false; SFX.chime(); save(); } return; }
+  if (market.inspect) return inspectTap(b);
   if (b) {
     if (b.id === 'hint') return marketHint();
     if (b.id === 'go') return startEvening();
     if (b.id === 'card') return marketHint(b.data);
+    if (b.id === 'prev') return goStall(-1);
+    if (b.id === 'next') return goStall(1);
     if (b.id === 'menu') { pauseFrom = scene; scene = 'pause'; return; }
     return;
   }
-  if (ly < MV.y * PX || ly > (MV.y + MV.h) * PX) return;
-  const p = toMarket(lx, ly), pad = 3 / market.cam.z + 1;
-  for (let i = market.items.length - 1; i >= 0; i--) {
-    const it = market.items[i], s = itemSpr(it.k);
-    if (it.gone) continue;
-    if (p.x >= it.x - s.w / 2 - pad && p.x <= it.x + s.w / 2 + pad && p.y >= it.y - s.h - pad && p.y <= it.y + pad) {
-      if (it.target && !state.found[it.target]) return foundTarget(it);
-      vis.rings.push({ x: lx, y: ly, t: 0, c: '#fff6e0' }); float(lx, ly - 20, IT[it.k].name, '#fff6e0', 20); SFX.miss();
+  const u = lx / PX, v = ly / PX, st = stallNow(), cy = counterY();
+  if (v < MV.y || v > MV.y + MV.h) return;
+  if (st.asleep && (v >= cy - 140)) { // the sleepy vendor: anything on the stall wakes him
+    st.asleep = false; vendorSay(st.wake); market.mood = 'wow'; market.moodT = 1.2; SFX.chime(); vis.shake = 0.15;
+    events.push({ type: 'wake', stall: st.id }); return;
+  }
+  if (st.tam !== null && !state.found.tam) { const r = slotRect(st.tam), tx = r.x + r.w / 2 + 12, ty = r.y + 4; if (Math.abs(u - tx) < 13 && Math.abs(v - ty) < 10) return foundTarget('tam', tx * PX, ty * PX); }
+  for (const it of st.items) {
+    if (it.gone) continue; const r = slotRect(it.slot);
+    if (u >= r.x && u <= r.x + r.w && v >= r.y && v <= r.y + r.h) {
+      if (it.copyOf && !state.found[it.copyOf]) return openInspect(it);
+      if (it.target && !state.found[it.target]) { it.gone = true; const p = itemPos(it); return foundTarget(it.target, p.x, p.y); }
+      vis.rings.push({ x: lx, y: ly, t: 0, c: '#fff6e0' }); float(lx, ly - 20, IT[it.k].name, '#fff6e0', 22); SFX.miss(); vendorSay(st.wrong, 2.2);
       return;
     }
   }
+  if (u >= 112 && u <= 224 && v >= cy - 140 && v < cy) { // the vendor: gossip if they have some
+    const id = st.rumor.find(t => !state.found[t]);
+    if (id) { vendorSay(st.gossip, 2); market.mood = 'happy'; market.moodT = 1.5; return foundTarget(id, 168 * PX, (cy - 80) * PX); }
+    vendorSay(st.none, 2); SFX.tap(); return;
+  }
   vis.rings.push({ x: lx, y: ly, t: 0, c: '#fff6e0' }); SFX.miss();
 }
-function foundTarget(it) {
-  const tg = marketTarget(it.target); state.found[tg.id] = true; it.gone = true;
-  const lp = marketToLogical(it.x, it.y - 4);
-  vis.fx.push({ kind: 'find', x: lp.x, y: lp.y, t: 0 }); SFX.find();
+function foundTarget(id, lx, ly) {
+  const tg = marketTarget(id); state.found[tg.id] = true;
+  vis.fx.push({ kind: 'find', x: lx, y: ly, t: 0 }); SFX.find();
   events.push({ type: 'find', id: tg.id });
   if (tg.rumor !== undefined) {
-    const qi = state.plan.rumors[tg.rumor];
-    if (qi !== undefined) { const q = state.plan.queue[qi]; q.cravingKnown = true; toast(`Tin đồn: ${GUESTS[q.kind].name} tối nay thèm món ${q.craving}!`, 4); }
+    const qi = tg.hate ? undefined : state.plan.rumors[tg.rumor];
+    if (tg.hate) { // a rumor about what a guest hates: straight into the taste book
+      const qs = state.plan.queue.filter(q => q.kind !== 'critic');
+      const q = qs.find(q => GUESTS[q.kind].dislikes.some(t => !state.book[q.kind].dislikes.includes(t))) || qs[0];
+      if (q) {
+        const G0 = GUESTS[q.kind], bk = state.book[q.kind], tag = G0.dislikes.find(t => !bk.dislikes.includes(t)) || G0.dislikes[0];
+        if (!bk.dislikes.includes(tag)) bk.dislikes.push(tag);
+        toast(`Tin đồn: ${G0.name} ghét đồ ${tag}! (đã ghi vào sổ)`, 4);
+      } else toast('Mẩu giấy trống trơn. Ai viết bằng nước chanh à?', 3);
+    } else if (qi !== undefined) { const q = state.plan.queue[qi]; q.cravingKnown = true; toast(`Tin đồn: ${GUESTS[q.kind].name} tối nay thèm món ${q.craving}!`, 4); }
     else toast('Mẩu giấy trống trơn. Ai viết bằng nước chanh à?', 3);
   } else if (tg.id === 'tam') {
     const gift = tune.tam_gift * state.day; earn(gift); SFX.coin();
@@ -668,19 +873,24 @@ function foundTarget(it) {
   } else toast(`Tìm được ${IT[tg.item].name}: tối nay có món ${DISHES[tg.dish].name}!`, 2.4);
   if (state.tut === 0) state.tut = 1;
 }
-function marketToLogical(x, y) { const c = market.cam; return { x: ((x - c.x) * c.z + MV.x) * PX, y: ((y - c.y) * c.z + MV.y) * PX }; }
 function marketHint(id) {
   if (state.hintCd > 0) { SFX.deny(); toast(`Gợi ý sẵn sàng sau ${Math.ceil(state.hintCd)} giây`, 1.6); return; }
   const left = state.plan.targets.filter(t => !state.found[t.id] && (!id || t.id === id));
   if (!left.length) return;
-  const tg = left.find(t => t.dish) || left[0], it = market.items.find(i => i.target === tg.id);
-  vis.hint = { it, t: tune.hint_show }; scrollMarketTo(it); state.hintCd = Math.max(5, tune.hint_cooldown - state.lens * 6); SFX.chime();
+  const tg = left.find(t => t.dish) || left[0];
+  const si = market.stalls.findIndex(s => s.items.some(i => i.target === tg.id && !i.gone) || s.rumor.includes(tg.id) || (tg.id === 'tam' && s.tam !== null));
+  if (si < 0) return;
+  if (si !== market.si) goStall(si - market.si);
+  const st = market.stalls[si], it = st.items.find(i => i.target === tg.id);
+  vis.hint = { it: it || null, vendor: !it && tg.rumor !== undefined, tam: tg.id === 'tam', t: tune.hint_show };
+  if (tg.rumor !== undefined) vendorSay('Psst! Lại đây, có chuyện kể nè!', tune.hint_show);
+  state.hintCd = Math.max(5, tune.hint_cooldown - state.lens * 6); SFX.chime();
 }
-function marketDrag(d) {
-  const c = market.cam;
-  c.ty = null; state.scrolled = true;
-  if (d.wheel !== undefined) { c.y += d.wheel / PX / c.z * 0.6; clampCam(); return; }
-  c.y -= d.dy / PX / c.z; clampCam();
+function marketDrag(d) { // a sideways swipe walks to the next stall
+  if (d.wheel !== undefined) { if (Math.abs(d.wheel) > 30) goStall(Math.sign(d.wheel)); return; }
+  if (market.inspect || market.dragX === null) return;
+  market.dragX += d.dx || 0;
+  if (Math.abs(market.dragX) > 70) { goStall(market.dragX < 0 ? 1 : -1); market.dragX = null; } // one stall per swipe
 }
 
 // ---- Evening: the omakase counter --------------------------------------------------------
@@ -710,6 +920,7 @@ function seatGuest(i) {
 function updateEvening(dt) {
   const e = eve;
   if (e.cut) { e.cut.t += dt; if (e.cut.t >= tune.cut_secs + 0.25) e.cut = null; return; }
+  if (e.card) e.card.t += dt;
   if (e.read !== null || e.book) return; // reading a guest stops the clock
   e.seats.forEach((s, i) => {
     const gu = s.g;
@@ -734,11 +945,13 @@ function updateEvening(dt) {
 function judge(gu, dk) {
   const G0 = GUESTS[gu.kind], d = DISHES[dk];
   let like = [], dis = [], crave = false;
-  for (const tg of d.tags) { if (G0.likes.includes(tg)) like.push(tg); if (G0.dislikes.includes(tg)) dis.push(tg); if (gu.craving === tg) crave = true; }
+  for (const tg of d.tags) { if (G0.likes.includes(tg)) like.push(tg); if (G0.dislikes.includes(tg)) dis.push(tg); if (gu.craving === tg) crave = true; if (gu.like2 === tg && !like.includes(tg)) like.push(tg); }
   let delta = like.length * (tune.sat_like + tune.knife_bonus * state.knife) - dis.length * tune.sat_dislike + (crave ? tune.sat_craving : 0);
   if (!like.length && !dis.length && !crave) delta += tune.sat_neutral;
   const order = gu.lastW === null || d.w >= gu.lastW, pace = gu.waitT <= tune.pace_window, rep = gu.served.includes(dk);
   if (order) delta += tune.sat_order; if (pace) delta += tune.sat_pace; if (rep) delta -= tune.sat_repeat;
+  const ql = state.plan && state.plan.quality ? state.plan.quality[dk] : null; // picked at the market this morning
+  if (ql === 'fresh') delta += tune.sat_fresh; else if (ql === 'stale') delta -= tune.sat_stale;
   const score = like.length + (crave ? 1 : 0);
   const grade = dis.length && delta < 0 ? 'bad' : score >= 2 ? 'wow' : score === 1 ? 'happy' : 'ok';
   return { delta, like, dis, crave, order, pace, rep, grade };
@@ -752,7 +965,7 @@ function serve(i) {
   if (e.stock[dk] !== Infinity) { e.stock[dk]--; if (e.stock[dk] <= 0) { delete e.stock[dk]; e.sel = null; } }
   // what the reaction teaches: tastes go into the notebook
   const bk = state.book[gu.kind];
-  for (const tg of j.like) if (!bk.likes.includes(tg)) bk.likes.push(tg);
+  for (const tg of j.like) { if (tg === gu.like2 && !GUESTS[gu.kind].likes.includes(tg)) { gu.like2Known = true; continue; } if (!bk.likes.includes(tg)) bk.likes.push(tg); } // the VIP's second like is for tonight only
   for (const tg of j.dis) if (!bk.dislikes.includes(tg)) bk.dislikes.push(tg);
   if (j.crave) gu.cravingKnown = true;
   let line = G0.say[j.grade];
@@ -798,43 +1011,53 @@ function eveTap(lx, ly) {
   if (b.id === 'seat') { const gu = e.seats[b.data].g; if (!gu) return; if (e.sel) return serve(b.data); return openRead(b.data); }
   if (b.id === 'read') return openRead(b.data);
   if (b.id === 'book') { e.book = true; SFX.tap(); return; }
+  if (b.id === 'jar') return collectJar(JAR_BTN.x + JAR_BTN.w / 2, JAR_BTN.y + 60);
+  if (b.id === 'beltup') return buyUpg(0);
   if (b.id === 'menu') { pauseFrom = scene; scene = 'pause'; }
 }
 function openRead(i) { const gu = eve.seats[i].g; if (!gu || gu.st === 'out') return; eve.read = i; SFX.tap(); if (state.tut === 1) state.tut = 1.5; }
-// the portrait: the guest at x4, clue spots in the sprite's own pixels
-const PORT = { x: 120, y: 318, k: 4 };
-function spotPos(s) { const sp = guestSpr('batu', 'idle'); const l = PORT.x - sp.w * PORT.k / 2, t = PORT.y - sp.h * PORT.k; return { x: (l + (s.x + 1) * PORT.k) * PX, y: (t + (s.y + 1) * PORT.k) * PX, r: (s.r * PORT.k + 4) * PX }; }
+// the portrait: the guest at x3 in the lamplight, their things laid out large on either side
+const PORT = { x: 120, y: 300, k: 3 };
+const PROP_SLOTS = [[30, 128], [210, 128], [30, 190], [210, 190], [30, 252], [210, 252]]; // centres, in units
+const PROP_BOX = 40; // a slot's size in units: the tap area and the frame
 function readSpots(gu) {
   const G0 = GUESTS[gu.kind], spots = G0.spots.slice();
-  if (gu.craving) { const a = G0.anchors[gu.anchor]; spots.push({ x: a[0], y: a[1], r: 4, kind: 'craving', tag: gu.craving, text: `Hôm nay thèm món ${gu.craving}.` }); }
-  return spots;
+  if (gu.craving) { const a = G0.anchors[gu.anchor]; spots.push({ x: a[0], y: a[1], kind: 'craving', tag: gu.craving, prop: 'thought', text: `Đầu khách toàn nghĩ tới một món: hôm nay thèm đồ ${gu.craving}.` }); }
+  if (gu.like2) { const a = G0.anchors[like2Anchor(gu)]; spots.push({ x: a[0], y: a[1], kind: 'like2', tag: gu.like2, prop: 'vipcard', text: `Thẻ VIP ghi chú: tối nay còn mê đồ ${gu.like2}.` }); }
+  // a fixed order per guest that does not put the true clue first
+  return spots.map((sp, i) => ({ sp, o: (sp.x * 7 + sp.y * 13 + i * 5) % 17 })).sort((p, q2) => p.o - q2.o).map(p => p.sp);
 }
+function spotKey(s) { return s.kind + s.x + s.y; }
+function spotPos(s, i) { const c = PROP_SLOTS[i]; return { x: c[0] * PX, y: c[1] * PX, r: PROP_BOX / 2 * PX }; }
+function like2Anchor(gu) { return (gu.anchor + 2) % 4; }
 function OY_EVE() { return Math.round(EX / PX) * PX; }
 function readTap(lx, ly, b) {
   const e = eve, gu = e.seats[e.read].g;
+  if (e.card) { if (e.card.t > 0.25) { e.card = null; SFX.tap(); } return; } // the clue card closes on any tap
   if (b && b.id === 'close') { e.read = null; SFX.tap(); if (state.tut === 1.5) state.tut = 2; return; }
   if (!gu) { e.read = null; return; }
   ly -= OY_EVE();
-  for (const s of readSpots(gu)) {
-    const p = spotPos(s), key = s.kind + s.x + s.y;
-    if (Math.hypot(lx - p.x, ly - p.y) <= p.r) {
-      if (gu.found[key]) return;
-      gu.found[key] = true; vis.fx.push({ kind: 'find', x: p.x, y: p.y, t: 0 });
-      const bk = state.book[gu.kind];
-      if (s.kind === 'like' && !bk.likes.includes(s.tag)) bk.likes.push(s.tag);
-      if (s.kind === 'dislike' && !bk.dislikes.includes(s.tag)) bk.dislikes.push(s.tag);
-      if (s.kind === 'craving') gu.cravingKnown = true;
-      if (s.kind === 'fake' && !bk.dislikes.includes(s.tag)) gu.fake.push(s.tag);
-      if (s.kind === 'decoy') SFX.tap(); else SFX.find();
-      gu.note = s.text; gu.noteT = 4; events.push({ type: 'clue', kind: gu.kind, clue: s.kind });
-      return;
-    }
-  }
-  vis.rings.push({ x: lx, y: ly, t: 0, c: '#fff6e0' }); SFX.miss();
+  readSpots(gu).forEach((s, i) => {
+    if (e.card) return;
+    const p = spotPos(s, i);
+    if (Math.abs(lx - p.x) > p.r || Math.abs(ly - p.y) > p.r) return;
+    const key = spotKey(s), first = !gu.found[key];
+    gu.found[key] = true; vis.fx.push({ kind: 'find', x: p.x, y: p.y, t: 0 });
+    const bk = state.book[gu.kind];
+    if (s.kind === 'like' && !bk.likes.includes(s.tag)) bk.likes.push(s.tag);
+    if (s.kind === 'dislike' && !bk.dislikes.includes(s.tag)) bk.dislikes.push(s.tag);
+    if (s.kind === 'craving') gu.cravingKnown = true;
+    if (s.kind === 'like2') gu.like2Known = true;
+    if (s.kind === 'fake' && !bk.dislikes.includes(s.tag) && !gu.fake.includes(s.tag)) gu.fake.push(s.tag);
+    if (s.kind === 'decoy') SFX.tap(); else SFX.find();
+    e.card = { s, t: 0 };
+    if (first) events.push({ type: 'clue', kind: gu.kind, clue: s.kind });
+  });
+  if (!e.card) { vis.rings.push({ x: lx, y: ly, t: 0, c: '#fff6e0' }); SFX.miss(); }
 }
 function knownChips(gu) {
   const bk = state.book[gu.kind];
-  const likes = bk.likes.concat(gu.fake.map(t => t + '?'));
+  const likes = bk.likes.concat(gu.like2 ? [gu.like2Known ? gu.like2 + ' (VIP)' : '? (VIP)'] : [], gu.fake.map(t => t + '?'));
   return { likes: likes.length ? likes.join(', ') : '?', dislikes: bk.dislikes.length ? bk.dislikes.join(', ') : '?', craving: gu.craving ? (gu.cravingKnown ? gu.craving : '?') : 'không' };
 }
 
@@ -854,10 +1077,81 @@ function buyUpg(i) {
 }
 function nextDay() { state.day++; state.plan = null; state.hintCd = 0; startMarket(); }
 
+// ---- The coin jar: the belt's earnings wait here until tapped --------------------------------
+function jarSpr(lv) { // lv 0..8: how full, in eighths
+  return sprite('jar' + lv, 30, 36, () => {
+    P(7, 0, 16, 2, '#8a5530'); P(5, 2, 20, 5, '#b87a3a'); P(5, 2, 20, 1, '#e8b070'); P(5, 6, 20, 1, '#5a3418'); // the lid
+    P(8, 7, 14, 2, '#9fd4ee'); // the neck
+    P(2, 10, 26, 25, '#9fd4ee'); P(3, 9, 24, 1, '#9fd4ee'); P(3, 35, 24, 1, '#7ab0cc'); P(3, 11, 24, 23, '#d4f0fc');
+    const h = Math.round(lv / 8 * 22 * 2) / 2;
+    if (h > 0) { // coins, in rows, each with a rim
+      P(3, 34 - h, 24, h, '#c89a20');
+      for (let y = 34 - h; y < 34; y += 3) for (let x = 3 + ((y * 2) % 4); x < 27; x += 5) { E(x + 1.5, y + 1, 2, 1, '#ffd23a'); P(x + 0.5, y + 0.5, 1, 0.5, '#fff6a0'); }
+      P(3, 34 - h, 24, 0.5, '#fff0a0');
+    }
+    P(5, 12, 2, 18, '#ffffff'); P(8, 12, 1, 6, '#ffffff'); P(23, 14, 1.5, 14, '#b8e0f0'); // glass shine
+  }, '#1f3a5a');
+}
+const JAR = { x: 170, y: 425 }; // the jar's foot in the evening panel, in units
+const JAR_BTN = { x: 456, y: 1134, w: 114, h: 140 }; // its tap area, logical, in the evening panel
+function jarLevel() { return Math.max(0, Math.min(8, Math.ceil(state.jar / Math.max(0.01, beltRate() * tune.jar_full_secs) * 8))); }
+function collectJar(fx, fy) { // empty the jar: coins fly up to the purse
+  const n = Math.floor(state.jar || 0);
+  if (n < 1) { SFX.deny(); toast('Hũ còn trống: chờ khách ăn thêm chút', 1.6); return; }
+  earn(n); state.jar -= n; SFX.coin(); SFX.serve();
+  for (let i = 0; i < Math.min(14, 3 + Math.floor(n / 3)); i++) vis.fly.push({ x: fx + (rng() - 0.5) * 60, y: fy + (rng() - 0.5) * 30, t: 0, d: i * 0.05 });
+  float(fx, fy - 40, `+${fmt(n)} xu`, C.star, 30);
+  events.push({ type: 'jar', coins: n }); save();
+}
+function drawFly() { // coins on their way to the purse in the top bar
+  const s = SPR.get('coin'); if (!s) return;
+  for (const f of vis.fly) {
+    const k = Math.max(0, Math.min(1, (f.t - f.d) / 0.6)); if (f.t < f.d) continue;
+    const tx = 50, ty = 45 - OY, x = f.x + (tx - f.x) * k, y = f.y + (ty - f.y) * k - Math.sin(k * Math.PI) * 120;
+    ctx.drawImage(s.c, x - 18, y - 18, 36, 36);
+  }
+}
+function drawJarPanel() { // the idle half of the shop, always in view under the counter (buffer part)
+  P(0, 378, 240, 49, '#1f1830'); P(0, 378, 240, 1, '#4a3a6a'); P(150, 379, 1, 48, '#4a3a6a');
+  // walk-in diners behind the belt; each in turn takes a plate
+  ['anhta', 'laplanh', 'bong'].forEach((k, i) => {
+    const hop = vis.hops.find(h => h.i === i), s = guestSpr(k, hop ? 'eat' : 'idle'), hx = 24 + i * 50, kk = 0.72, rows = 32;
+    G.drawImage(s.c, 0, 0, s.w * SS, rows * SS, hx - s.w * kk / 2, 405 - rows * kk - (hop ? 1.5 : 0), s.w * kk, rows * kk);
+  });
+  // the belt and its plates
+  P(0, 404, 150, 10, '#2b4a7a'); P(0, 404, 150, 1, '#5a7ab0'); P(0, 413, 150, 1, '#1a2a4a');
+  for (let x = 4; x < 150; x += 8) P(x - (vis.beltX % 8), 408, 3, 1, '#4a6a9a');
+  for (let x = -30 + vis.beltX * 1.25; x < 150; x += 30) {
+    const i = Math.floor((x + 1000) / 30), k = ['tamago', 'sake', 'kappa', 'akami', 'ikura', 'hirame'][(i + state.day) % 6];
+    const taken = vis.hops.some(h => Math.abs(x - (24 + h.i * 50)) < 12); if (taken) continue;
+    E(x, 404, 12, 2.5, '#2b6bd0'); E(x, 403.5, 11, 2, '#f4f4f4'); blit(dishSpr(k), x, 405, 0.7);
+  }
+  // coins hop from the diner who ate into the jar
+  for (const h of vis.hops) { const k = h.t / 0.7, x = 24 + h.i * 50 + (JAR.x - 24 - h.i * 50) * k, y = 388 - Math.sin(k * Math.PI) * 14 + k * 8; E(x, y, 3, 3, '#c89a20'); E(x, y, 2.5, 2.5, C.star); P(x - 1, y - 1.5, 1, 1, '#fff6c0'); }
+  const lv = jarLevel(), wob = lv >= 8 ? Math.round(Math.sin(state.t * 10)) * 0.5 : 0;
+  blit(jarSpr(lv), JAR.x + wob, JAR.y, 1);
+}
+function drawJarText(btnId = 'jar') { // the panel's labels and buttons (ctx part)
+  const n = Math.floor(state.jar || 0), full = jarLevel() >= 8;
+  text(n ? `${fmt(n)} xu` : 'trống', JAR_BTN.x + JAR_BTN.w / 2, 1146, 20, n ? C.star : '#8a8494', 'center', 900);
+  if (n >= 1) { ctx.save(); ctx.globalAlpha = 0.6 + 0.4 * Math.sin(state.t * 6); text(full ? 'Đầy!' : 'Chạm', JAR_BTN.x + JAR_BTN.w / 2, 1206, 20, '#fff6e0', 'center', 900); text('để thu', JAR_BTN.x + JAR_BTN.w / 2, 1230, 17, '#fff6e0', 'center', 900); ctx.restore(); }
+  addBtn(JAR_BTN.x, JAR_BTN.y, JAR_BTN.w, JAR_BTN.h, btnId);
+  const u = UPG[0], c = u.cost(), can = state.coins >= c, x = 576, y = 1142, w = 138, h = 126;
+  box(x, y, w, h, can ? '#5a8a4a' : '#3a3450');
+  text('Băng chuyền', x + w / 2, y + 26, 18, C.paper, 'center', 900);
+  text(`+${rate(beltRate())}→${rate(beltRate() + tune.belt_step)}/s`, x + w / 2, y + 56, 17, '#e8dcc8', 'center', 800);
+  text(`${fmt(c)} xu`, x + w / 2, y + 94, 24, can ? C.star : '#a8a0b8', 'center', 900);
+  addBtn(x, y, w, h, 'beltup');
+  text(`Khách vãng lai ăn ở băng chuyền: +${rate(beltRate())} xu/giây`, 225, 1262, 16, '#c8bce0', 'center', 700);
+}
+
 // ---- Scenes ------------------------------------------------------------------------------
 let pauseFrom = 'play', titleT = 0, hasSave = false;
 function tickWorld(dt) { // the belt earns in every scene but the title
-  state.t += dt; const b = beltRate() * dt; earn(b); if (state.today) state.today.belt += b;
+  state.t += dt; const b = beltRate() * dt; state.jar = (state.jar || 0) + b; if (state.today) state.today.belt += b; // the belt fills the jar; a tap empties it
+  vis.walkT += dt; if (vis.walkT >= tune.walkin_secs) { vis.walkT -= tune.walkin_secs; vis.walkI = (vis.walkI + 1) % 3; vis.hops.push({ i: vis.walkI, t: 0 }); }
+  for (const h of vis.hops) h.t += dt; vis.hops = vis.hops.filter(h => h.t < 0.7);
+  for (const f of vis.fly) f.t += dt; vis.fly = vis.fly.filter(f => f.t < f.d + 0.6);
   state.hintCd = Math.max(0, state.hintCd - dt);
   vis.beltX = (vis.beltX + dt * 14) % 24;
   for (const f of vis.floats) f.t += dt; vis.floats = vis.floats.filter(f => f.t < 1.4);
@@ -870,7 +1164,7 @@ function tickWorld(dt) { // the belt earns in every scene but the title
   if ((state.t % 10) < dt) save();
 }
 function begin() { // from the title: the day's phase, where the save left it
-  if (state.away) { earn(state.away.coins); state.away = null; }
+  if (state.away) { state.jar = (state.jar || 0) + state.away.coins; state.away = null; } // waiting in the jar
   if (state.phase === 'night') scene = 'night';
   else if (state.phase === 'market-done' && state.plan) { startEvening(); }
   else startMarket();
@@ -894,12 +1188,15 @@ const scenes = {
   market: {
     update(dt) {
       if (pressed('Escape') || pressed('KeyP')) { pauseFrom = 'market'; scene = 'pause'; return; }
-      const cam = market.cam; if (cam.ty !== null) { cam.y += (cam.ty - cam.y) * 0.2; if (Math.abs(cam.ty - cam.y) < 0.3) { cam.y = cam.ty; cam.ty = null; } }
-      const ky = (down.has('ArrowDown') ? 1 : 0) - (down.has('ArrowUp') ? 1 : 0); // keys scroll the aisle on a computer
-      if (ky) { cam.ty = null; cam.y += ky * 2.5; state.scrolled = true; clampCam(); }
+      if (pressed('ArrowLeft') && !market.inspect) goStall(-1);
+      if (pressed('ArrowRight') && !market.inspect) goStall(1);
+      if (!ptrs.size) market.dragX = 0;
+      if (market.sayT > 0) { market.sayT -= dt; if (market.sayT <= 0) market.say = null; }
+      if (market.moodT > 0) market.moodT -= dt;
+      if (market.inspect) market.inspect.t += dt;
       handlePointers(marketTap, marketDrag);
       if (state.letter) { if (pressed('Enter') || pressed('Space')) { state.letter = false; SFX.chime(); } }
-      else {
+      else if (!market.inspect) {
         if (pressed('KeyH')) marketHint();
         if (pressed('Enter')) startEvening();
       }
@@ -909,10 +1206,10 @@ const scenes = {
   },
   play: { // the evening at the counter: the game's heart
     update(dt) {
-      if (pressed('Escape') || pressed('KeyP')) { if (eve.read !== null) eve.read = null; else if (eve.book) eve.book = false; else { pauseFrom = 'play'; scene = 'pause'; } return; }
+      if (pressed('Escape') || pressed('KeyP')) { if (eve.card) eve.card = null; else if (eve.read !== null) eve.read = null; else if (eve.book) eve.book = false; else { pauseFrom = 'play'; scene = 'pause'; } return; }
       handlePointers(eveTap);
       if (eve.cut && (pressed('Enter') || pressed('Space'))) eve.cut.t = Math.max(eve.cut.t, tune.cut_secs);
-      else if (eve.read !== null) { if (pressed('Enter') || pressed('Space')) { eve.read = null; if (state.tut === 1.5) state.tut = 2; } }
+      else if (eve.read !== null) { if (eve.card) { if (pressed('Enter') || pressed('Space')) eve.card = null; } else if (pressed('Enter') || pressed('Space')) { eve.read = null; if (state.tut === 1.5) state.tut = 2; } }
       else {
         const keys = trayKeys();
         for (let k = 0; k < 8; k++) if (pressed('Digit' + (k + 1)) && keys[k]) { eve.sel = eve.sel === keys[k] ? null : keys[k]; if (state.tut === 2 && eve.sel) state.tut = 3; }
@@ -929,7 +1226,7 @@ const scenes = {
   night: {
     update(dt) {
       if (pressed('Escape') || pressed('KeyP')) { pauseFrom = 'night'; scene = 'pause'; return; }
-      handlePointers((x, y) => { const b = btnAt(x, y); if (!b) return; if (b.id === 'upg') buyUpg(b.data); if (b.id === 'next') nextDay(); if (b.id === 'menu') { pauseFrom = 'night'; scene = 'pause'; } });
+      handlePointers((x, y) => { const b = btnAt(x, y); if (!b) return; if (b.id === 'upg') buyUpg(b.data); if (b.id === 'jar') collectJar(360, 1230); if (b.id === 'next') nextDay(); if (b.id === 'menu') { pauseFrom = 'night'; scene = 'pause'; } });
       for (let i = 0; i < UPG.length; i++) if (pressed('Digit' + (i + 1))) buyUpg(i);
       if (pressed('Enter')) nextDay();
       tickWorld(dt);
@@ -998,46 +1295,174 @@ function tip(msg, y = 1090) {
 }
 
 // ---- Drawing: the market -----------------------------------------------------------------
-function drawMarket() {
-  btns = []; MV.h = 294 + (BH - 427); clampCam();
-  G = g; P(0, 0, BW, BH, '#2a2140');
-  // the stall, through the camera
-  const c = market.cam, mg = mk.getContext('2d');
-  mg.imageSmoothingEnabled = false; mg.drawImage(market.bg, 0, 0);
-  for (const it of market.items) {
-    if (it.gone) continue;
-    blit(itemSpr(it.k), it.x, it.y, 1, it.flip, mg);
+// ---- Sprites: the market's wares, drawn large (about 30 to 46 units) ---------------------------
+// A whole fish faces left: back, side and belly in bands, a fanned tail, a fin, a gill line and a
+// clear eye. Salmon and tuna show a cut at the tail so their flesh tells them apart.
+function fish(L, Hh, back, side, belly, o = {}) {
+  const tl = o.tail || 7, rx = (L - tl) / 2 - 0.5, cx = rx + 1, cy = Hh / 2, ry = Hh / 2 - 1;
+  for (let i = 0; i <= tl; i += 0.5) { const s = 1 + i * (o.fan || 0.75); P(cx + rx - 2 + i, cy - s, 0.5, s * 2, back); }
+  for (let i = 0; i < 6; i += 0.5) P(cx - 3 + i, cy - ry - 1.5 + i * 0.25, 0.5, 2 - i * 0.25, back);
+  ellRows(cx, cy, rx, ry, (l, y, w) => { const f = (y - (cy - ry)) / (2 * ry + 1); G.fillStyle = f < 0.38 ? back : f > 0.7 ? belly : side; G.fillRect(l, y, w, 1 / SS); });
+  if (o.dots) for (let i = 0; i < o.dots; i++) P(cx - rx * 0.4 + ((i * 7.3) % (rx * 1.4)), cy - ry * 0.7 + ((i * 3.1) % (ry * 0.7)), 0.5, 0.5, o.dotCol || '#2b1d14');
+  if (o.deco) o.deco(cx, cy, rx, ry);
+  P(cx - rx * 0.35, cy + 0.5, rx * 1.2, 0.5, shade(side, 0.3)); // the lateral line
+  P(cx - rx * 0.3, cy - ry * 0.6, rx * 0.8, 0.5, '#ffffff'); // the shine
+  for (let t = -0.6; t <= 0.55; t += 0.1) P(cx - rx * 0.5 - (1 - Math.cos(t * 1.6)) * 2, cy + t * ry, 0.5, 0.6, '#8a3a3a'); // the gill
+  const ex = cx - rx * 0.72, ey = cy - ry * 0.2;
+  E(ex, ey, 2, 2, '#2b1d14'); E(ex, ey, 1.5, 1.5, '#f8f8f4'); E(ex, ey, 1, 1, '#101418'); P(ex - 0.5, ey - 0.5, 0.5, 0.5, '#ffffff');
+  P(cx - rx - 0.5, cy + 0.5, 2.5, 0.5, shade(back, -0.3)); // the mouth
+  return { cx, cy, rx, ry };
+}
+function cutEnd(f, flesh) { const x = f.cx + f.rx * 0.72; ellRows(x, f.cy, 2.5, f.ry - 0.5, (l, y, w) => { G.fillStyle = flesh; G.fillRect(l, y, w, 1 / SS); }); for (let i = -2; i <= 2; i += 2) P(x - 1.5, f.cy + i * f.ry / 4, 3.5, 0.5, '#fff0e0'); }
+const BIG = {
+  cahoi: { w: 46, h: 18, d() { const f = fish(44, 16, '#6a7a8a', '#c8c4d0', '#f2ecee', { dots: 14 }); cutEnd(f, C.salmon); } },
+  cangu: { w: 46, h: 20, d() { const f = fish(44, 18, '#1f2a4a', '#7a8aa8', '#d8dce8', { deco: (cx, cy, rx, ry) => { for (let i = 0; i < 5; i++) { P(cx + rx * 0.15 + i * 2.2, cy - ry + 0.5, 1, 1, '#ffd23a'); P(cx + rx * 0.15 + i * 2.2, cy + ry - 1, 1, 1, '#ffd23a'); } } }); cutEnd(f, C.tuna); } },
+  cathu: { w: 42, h: 14, d() { fish(40, 12, '#2f6a7a', '#a8c8d8', '#eef4f8', { deco: (cx, cy, rx, ry) => { for (let i = 0; i < 7; i++) { const x = cx - rx * 0.45 + i * 3.2; L(x, cy - ry + 0.5, x + 1.5, cy - ry * 0.25, '#14303a'); L(x + 1.5, cy - ry * 0.25, x + 0.5, cy, '#14303a'); } } }); } },
+  cado: { w: 40, h: 18, d() { fish(38, 16, '#b8282f', '#e8605a', '#f8c8c0', { fan: 0.9 }); } },
+  camoi: { w: 36, h: 16, d() { G.save(); G.translate(0, 0); fish(26, 8, '#2f5a8a', '#c8d8e8', '#f4f8fa', { tail: 5, dots: 5 }); G.translate(9, 7); fish(26, 8, '#2f5a8a', '#c8d8e8', '#f4f8fa', { tail: 5, dots: 5 }); G.restore(); } },
+  cabac: { w: 38, h: 13, d() { fish(36, 11, '#4a7a8a', '#c8dce0', '#f0f6f8', { deco: (cx, cy, rx) => P(cx - rx * 0.6, cy - 1, rx * 1.6, 1, '#e8c840') }); } },
+  cabon: { w: 38, h: 24, d() {
+    E(17, 12, 16, 10.5, '#7a5a3a'); E(17, 12, 15, 9.5, '#a88a6a'); for (let i = 0; i < 26; i++) E(5 + (i * 7.7) % 24, 5 + (i * 4.3) % 14, 0.5, 0.5, i % 3 ? '#6a4a2a' : '#e8d8b8');
+    for (let i = 0; i <= 5; i += 0.5) P(31 + i, 12 - 1 - i * 0.8, 0.5, 2 + i * 1.6, '#7a5a3a');
+    for (const [x, y] of [[7, 8], [10.5, 6]]) { E(x, y, 1.8, 1.8, '#2b1d14'); E(x, y, 1.3, 1.3, '#f8f8f4'); E(x, y, 0.8, 0.8, '#101418'); }
+    for (let t = -0.5; t <= 0.5; t += 0.1) P(12 + Math.cos(t * 1.6) * 1.5, 12 + t * 8, 0.5, 0.6, '#6a2a2a'); P(2, 12, 2.5, 0.5, '#4a3018'); P(8, 4, 12, 0.5, '#e8d8c0'); } },
+  muc: { w: 24, h: 32, d() {
+    for (let i = 0; i < 6; i++) P(3 + i * 0.6, 2 + i, 18 - i * 1.2, 1, '#e8c0c0');
+    E(12, 12, 7, 10, '#f4e4e0'); for (let i = 0; i < 12; i++) E(7 + (i * 5.3) % 10, 5 + (i * 3.7) % 14, 0.7, 0.7, '#d88a8a');
+    E(12, 21, 2.5, 2.5, '#2b1d14'); E(12, 21, 2, 2, '#f8f8f4'); E(12, 21, 1.3, 1.3, '#101418'); P(11.5, 20.5, 0.5, 0.5, '#ffffff');
+    for (let k = 0; k < 6; k++) { const x0 = 7 + k * 2; for (let j = 0; j < 8; j++) P(x0 + Math.sin(j * 0.8 + k) * 1.2, 23 + j, 1, 1, k % 2 ? '#e8c8c8' : '#d8b0b0'); } P(8, 6, 3, 0.5, '#ffffff'); } },
+  luon: { w: 46, h: 16, d() {
+    for (let t = 0; t <= 1; t += 0.01) { const x = 5 + t * 39, y = 8 + Math.sin(t * Math.PI * 2) * 4, r = 2.6 - t * 1.4; E(x, y, r, r, '#4a3018'); }
+    for (let t = 0.05; t <= 0.95; t += 0.01) { const x = 5 + t * 39, y = 8 + Math.sin(t * Math.PI * 2) * 4 + (2.4 - t * 1.4) * 0.6; P(x, y, 0.5, 0.5, '#c8a040'); }
+    E(4, 8, 3.5, 3, '#4a3018'); E(3, 7, 1.5, 1.5, '#f8f8f4'); E(3, 7, 1, 1, '#101418'); P(2.5, 6.5, 0.5, 0.5, '#ffffff');
+    for (let t = -0.5; t <= 0.5; t += 0.15) P(6.5, 8 + t * 4, 0.5, 0.6, '#8a3a3a'); P(0.5, 8.5, 2, 0.5, '#2a1a08'); P(8, 4.5, 8, 0.5, '#8a6a40'); } },
+  toro: { w: 34, h: 18, d() { P(0, 12, 34, 6, '#c88a4a'); P(0, 12, 34, 1, '#e8b070'); P(3, 11, 28, 1, '#f4f4f4'); P(4, 3, 26, 8, '#f29aa0'); P(4, 9, 26, 3, '#d8707a'); for (const [x, y, w] of [[6, 4, 8], [16, 5, 10], [8, 7, 6], [20, 8, 7]]) P(x, y, w, 0.5, '#fff0f0'); P(5, 3.5, 10, 0.5, '#ffffff'); } },
+  trungca: { w: 32, h: 18, d() { P(1, 7, 30, 11, '#8a5530'); P(2, 7, 28, 1, '#c88a4a'); P(2, 8, 28, 8, '#5a3418'); for (let y = 0; y < 3; y++) for (let x = 0; x < 9; x++) { const px = 4 + x * 3 + (y % 2) * 1.5, py = 6 + y * 2.6; E(px, py, 1.5, 1.5, '#e8501a'); P(px - 0.5, py - 1, 0.5, 0.5, '#fff0d0'); } } },
+  tom: { w: 30, h: 18, d() { for (let i = 0; i < 7; i++) { const a = i / 6 * Math.PI * 0.9, x = 6 + i * 3.2, y = 11 - Math.sin(a) * 5; E(x, y, 3, 3, i % 2 ? '#ff7a4a' : '#f05a3a'); P(x - 1, y - 2, 1.5, 0.5, '#ffc8a0'); } for (let i = 0; i < 4; i++) P(27 + i * 0.5, 10 - i, 0.5, 2 + i * 2, '#f05a3a'); L(4, 10, 0, 2, '#c8402a'); L(5, 9, 2, 1, '#c8402a'); E(5, 9, 0.8, 0.8, '#101418'); for (let i = 0; i < 5; i++) P(8 + i * 3, 13, 0.5, 3, '#c8402a'); } },
+  cua: { w: 34, h: 22, d() { for (let i = 0; i < 3; i++) { L(9, 14 + i * 2, 2, 18 + i * 2, '#c8402a'); L(25, 14 + i * 2, 32, 18 + i * 2, '#c8402a'); } E(5, 7, 4, 3, '#e8502a'); E(29, 7, 4, 3, '#e8502a'); P(3, 5, 3, 1, '#ffb080'); E(17, 13, 10, 6, '#c8402a'); E(17, 12, 9.5, 5.5, '#e8502a'); P(12, 9, 8, 1, '#ffb080'); for (const x of [14, 20]) { P(x, 4, 0.5, 4, '#c8402a'); E(x, 4, 1.3, 1.3, '#101418'); P(x - 0.5, 3.5, 0.5, 0.5, '#fff'); } } },
+  so: { w: 32, h: 16, d() { for (const [x, y, c] of [[8, 9, '#d8c8b0'], [22, 10, '#c8b8a0'], [15, 6, '#e8d8c0']]) { E(x, y, 7, 5, shade(c, -0.3)); E(x, y - 0.5, 6.5, 4.5, c); for (let i = -3; i <= 3; i++) L(x, y + 4, x + i * 1.8, y - 3.5, shade(c, -0.2)); P(x - 3, y - 3, 3, 0.5, '#ffffff'); } } },
+  nam: { w: 30, h: 18, d() { for (const [x, y] of [[7, 9], [22, 10], [15, 6]]) { P(x - 1.5, y + 2, 3, 6, '#f0e8d8'); E(x, y, 6, 3.5, '#6a4028'); E(x, y - 0.5, 5.5, 3, '#8a5530'); for (let i = 0; i < 5; i++) P(x - 3 + i * 1.5, y - 1.5 + (i % 2), 1, 0.5, '#e8d0a8'); } } },
+  gung: { w: 30, h: 16, d() { for (const [x, y, rx] of [[8, 10, 6], [16, 8, 5], [23, 11, 5], [13, 12, 4]]) { E(x, y, rx, 3.5, '#c8a070'); E(x, y - 0.5, rx - 0.5, 3, '#e8c898'); P(x - 2, y, 4, 0.5, '#a88050'); } P(16, 3, 2, 3, '#7ab85a'); } },
+  chai: { w: 14, h: 30, d() { P(5, 0, 4, 3, C.red); P(5, 3, 4, 4, '#3a1a10'); P(2, 7, 10, 22, '#3a1a10'); P(3, 8, 2, 18, '#7a4a30'); P(3, 13, 8, 9, '#f4ecd8'); P(5, 15, 4, 5, C.red); P(6, 16, 2, 1, '#f4ecd8'); } },
+};
+function bigSpr(k) { const b = BIG[k]; return b ? sprite('big:' + k, b.w, b.h, b.d, '#1f1a14') : itemSpr(k); }
+function tamPeek() { // Tám, peeking over the wares: a pink head, two eyes, two curling tips
+  return sprite('tampeek', 22, 14, () => {
+    E(11, 9, 8, 7, '#e86a9a'); E(10, 7, 6, 4, '#ff8ab8'); P(6, 4, 4, 1, '#ffd0e0');
+    for (const x of [8, 14]) { E(x, 9, 2.2, 2.2, '#f8f8f4'); E(x + 0.8, 9.5, 1.2, 1.2, '#101418'); }
+    for (let i = 0; i < 5; i++) { P(1 + i * 0.5, 8 - i, 1, 1, '#e86a9a'); P(20 - i * 0.5, 8 - i, 1, 1, '#e86a9a'); }
+  }, '#5a1a30');
+}
+// ---- Sprites: the vendors (40 x 50, the guests' build) ----------------------------------------
+const VENDOR_DRAW = {
+  nam(expr, skin) {
+    bodyBase('#f4f4f4', skin); P(11, 34, 18, 16, '#d9412b'); P(11, 34, 18, 1, '#ff7a5a'); P(13, 40, 14, 0.5, '#a8302a'); P(16, 42, 8, 5, '#c8302a');
+    headBase(skin); E(20, 11, 11, 6, '#2b1d14'); E(20, 4, 4, 3.5, '#2b1d14'); P(18, 2, 3, 1, '#5a4a3a'); P(9, 12, 22, 2, '#d9412b'); P(28, 10, 3, 4, '#d9412b');
+    face(expr, {});
+    P(31, 25, 3, 4, '#c89a20'); for (let i = 0; i < 6; i++) P(34 + i, 26.5 - i * 0.6, 1, 1 + i * 1.2, '#ffd23a'); P(39, 23, 1, 8, '#fff6a0');
+  },
+  tu(expr, skin) {
+    bodyBase('#2b4a8a', skin); P(15, 31, 10, 3, '#f4f4f4'); for (let y = 34; y < 50; y += 3) P(19.5, y, 1, 1.5, '#f4f4f4'); P(9, 40, 22, 1, '#1f3a6a');
+    headBase(skin); E(20, 10, 10, 5, '#6a6a7a'); P(9, 12, 22, 2.5, '#f4f4f4'); P(29, 11, 3, 5, '#f4f4f4');
+    face(expr, { my: 28, noBlush: true }); P(15, 25, 10, 1.5, '#4a4a5a'); P(14, 26, 2, 1, '#4a4a5a'); P(24, 26, 2, 1, '#4a4a5a');
+  },
+  sau(expr, skin) {
+    bodyBase('#c8b890', skin); P(9, 33, 8, 17, '#8a5530'); P(23, 33, 8, 17, '#8a5530'); P(9, 33, 1, 17, '#a87040');
+    headBase(skin); E(20, 28, 8, 5, '#d8d8d8'); P(13, 24, 2, 4, '#d8d8d8'); P(25, 24, 2, 4, '#d8d8d8');
+    face(expr, { my: 26 });
+    E(20, 9, 10, 5, '#3a4a3a'); P(8, 12, 24, 2, '#2a3a2a'); P(8, 12, 24, 0.5, '#5a6a5a');
+    for (let t = 0; t <= 1; t += 0.03) { const x = 6 + t * 28, y = 33 - Math.sin(t * Math.PI) * 3; E(x, y, 1.8, 1.8, '#4a3018'); } E(35, 32, 2.5, 2, '#4a3018'); P(36, 31, 1, 1, '#f8f8f4');
+  },
+  da(expr, skin) {
+    bodyBase('#e8f0f8', skin); for (let y = 36; y < 50; y += 4) P(9, y, 22, 0.5, '#b8c8d8'); P(12, 31, 16, 3, '#2b6bd0'); P(24, 33, 3, 7, '#2b6bd0'); P(24, 39, 3, 1, '#ffffff');
+    headBase(skin); E(20, 10, 11, 6, '#2b6bd0'); P(9, 12, 22, 2, '#ffffff'); E(20, 3, 2.5, 2.5, '#ffffff');
+    face(expr, {}); P(19.5, 25, 1, 2.5, '#bfe8f8'); P(13, 19, 4, 0.5, '#ffffff'); P(23, 19, 4, 0.5, '#ffffff');
+  },
+};
+function vendorSpr(id, expr) { return sprite(`v:${id}:${expr}`, 40, 50, () => VENDOR_DRAW[id](expr, id === 'sau' || id === 'tu' ? C.skin2 : C.skin)); }
+// ---- Drawing a stall ---------------------------------------------------------------------------
+function drawStall(st, ox) {
+  const T = MV.y, cy = counterY(), wallC = st.wall;
+  // the back wall, the awning, lanterns
+  P(ox, T, 240, cy - T, wallC); for (let x = 0; x < 240; x += 14) P(ox + x, T + 18, 1, cy - T - 18, shade(wallC, -0.15));
+  if (st.cold) for (let x = 4; x < 240; x += 9) P(ox + x, T + 18, 1.5, 3 + (x % 5), '#e8f8ff');
+  for (let x = 0; x < 240; x += 20) { P(ox + x, T, 10, 14, st.col); P(ox + x + 10, T, 10, 14, '#f4ecd8'); E(ox + x + 5, T + 14, 5, 2, st.col); E(ox + x + 15, T + 14, 5, 2, '#f4ecd8'); }
+  P(ox, T, 240, 1.5, shade(st.col, -0.4));
+  for (const lx of [14, 226]) { P(ox + lx, T + 18, 1, 6, C.woodD); E(ox + lx, T + 30, 5, 6, st.cold ? '#9fd4ee' : C.red); P(ox + lx - 5, T + 27, 11, 1, C.woodD); P(ox + lx - 5, T + 33, 11, 1, C.woodD); dithE(ox + lx, T + 30, 12, 12, 'rgba(255,214,120,0.18)'); }
+  // the vendor
+  const vk = 2.6, mood = market.moodT > 0 ? market.mood : null;
+  const expr = st.asleep ? 'blink' : mood || (st.id === 'nam' && Math.floor(state.t / 2.5) % 3 === 0 ? 'wow' : Math.floor(state.t * 0.7) % 5 === 0 ? 'blink' : 'idle');
+  const bob = st.asleep ? Math.round(Math.sin(state.t * 1.5) * 2) / 2 : 0;
+  blit(vendorSpr(st.id, expr), ox + 168, cy + 8 + bob, vk);
+  if (st.asleep) for (let i = 0; i < 3; i++) { const t = (state.t * 0.6 + i / 3) % 1; G.globalAlpha = 1 - t; P(ox + 204 + t * 14 + i * 2, cy - 124 - t * 20, 5, 1, '#ffffff'); P(ox + 208 + t * 14 + i * 2, cy - 123 - t * 20, 1, 3, '#ffffff'); P(ox + 204 + t * 14 + i * 2, cy - 120 - t * 20, 5, 1, '#ffffff'); G.globalAlpha = 1; }
+  if (!st.asleep && st.rumor.some(t => !state.found[t])) { const b = Math.round(Math.sin(state.t * 6) * 2); E(ox + 212, cy - 130 + b, 8, 8, C.star); P(ox + 211, cy - 136 + b, 2, 7, '#2b1d14'); P(ox + 211, cy - 127 + b, 2, 2, '#2b1d14'); }
+  // the counter: a wooden front, two rows of ice (or baskets) and the wares
+  P(ox, cy, 240, MV.y + MV.h - cy, C.woodD); P(ox, cy, 240, 2, C.woodL);
+  for (let row = 0; row < 2; row++) {
+    const ry = cy + 6 + row * 58;
+    P(ox + 3, ry, 234, 52, st.ice ? '#9fc8d8' : '#8a5a30'); P(ox + 3, ry, 234, 1, st.ice ? '#e8f8ff' : '#b8803a');
+    if (st.ice) for (let i = 0; i < 70; i++) P(ox + 5 + (i * 37) % 230, ry + 3 + (i * 13) % 46, 2, 1.5, i % 3 ? '#e8f8ff' : '#c8e8f0');
+    else for (let y = ry + 3; y < ry + 50; y += 3) for (let x = 5 + (y % 2) * 2; x < 236; x += 5) P(ox + x, y, 3, 1, '#6a4020');
   }
-  if (vis.hint && !vis.hint.it.gone) { const it = vis.hint.it, prev = G; G = mg; const r = 10 + Math.round(Math.sin(state.t * 10) * 2); for (let a = 0; a < 24; a++) { const an = a / 24 * Math.PI * 2; P(it.x + Math.cos(an) * r, it.y - 4 + Math.sin(an) * r, 2, 2, C.star); } G = prev; }
-  g.drawImage(mk, c.x, c.y, MV.w / c.z, MV.h / c.z, MV.x, MV.y, MV.w, MV.h);
+  if (st.tam !== null && !state.found.tam) { const r = slotRect(st.tam), up = Math.sin(state.t * 1.3) > -0.3 ? 0 : 3; blit(tamPeek(), ox + r.x + r.w / 2 + 12, r.y + 12 + up, 1); }
+  const hintIt = vis.hint && vis.hint.it;
+  for (const it of st.items) {
+    if (it.gone) continue; const r = slotRect(it.slot), s = bigSpr(it.k);
+    blit(s, ox + r.x + r.w / 2, r.y + r.h - 5, 1.15);
+    if (it.checked) { P(ox + r.x + 4, r.y + 3, 10, 6, '#7a6a8a'); P(ox + r.x + 5, r.y + 4, 8, 4, '#d8ccb8'); L(ox + r.x + 7, r.y + 5, ox + r.x + 11, r.y + 7, '#a8302a'); }
+    if (it === hintIt) { const rr = 26 + Math.round(Math.sin(state.t * 10) * 2); for (let a = 0; a < 28; a++) { const an = a / 28 * Math.PI * 2; P(ox + r.x + r.w / 2 + Math.cos(an) * rr, r.y + r.h / 2 + Math.sin(an) * rr * 0.75, 2, 2, C.star); } }
+  }
+  if (st.asleep) { // a tarp over the wares until he wakes
+    for (let row = 0; row < 2; row++) { const ry = cy + 6 + row * 58; P(ox + 3, ry, 234, 52, '#2f5a8a'); for (let x = 10; x < 236; x += 26) E(ox + x + 8, ry + 26, 10, 14, '#3a6a9a'); P(ox + 3, ry, 234, 2, '#5a8ab8'); }
+  }
+}
+function drawMarket() {
+  btns = []; MV.h = 294 + (BH - 427);
+  G = g; P(0, 0, BW, BH, '#2a2140');
+  if (market.slide) market.slide = Math.abs(market.slide) < 1 ? 0 : market.slide * 0.8;
+  drawStall(stallNow(), Math.round(market.slide));
   P(0, MV.y + MV.h, BW, 2, C.ink);
-  // the scroll bar: where in the aisle you are
-  const vh = MV.h / c.z, th = Math.max(14, Math.round(MV.h * vh / MKH)), ty = MV.y + Math.round((MV.h - th) * c.y / (MKH - vh));
-  P(BW - 4, MV.y, 3, MV.h, 'rgba(20,15,12,0.45)'); P(BW - 4, ty, 3, th, C.paper);
   present();
   drawHud(`Sáng ngày ${state.day} · Chợ cá`);
-  if (!state.scrolled && !state.letter && state.tut >= 1) { const b = Math.round(Math.sin(state.t * 4) * 6); box(170, (MV.y + MV.h) * PX - 76 + b, 380, 56, '#2a2140'); text('Vuốt lên xuống để đi dọc chợ', 360, (MV.y + MV.h) * PX - 47 + b, 22, C.paper); }
+  const st = stallNow(), cy = counterY(), n = market.stalls.length;
+  // the stall's name board and where in the row you are
+  box(150, (MV.y + 18) * PX, 420, 56, '#2b1d14'); fitText(st.name, 360, (MV.y + 18) * PX + 28, 26, '#fff6e0', 390, 'center', 900);
+  for (let i = 0; i < n; i++) { ctx.fillStyle = i === market.si ? C.star : '#5a4a6a'; ctx.fillRect(360 - n * 14 + i * 28 + 6, (MV.y + 18) * PX + 64, 16, 8); }
+  // what the vendor says
+  const say = market.say || (st.asleep ? st.idle[0] : (st.awake || st.idle)[Math.floor(state.t / 5) % (st.awake || st.idle).length]);
+  const lines = wrap(say, 22, 300).slice(0, 3), bh = 24 + lines.length * 28, by = (cy - 132) * PX;
+  box(24, by, 330, bh, '#fff6e0'); ctx.fillStyle = '#fff6e0'; ctx.fillRect(354, by + 30, 18, 14);
+  lines.forEach((l, i) => text(l, 189, by + 26 + i * 28, 22, '#2b1d14', 'center', 800, null));
+  // the arrows to walk the row
+  const ay = (cy - 30) * PX;
+  if (market.si > 0) button(10, ay - 46, 78, 92, '◀', 'prev', null, { c: '#5a4a7a', size: 34 });
+  if (market.si < n - 1) button(W - 88, ay - 46, 78, 92, '▶', 'next', null, { c: '#5a4a7a', size: 34, glow: !state.scrolled && state.tut >= 1 });
   // the list: what to find, as pictures
   const tg = state.plan.targets, cols = 5, cw = 136, ch = 92, x0 = (W - cols * cw) / 2, y0 = (MV.y + MV.h) * PX + 12;
   tg.forEach((t, i) => {
     const x = x0 + (i % cols) * cw + 3, y = y0 + Math.floor(i / cols) * (ch + 6), got = !!state.found[t.id];
     box(x, y, cw - 6, ch, got ? '#5a8a4a' : '#fff6e0');
-    const s = itemSpr(t.item); ctx.drawImage(s.c, x + (cw - 6) / 2 - s.w * 3 / 2, y + 12, s.w * 3, s.h * 3);
-    fitText(t.rumor !== undefined ? 'Tin đồn' : t.id === 'tam' ? 'Chú Tám' : IT[t.item].name, x + (cw - 6) / 2, y + ch - 20, 19, got ? C.paper : '#2b1d14', cw - 18, 'center', 800, got ? C.ink : null);
+    const s = t.id === 'tam' ? tamPeek() : t.rumor !== undefined ? itemSpr('giay') : bigSpr(t.item), k = Math.min(108 / s.w, 48 / s.h);
+    ctx.drawImage(s.c, x + (cw - 6) / 2 - s.w * k / 2, y + 36 - s.h * k / 2, s.w * k, s.h * k);
+    fitText(t.rumor !== undefined ? 'Tin đồn' : t.id === 'tam' ? 'Chú Tám' : IT[t.item].name, x + (cw - 6) / 2, y + ch - 18, 19, got ? C.paper : '#2b1d14', cw - 18, 'center', 800, got ? C.ink : null);
     if (got) { ctx.fillStyle = C.star; ctx.fillRect(x + cw - 34, y + 8, 18, 6); ctx.fillRect(x + cw - 22, y - 4, 6, 18); }
     addBtn(x, y, cw - 6, ch, 'card', t.id);
   });
-  const by = H - 82, ready = state.hintCd <= 0;
-  button(24, by, 250, 70, ready ? 'Gợi ý' : `Gợi ý ${Math.ceil(state.hintCd)}s`, 'hint', null, { c: '#2b6bd0', on: ready });
+  const bby = H - 82, ready = state.hintCd <= 0;
+  button(24, bby, 250, 70, ready ? 'Gợi ý' : `Gợi ý ${Math.ceil(state.hintCd)}s`, 'hint', null, { c: '#2b6bd0', on: ready });
   const nFound = tg.filter(t => t.dish && state.found[t.id]).length;
-  button(290, by, 406, 70, nFound >= tg.filter(t => t.dish).length ? 'Đủ rồi! Mở quán' : 'Đi mở quán', 'go', null, { glow: nFound >= 3 || state.tut >= 1 && nFound >= 2 });
+  button(290, bby, 406, 70, nFound >= tg.filter(t => t.dish).length ? 'Đủ rồi! Mở quán' : 'Đi mở quán', 'go', null, { glow: nFound >= 3 || state.tut >= 1 && nFound >= 2 });
+  if (vis.hint && vis.hint.tam && st.tam !== null) { const r = slotRect(st.tam); hand((r.x + r.w / 2 + 12) * PX, (r.y + 10) * PX); }
+  if (vis.hint && vis.hint.vendor) hand(168 * PX, (cy - 90) * PX);
   drawFloats();
-  if (state.day === 1 && state.tut === 0 && !state.letter) {
-    const it = market.items.find(i => i.target && marketTarget(i.target).dish && !i.gone);
-    if (it) { const p = marketToLogical(it.x, it.y); if (p.y > MV.y * PX && p.y < (MV.y + MV.h) * PX - 60) hand(p.x, p.y + 6); }
-    tip('Tìm nguyên liệu trong danh sách: chạm vào nó', (MV.y + MV.h) * PX - 44);
-  } else if (state.day === 1 && state.tut === 1 && nFound < 3 && state.scrolled) tip('Tìm thêm: tin đồn kể khách tối nay thèm gì', (MV.y + MV.h) * PX - 44);
+  if (state.day === 1 && state.tut === 0 && !state.letter && !market.inspect) {
+    const it = st.items.find(i => i.target === 'sake' && !i.gone) || st.items.find(i => i.target && !i.gone);
+    if (it) { const p = itemPos(it); hand(p.x, p.y + 10); }
+    tip('Chạm con cá để soi xem có tươi không', (cy - 4) * PX);
+  } else if (state.day === 1 && state.tut === 1 && !state.scrolled && !market.inspect) tip('Bấm ▶ để sang sạp khác', (cy - 4) * PX);
+  else if (state.day === 1 && state.tut === 1 && nFound < 3 && !market.inspect) tip('Người bán có dấu ! đang biết tin đồn: chạm họ', (cy - 4) * PX);
   drawToast(920);
+  if (market.inspect) drawInspect();
   if (state.letter) drawLetter();
 }
 function drawLetter() {
@@ -1054,7 +1479,7 @@ function drawLetter() {
 // ---- Drawing: the evening counter ----------------------------------------------------------
 let eveBg = null;
 function buildEveBg(n) {
-  eveBg = document.createElement('canvas'); eveBg.width = BW; eveBg.height = BH;
+  eveBg = pixCanvas(BW, 427);
   const prev = G; G = eveBg.getContext('2d'); const r = makeRng(77);
   P(0, 0, BW, BH, C.night1);
   P(0, 32, BW, 170, C.night1); for (let x = 6; x < BW; x += 22) P(x, 46, 2, 156, '#2a2342');
@@ -1080,9 +1505,8 @@ function drawEvening() {
   G = g; P(0, 0, BW, BH, C.night1); for (let x = 6; x < BW; x += 22) P(x, 0, 2, EX / PX + 46, '#2a2342');
   const band = Math.round(EX / PX), bc = 32 + Math.round(band / 2); // a tall phone's extra wall: the shop's sign hangs there
   if (band >= 30) { L(78, 32, 84, bc - 12, C.woodD); L(162, 32, 156, bc - 12, C.woodD); P(64, bc - 13, 112, 26, C.woodD); P(66, bc - 11, 108, 22, C.woodL); P(66, bc - 11, 108, 2, C.lamp); P(66, bc + 9, 108, 2, C.wood); for (const lx of [40, 200]) { P(lx, 32, 1, bc - 40, C.woodD); E(lx, bc - 2, 7, 9, C.red); P(lx - 7, bc - 5, 15, 1, '#a8322a'); P(lx - 7, bc + 1, 15, 1, '#a8322a'); P(lx - 2, bc - 6, 2, 4, '#ff7a6a'); } }
-  g.save(); g.translate(0, EX / PX); g.drawImage(eveBg, sh, 0);
-  // the conveyor: little plates sliding by
-  for (let x = -24 + vis.beltX; x < BW; x += 24) { const k = ['tamago', 'kappa', 'sake', 'akami'][Math.floor((x + 1000) / 24 + state.day) % 4]; P(x + 2, 402, 16, 3, '#2b4a7a'); blit(dishSpr(k), x + 10, 403, 0.6 > 0 ? 1 : 1); }
+  g.save(); g.translate(0, EX / PX); g.drawImage(eveBg, sh, 0, BW, 427);
+  drawJarPanel();
   // guests
   e.seats.forEach((s, i) => {
     const gu = s.g, sx = SEAT_X[n][i] + sh; if (!gu) return;
@@ -1137,14 +1561,16 @@ function drawEvening() {
   keys.forEach((k, i) => {
     const cx = 4 + (i % 4) * (TRAY.w + TRAY.gap), cy = TRAY.y + Math.floor(i / 4) * (TRAY.h + 4), x = cx * PX, y = cy * PX, w = TRAY.w * PX, h = TRAY.h * PX, sel = e.sel === k;
     box(x, y - (sel ? 9 : 0), w, h, sel ? '#ffe9a0' : '#fff6e0', sel ? '#d9412b' : C.ink);
-    const s = dishSpr(k); ctx.drawImage(s.c, x + w / 2 - s.w * 3 / 2, y + 12 - (sel ? 9 : 0), s.w * 3, s.h * 3);
-    fitText(DISHES[k].name, x + w / 2, y + 74 - (sel ? 9 : 0), 19, '#2b1d14', w - 12, 'center', 800, null);
-    for (let d = 0; d < 3; d++) { ctx.fillStyle = d < DISHES[k].w ? '#d9412b' : '#d8ccb8'; ctx.fillRect(x + 12 + d * 15, y + h - 32 - (sel ? 9 : 0), 10, 10); }
-    text(e.stock[k] === Infinity ? '∞' : `×${e.stock[k]}`, x + w - 26, y + h - 27 - (sel ? 9 : 0), 20, '#2b1d14', 'center', 900, null);
+    const s = dishSpr(k), sk = 4.4; ctx.drawImage(s.c, x + w / 2 - s.w * sk / 2, y + 2 - (sel ? 9 : 0), s.w * sk, s.h * sk);
+    fitText(DISHES[k].name, x + w / 2, y + 106 - (sel ? 9 : 0), 19, '#2b1d14', w - 12, 'center', 800, null);
+    for (let d = 0; d < 3; d++) { ctx.fillStyle = d < DISHES[k].w ? '#d9412b' : '#d8ccb8'; ctx.fillRect(x + 12 + d * 15, y + h - 26 - (sel ? 9 : 0), 10, 10); }
+    text(e.stock[k] === Infinity ? '∞' : `×${e.stock[k]}`, x + w - 26, y + h - 21 - (sel ? 9 : 0), 20, '#2b1d14', 'center', 900, null);
+    const ql = state.plan && state.plan.quality ? state.plan.quality[k] : null;
+    if (ql) text(ql === 'fresh' ? 'tươi' : 'ôi', x + 26, y + 16 - (sel ? 9 : 0), 17, ql === 'fresh' ? '#2f8a3a' : '#8a7a3a', 'center', 900, null);
     addBtn(x, y - 9, w, h + 9, 'dish', k);
   });
-  text('Chấm đỏ = độ đậm: mời nhạt trước, đậm sau', W / 2, 1148, 19, '#e8dcc8');
-  text(`Băng chuyền +${rate(beltRate())} xu/giây`, W / 2 + 60, 1258, 19, C.star);
+  if (state.day <= 2) text('Chấm đỏ = độ đậm: mời nhạt trước, đậm sau', W / 2, 1124, 17, '#e8dcc8');
+  drawJarText();
   // tutorial for the first evening
   if (state.day === 1 && e.read === null && !e.cut && !e.book) {
     const gu = e.seats[0].g;
@@ -1155,34 +1581,59 @@ function drawEvening() {
       else if (state.tut === 4 && gu.course < 2) tip('Chờ khách đặt đũa (vòng xanh) rồi mời món kế', 664);
     }
   }
-  drawFloats(); drawToast(640);
+  drawFloats(); drawFly(); drawToast(640);
   if (e.read !== null) drawRead();
   if (e.book) drawBook();
   if (e.cut) drawCut();
 }
+const CLUE_LABEL = { like: ['THÍCH', '#9fffb0'], like2: ['TỐI NAY CÒN THÍCH', '#ffe14d'], dislike: ['GHÉT', '#ff9a8a'], craving: ['HÔM NAY THÈM', '#ffe14d'], fake: ['THÍCH…?', '#9fffb0'] };
 function drawRead() {
   const e = eve, gu = e.seats[e.read].g; if (!gu) return;
   dim(0.82);
-  // the guest at x4, in the lamplight
-  G = g; g.clearRect(0, 0, BW, BH);
-  P(14, 70, 212, 268, '#3a2f52'); dithE(120, 220, 90, 110, '#5a3d4a'); E(120, 230, 70, 90, '#5a3d4a'); dithE(120, 230, 70, 90, '#7a4f45');
-  P(14, 300, 212, 38, C.lamp); P(14, 300, 212, 2, '#fff0c8');
-  const sp = guestSpr(gu.kind, 'idle', gu.vip); blit(sp, PORT.x, PORT.y, PORT.k);
-  if (gu.craving) { const a = GUESTS[gu.kind].anchors[gu.anchor], l = PORT.x - sp.w * PORT.k / 2, t = PORT.y - sp.h * PORT.k; const m = miniSpr(TAG_DISH[gu.craving]); g.drawImage(m.c, Math.round(l + (a[0] + 1) * PORT.k - m.w), Math.round(t + (a[1] + 1) * PORT.k - m.h), m.w * 2, m.h * 2); }
-  // with the magnifier bought, unfound clues twinkle now and then
-  if (state.lens && Math.floor(state.t * 1.5) % 3 === 0) for (const s of readSpots(gu)) { if (gu.found[s.kind + s.x + s.y] || s.kind === 'decoy') continue; const p = spotPos(s); const prev = G; G = g; P(p.x / PX, p.y / PX - 2, 1, 5, '#fff'); P(p.x / PX - 2, p.y / PX, 5, 1, '#fff'); G = prev; }
-  ctx.drawImage(buf, 0, 0, BW * PX, BH * PX);
+  G = g; g.clearRect(0, 0, BW, 427);
+  P(6, 70, 228, 268, '#3a2f52'); dithE(120, 200, 70, 100, '#5a3d4a'); E(120, 210, 54, 80, '#5a3d4a'); dithE(120, 210, 54, 80, '#7a4f45');
+  P(6, 300, 228, 38, C.lamp); P(6, 300, 228, 1, '#fff0c8'); P(6, 336, 228, 2, '#8a5a30');
+  const sp = guestSpr(gu.kind, 'idle', gu.vip); blit(sp, PORT.x, PORT.y + 1, PORT.k);
+  const spots = readSpots(gu), tw = state.t;
+  spots.forEach((s, i) => {
+    const [cx, cy] = PROP_SLOTS[i], h = PROP_BOX / 2, got = gu.found[spotKey(s)], l = cx - h, t = cy - h;
+    P(l, t, PROP_BOX, PROP_BOX, got ? '#2a2140' : '#4a3a6a'); P(l + 1, t + 1, PROP_BOX - 2, PROP_BOX - 2, got ? '#3a2f52' : '#6a5490');
+    dithE(cx, cy + 2, 14, 12, got ? '#3a2f52' : '#8a74b0');
+    const pr = propSpr(s.prop, s.kind === 'craving' ? TAG_DISH[s.tag] : null), bob = got ? 0 : Math.round(Math.sin(tw * 3 + i) * 2) / 2;
+    blit(pr, cx, cy + 15 + bob, 1);
+    if (!got) { // the sparkle frame: gold dashes chase round an unread thing
+      const per = PROP_BOX * 4, ph = (tw * 40 + i * 13) % per;
+      for (let d = 0; d < per; d += 6) { const u = (d + ph) % per; let x, y; if (u < PROP_BOX) { x = l + u; y = t; } else if (u < 2 * PROP_BOX) { x = l + PROP_BOX - 1; y = t + u - PROP_BOX; } else if (u < 3 * PROP_BOX) { x = l + 3 * PROP_BOX - u; y = t + PROP_BOX - 1; } else { x = l; y = t + 4 * PROP_BOX - u; } P(x - 0.5, y - 0.5, 2.5, 2.5, '#ffe14d'); }
+      const st = Math.floor(tw * 2 + i) % 4; pixelStar(l + 4 + (st % 2) * (PROP_BOX - 8), t + 4 + (st >> 1) * (PROP_BOX - 8), 3, '#fff6a0');
+    } else { P(l + PROP_BOX - 10, t + 2, 8, 8, s.kind === 'decoy' ? '#8a8494' : '#5a8a4a'); L(l + PROP_BOX - 8, t + 6, l + PROP_BOX - 6.5, t + 7.5, '#ffffff'); L(l + PROP_BOX - 6.5, t + 7.5, l + PROP_BOX - 4, t + 4, '#ffffff'); }
+    // the magnifier marks the real clues with a lens glint
+    if (state.lens && !got && s.kind !== 'decoy' && Math.floor(tw * 1.5) % 3 === 0) { E(l + 6, t + PROP_BOX - 7, 4, 4, '#ffffff'); E(l + 6, t + PROP_BOX - 7, 2.5, 2.5, '#9fd4ee'); }
+  });
+  ctx.drawImage(buf, 0, 0, BW * SS, 427 * SS, 0, 0, BW * PX, 427 * PX);
   box(40, 120, 640, 90, '#2a2140');
   fitText(`Xem kỹ ${GUESTS[gu.kind].name}`, 360, 150, 28, C.paper, 600);
-  text('Chạm vào đồ vật trên người khách để tìm manh mối', 360, 186, 20, '#e8dcc8');
-  for (const s of readSpots(gu)) if (gu.found[s.kind + s.x + s.y]) { const p = spotPos(s); ctx.strokeStyle = s.kind === 'decoy' ? '#8a8494' : C.star; ctx.lineWidth = 6; ctx.strokeRect(p.x - p.r * 0.7, p.y - p.r * 0.7, p.r * 1.4, p.r * 1.4); }
+  text('Chạm vào đồ của khách để tìm manh mối', 360, 186, 20, '#e8dcc8');
   const k = knownChips(gu);
   box(40, 1030, 640, 120, '#2a2140');
-  if (gu.noteT > 0 && gu.note) { wrap(gu.note, 22, 600).slice(0, 2).forEach((l, i) => text(l, 360, 1060 + i * 28, 22, C.paper)); }
-  else { fitText(`Thích: ${k.likes}  ·  Ghét: ${k.dislikes}`, 360, 1068, 22, '#9fffb0', 600); fitText(`Thèm hôm nay: ${k.craving}`, 360, 1110, 22, C.star, 600); }
+  fitText(`Thích: ${k.likes}  ·  Ghét: ${k.dislikes}`, 360, 1068, 22, '#9fffb0', 600); fitText(`Thèm hôm nay: ${k.craving}`, 360, 1110, 22, C.star, 600);
   button(220, 1170, 280, 80, 'Xong', 'close', null, { c: '#5a8a4a' });
-  if (state.day === 1 && state.tut <= 1.5) tip(Object.keys(gu.found).length ? 'Đủ rồi thì bấm Xong' : 'Thử chạm vào cái túi đỏ của bà', 1000);
+  if (state.day === 1 && state.tut <= 1.5 && !e.card) tip(Object.keys(gu.found).length ? 'Đủ rồi thì bấm Xong' : 'Chạm vào gói kẹo đỏ của bà', 1000);
+  if (e.card) drawClueCard(e.card);
   drawFloats();
+}
+function drawClueCard(cd) { // the found thing, big, with what it says about the guest
+  const s = cd.s, pop = Math.min(1, cd.t / 0.15), lab = CLUE_LABEL[s.kind];
+  dim(0.5);
+  const w = 560, h = 640, x = 80, y = 300 + (1 - pop) * 40;
+  box(x, y, w, h, '#fff6e0');
+  ctx.fillStyle = lab ? lab[1] : '#d8ccb8'; ctx.fillRect(x + 12, y + 12, w - 24, 56);
+  text(lab ? `Manh mối: ${lab[0]} ${s.kind === 'fake' ? 'đồ ' + s.tag : s.tag ? 'đồ ' + s.tag : ''}`.trim() : 'Chỉ là đồ trang trí', x + w / 2, y + 41, 26, '#2b1d14', 'center', 900, null);
+  const pr = propSpr(s.prop, s.kind === 'craving' ? TAG_DISH[s.tag] : null), k = 10;
+  ctx.fillStyle = '#efe2c4'; ctx.fillRect(x + w / 2 - 170, y + 86, 340, 320);
+  ctx.drawImage(pr.c, x + w / 2 - pr.w * k / 2, y + 96, pr.w * k, pr.h * k);
+  wrap(s.text, 26, w - 60).slice(0, 4).forEach((l, i) => text(l, x + w / 2, y + 450 + i * 36, 26, '#2b1d14', 'center', 700, null));
+  if (s.kind !== 'decoy') text('✓ Đã ghi vào sổ', x + w / 2, y + h - 70, 22, '#3a7a3a', 'center', 900, null);
+  text('Chạm để đóng', x + w / 2, y + h - 32, 20, '#8a7a6a', 'center', 700, null);
 }
 function drawCut() { // the tasting close-up: the guest's face slides in over speed lines
   const c = eve.cut, k = Math.min(1, c.t / 0.18), out = c.t > tune.cut_secs ? (c.t - tune.cut_secs) / 0.25 : 0;
@@ -1195,12 +1646,12 @@ function drawCut() { // the tasting close-up: the guest's face slides in over sp
   const sx = Math.round(172 + (1 - k) * 120 + out * 160), sy = by + 150;
   g.save(); g.beginPath(); g.rect(0, by, BW, 150); g.clip();
   P(sx - 50, by, 120, 150, 'rgba(0,0,0,0.18)');
-  g.drawImage(sp.c, 0, 0, sp.w, 37, Math.round(sx - sp.w * K / 2), sy - 37 * K, sp.w * K, 37 * K);
+  g.drawImage(sp.c, 0, 0, sp.w * SS, 37 * SS, Math.round(sx - sp.w * K / 2), sy - 37 * K, sp.w * K, 37 * K);
   if (c.grade === 'wow') for (let i = 0; i < 6; i++) { const prev = G; G = g; pixelStar(30 + i * 36, by + 20 + ((i * 29 + Math.floor(c.t * 60)) % 110), 5, C.star); G = prev; }
   if (c.grade === 'happy') for (let i = 0; i < 5; i++) { P(20 + i * 46, by + 30 + ((i * 41 + Math.floor(c.t * 40)) % 100), 4, 4, C.pink); }
   g.restore();
   ctx.save(); ctx.globalAlpha = 1 - Math.min(1, out);
-  ctx.drawImage(buf, 0, by, BW, 150, 0, by * PX, BW * PX, 150 * PX);
+  ctx.drawImage(buf, 0, by * SS, BW * SS, 150 * SS, 0, by * PX, BW * PX, 150 * PX);
   ctx.fillStyle = C.ink; ctx.fillRect(0, by * PX - 6, W, 6); ctx.fillRect(0, (by + 150) * PX, W, 6);
   const word = { wow: 'TUYỆT ĐỈNH!!', happy: 'NGON!', ok: 'Ừm…', bad: 'ỰC…' }[c.grade];
   fitText(word, 30, by * PX + 64, 56, c.grade === 'bad' ? '#9fffb0' : C.star, 330, 'left', 900);
@@ -1218,7 +1669,7 @@ function drawBook() {
   let y = 240;
   for (const k of Object.keys(GUESTS)) {
     const bk = state.book[k]; if (!bk.met) continue;
-    const s = guestSpr(k, 'idle'); ctx.drawImage(s.c, 0, 0, s.w, 34, 50, y, s.w * 2, 68);
+    const s = guestSpr(k, 'idle'); ctx.drawImage(s.c, 0, 0, s.w * SS, 34 * SS, 50, y, s.w * 2, 68);
     text(GUESTS[k].name, 150, y + 18, 24, '#2b1d14', 'left', 900, null);
     fitText(`Thích: ${bk.likes.join(', ') || '?'}`, 150, y + 48, 20, '#2f6b4f', 500, 'left', 800, null);
     fitText(`Ghét: ${bk.dislikes.join(', ') || '?'}`, 150, y + 74, 20, '#a8322a', 500, 'left', 800, null);
@@ -1242,8 +1693,8 @@ function drawStreet(withShop = true) {
   P(60, 128, 120, 26, C.woodD); P(62, 130, 116, 22, C.paper);
   P(30, 170, 110, 70, '#3a2f52'); P(32, 172, 106, 66, C.lamp); dith(32, 172, 106, 66, '#ffe0a0');
   P(32, 220, 106, 8, '#5a5a6a');
-  for (let x = 32 + vis.beltX; x < 136; x += 24) { blit(dishSpr(['sake', 'tamago', 'akami', 'kappa'][Math.floor(x / 24) % 4]), x + 6, 222, 1); }
-  for (let i = 0; i < 2; i++) { const gx = 60 + i * 50; const s = guestSpr(['anhta', 'laplanh'][i], 'eat'); g.drawImage(s.c, 0, 0, s.w, 30, gx - s.w / 2, 186, s.w, 30); }
+  for (let x = 32 + vis.beltX; x < 136; x += 24) { blit(dishSpr(['sake', 'tamago', 'akami', 'kappa'][Math.floor(x / 24) % 4]), x + 6, 222, 0.8); }
+  for (let i = 0; i < 2; i++) { const gx = 60 + i * 50; const s = guestSpr(['anhta', 'laplanh'][i], 'eat'); g.drawImage(s.c, 0, 0, s.w * SS, 30 * SS, gx - s.w / 2, 186, s.w, 30); }
   P(150, 170, 60, 140, C.woodD); P(152, 172, 56, 52, '#2b4a7a'); for (let x = 165; x < 208; x += 14) P(x, 178, 1, 46, C.night1);
   for (const lx of [146, 214]) { P(lx, 160, 1, 6, C.woodD); E(lx, 172, 5, 7, C.red); P(lx - 2, 170, 2, 3, '#ff7a6a'); }
   // Tám's tank
@@ -1274,8 +1725,14 @@ function drawNight(under = false) {
     const f = vis.fx.find(q => q.kind === 'buy' && q.i === i); if (f) text('Đã mua!', 600, y - 26, 22, C.star);
   });
   button(140, 1090, 440, 86, `Sang ngày ${state.day + 1}`, 'next', null, { glow: true, size: 30 });
-  text('Băng chuyền vẫn chạy kể cả khi bạn đóng game', 360, 1230, 19, '#c8bce0');
-  drawFloats(); drawToast(820);
+  { // the jar, to empty before shopping
+    const n = Math.floor(state.jar || 0), s = jarSpr(jarLevel());
+    box(140, 1188, 440, 86, n ? '#5a4a20' : '#2a2140'); ctx.drawImage(s.c, 156, 1192, s.w * 2.2, s.h * 2.2);
+    fitText(n ? `Hũ xu: ${fmt(n)} xu · chạm để thu` : 'Hũ xu đang trống', 390, 1218, 22, n ? C.star : '#c8bce0', 330);
+    text('Băng chuyền chạy cả khi bạn đóng game', 390, 1252, 16, '#c8bce0');
+    addBtn(140, 1188, 440, 86, 'jar');
+  }
+  drawFloats(); drawFly(); drawToast(820);
 }
 function drawTitle() {
   btns = [];
@@ -1298,7 +1755,7 @@ function drawTitle() {
     box(90, 640, 540, 150, C.paper);
     const s = state.away.secs, hh = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60);
     text(`Bạn đi vắng ${hh ? hh + ' giờ ' : ''}${mm} phút`, 360, 680, 24, '#2b1d14', 'center', 800, null);
-    text(`Băng chuyền kiếm được +${fmt(state.away.coins)} xu`, 360, 730, 26, '#2f6b4f', 'center', 900, null);
+    text(`+${fmt(state.away.coins)} xu đang chờ trong hũ`, 360, 730, 26, '#2f6b4f', 'center', 900, null);
   }
 }
 function drawPause() {
@@ -1333,7 +1790,7 @@ function drawFigures() {
   kinds.forEach((k, i) => { ['idle', 'happy', 'bad'].forEach((ex, j) => blit(guestSpr(k, ex), gx(i) + 19 + j * 38, gy(i), 1)); });
   blit(chefSpr('idle'), 40, 290, 1); blit(chefSpr('sneeze'), 84, 290, 1); blit(tamSpr(), 130, 282, 2);
   const items = Object.keys(IT); items.forEach((k, i) => blit(itemSpr(k), 14 + (i % 9) * 26, 318 + Math.floor(i / 9) * 18, 1));
-  Object.keys(DISHES).forEach((k, i) => blit(dishSpr(k), 14 + (i % 10) * 23, 412, 1));
+  Object.keys(DISHES).forEach((k, i) => blit(dishSpr(k), 14 + (i % 10) * 23, 412, 0.8));
   present();
   text('Khách (bình thường · sướng · chê)', 360, 40, 20, C.paper);
   kinds.forEach((k, i) => fitText(GUESTS[k].name, (gx(i) + 57) * PX, gy(i) * PX + 22, 18, C.paper, 330));
@@ -1355,7 +1812,7 @@ function tick() {
   ALPHA = acc / STEP;
   drawFrame();
 }
-function drawFrame() { ctx.save(); G = g; setOY(0); scenes[scene].draw(); ctx.restore(); setOY(0); }
+function drawFrame() { ctx.save(); G = g; setOY(0); scenes[scene].draw(); ctx.restore(); setOY(0); presentView(); }
 function frame() { tick(); requestAnimationFrame(frame); }
 function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && scene !== 'title') save(); });
@@ -1367,7 +1824,7 @@ window.game = {
   get state() { return state; },
   get eve() { return eve; },
   get market() { return market; },
-  where(x, y) { return marketToLogical(x, y); },
+  where(it) { return itemPos(it); },
   press(code) { hit.add(code); },
   hold(code, on) { on ? down.add(code) : down.delete(code); },
   get events() { return events; },
@@ -1383,9 +1840,15 @@ scene = params.get('scene') || 'title';
 if (scene !== 'title' && scene !== 'figures') { // a check's shortcut into a scene
   state.letter = false; state.tut = 9; state.day = Number(params.get('day')) || 2;
   state.plan = makePlan(state.day); for (const t of state.plan.targets) if (t.dish) state.found[t.id] = true;
-  if (scene === 'market') { state.found = {}; startMarket(); }
-  else if (scene === 'play') startEvening();
-  else if (scene === 'night') { state.phase = 'night'; state.coins = 260; state.today = { tips: 120, belt: 40, guests: 4, praised: 1, crit: null }; }
+  if (scene === 'market') { state.found = {}; startMarket(); if (params.has('mkend')) market.si = market.stalls.length - 1; if (params.has('inspect')) { const si = market.stalls.findIndex(st => st.items.some(i => i.copyOf && i.bad.length)); market.si = si; const st = market.stalls[si]; st.asleep = false; openInspect(st.items.find(i => i.copyOf && i.bad.length)); market.inspect.t = 1; } if (params.has('stall')) { market.si = Math.min(market.stalls.length - 1, Number(params.get('stall')) || 0); if (params.has('awake')) market.stalls[market.si].asleep = false; } }
+  else if (scene === 'play') {
+    startEvening(); if (params.has('jar')) state.jar = Number(params.get('jar')) || 30;
+    if (params.has('vip')) { // a check's shortcut: the VIP sits first, with every clue on them already found, and the Xem panel open
+      const vi = eve.queue.findIndex(q => q.vip); if (vi > 0) eve.queue.unshift(eve.queue.splice(vi, 1)[0]);
+      seatGuest(0); const gu = eve.seats[0].g; gu.st = 'wait'; if (params.has('read')) { eve.read = 0; if (params.has('card')) { const sp = readSpots(gu).find(q => q.kind === 'like'); gu.found[spotKey(sp)] = true; eve.card = { s: sp, t: 1 }; } } else for (const sp of readSpots(gu)) { gu.found[sp.kind + sp.x + sp.y] = true; const bk = state.book[gu.kind]; if (sp.kind === 'like' && !bk.likes.includes(sp.tag)) bk.likes.push(sp.tag); if (sp.kind === 'dislike' && !bk.dislikes.includes(sp.tag)) bk.dislikes.push(sp.tag); } if (!params.has('read')) { gu.cravingKnown = true; gu.like2Known = true; eve.read = 0; }
+    }
+  }
+  else if (scene === 'night') { state.phase = 'night'; state.coins = 260; state.jar = 35; state.today = { tips: 120, belt: 40, guests: 4, praised: 1, crit: null }; }
   else if (scene === 'results') { state.star = true; state.criticBest = 86; state.gained = `Sushi Kim nhận ngôi sao đầu tiên sau ${state.day} ngày!`; vis.resT = 2; }
 }
 last = clock.now();

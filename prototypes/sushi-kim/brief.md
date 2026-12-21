@@ -11,13 +11,18 @@ Tên game là Sushi Kim
 
 After play: art pixel đang quá khó nhìn nếu dùng màn hình dọc tìm giải pháp cho tôi
 
+After play: tìm giải pháp cho tôi hiện tại hình ảnh vẫn đang quá nhỏ và không sắc nét, người chơi không nhận ra được đâu là sushi hay manh mối nào, phần idle đang chưa rõ ràng
+
+After play: Phần giải đố ban đầu ở chợ chưa đã thêm giải pháp đi
+After play: phần art ở trong quán đã ổn nhưng art ở chợ đang vẫn khó nhìn, phần chợ chơi vẫn chưa đã và đúng vibe
+
 (Từ Quán Sushi Nhỏ, cùng người: "Tôi thích lối chơi của phần phục vụ sushi trong dave diver"; "Kết hợp: 1. Phục vụ, dọn dẹp là giải đố 2. Khu băng chuyền là idle 3. Omakase là phần phục vụ")
 
 **Pitch:** Bạn là phụ bếp vụng về vừa thừa kế quầy omakase Sushi Kim của ông chú, cùng cuốn sổ khẩu vị khách quen bị mèo gặm mất nửa; sáng lục chợ cá tìm nguyên liệu, tối "đọc" từng vị khách để tự quyết thực đơn, và họ phản ứng phóng đại đến mức bật khóc vì ngon.
 
 **Genre:** quản lý nhà hàng + tìm đồ vật + suy luận, có idle
 
-**Controls:** chỉ chạm hoặc bấm chuột: chạm đồ để nhặt, chạm khách để xem kỹ, chạm món trên khay rồi chạm khách để mời; vuốt lên xuống để đi dọc chợ; màn dọc cho điện thoại, giãn theo chiều cao máy, máy tính cũng chơi được *(inferred (strong))*
+**Controls:** chỉ chạm hoặc bấm chuột: chạm đồ để nhặt, chạm khách để xem kỹ, chạm món trên khay rồi chạm khách để mời; vuốt ngang (hoặc bấm mũi tên) để sang sạp khác ở chợ; màn dọc cho điện thoại, giãn theo chiều cao máy, máy tính cũng chơi được *(inferred (strong))*
 
 **Question:** đọc khách bằng cách tìm manh mối rồi tự quyết món mời có làm phần omakase vừa vui vừa khiến người chơi muốn quay lại mỗi ngày không?
 
@@ -26,9 +31,9 @@ After play: art pixel đang quá khó nhìn nếu dùng màn hình dọc tìm gi
 **Intent:** soft or no failure *(provisional)*
 
 ## Look and references
-- Look: pixel art hài hước, vẽ bằng code trên khung 240×427 phóng ×3 sắc nét. Nhân vật đầu to (45% chiều cao), thân như cái thùng, biểu cảm phóng đại: mắt ^^ khi ngon, mắt tròn khi sốc, giọt mồ hôi, sao xoay, nước mắt hai dòng, co giãn khi vui/chê. Quầy gỗ hinoki ban đêm: nền tím than tối, mỗi ghế một vùng sáng đèn lồng ấm, hơi nước bay, tường kín bình sake, noren, bảng món. Chợ cá sáng: dày đặc 40–60 món, mỗi món to 24–40px trên màn, giấu bằng màu cùng họ (tôm giữa đống cá hồi cam). Bảng màu 20 màu: đêm #0e0b1a #1f1a33 #3a2f52 · gỗ #5a3320 #8a5530 #c48a4a #f0c27a · cá và cơm #e8584a #f59a6b #f4efe2 #6fb3c9 #2f6b4f · da #f2c79b #c98a63 #7a4a3a · hài #ffe14d #5ec8ff · UI #140f0c #fff6e0 #d9412b. Viền dùng màu tối nhất của nhóm, không đen tuyền. Chữ UI vẽ thẳng ở 720, tối thiểu 20px; nút ≥ 96px. Chi tiết riêng: khi khách nếm, mặt họ phóng to trượt chéo vào màn hình với tia tốc độ. Mọi hình đều được vẽ, không emoji, không hình tròn trơn.
+- Look: pixel art hài hước, vẽ bằng code trên khung 480 điểm ảnh (gấp đôi độ nét: bố cục tính theo 240 ô, mỗi ô 2×2 điểm) phóng sắc nét; sushi to cỡ 40 điểm ảnh, rõ cơm, lát cá, rong biển. Nhân vật đầu to (45% chiều cao), thân như cái thùng, biểu cảm phóng đại: mắt ^^ khi ngon, mắt tròn khi sốc, giọt mồ hôi, sao xoay, nước mắt hai dòng, co giãn khi vui/chê. Quầy gỗ hinoki ban đêm: nền tím than tối, mỗi ghế một vùng sáng đèn lồng ấm, hơi nước bay, tường kín bình sake, noren, bảng món. Chợ cá sáng: dày đặc 40–60 món, mỗi món to 24–40px trên màn, giấu bằng màu cùng họ (tôm giữa đống cá hồi cam). Bảng màu 20 màu: đêm #0e0b1a #1f1a33 #3a2f52 · gỗ #5a3320 #8a5530 #c48a4a #f0c27a · cá và cơm #e8584a #f59a6b #f4efe2 #6fb3c9 #2f6b4f · da #f2c79b #c98a63 #7a4a3a · hài #ffe14d #5ec8ff · UI #140f0c #fff6e0 #d9412b. Viền dùng màu tối nhất của nhóm, không đen tuyền. Chữ UI vẽ thẳng ở 720, tối thiểu 20px; nút ≥ 96px. Chi tiết riêng: khi khách nếm, mặt họ phóng to trượt chéo vào màn hình với tia tốc độ. Mọi hình đều được vẽ, không emoji, không hình tròn trơn.
 - References: Dave the Diver (cảm giác phục vụ quầy sushi đã tay, biểu cảm phóng đại và dàn khách quen kỳ quặc: chỉ học không khí, không lấy nhân vật, tên, hình hay bố cục); Quán Sushi Nhỏ (bài học: đồ phải to, cảnh phải dày, tìm đồ phải lặp lại được).
-- View: 2D · Camera: nhìn ngang qua quầy ở ca tối; nhìn từ trên chéo xuống ở chợ, có phóng to
+- View: 2D · Camera: nhìn ngang qua quầy ở ca tối; nhìn thẳng vào từng sạp ở chợ, mỗi màn một sạp
 
 ## First minute
 Màn tiêu đề: bếp trưởng hắt xì làm con cá bay vèo. Chạm "Mở quán": ông chú để lại thư và cuốn sổ bị gặm. Sáng ngày 1 ở chợ cá, tay chỉ dẫn chạm con cá hồi đầu tiên; tìm thêm 2 nguyên liệu và 1 mẩu giấy tin đồn "Bà Tư ghét đồ dai". Chuyển cảnh tối, Bà Tư Kính Dày ngồi xuống; chạm bà để xem kỹ, tìm được viên kẹo mềm trong túi. Chạm trứng tamago trên khay rồi chạm bà: cận mặt bà tháo kính lau, "Mười điểm… à, chín", tiền tip bay lên. Đó là lúc hook trả thưởng.
@@ -48,11 +53,11 @@ Từ ngày 2 có hai ghế cùng lúc và khách mới chưa có trong sổ; kh�
 
 ## Features
 - [x] Ca omakase: quầy 2 ghế, 4 khách mỗi tối, khách không gọi món, chọn món trên khay rồi chạm khách, thanh hài lòng, tip, nhịp đũa
-- [x] Đọc khách: chạm khách để phóng to và tìm 2–3 manh mối trên người họ; manh mối lộ thành thẻ nhỏ cạnh khách; sổ khẩu vị ghi lại
-- [x] Chợ cá buổi sáng: cảnh tìm đồ dày đặc, xáo lại mỗi ngày, 6 nguyên liệu và 2 tin đồn, 6 khay xếp dọc một lối đi, đồ phóng gấp đôi cho vừa ngón tay, vuốt để đi dọc chợ, gợi ý khi kẹt
+- [x] Đọc khách: chạm khách để mở màn xem kỹ; đồ của khách (gói kẹo, cuốn sổ, bình lắc…) bày to hai bên, viền vàng lấp lánh; chạm một món hiện thẻ to có hình và ý nghĩa; sổ khẩu vị ghi lại
+- [x] Chợ cá buổi sáng: một dãy 3-4 sạp, mỗi sạp một người bán hài hước (Bà Năm Loa la hét, Chú Tư Ngủ Gật phải gọi dậy, Ông Sáu Lươn, kho lạnh của Anh Đá từ ngày 3) và 8 món vẽ to trên đá; vuốt ngang qua sạp; chạm cá để soi mắt, mang, thớ thịt rồi chọn con tươi; người bán có dấu ! kể tin đồn; chú Tám ló đầu ở một sạp; người bán phản ứng khi chạm nhầm hoặc mua; gợi ý dẫn tới đúng sạp
 - [x] 5 khách quen có vị thích, món kỵ, câu thoại và phản ứng riêng: Bà Tư Kính Dày, Anh Tạ, Chị Lấp Lánh, Ông Ba Lưới, Ngài Bông (mèo mặc vest); và Nhà phê bình ngày 5
 - [x] Hài hước: cận mặt khách khi nếm, co giãn, mồ hôi, sao, rung màn hình, chữ "NGON!!"; chú bạch tuộc Tám trốn mỗi ngày một chỗ
-- [x] Idle: băng chuyền mặt tiền kiếm xu, thu nhập lúc vắng mặt tối đa 8 giờ, nâng cấp ở màn đêm
+- [x] Idle: bảng băng chuyền luôn hiện dưới quầy, khách vãng lai lấy đĩa, xu rơi vào hũ; chạm hũ để thu (xu bay lên ví), nút nâng cấp băng chuyền ngay cạnh; lúc vắng mặt hũ đầy dần tối đa 8 giờ chờ thu
 - [x] Tiến trình 5 ngày, màn tiêu đề, lưu tiến trình, âm thanh và tắt tiếng
 
 ## Your systems

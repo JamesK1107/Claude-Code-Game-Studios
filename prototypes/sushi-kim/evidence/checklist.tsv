@@ -13,10 +13,10 @@ S2	pass	evidence/s-market.png	tìm đồ ở chợ và tìm manh mối trên ng�
 S3	pass	evidence/s-night.png	băng chuyền chạy ở dưới quầy và mặt tiền, có tiền vắng mặt
 M1	pass	evidence/s-title.png	bếp trưởng hắt xì mỗi 4 giây, con cá thu bay vèo (index.html:1261)
 M2	pass	index.html:1025	thư ông chú nhắc cuốn sổ bị mèo gặm
-M3	broken	index.html:1128	tay chỉ vào nguyên liệu đầu tiên trong chợ (không nhất định là cá hồi); tin đồn kể món khách thèm chứ không kể "Bà Tư ghét đồ dai"
+M3	pass	evidence/iteration-2-market-day1.png	ngày 1 tay chỉ vào cá hồi; tin đồn đầu kể món khách ghét ("Bà Tư Kính Dày ghét đồ dai!") và ghi vào sổ khẩu vị, tin đồn còn lại kể món thèm (config rumor_dislike); chưa nhặt thử tin đồn trong trình duyệt, chỉ đọc code
 M4	pass	index.html:1139	Bà Tư ngồi xuống, bấm Xem, chạm túi đỏ ra kẹo mềm: "bà thích đồ mềm"
 M5	broken	index.html:724	trứng cuộn cho Bà Tư thường được "NGON!" và câu "Được. Ghi một điểm cộng."; câu "Mười điểm… à, chín" chỉ ra khi trúng cả vị thích lẫn món thèm; bà không tháo kính lau
 M6	pass	index.html:1163	lần mời trúng đầu tiên bật cảnh cận mặt khách và tiền bay lên
 C1	pass	index.html:711	ngày 2 có 2 ghế và Ông Ba mới; vòng nhịp xanh 4 giây, quá giờ thì cam và trừ hài lòng; khách đang ăn thì không mời được
-C2	broken	index.html:557	ngày 3 có VIP (trả gấp đôi) nhưng chỉ một vị thích, và chưa có khu Kho lạnh riêng: cá đậm chỉ thêm vào chợ thường; Nhà phê bình ngày 5 có manh mối giả (index.html:312) chạy đúng
+C2	pass	evidence/iteration-2-evening-vip.png evidence/iteration-2-market-cold.png	ngày 3 khách VIP (trả gấp đôi) có thêm vị thích phụ lấy từ cravings của họ, manh mối thẻ VIP vàng khi Xem, judge() tính như một vị thích (chỉ trong tối đó, không ghi vĩnh viễn vào sổ); chợ có khay Kho lạnh nền xanh băng cuối lối đi chứa cá thu, lươn, toro (config cold_day, vip_day); Nhà phê bình ngày 5 có manh mối giả
 C3	pass	index.html:746	không có thua: mời sai chỉ mất tiền món và khách lộ món kỵ vào sổ

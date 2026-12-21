@@ -10,6 +10,12 @@ window.CONFIG = {
   // --- Morning: the fish market (hidden object) ---
   search_items: { value: 6, min: 2, max: 8, step: 1 },        // ingredients on the day's list
   rumors: { value: 2, min: 0, max: 3, step: 1 },              // rumor notes hidden in the market
+  rumor_dislike: { value: 1, min: 0, max: 3, step: 1 },       // of those, how many tell a guest's hated flavour (the rest tell a craving)
+  cold_day: { value: 3, min: 1, max: 10, step: 1 },           // from this day the market has a cold room tray with the rich fish
+  fresh_copies: { value: 3, min: 1, max: 4, step: 1 },       // look-alike fish of one kind in the market; only one is fresh
+  fresh_bad: { value: 1, min: 1, max: 3, step: 1 },          // how many of the three signs (eye, gill, flesh) give a stale fish away
+  sat_fresh: { value: 4, min: 0, max: 20, step: 1 },         // satisfaction a course of fresh-picked fish adds
+  sat_stale: { value: 10, min: 0, max: 30, step: 1 },        // satisfaction a course of stale fish takes
   portions: { value: 5, min: 1, max: 12, step: 1 },           // pieces one found ingredient makes
   hint_cooldown: { value: 20, min: 0, max: 90, step: 5 },     // seconds between market hints
   hint_show: { value: 3, min: 1, max: 8, step: 0.5 },         // seconds a hint ring shows
@@ -43,6 +49,7 @@ window.CONFIG = {
   course_pay: { value: 4, min: 0, max: 50, step: 1 },         // xu a course pays, times 0 (hated) to 3 (loved)
   tip_base: { value: 30, min: 0, max: 300, step: 5 },         // the parting tip at full satisfaction
   vip_mult: { value: 2, min: 1, max: 5, step: 0.5 },
+  vip_day: { value: 3, min: 1, max: 10, step: 1 },            // from this day one guest a night is a VIP with a second liked flavour
   rare_mult: { value: 2, min: 1, max: 5, step: 0.5 },         // toro on the menu tonight
   knife_bonus: { value: 3, min: 0, max: 10, step: 1 },        // extra satisfaction per liked flavour, per knife level
 
@@ -55,5 +62,7 @@ window.CONFIG = {
   lens_cost: { value: 90, min: 10, max: 1000, step: 10 },
   fridge_cost: { value: 150, min: 10, max: 1000, step: 10 },
   away_rate: { value: 0.5, min: 0, max: 1, step: 0.05 },      // share of the belt earned while the game is closed
+  jar_full_secs: { value: 60, min: 10, max: 600, step: 10 },  // seconds of belt income that fill the coin jar's picture to the brim
+  walkin_secs: { value: 2.5, min: 0.5, max: 10, step: 0.5 },  // how often a walk-in diner at the belt takes a plate (a coin hops to the jar)
   away_max_hours: { value: 8, min: 1, max: 48, step: 1 },
 };
