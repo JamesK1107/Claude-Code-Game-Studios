@@ -65,4 +65,33 @@ window.CONFIG = {
   jar_full_secs: { value: 60, min: 10, max: 600, step: 10 },  // seconds of belt income that fill the coin jar's picture to the brim
   walkin_secs: { value: 2.5, min: 0.5, max: 10, step: 0.5 },  // how often a walk-in diner at the belt takes a plate (a coin hops to the jar)
   away_max_hours: { value: 8, min: 1, max: 48, step: 1 },
+
+  // --- Music ---
+  music_volume: { value: 0.6, min: 0, max: 1, step: 0.05 },   // background music level, under the master volume
+
+  // --- Restaurant upgrades (night, tab "Quán") ---
+  resto_seats_cost: { value: 120, min: 20, max: 1000, step: 10 },  // base cost, Thêm ghế quầy (+1 guest a night)
+  resto_decor_cost: { value: 80, min: 20, max: 1000, step: 10 },   // base cost, Trang trí (guests start happier)
+  resto_plates_cost: { value: 100, min: 20, max: 1000, step: 10 }, // base cost, Đĩa băng chuyền (belt earns more)
+  resto_kitchen_cost: { value: 90, min: 20, max: 1000, step: 10 }, // base cost, Bếp sau (more portions)
+  resto_growth: { value: 1.8, min: 1.1, max: 3, step: 0.1 },       // each level costs this much more
+  decor_sat: { value: 4, min: 0, max: 20, step: 1 },               // start satisfaction per decor level; the critic needs this much less
+  plates_mult: { value: 0.25, min: 0, max: 1, step: 0.05 },        // belt income share per plates level
+  kitchen_portions: { value: 1, min: 0, max: 4, step: 1 },         // extra portions per found ingredient, per kitchen level
+
+  // --- In-game advertising (night, tab "Quảng cáo") ---
+  ads_day: { value: 2, min: 1, max: 10, step: 1 },             // first day ads can be bought
+  ad_day_scale: { value: 0.15, min: 0, max: 1, step: 0.05 },   // ad cost growth per day
+  flyer_cost: { value: 30, min: 0, max: 500, step: 5 },
+  flyer_min: { value: 20, min: 5, max: 120, step: 5 },         // minutes of belt time the flyer boost lasts
+  flyer_mult: { value: 2, min: 1, max: 5, step: 0.25 },        // belt income multiplier while it lasts
+  banner_cost: { value: 90, min: 0, max: 1000, step: 10 },
+  banner_days: { value: 3, min: 1, max: 7, step: 1 },          // days the banner brings one more guest each evening
+
+  // --- Retention ---
+  login_base: { value: 20, min: 0, max: 200, step: 5 },        // daily gift: xu times the streak day (1..7); a missed day pauses, never resets
+  goal_reward: { value: 25, min: 0, max: 300, step: 5 },       // xu per daily goal, times sqrt(day)
+  goals_per_day: { value: 3, min: 1, max: 5, step: 1 },
+  tet_gift_mult: { value: 2, min: 1, max: 5, step: 0.5 },      // Tết (20/1 to 20/2): daily gift multiplier
+  tet_lixi: { value: 10, min: 0, max: 100, step: 5 },          // Tết: lucky money each guest leaves on the way out
 };

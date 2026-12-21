@@ -288,6 +288,158 @@ const SFX = {
   sneeze() { tone(900, 0.05, 'square', 0.05); tone(300, 0.25, 'sawtooth', 0.1, 0.12, 0.4); },
 };
 
+// ---- Music (synthesized, Japanese pentatonic) ---------------------------------------------
+const music = (() => {
+  const SC = { in: [0, 1, 5, 7, 8], yo: [0, 2, 5, 7, 9] };
+  // Melody phrases: 16 chars = 2 bars of 8ths. '0'-'9','a','b' = scale degree (5 = octave up), '-' = hold, '.' = rest.
+  // drum: T taiko, k high block, K low block. bass: degree digits, played an octave below root.
+  const TRACKS = {
+    calm: { bpm: 72, scale: 'in', root: 57, seed: 3, lead: 'flute', v: 0.10, pad: [0, 0, 3, 0], padV: 0.05,
+      mel: { A: '5---7-8-7---5---', B: '3---2-3-5-------', C: '8---a-8-7-5-7---', D: '5-3-2---0-------' },
+      arr: 'ABACABDD', drum: '........k.......', bass: '0.......3.......', bassInst: 'pluck', bassV: 0.06 },
+    market: { bpm: 132, scale: 'yo', root: 62, seed: 5, lead: 'pluck', v: 0.11, lead2: 'flute', lead2On: 'C', lead2V: 0.05,
+      mel: { A: '5-7-8-7.5-3-5---', B: '7-8-a-8.7-5-7---', C: '8-7-5-3.2-3-5---', D: '3-5-3-2.0-2-0---' },
+      arr: 'ABACABAD', drum: 'T.k.k.T.T.k.kkK.', bass: '0...0.3.0...3.0.', bassInst: 'pluck', bassV: 0.07 },
+    counter: { bpm: 96, scale: 'yo', root: 55, seed: 9, lead: 'pluck', v: 0.10, swing: 0.14, pad: [0, 3, 0, 2], padV: 0.035,
+      mel: { A: '5.5.7.8.7-5.3.5.', B: '7.7.8.a.8-7.5---', C: '3.5.7.5.3-2.0.2.', D: '3.2.0.2.3---5---' },
+      arr: 'ABACABCD', drum: 'T...k.k.T.k.K...', bass: '0.......0...3...', bassInst: 'pluck', bassV: 0.06 },
+    fanfare: { bpm: 140, scale: 'yo', root: 60, seed: 1, lead: 'pluck', v: 0.13, lead2: 'flute', lead2On: 'A', lead2V: 0.06,
+      loop: false, delay: 1.0, next: 'calm', vary: false,
+      mel: { A: '0.2.3.5.7-a-----' }, arr: 'A', drum: 'T.T.T.TTT---T...', bass: '0.......0.......', bassInst: 'pluck', bassV: 0.07 },
+  };
+  const FADE = 1.2, LOOK = 0.25;
+  let bus = null, noise = null, cur = null, curName = null, step = 0, nextT = 0, pass = 0, rnd = null, timer = null;
+  let pauseMul = 1, duckMul = 1;
+
+  function mrng(s) { return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  function baseVol() { return tune.music_volume * pauseMul * duckMul; }
+  function applyVol() { if (!bus) return; const t = audio.ac.currentTime; bus.gain.cancelScheduledValues(t); bus.gain.setTargetAtTime(baseVol(), t, 0.08); }
+  function ensure() {
+    if (!audio) return false;
+    if (!bus) {
+      const ac = audio.ac; bus = ac.createGain(); bus.gain.value = baseVol(); bus.connect(audio.out);
+      noise = ac.createBuffer(1, (ac.sampleRate * 0.5) | 0, ac.sampleRate);
+      const d = noise.getChannelData(0), r = mrng(7); for (let i = 0; i < d.length; i++) d[i] = r() * 2 - 1;
+    }
+    return true;
+  }
+  function env(g, t, a, v, dur) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
+
+  const INST = {
+    pluck(t, f, dur, v, dst) { // koto/shamisen: saw through a closing lowpass, fast decay
+      const ac = audio.ac, o = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain(), d = Math.min(Math.max(dur, 0.25), 1.2);
+      o.type = 'sawtooth'; o.frequency.value = f; lp.type = 'lowpass'; lp.Q.value = 2;
+      lp.frequency.setValueAtTime(Math.min(f * 8, 9000), t); lp.frequency.exponentialRampToValueAtTime(f * 1.5, t + 0.25);
+      env(g, t, 0.004, v, d); o.connect(lp).connect(g).connect(dst); o.start(t); o.stop(t + d + 0.05);
+    },
+    flute(t, f, dur, v, dst) { // shakuhachi: sine + delayed vibrato + bandpassed breath
+      const ac = audio.ac, o = ac.createOscillator(), lfo = ac.createOscillator(), lg = ac.createGain(), g = ac.createGain();
+      const n = ac.createBufferSource(), bp = ac.createBiquadFilter(), ng = ac.createGain(), d = Math.max(dur, 0.15);
+      o.type = 'sine'; o.frequency.value = f; lfo.frequency.value = 5;
+      lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * 0.012, t + Math.min(0.3, d)); lfo.connect(lg).connect(o.frequency);
+      n.buffer = noise; n.loop = true; bp.type = 'bandpass'; bp.frequency.value = Math.min(f * 2, 8000); bp.Q.value = 3; ng.gain.value = 0.35;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.08);
+      g.gain.setValueAtTime(v, t + Math.max(0.09, d - 0.1)); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.05);
+      n.connect(bp).connect(ng).connect(g); o.connect(g).connect(dst);
+      for (const x of [o, lfo, n]) { x.start(t); x.stop(t + d + 0.1); }
+    },
+    pad(t, f, dur, v, dst) { // soft detuned triangles
+      const ac = audio.ac, lp = ac.createBiquadFilter(), g = ac.createGain();
+      lp.type = 'lowpass'; lp.frequency.value = 1200; lp.connect(g).connect(dst);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.5); g.gain.setValueAtTime(v, t + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      for (const dt of [-6, 6]) { const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = dt; o.connect(lp); o.start(t); o.stop(t + dur + 0.05); }
+    },
+    taiko(t, v, dst) { // pitched sine drop
+      const ac = audio.ac, o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(50, t + 0.25);
+      env(g, t, 0.003, v, 0.45); o.connect(g).connect(dst); o.start(t); o.stop(t + 0.5);
+    },
+    block(t, f, v, dst) { // wood block: short bandpassed noise click
+      const ac = audio.ac, n = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
+      n.buffer = noise; bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 10;
+      env(g, t, 0.001, v, 0.06); n.connect(bp).connect(g).connect(dst); n.start(t, rnd ? rnd() * 0.4 : 0); n.stop(t + 0.08);
+    },
+  };
+
+  function noteHz(tr, deg, oct) { const s = SC[tr.scale]; return hz(tr.root + s[((deg % 5) + 5) % 5] + 12 * (Math.floor(deg / 5) + oct)); }
+  function holdLen(str, i) { let n = 1; while (i + n < str.length && str[i + n] === '-') n++; return n; }
+  function isNote(c) { return c !== '.' && c !== '-' && c !== undefined; }
+
+  function playStep(tr, s, t, sp) {
+    const p = Math.floor(s / 16), i = s % 16, key = tr.arr[p], ph = tr.mel[key], dst = tr.g;
+    if (tr.swing && i % 2 === 1) t += sp * tr.swing;
+    const c = ph[i];
+    if (isNote(c)) {
+      let deg = parseInt(c, 36), skip = false;
+      if (tr.vary !== false && pass > 0) { const r = rnd(); if (r < 0.07) skip = true; else if (r > 0.95) deg += 1; else if (r > 0.92) deg += 5; }
+      if (!skip) {
+        const dur = holdLen(ph, i) * sp;
+        INST[tr.lead](t, noteHz(tr, deg, 0), dur, tr.v, dst);
+        if (tr.lead2 && tr.lead2On.includes(key)) INST[tr.lead2](t, noteHz(tr, deg, 1), dur, tr.lead2V, dst);
+      }
+    }
+    const b = tr.bass && tr.bass[i];
+    if (isNote(b)) INST[tr.bassInst](t, noteHz(tr, parseInt(b, 36), -1), sp * 4, tr.bassV, dst);
+    const d = tr.drum[i];
+    if (d === 'T') INST.taiko(t, 0.35, dst);
+    else if (d === 'k') INST.block(t, 1900, 0.5, dst);
+    else if (d === 'K') INST.block(t, 1100, 0.5, dst);
+    if (tr.pad && i === 0) { const pd = tr.pad[p % tr.pad.length]; INST.pad(t, noteHz(tr, pd, -1), 16 * sp, tr.padV, dst); INST.pad(t, noteHz(tr, pd + 3, -1), 16 * sp, tr.padV * 0.8, dst); }
+  }
+
+  function tick() {
+    if (!cur || !audio) return;
+    const ac = audio.ac, sp = 60 / cur.bpm / 2;
+    if (muted || document.hidden || ac.state !== 'running') { nextT = ac.currentTime + 0.1; return; } // idle while silent
+    if (nextT < ac.currentTime - 0.1) nextT = ac.currentTime + 0.05; // recover after a stall
+    while (nextT < ac.currentTime + LOOK) {
+      playStep(cur, step, nextT, sp);
+      step++; nextT += sp;
+      if (step >= cur.len) {
+        if (cur.loop === false) { const nx = cur.next; curName = null; cur = null; if (nx) start(nx); return; }
+        step = 0; pass++; rnd = mrng(cur.seed * 31 + pass);
+      }
+    }
+  }
+
+  function fadeOut(tr, now) { const og = tr.g; og.gain.cancelScheduledValues(now); og.gain.setValueAtTime(og.gain.value, now); og.gain.linearRampToValueAtTime(0, now + FADE); setTimeout(() => { try { og.disconnect(); } catch (_) { /* gone */ } }, (FADE + 1) * 1000); }
+
+  /** Start (or crossfade to) a track by name; no-op if audio isn't started or it's already playing. */
+  function start(name) {
+    if (!ensure() || name === curName) return;
+    const ac = audio.ac, now = ac.currentTime;
+    if (cur) fadeOut(cur, now);
+    curName = name; const tr = TRACKS[name];
+    if (!tr) { cur = null; return; }
+    const g = ac.createGain(); g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(1, now + (tr.loop === false ? 0.05 : FADE)); g.connect(bus);
+    cur = Object.assign({}, tr, { g, len: tr.arr.length * 16 });
+    step = 0; pass = 0; rnd = mrng(tr.seed * 31); nextT = now + 0.08 + (tr.delay || 0);
+    applyVol();
+    if (!timer) timer = setInterval(tick, 50);
+  }
+  /** Fade out and stop the current track. */
+  function stop() { if (cur && audio) fadeOut(cur, audio.ac.currentTime); cur = null; curName = null; }
+  /** Lower music while the pause menu is open. */
+  function setPaused(p) { pauseMul = p ? 0.35 : 1; if (bus) applyVol(); }
+  /** Briefly dip the music under an important SFX. */
+  function duck(amount = 0.5, secs = 0.35) {
+    if (!bus) return; const t = audio.ac.currentTime, v = baseVol();
+    bus.gain.cancelScheduledValues(t); bus.gain.setTargetAtTime(v * amount, t, 0.02); bus.gain.setTargetAtTime(v, t + secs, 0.15);
+  }
+  return { start, stop, setPaused, duck, applyVol, get playing() { return curName; } };
+})();
+addEventListener('tune', () => music.applyVol());
+const SCENE_MUSIC = { title: 'calm', market: 'market', play: 'counter', night: 'calm', results: 'fanfare' };
+let musicScene = null;
+/** Follow the scene with the matching track; the pause menu only lowers it. */
+function syncMusic() {
+  if (!audio || scene === musicScene) return;
+  musicScene = scene;
+  music.setPaused(scene === 'pause');
+  if (scene !== 'pause' && SCENE_MUSIC[scene]) music.start(SCENE_MUSIC[scene]);
+}
+
 // ---- Palette ----------------------------------------------------------------------------
 const C = {
   night0: '#0e0b1a', night1: '#1f1a33', night2: '#3a2f52', woodD: '#5a3320', wood: '#8a5530', woodL: '#c48a4a', lamp: '#f0c27a',
@@ -635,7 +787,8 @@ function freshState() {
   const book = {}; for (const k of Object.keys(GUESTS)) book[k] = { met: false, likes: [], dislikes: [] };
   return { t: 0, coins: 0, earned: 0, score: 0, gained: '', day: 1, phase: 'market', star: false, starDay: 0,
     beltLv: 1, knife: 0, lens: 0, fridge: 0, book, plan: null, found: {}, leftover: {}, hintCd: 0,
-    today: null, served: 0, criticBest: 0, letter: true, away: null, tut: 0, jar: 0 };
+    today: null, served: 0, criticBest: 0, letter: true, away: null, tut: 0, jar: 0,
+    resto: { seats: 0, decor: 0, plates: 0, kitchen: 0 }, ad: null, goals: [], goalsDay: 0, lastLogin: '', streak: 0, gift: null };
 }
 function resetVis() { vis = { floats: [], rings: [], fx: [], toast: '', toastT: 0, shake: 0, confirm: 0, beltX: 0, hops: [], fly: [], walkT: 0, walkI: 0 }; }
 function reset() { seed = Number(params.get('seed')) || CONFIG.seed; state = freshState(); resetVis(); eve = null; market = null; }
@@ -648,16 +801,21 @@ function load() { // the only wall-clock read: how long the player was away
   try {
     const raw = localStorage.getItem(SAVE_KEY); if (!raw) return false;
     const s = JSON.parse(raw), base = freshState();
-    state = { ...base, ...s, book: { ...base.book, ...s.book }, away: null };
+    state = { ...base, ...s, book: { ...base.book, ...s.book }, resto: { ...base.resto, ...s.resto }, away: null };
     if (s.seedNow) seed = s.seedNow;
     const secs = Math.max(0, Math.min((Date.now() - (s.savedAt || Date.now())) / 1000, tune.away_max_hours * 3600));
     if (secs > 30) state.away = { secs, coins: beltRate() * secs * tune.away_rate };
+    if (state.ad && state.ad.id === 'flyer') state.ad.secs = Math.max(0, state.ad.secs - secs); // the flyer kept working while away
     if (state.phase === 'evening') state.phase = 'market-done'; // an evening left halfway starts again
     return true;
   } catch (_) { return false; }
 }
 function wipeSave() { try { localStorage.removeItem(SAVE_KEY); } catch (_) { /* fine */ } }
-function beltRate() { return tune.belt_income + tune.belt_step * (state.beltLv - 1); }
+function beltRate() {
+  const base = tune.belt_income + tune.belt_step * (state.beltLv - 1), r = state.resto || {};
+  return base * (1 + tune.plates_mult * (r.plates || 0)) * (adOn('flyer') ? tune.flyer_mult : 1);
+}
+function criticNeed() { return Math.max(50, tune.critic_need - tune.decor_sat * ((state.resto && state.resto.decor) || 0)); }
 function earn(n) { state.coins += n; state.earned += n; state.score = Math.floor(state.earned); }
 function toast(s, t = 2.6) { vis.toast = s; vis.toastT = t; }
 function float(x, y, s, c = '#ffe14d', size = 26) { vis.floats.push({ x, y, s, c, size, t: 0 }); }
@@ -672,10 +830,11 @@ function makePlan(day) {
   let kinds;
   if (day === 1) kinds = ['batu', 'anhta', 'laplanh'].slice(0, tune.day1_guests);
   else {
-    const n = tune.guests_per_day, regs = REGULARS.filter(k => k !== 'bong' || day >= 3).filter(k => k !== 'ongba' || day >= 2);
+    const n = tune.guests_per_day + state.resto.seats + (adOn('banner') ? 1 : 0), regs = REGULARS.filter(k => k !== 'bong' || day >= 3).filter(k => k !== 'ongba' || day >= 2);
     const must = day === 2 ? ['ongba'] : day === 3 ? ['bong'] : [];
     const rest = shuffle(regs.filter(k => !must.includes(k)));
     kinds = shuffle(must.concat(rest).slice(0, n));
+    while (kinds.length < n) kinds.push(pick(regs)); // more seats than regulars: a regular comes back
     if (day >= tune.critic_day && !state.star) { kinds = kinds.slice(0, n - 1); kinds.push('critic'); }
   }
   const queue = kinds.map(kind => {
@@ -751,8 +910,9 @@ function goStall(d) {
 function vendorSay(s, t = 3) { market.say = s; market.sayT = t; }
 function startMarket() {
   if (!state.plan || state.plan.day !== state.day) { state.plan = makePlan(state.day); state.found = {}; }
-  state.phase = 'market'; scene = 'market'; buildMarket(); save();
+  state.phase = 'market'; scene = 'market'; buildMarket(); ensureGoals(); save();
   events.push({ type: 'market', day: state.day });
+  toast('Nhiệm vụ hôm nay: ' + state.goals.map(q => GOALS[q.id].name).join(' · '), 4);
 }
 function marketTarget(id) { return state.plan.targets.find(t => t.id === id); }
 function itemPos(it) { const r = slotRect(it.slot); return { x: (r.x + r.w / 2) * PX, y: (r.y + r.h - 14) * PX }; }
@@ -900,7 +1060,7 @@ const TRAY = { y: 268, h: 50, w: 56, gap: 4 };
 function startEvening() {
   const stock = {};
   for (const k of Object.keys(DISHES)) if (DISHES[k].always) stock[k] = Infinity;
-  for (const tg of state.plan.targets) if (tg.dish && state.found[tg.id]) stock[tg.dish] = (stock[tg.dish] || 0) + tune.portions;
+  for (const tg of state.plan.targets) if (tg.dish && state.found[tg.id]) stock[tg.dish] = (stock[tg.dish] || 0) + tune.portions + tune.kitchen_portions * state.resto.kitchen;
   if (state.fridge) for (const k in state.leftover) stock[k] = (stock[k] || 0) + state.leftover[k];
   state.leftover = {};
   const n = seatsToday();
@@ -914,7 +1074,7 @@ function startEvening() {
 function trayKeys() { return Object.keys(eve.stock).filter(k => eve.stock[k] > 0 || DISHES[k].always).sort((a, b) => DISHES[a].w - DISHES[b].w || (DISHES[b].always ? 1 : 0) - (DISHES[a].always ? 1 : 0)).slice(0, 8); }
 function seatGuest(i) {
   const q = eve.queue[eve.qi++], G0 = GUESTS[q.kind];
-  eve.seats[i].g = { ...q, st: 'in', t: 0, course: 0, courses: coursesToday(), sat: tune.sat_start, lastW: null, served: [], found: {}, waitT: 0, expr: 'idle', exprT: 0, fake: [], said: G0.say.in, sayT: 3 };
+  eve.seats[i].g = { ...q, st: 'in', t: 0, course: 0, courses: coursesToday(), sat: tune.sat_start + tune.decor_sat * state.resto.decor, lastW: null, served: [], found: {}, waitT: 0, expr: 'idle', exprT: 0, fake: [], said: G0.say.in, sayT: 3 };
   state.book[q.kind].met = true; SFX.tap();
 }
 function updateEvening(dt) {
@@ -987,9 +1147,10 @@ function leaveGuest(i) {
   let praise = gu.sat >= tune.praise_at;
   if (praise) { tip *= 1.5; e.praised++; SFX.fanfare(); } else SFX.coin();
   tip = Math.round(tip); earn(tip); e.tips += tip; e.guests++;
+  if (isTet() && tune.tet_lixi) { earn(tune.tet_lixi); e.tips += tune.tet_lixi; float(x, 200, `Lì xì +${tune.tet_lixi}`, '#ff6a5a', 26); }
   float(x, 280, `+${tip} xu`, '#ffe14d', 34); if (praise) float(x, 240, 'Khen bếp trưởng!', '#ffe14d', 28);
   gu.st = 'out'; gu.t = 0; gu.said = G0.say.out; gu.sayT = 2; gu.expr = gu.sat >= 50 ? 'happy' : 'sweat';
-  if (G0.critic) { state.criticBest = Math.max(state.criticBest, Math.round(gu.sat)); state.today.crit = Math.round(gu.sat); if (gu.sat >= tune.critic_need && !state.star) { state.star = true; state.starDay = state.day; } }
+  if (G0.critic) { state.criticBest = Math.max(state.criticBest, Math.round(gu.sat)); state.today.crit = Math.round(gu.sat); if (gu.sat >= criticNeed() && !state.star) { state.star = true; state.starDay = state.day; } }
   events.push({ type: 'leave', kind: gu.kind, sat: Math.round(gu.sat), tip });
 }
 function endEvening() {
@@ -1072,7 +1233,7 @@ function upgLevel(u) { return u.id === 'beltLv' ? state.beltLv - 1 : state[u.id]
 function buyUpg(i) {
   const u = UPG[i]; if (upgLevel(u) >= u.max) return;
   const c = u.cost(); if (state.coins < c) { SFX.deny(); toast('Chưa đủ xu: để băng chuyền chạy thêm chút', 1.8); return; }
-  state.coins -= c; state[u.id]++; SFX.coin(); SFX.serve(); vis.fx.push({ kind: 'buy', i, t: 0 }); save();
+  state.coins -= c; state[u.id]++; SFX.coin(); SFX.serve(); vis.fx.push({ kind: 'buy', i, t: 0, tab: 'tools' }); save();
   events.push({ type: 'buy', id: u.id });
 }
 function nextDay() { state.day++; state.plan = null; state.hintCd = 0; startMarket(); }
@@ -1124,7 +1285,7 @@ function drawJarPanel() { // the idle half of the shop, always in view under the
   for (let x = -30 + vis.beltX * 1.25; x < 150; x += 30) {
     const i = Math.floor((x + 1000) / 30), k = ['tamago', 'sake', 'kappa', 'akami', 'ikura', 'hirame'][(i + state.day) % 6];
     const taken = vis.hops.some(h => Math.abs(x - (24 + h.i * 50)) < 12); if (taken) continue;
-    E(x, 404, 12, 2.5, '#2b6bd0'); E(x, 403.5, 11, 2, '#f4f4f4'); blit(dishSpr(k), x, 405, 0.7);
+    E(x, 404, 12, 2.5, '#2b4a7a'); E(x, 403.5, 11, 2, plateColor(i)); blit(dishSpr(k), x, 405, 0.7);
   }
   // coins hop from the diner who ate into the jar
   for (const h of vis.hops) { const k = h.t / 0.7, x = 24 + h.i * 50 + (JAR.x - 24 - h.i * 50) * k, y = 388 - Math.sin(k * Math.PI) * 14 + k * 8; E(x, y, 3, 3, '#c89a20'); E(x, y, 2.5, 2.5, C.star); P(x - 1, y - 1.5, 1, 1, '#fff6c0'); }
@@ -1145,10 +1306,126 @@ function drawJarText(btnId = 'jar') { // the panel's labels and buttons (ctx par
   text(`Khách vãng lai ăn ở băng chuyền: +${rate(beltRate())} xu/giây`, 225, 1262, 16, '#c8bce0', 'center', 700);
 }
 
+// ---- Restaurant upgrades, ads, daily goals, the daily gift, Tết -----------------------------
+const RESTO = [
+  { id: 'seats', name: 'Thêm ghế quầy', max: 3, desc: lv => `+1 khách mỗi tối (đang +${lv})`, need: lv => state.resto.decor >= lv ? '' : `Cần trang trí cấp ${lv}` },
+  { id: 'decor', name: 'Trang trí', max: 4, desc: lv => `${['Rèm noren', 'Đèn lồng đỏ', 'Chậu bonsai', 'Mèo thần tài', 'Đủ bộ'][lv]} · khách vui hơn +${tune.decor_sat}`, need: () => '' },
+  { id: 'plates', name: 'Đĩa băng chuyền', max: 4, desc: lv => `Đĩa ${['xanh', 'đỏ', 'vàng', 'cầu vồng', 'cầu vồng'][lv]} · băng chuyền +${Math.round(tune.plates_mult * 100)}% xu`, need: () => '' },
+  { id: 'kitchen', name: 'Bếp sau', max: 3, desc: lv => `+${tune.kitchen_portions} phần mỗi nguyên liệu (đang +${lv * tune.kitchen_portions})`, need: () => '' },
+];
+function restoCost(r) { return Math.ceil(tune['resto_' + r.id + '_cost'] * Math.pow(tune.resto_growth, state.resto[r.id])); }
+function buyResto(i) {
+  const r = RESTO[i], lv = state.resto[r.id]; if (lv >= r.max) return;
+  const why = r.need(lv); if (why) { SFX.deny(); toast(why, 1.8); return; }
+  const c = restoCost(r); if (state.coins < c) { SFX.deny(); toast('Chưa đủ xu', 1.6); return; }
+  state.coins -= c; state.resto[r.id]++; SFX.coin(); SFX.chime(); vis.fx.push({ kind: 'buy', i, t: 0, tab: 'resto' }); save();
+  events.push({ type: 'resto', id: r.id, lv: state.resto[r.id] });
+}
+const PLATE_C = ['#f4f4f4', '#2b6bd0', '#d9412b', '#e8b020', null];
+function plateColor(i = 0) { const lv = state.resto ? state.resto.plates : 0; return PLATE_C[lv] || ['#ff5a5a', '#ffb020', '#5ad05a', '#4a9aff', '#b05aff'][((i % 5) + 5) % 5]; }
+
+const ADS = [
+  { id: 'flyer', name: 'Tờ rơi (mèo Tám đi phát)', desc: () => `Băng chuyền x${rate(tune.flyer_mult)} trong ${tune.flyer_min} phút`, base: () => tune.flyer_cost },
+  { id: 'banner', name: 'Băng rôn "NGON TỚI KHÓC"', desc: () => `+1 khách mỗi tối trong ${tune.banner_days} ngày tới`, base: () => tune.banner_cost },
+];
+function adCost(a) { return Math.ceil(a.base() * (1 + tune.ad_day_scale * (state.day - 1))); }
+function adOn(id) {
+  const a = state && state.ad; if (!a || a.id !== id) return false;
+  return id === 'flyer' ? a.secs > 0 : state.day > a.from && state.day <= a.from + tune.banner_days;
+}
+function adLeft() { // a short label for what is running, or ''
+  const a = state.ad; if (!a) return '';
+  if (a.id === 'flyer') return a.secs > 0 ? `Tờ rơi còn ${Math.ceil(a.secs / 60)} phút` : '';
+  if (state.day === a.from) return `Băng rôn: ${tune.banner_days} ngày từ mai`;
+  return adOn('banner') ? `Băng rôn còn ${a.from + tune.banner_days - state.day + 1} ngày` : '';
+}
+function buyAd(i) {
+  const a = ADS[i];
+  if (adLeft()) { SFX.deny(); toast('Mỗi lần chạy một quảng cáo thôi', 1.8); return; }
+  const c = adCost(a); if (state.coins < c) { SFX.deny(); toast('Chưa đủ xu', 1.6); return; }
+  state.coins -= c; state.ad = a.id === 'flyer' ? { id: 'flyer', secs: tune.flyer_min * 60 } : { id: 'banner', from: state.day };
+  SFX.coin(); SFX.fanfare(); toast(a.id === 'flyer' ? 'Mèo Tám đi phát tờ rơi… một tờ dính lên mặt nó.' : 'Băng rôn treo rồi. Viết sai chính tả, nhưng ai cũng đọc!', 2.6); save();
+  events.push({ type: 'ad', id: a.id });
+}
+
+const GOALS = {
+  wow: { name: 'Mời 3 món wow', need: 3, hit: e => e.type === 'serve' && e.grade === 'wow' },
+  serve: { name: 'Phục vụ 10 món', need: 10, hit: e => e.type === 'serve' },
+  jar: { name: 'Thu hũ xu 3 lần', need: 3, hit: e => e.type === 'jar' },
+  happy: { name: 'Một khách hài lòng từ 90', need: 1, hit: e => e.type === 'leave' && e.sat >= 90 },
+  tam: { name: 'Tìm mèo Tám ở chợ', need: 1, hit: e => e.type === 'find' && e.id === 'tam' },
+  clue: { name: 'Tìm 3 manh mối ở khách', need: 3, hit: e => e.type === 'clue' },
+  fresh: { name: 'Chọn 2 con cá tươi', need: 2, hit: e => e.type === 'pick' && e.fresh },
+};
+let goalIx = 0;
+function ensureGoals() { // three small goals per in-game day; they never expire
+  if (state.goalsDay === state.day && state.goals.length) return;
+  const r = makeRng(state.day * 97 + 13), ids = Object.keys(GOALS);
+  for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+  state.goals = ids.slice(0, tune.goals_per_day).map(id => ({ id, n: 0, done: false })); state.goalsDay = state.day;
+}
+function trackGoals() {
+  for (; goalIx < events.length; goalIx++) {
+    const e = events[goalIx];
+    for (const q of state.goals || []) {
+      const G1 = GOALS[q.id]; if (q.done || !G1 || !G1.hit(e)) continue;
+      q.n++; if (q.n >= G1.need) {
+        q.done = true; const n = Math.round(tune.goal_reward * Math.sqrt(state.day)); earn(n);
+        toast(`Xong nhiệm vụ: ${G1.name} · +${fmt(n)} xu`, 2.6); SFX.chime();
+      }
+    }
+  }
+}
+
+function dayKey(d = new Date()) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function isTet() {
+  if (params.get('event') === 'tet') return true;
+  const d = new Date(), m = d.getMonth() + 1, dd = d.getDate();
+  return (m === 1 && dd >= 20) || (m === 2 && dd <= 20);
+}
+function checkGift() { // once per local calendar day; a missed day pauses the streak, it never resets
+  const k = dayKey();
+  if (params.has('gift')) { state.streak = Number(params.get('gift')) - 1 || 0; state.lastLogin = ''; }
+  else if (NOSAVE) return;
+  if (state.lastLogin && k <= state.lastLogin) return; // same day, or the clock went backwards
+  state.streak = (state.streak % 7) + 1; state.lastLogin = k;
+  state.gift = { d: state.streak, n: Math.round(tune.login_base * state.streak * (isTet() ? tune.tet_gift_mult : 1)) };
+}
+function drawGiftBox(y) {
+  const gf = state.gift; if (!gf) return;
+  box(70, y, 580, 170, C.paper);
+  text(isTet() ? 'Quà Tết hôm nay (x' + rate(tune.tet_gift_mult) + ')' : 'Quà mỗi ngày', 360, y + 40, 26, '#d9412b', 'center', 900, null);
+  for (let i = 0; i < 7; i++) {
+    const x = 120 + i * 80, on = i < gf.d;
+    ctx.fillStyle = on ? '#d9412b' : '#d8ccb8'; ctx.fillRect(x - 28, y + 62, 56, 56);
+    ctx.fillStyle = on ? C.paper : '#a89a88'; ctx.fillRect(x - 20, y + 78, 40, 18); ctx.fillStyle = on ? '#f59a6b' : '#c8bcaa'; ctx.fillRect(x - 20, y + 72, 40, 8);
+    text(String(i + 1), x, y + 112, 16, on ? C.paper : '#8a7a6a', 'center', 900, null);
+  }
+  text(`Ngày ${gf.d}/7: +${fmt(gf.n)} xu khi mở quán`, 360, y + 150, 22, '#2f6b4f', 'center', 900, null);
+}
+function drawShopExtras() { // what the restaurant upgrades, ads and Tết add to the shop front (units)
+  const r = state.resto, t = state.t || 0;
+  if (r.kitchen >= 1) { P(196, 88, 10, 18, '#5a4a6a'); P(194, 86, 14, 3, '#3a2f4a'); for (let i = 0; i < r.kitchen + 1; i++) { const k = ((t * 0.6 + i / (r.kitchen + 1)) % 1); E(201 + Math.sin(k * 6 + i) * 3, 82 - k * 40, 3 + k * 4, 2 + k * 3, '#c8c0d8'); } }
+  if (r.decor >= 1) { P(152, 172, 56, 16, '#d9412b'); for (let x = 165; x < 208; x += 14) P(x, 172, 1, 16, '#8a2a1a'); E(180, 180, 5, 5, C.paper); P(178, 178, 4, 4, '#d9412b'); } // noren
+  if (r.decor >= 2) for (const lx of [34, 50]) { P(lx, 128, 1, 6, C.woodD); E(lx, 141, 6, 8, C.red); P(lx - 3, 137, 2, 4, '#ff7a6a'); P(lx - 1, 149, 3, 2, '#e8b020'); }
+  if (r.decor >= 3) { P(104, 298, 20, 12, '#8a4a2a'); P(102, 296, 24, 3, '#a85a32'); P(113, 280, 2, 16, '#5a3320'); E(108, 280, 9, 5, '#2f6b4f'); E(120, 272, 8, 5, '#3f8b5f'); E(114, 266, 6, 4, '#2f6b4f'); }
+  if (r.decor >= 4) { const wv = Math.round(Math.sin(t * 5) * 2); E(140, 300, 7, 8, C.paper); E(140, 290, 6, 5, C.paper); P(136, 286, 2, 3, '#140f0c'); P(142, 286, 2, 3, '#140f0c'); P(135, 294, 10, 2, '#d9412b'); E(140, 297, 2, 2, '#e8b020'); P(146, 280 + wv, 3, 8, C.paper); P(133, 283, 3, 3, '#d9412b'); P(145, 283, 3, 3, '#d9412b'); }
+  if (state.ad && state.ad.id === 'banner' && adLeft()) { P(28, 156, 114, 12, '#fff6e0'); P(28, 156, 114, 1, '#d9412b'); P(28, 167, 114, 1, '#d9412b'); }
+  if (isTet()) {
+    for (let x = 18; x < 228; x += 22) { P(x, 104, 1, 4, C.woodD); E(x, 99, 4, 5, '#d9412b'); P(x - 1, 103, 2, 3, '#e8b020'); }
+    for (let i = 0; i < 9; i++) E(10 + (i * 53) % 220, 312 - (i * 17) % 20, 2, 2, '#ff9fbf');
+  }
+}
+function drawShopText() { // ctx labels for drawShopExtras; call after present() with setOY(EX / 2)
+  if (state.ad && state.ad.id === 'banner' && adLeft()) text('NGON TỚI KHÓC', 255, 488, 18, '#d9412b', 'center', 900, null);
+  if (isTet()) text('CHÚC MỪNG NĂM MỚI', 360, 280, 24, C.star, 'center', 900);
+}
+
 // ---- Scenes ------------------------------------------------------------------------------
 let pauseFrom = 'play', titleT = 0, hasSave = false;
 function tickWorld(dt) { // the belt earns in every scene but the title
-  state.t += dt; const b = beltRate() * dt; state.jar = (state.jar || 0) + b; if (state.today) state.today.belt += b; // the belt fills the jar; a tap empties it
+  state.t += dt; trackGoals(); if (adOn('flyer')) state.ad.secs = Math.max(0, state.ad.secs - dt);
+  const b = beltRate() * dt; state.jar = (state.jar || 0) + b; if (state.today) state.today.belt += b; // the belt fills the jar; a tap empties it
   vis.walkT += dt; if (vis.walkT >= tune.walkin_secs) { vis.walkT -= tune.walkin_secs; vis.walkI = (vis.walkI + 1) % 3; vis.hops.push({ i: vis.walkI, t: 0 }); }
   for (const h of vis.hops) h.t += dt; vis.hops = vis.hops.filter(h => h.t < 0.7);
   for (const f of vis.fly) f.t += dt; vis.fly = vis.fly.filter(f => f.t < f.d + 0.6);
@@ -1168,6 +1445,7 @@ function begin() { // from the title: the day's phase, where the save left it
   if (state.phase === 'night') scene = 'night';
   else if (state.phase === 'market-done' && state.plan) { startEvening(); }
   else startMarket();
+  if (state.gift) { earn(state.gift.n); toast(`Quà ngày ${state.gift.d}/7: +${fmt(state.gift.n)} xu`, 3); SFX.coin(); state.gift = null; save(); }
   SFX.serve();
 }
 const scenes = {
@@ -1226,8 +1504,8 @@ const scenes = {
   night: {
     update(dt) {
       if (pressed('Escape') || pressed('KeyP')) { pauseFrom = 'night'; scene = 'pause'; return; }
-      handlePointers((x, y) => { const b = btnAt(x, y); if (!b) return; if (b.id === 'upg') buyUpg(b.data); if (b.id === 'jar') collectJar(360, 1230); if (b.id === 'next') nextDay(); if (b.id === 'menu') { pauseFrom = 'night'; scene = 'pause'; } });
-      for (let i = 0; i < UPG.length; i++) if (pressed('Digit' + (i + 1))) buyUpg(i);
+      handlePointers((x, y) => { const b = btnAt(x, y); if (!b) return; if (b.id === 'upg') buyUpg(b.data); if (b.id === 'resto') buyResto(b.data); if (b.id === 'ad') buyAd(b.data); if (b.id === 'tab') { vis.tab = b.data; SFX.tap(); } if (b.id === 'jar') collectJar(360, 1230); if (b.id === 'next') nextDay(); if (b.id === 'menu') { pauseFrom = 'night'; scene = 'pause'; } });
+      for (let i = 0; i < UPG.length; i++) if (pressed('Digit' + (i + 1)) && (vis.tab || 'tools') === 'tools') buyUpg(i);
       if (pressed('Enter')) nextDay();
       tickWorld(dt);
     },
@@ -1262,7 +1540,7 @@ function drawHud(label) {
   const s = sprite('coin', 9, 9, () => { E(4, 4, 4, 4, C.star); P(3, 3, 3, 3, '#c89a20'); P(4, 4, 1, 1, C.star); P(2, 1, 2, 1, '#fff6c0'); }, '#7a5a10');
   ctx.drawImage(s.c, 24, 22, s.w * 5, s.h * 5);
   fitText(fmt(state.coins), 86, 40, 34, C.star, 200, 'left', 900);
-  fitText(`+${rate(beltRate())}/giây · ${label}`, 86, 74, 20, '#e8dcc8', 380, 'left', 800);
+  fitText(`+${rate(beltRate())}/giây · ${label}${adLeft() ? ' · ' + adLeft() : ''}`, 86, 74, 20, '#e8dcc8', 380, 'left', 800);
   box(496, 10, 96, 84, '#2a2140'); addBtn(496, 10, 96, 84, 'book');
   ctx.fillStyle = '#d9412b'; ctx.fillRect(524, 28, 40, 48); ctx.fillStyle = C.paper; ctx.fillRect(530, 32, 30, 40); ctx.fillStyle = '#8a7a6a'; for (let i = 0; i < 4; i++) ctx.fillRect(534, 38 + i * 9, 22, 3);
   box(608, 10, 100, 84, '#2a2140'); addBtn(608, 10, 100, 84, 'menu');
@@ -1544,7 +1822,7 @@ function drawEvening() {
     ctx.fillStyle = C.ink; ctx.fillRect(lx - bw / 2 - 3, 147, bw + 6, 24); ctx.fillStyle = '#3a2f52'; ctx.fillRect(lx - bw / 2, 150, bw, 18);
     ctx.fillStyle = f >= 0.8 ? '#7cff9a' : f >= 0.5 ? C.star : f >= 0.3 ? '#ffb347' : '#ff6a5a'; ctx.fillRect(lx - bw / 2, 150, Math.round(bw * f / 3) * 3, 18);
     text(`${Math.round(gu.sat)}`, lx + bw / 2 + 26, 159, 20, C.paper);
-    if (G0.critic) text(`cần ${tune.critic_need}`, lx - bw / 2 - 40, 159, 18, C.star);
+    if (G0.critic) text(`cần ${criticNeed()}`, lx - bw / 2 - 40, 159, 18, C.star);
     text(`Món ${Math.min(gu.course + (gu.st === 'wait' ? 1 : 0), gu.courses)}/${gu.courses}`, lx, 190, 20, '#e8dcc8');
     if (gu.sayT > 0 && gu.said) { const lines = wrap(gu.said, 20, pw - 30); lines.slice(0, 2).forEach((l, k) => text(l, lx, 222 + k * 24, 20, C.paper)); }
     else if (gu.st === 'wait') fitText(gu.waitT > tune.pace_window ? 'Khách đang chờ…' : 'Mời món đi!', lx, 230, 22, gu.waitT > tune.pace_window ? '#ffb347' : '#9fffb0', pw - 30, 'center', 900);
@@ -1693,7 +1971,7 @@ function drawStreet(withShop = true) {
   P(60, 128, 120, 26, C.woodD); P(62, 130, 116, 22, C.paper);
   P(30, 170, 110, 70, '#3a2f52'); P(32, 172, 106, 66, C.lamp); dith(32, 172, 106, 66, '#ffe0a0');
   P(32, 220, 106, 8, '#5a5a6a');
-  for (let x = 32 + vis.beltX; x < 136; x += 24) { blit(dishSpr(['sake', 'tamago', 'akami', 'kappa'][Math.floor(x / 24) % 4]), x + 6, 222, 0.8); }
+  for (let x = 32 + vis.beltX; x < 136; x += 24) { E(x + 6, 226, 7, 1.5, plateColor(Math.floor(x / 24))); blit(dishSpr(['sake', 'tamago', 'akami', 'kappa'][Math.floor(x / 24) % 4]), x + 6, 222, 0.8); }
   for (let i = 0; i < 2; i++) { const gx = 60 + i * 50; const s = guestSpr(['anhta', 'laplanh'][i], 'eat'); g.drawImage(s.c, 0, 0, s.w * SS, 30 * SS, gx - s.w / 2, 186, s.w, 30); }
   P(150, 170, 60, 140, C.woodD); P(152, 172, 56, 52, '#2b4a7a'); for (let x = 165; x < 208; x += 14) P(x, 178, 1, 46, C.night1);
   for (const lx of [146, 214]) { P(lx, 160, 1, 6, C.woodD); E(lx, 172, 5, 7, C.red); P(lx - 2, 170, 2, 3, '#ff7a6a'); }
@@ -1701,6 +1979,7 @@ function drawStreet(withShop = true) {
   P(30, 250, 60, 50, '#7a9ab0'); P(32, 252, 56, 46, '#2b6b8a'); for (let i = 0; i < 5; i++) P(36 + i * 11, 298 - ((Math.floor(state.t * 20) + i * 13) % 44), 2, 2, '#a8e0f0');
   const t = tamSpr(); blit(t, 60, 290 + Math.round(Math.sin(state.t * 2) * 2), 2);
   P(0, 320, BW, 4, '#5a4a6a'); P(0, 324, BW, BH - 324, '#2a2140');
+  drawShopExtras();
 }
 function drawNight(under = false) {
   btns = [];
@@ -1712,18 +1991,45 @@ function drawNight(under = false) {
   const td = state.today || { tips: 0, belt: 0, guests: 0, praised: 0, crit: null };
   box(24, 540, 672, 110, '#2a2140');
   fitText(`Hôm nay: ${td.guests} khách · tip ${fmt(td.tips)} xu · băng chuyền ${fmt(td.belt)} xu`, 360, 576, 21, C.paper, 640);
-  fitText(td.crit !== null ? `Nhà phê bình: ${td.crit}/100 (cần ${tune.critic_need})` : td.praised ? `Được khen ${td.praised} lần!` : state.star ? 'Quán đã có 1 sao. Khách quen vẫn đợi.' : `Nhà phê bình sẽ tới ngày ${tune.critic_day}`, 360, 616, 21, C.star, 640);
-  // upgrades
-  const cardY = 760;
-  box(24, cardY - 70, 672, 380, '#2a2140');
-  text('Nâng cấp quán', 360, cardY - 38, 26, C.paper);
-  UPG.forEach((u, i) => {
-    const y = cardY + i * 76, lv = upgLevel(u), max = lv >= u.max, c = u.cost(), can = !max && state.coins >= c;
-    fitText(`${u.name}${u.max > 1 ? ` (cấp ${lv})` : max ? ' (có rồi)' : ''}`, 44, y + 6, 22, C.paper, 420, 'left');
-    fitText(u.desc(), 44, y + 34, 19, '#c8bce0', 420, 'left', 700);
-    button(484, y - 14, 196, 66, max ? 'Đủ rồi' : `${fmt(c)} xu`, 'upg', i, { on: can, c: '#5a8a4a', size: 24 });
-    const f = vis.fx.find(q => q.kind === 'buy' && q.i === i); if (f) text('Đã mua!', 600, y - 26, 22, C.star);
+  fitText(td.crit !== null ? `Nhà phê bình: ${td.crit}/100 (cần ${criticNeed()})` : td.praised ? `Được khen ${td.praised} lần!` : state.star ? 'Quán đã có 1 sao. Khách quen vẫn đợi.' : `Nhà phê bình sẽ tới ngày ${tune.critic_day}`, 360, 616, 21, C.star, 640);
+  drawShopText();
+  // the night card: four tabs
+  const TABS = [['tools', 'Dụng cụ'], ['resto', 'Quán'], ['ads', 'Quảng cáo'], ['goals', 'Nhiệm vụ']], tab = vis.tab || 'tools';
+  box(24, 690, 672, 384, '#2a2140');
+  TABS.forEach(([id, name], k) => {
+    const x = 32 + k * 164, on = id === tab, dot = id === 'goals' && state.goals.some(q => !q.done);
+    ctx.fillStyle = on ? '#5a4a7a' : '#1f1830'; ctx.fillRect(x, 700, 156, 52);
+    fitText(name, x + 78, 734, 22, on ? C.star : '#c8bce0', 148);
+    if (dot && !on) { ctx.fillStyle = '#d9412b'; ctx.fillRect(x + 140, 704, 12, 12); }
+    addBtn(x, 700, 156, 52, 'tab', id);
   });
+  const row = (k, name, desc, label, id, data, can) => {
+    const y = 800 + k * 68;
+    fitText(name, 44, y + 2, 22, C.paper, 420, 'left');
+    fitText(desc, 44, y + 30, 18, '#c8bce0', 420, 'left', 700);
+    if (label) button(484, y - 18, 196, 58, label, id, data, { on: can, c: '#5a8a4a', size: 22 });
+    const f = vis.fx.find(q => q.kind === 'buy' && q.i === k && q.tab === tab); if (f) text('Đã mua!', 600, y - 26, 22, C.star);
+  };
+  if (tab === 'tools') UPG.forEach((u, i) => {
+    const lv = upgLevel(u), max = lv >= u.max, c = u.cost();
+    row(i, `${u.name}${u.max > 1 ? ` (cấp ${lv})` : max ? ' (có rồi)' : ''}`, u.desc(), max ? 'Đủ rồi' : `${fmt(c)} xu`, 'upg', i, !max && state.coins >= c);
+  });
+  if (tab === 'resto') RESTO.forEach((r, i) => {
+    const lv = state.resto[r.id], max = lv >= r.max, c = restoCost(r), why = max ? '' : r.need(lv);
+    row(i, `${r.name} (cấp ${lv}/${r.max})`, why || (max ? 'Đã đủ cấp' : r.desc(lv)), max ? 'Đủ rồi' : `${fmt(c)} xu`, 'resto', i, !max && !why && state.coins >= c);
+  });
+  if (tab === 'ads') {
+    if (state.day < tune.ads_day) row(0, 'Chưa mở', `Quảng cáo mở từ ngày ${tune.ads_day}`, '', null, null, false);
+    else {
+      ADS.forEach((a, i) => { const c = adCost(a); row(i, a.name, a.desc(), `${fmt(c)} xu`, 'ad', i, !adLeft() && state.coins >= c); });
+      fitText(adLeft() ? 'Đang chạy: ' + adLeft() : 'Mỗi lần chạy một quảng cáo', 360, 960, 20, adLeft() ? C.star : '#c8bce0', 620);
+    }
+  }
+  if (tab === 'goals') {
+    ensureGoals();
+    state.goals.forEach((q, i) => { const G1 = GOALS[q.id]; row(i, (q.done ? '✓ ' : '') + G1.name, q.done ? 'Xong · đã nhận xu' : `${q.n}/${G1.need} · thưởng ${fmt(Math.round(tune.goal_reward * Math.sqrt(state.day)))} xu`, '', null, null, false); });
+    fitText('Nhiệm vụ đổi theo từng ngày trong game, không hết hạn', 360, 1040, 18, '#c8bce0', 620);
+  }
   button(140, 1090, 440, 86, `Sang ngày ${state.day + 1}`, 'next', null, { glow: true, size: 30 });
   { // the jar, to empty before shopping
     const n = Math.floor(state.jar || 0), s = jarSpr(jarLevel());
@@ -1751,6 +2057,7 @@ function drawTitle() {
   CONTROLS.forEach((c, i) => text(c, 360, 1028 + i * 32, 20, '#e8dcc8', 'center', 700));
   button(170, 1162, 380, 86, hasSave ? `Mở quán: ngày ${state.day}` : 'Mở quán', 'start', null, { glow: true, size: 32 });
   if (hasSave) { const s = vis.confirm > 0 ? 'Chạm lần nữa để xóa hết' : 'Chơi lại từ đầu'; text(s, 600, 1250, 19, vis.confirm > 0 ? '#ff8a7a' : '#c8bce0'); addBtn(480, 1232, 240, 40, 'fresh'); }
+  drawShopText(); drawGiftBox(450);
   if (state.away) {
     box(90, 640, 540, 150, C.paper);
     const s = state.away.secs, hh = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60);
@@ -1813,8 +2120,8 @@ function tick() {
   drawFrame();
 }
 function drawFrame() { ctx.save(); G = g; setOY(0); scenes[scene].draw(); ctx.restore(); setOY(0); presentView(); }
-function frame() { tick(); requestAnimationFrame(frame); }
-function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
+function frame() { tick(); syncMusic(); requestAnimationFrame(frame); }
+function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) { tick(); syncMusic(); } }
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && scene !== 'title') save(); });
 addEventListener('pagehide', () => { if (scene !== 'title') save(); });
 
@@ -1836,6 +2143,7 @@ window.game = {
 
 reset();
 hasSave = load();
+checkGift();
 scene = params.get('scene') || 'title';
 if (scene !== 'title' && scene !== 'figures') { // a check's shortcut into a scene
   state.letter = false; state.tut = 9; state.day = Number(params.get('day')) || 2;
@@ -1848,7 +2156,10 @@ if (scene !== 'title' && scene !== 'figures') { // a check's shortcut into a sce
       seatGuest(0); const gu = eve.seats[0].g; gu.st = 'wait'; if (params.has('read')) { eve.read = 0; if (params.has('card')) { const sp = readSpots(gu).find(q => q.kind === 'like'); gu.found[spotKey(sp)] = true; eve.card = { s: sp, t: 1 }; } } else for (const sp of readSpots(gu)) { gu.found[sp.kind + sp.x + sp.y] = true; const bk = state.book[gu.kind]; if (sp.kind === 'like' && !bk.likes.includes(sp.tag)) bk.likes.push(sp.tag); if (sp.kind === 'dislike' && !bk.dislikes.includes(sp.tag)) bk.dislikes.push(sp.tag); } if (!params.has('read')) { gu.cravingKnown = true; gu.like2Known = true; eve.read = 0; }
     }
   }
-  else if (scene === 'night') { state.phase = 'night'; state.coins = 260; state.jar = 35; state.today = { tips: 120, belt: 40, guests: 4, praised: 1, crit: null }; }
+  else if (scene === 'night') { state.phase = 'night'; state.coins = 260; state.jar = 35; state.today = { tips: 120, belt: 40, guests: 4, praised: 1, crit: null };
+    if (params.has('tab')) vis.tab = params.get('tab');
+    if (params.has('resto')) { const lv = Number(params.get('resto')) || 0; state.resto = { seats: Math.min(3, lv), decor: lv, plates: lv, kitchen: Math.min(3, lv) }; }
+    if (params.get('ad') === 'banner') state.ad = { id: 'banner', from: state.day - 1 }; else if (params.get('ad') === 'flyer') state.ad = { id: 'flyer', secs: 900 }; }
   else if (scene === 'results') { state.star = true; state.criticBest = 86; state.gained = `Sushi Kim nhận ngôi sao đầu tiên sau ${state.day} ngày!`; vis.resT = 2; }
 }
 last = clock.now();
