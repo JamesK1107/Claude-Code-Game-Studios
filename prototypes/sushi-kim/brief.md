@@ -74,6 +74,7 @@ Từ ngày 2 có hai ghế cùng lúc và khách mới chưa có trong sổ; kh�
 - [x] Bếp đưa món tận tay: đĩa làm xong trượt dọc quầy tới đúng khách, không ai phải bưng; đơn chia cho đầu bếp rảnh gần khách nhất
 - [x] Kim đứng yên ở bục quản lý, hô order tại chỗ ("Hai! Trứng ichi! Tomo-san, onegai!"); chỉ rời bục khi có sự cố rồi tự quay về
 - [x] Phục vụ đổi việc: đón khách vào ghế (+hài lòng nếu kịp), rót trà khi khách giơ chén 🍵 (+hài lòng, +tip; để lâu khách phật ý), dọn chỗ; chạm ghế cần dọn là Kim gọi phục vụ
+- [x] Quán chia vùng: bếp mở ở đầu trái (tường gạch men, máy hút khói, kệ rượu, nồi cơm), bể cá và cửa sổ phố bên phía khách, ba ghế khách bên phải; Kim đứng ở bục đón khách cạnh cửa; phục vụ chờ ở trạm trà giữa bếp và khách; nhân vật thu nhỏ để giữa sàn thoáng
 - [ ] Sau: vẽ quán izakaya ngoài phố ban đêm; trang trí tầng một; thông báo ở chợ cũng nên rời khỏi khay đá; cân lại độ khó (ca AUTO ngày 6 giờ được khen 2/4 khách)
 - [x] Đọc khách: chạm khách để mở màn xem kỹ; đồ của khách (gói kẹo, cuốn sổ, bình lắc…) bày to hai bên, viền vàng lấp lánh; chạm một món hiện thẻ to có hình và ý nghĩa; sổ khẩu vị ghi lại
 - [x] Chợ cá buổi sáng: một dãy 3-4 sạp, mỗi sạp một người bán hài hước (Bà Năm Loa la hét, Chú Tư Ngủ Gật phải gọi dậy, Ông Sáu Lươn, kho lạnh của Anh Đá từ ngày 3) và 8 món vẽ to trên đá; vuốt ngang qua sạp; chạm cá để soi mắt, mang, thớ thịt rồi chọn con tươi; người bán có dấu ! kể tin đồn; chú Tám ló đầu ở một sạp; người bán phản ứng khi chạm nhầm hoặc mua; gợi ý dẫn tới đúng sạp

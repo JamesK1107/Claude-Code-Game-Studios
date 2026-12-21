@@ -91,7 +91,7 @@ window.CONFIG = {
   guest_walk: { value: 70, min: 20, max: 200, step: 5 },           // world units a second guests walk in and out
   cook_secs: { value: 2.5, min: 0.5, max: 10, step: 0.5 },         // seconds the chef takes over one dish
   clean_secs: { value: 1.5, min: 0.2, max: 6, step: 0.1 },         // seconds a waiter takes to clear a seat
-  slide_speed: { value: 150, min: 30, max: 600, step: 10 },       // world units a second a finished plate slides along the counter to its guest
+  slide_speed: { value: 220, min: 30, max: 600, step: 10 },       // world units a second a finished plate slides along the counter to its guest
   greet_window: { value: 1.5, min: 0, max: 6, step: 0.1 },        // a waiter at the seat within this many seconds of the guest sitting greets them
   greet_sat: { value: 4, min: 0, max: 20, step: 1 },              // satisfaction a guest gains from being shown to the seat
   drink_chance: { value: 0.5, min: 0, max: 1, step: 0.05 },       // chance a guest raises a cup during each course
