@@ -86,9 +86,9 @@ window.CONFIG = {
   charm_pay: { value: 0.04, min: 0, max: 0.3, step: 0.01 },        // each charm point: groups pay this much more
   charm_sat: { value: 0.5, min: 0, max: 5, step: 0.5 },            // each charm point: every guest starts this much happier
   charm_patience: { value: 0.03, min: 0, max: 0.2, step: 0.01 },   // each charm point: groups wait this much longer
-  kim_speed: { value: 150, min: 40, max: 400, step: 10 },          // world units a second Kim walks
-  staff_speed: { value: 85, min: 20, max: 300, step: 5 },          // world units a second the waiters walk
-  guest_walk: { value: 60, min: 20, max: 200, step: 5 },           // world units a second guests walk in and out
+  kim_speed: { value: 210, min: 40, max: 400, step: 10 },          // world units a second Kim walks
+  staff_speed: { value: 120, min: 20, max: 300, step: 5 },          // world units a second the waiters walk
+  guest_walk: { value: 85, min: 20, max: 200, step: 5 },           // world units a second guests walk in and out
   cook_secs: { value: 2.5, min: 0.5, max: 10, step: 0.5 },         // seconds the chef takes over one dish
   clean_secs: { value: 1.5, min: 0.2, max: 6, step: 0.1 },         // seconds a waiter takes to clear a seat
   food_wait: { value: 9, min: 2, max: 30, step: 0.5 },             // seconds an ordered guest waits for the dish before getting cross
