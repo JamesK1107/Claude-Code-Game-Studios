@@ -74,6 +74,36 @@ window.CONFIG = {
   resto_decor_cost: { value: 80, min: 20, max: 1000, step: 10 },   // base cost, Trang trí (guests start happier)
   resto_plates_cost: { value: 100, min: 20, max: 1000, step: 10 }, // base cost, Đĩa băng chuyền (belt earns more)
   resto_kitchen_cost: { value: 90, min: 20, max: 1000, step: 10 }, // base cost, Bếp sau (more portions)
+  resto_staff_cost: { value: 150, min: 20, max: 1000, step: 10 },  // base cost, Thuê nhân viên (a second waiter, then a dishwasher)
+  kim_speed: { value: 150, min: 40, max: 400, step: 10 },          // world units a second Kim walks
+  staff_speed: { value: 85, min: 20, max: 300, step: 5 },          // world units a second the waiters walk
+  guest_walk: { value: 60, min: 20, max: 200, step: 5 },           // world units a second guests walk in and out
+  cook_secs: { value: 2.5, min: 0.5, max: 10, step: 0.5 },         // seconds the chef takes over one dish
+  clean_secs: { value: 1.5, min: 0.2, max: 6, step: 0.1 },         // seconds a waiter takes to clear a seat
+  food_wait: { value: 9, min: 2, max: 30, step: 0.5 },             // seconds an ordered guest waits for the dish before getting cross
+  boost_mult: { value: 1.6, min: 1, max: 3, step: 0.1 },           // how much faster someone works when Kim hurries them
+  boost_secs: { value: 5, min: 1, max: 20, step: 1 },              // how long the hurry lasts
+  boost_cd: { value: 12, min: 2, max: 60, step: 1 },               // seconds before the same person can be hurried again
+  menu_unlock_cost: { value: 90, min: 10, max: 1000, step: 10 },   // a new dish (times its shop factor 1-4.5)
+  menu_stock: { value: 4, min: 1, max: 20, step: 1 },              // portions of a bought dish delivered each evening
+  dish_up_cost: { value: 35, min: 5, max: 500, step: 5 },          // a dish level, times its weight
+  dish_up_growth: { value: 1.7, min: 1.1, max: 3, step: 0.1 },
+  dish_max: { value: 5, min: 1, max: 10, step: 1 },
+  dish_lv_pay: { value: 0.25, min: 0, max: 1, step: 0.05 },        // course pay per dish level
+  dish_lv_sat: { value: 2, min: 0, max: 10, step: 1 },             // guest happiness per dish level
+  train_cost: { value: 50, min: 5, max: 500, step: 5 },            // a crew level (chefs cost 1.3x)
+  train_growth: { value: 1.8, min: 1.1, max: 3, step: 0.1 },
+  tam_rookie: { value: 0.75, min: 0.3, max: 1, step: 0.05 },        // Tam-kun's cooking speed before level 3
+  party_day: { value: 2, min: 1, max: 10, step: 1 },               // the first day with a party order
+  party_reward: { value: 12, min: 1, max: 100, step: 1 },          // coins per dish of the order (grows with the day)
+  iz_open_cost: { value: 400, min: 10, max: 5000, step: 10 },     // opening the izakaya
+  iz_up_cost: { value: 120, min: 10, max: 2000, step: 10 },        // an izakaya upgrade (grows like the shop's)
+  iz_idle: { value: 0.3, min: 0, max: 5, step: 0.1 },              // coins a second the izakaya adds to the jar
+  iz_secs: { value: 40, min: 10, max: 120, step: 5 },              // the late shift
+  iz_patience: { value: 7, min: 2, max: 20, step: 0.5 },           // seconds a drinker waits for an order
+  iz_pay: { value: 6, min: 1, max: 50, step: 1 },                  // coins for a beer (snacks pay more)
+  auto_day: { value: 2, min: 1, max: 10, step: 1 },               // the first day the AUTO switch works
+  auto_delay: { value: 1.2, min: 0, max: 6, step: 0.2 },           // seconds a guest waits before auto Kim orders for them
   resto_growth: { value: 1.8, min: 1.1, max: 3, step: 0.1 },       // each level costs this much more
   decor_sat: { value: 4, min: 0, max: 20, step: 1 },               // start satisfaction per decor level; the critic needs this much less
   plates_mult: { value: 0.25, min: 0, max: 1, step: 0.05 },        // belt income share per plates level

@@ -15,14 +15,19 @@ After play: tìm giải pháp cho tôi hiện tại hình ảnh vẫn đang quá
 
 After play: Phần giải đố ban đầu ở chợ chưa đã thêm giải pháp đi
 After play: phần art ở trong quán đã ổn nhưng art ở chợ đang vẫn khó nhìn, phần chợ chơi vẫn chưa đã và đúng vibe
+After play: Tôi muốn định dạng game tương tự như dave diver, nhân vật chính cô Kim sẽ đóng vai là quản lý điều phối toàn bộ nhân viên nhà hàng, có sự tương tác như đi chợ, phục vụ, nấu ăn...vv
+After play: Bản này vui hơn rồi: 1. Phần khách vãn lai idle đang bị mất luôn tôi không thấy 2. Thêm một nút auto để nhà hàng tự hoạt động 3. Đổi tên các nhân vật: Đầu bếp Tomo, Hậu, Tam; Phục vụ Như, Kiên; cách xưng hô và thoại trong game nên hài hước hơn theo kiểu japanlish như kiểu san, chan
+After play: game đang quá ít thứ để làm và nâng cấp tìm giải pháp (chọn: thực đơn lên cấp, nhân viên lên cấp, đơn đặt tiệc và thử thách, bộ sưu tập và quán mở rộng; có thể mở rộng sang loại hình khác như quán nhậu izakaya)
+After play: làm tiếp các phần tiếp theo
+After play: Các phần toast và thông báo đang chiếm vị trí và che char quá
 
 (Từ Quán Sushi Nhỏ, cùng người: "Tôi thích lối chơi của phần phục vụ sushi trong dave diver"; "Kết hợp: 1. Phục vụ, dọn dẹp là giải đố 2. Khu băng chuyền là idle 3. Omakase là phần phục vụ")
 
-**Pitch:** Bạn là phụ bếp vụng về vừa thừa kế quầy omakase Sushi Kim của ông chú, cùng cuốn sổ khẩu vị khách quen bị mèo gặm mất nửa; sáng lục chợ cá tìm nguyên liệu, tối "đọc" từng vị khách để tự quyết thực đơn, và họ phản ứng phóng đại đến mức bật khóc vì ngon.
+**Pitch:** Bạn là cô Kim, quản lý điều phối cả quán (đầu bếp Tomo-san, phục vụ Như-chan; thuê thêm Kiên-kun, Hậu-san, Tam-kun), mọi người nói chuyện kiểu Japanglish (san, chan, hai!, oishii); quán là của ông chú để lại: Kim vừa thừa kế quầy omakase Sushi Kim của ông chú, cùng cuốn sổ khẩu vị khách quen bị mèo gặm mất nửa; sáng lục chợ cá tìm nguyên liệu, tối "đọc" từng vị khách để tự quyết thực đơn, và họ phản ứng phóng đại đến mức bật khóc vì ngon.
 
 **Genre:** quản lý nhà hàng + tìm đồ vật + suy luận, có idle
 
-**Controls:** chỉ chạm hoặc bấm chuột: chạm đồ để nhặt, chạm khách để xem kỹ, chạm món trên khay rồi chạm khách để mời; vuốt ngang (hoặc bấm mũi tên) để sang sạp khác ở chợ; màn dọc cho điện thoại, giãn theo chiều cao máy, máy tính cũng chơi được *(inferred (strong))*
+**Controls:** chỉ chạm hoặc bấm chuột, chơi màn hình ngang (điện thoại cầm dọc thì hình tự xoay, xoay máy sang ngang để chơi): chạm chỗ nào Kim đi tới đó; chạm khách để Kim tới xem kỹ; chạm món trên khay rồi chạm khách để Kim gọi món cho bếp; chạm đĩa trên quầy để Kim tự bưng; chạm nhân viên để giục làm nhanh; chạm cửa để ra chợ; vuốt ngang (hoặc bấm mũi tên) để sang sạp khác ở chợ; màn dọc cho điện thoại, giãn theo chiều cao máy, máy tính cũng chơi được *(inferred (strong))*
 
 **Question:** đọc khách bằng cách tìm manh mối rồi tự quyết món mời có làm phần omakase vừa vui vừa khiến người chơi muốn quay lại mỗi ngày không?
 
@@ -33,7 +38,7 @@ After play: phần art ở trong quán đã ổn nhưng art ở chợ đang vẫ
 ## Look and references
 - Look: pixel art hài hước, vẽ bằng code trên khung 480 điểm ảnh (gấp đôi độ nét: bố cục tính theo 240 ô, mỗi ô 2×2 điểm) phóng sắc nét; sushi to cỡ 40 điểm ảnh, rõ cơm, lát cá, rong biển. Nhân vật đầu to (45% chiều cao), thân như cái thùng, biểu cảm phóng đại: mắt ^^ khi ngon, mắt tròn khi sốc, giọt mồ hôi, sao xoay, nước mắt hai dòng, co giãn khi vui/chê. Quầy gỗ hinoki ban đêm: nền tím than tối, mỗi ghế một vùng sáng đèn lồng ấm, hơi nước bay, tường kín bình sake, noren, bảng món. Chợ cá sáng: dày đặc 40–60 món, mỗi món to 24–40px trên màn, giấu bằng màu cùng họ (tôm giữa đống cá hồi cam). Bảng màu 20 màu: đêm #0e0b1a #1f1a33 #3a2f52 · gỗ #5a3320 #8a5530 #c48a4a #f0c27a · cá và cơm #e8584a #f59a6b #f4efe2 #6fb3c9 #2f6b4f · da #f2c79b #c98a63 #7a4a3a · hài #ffe14d #5ec8ff · UI #140f0c #fff6e0 #d9412b. Viền dùng màu tối nhất của nhóm, không đen tuyền. Chữ UI vẽ thẳng ở 720, tối thiểu 20px; nút ≥ 96px. Chi tiết riêng: khi khách nếm, mặt họ phóng to trượt chéo vào màn hình với tia tốc độ. Mọi hình đều được vẽ, không emoji, không hình tròn trơn.
 - References: Dave the Diver (cảm giác phục vụ quầy sushi đã tay, biểu cảm phóng đại và dàn khách quen kỳ quặc: chỉ học không khí, không lấy nhân vật, tên, hình hay bố cục); Quán Sushi Nhỏ (bài học: đồ phải to, cảnh phải dày, tìm đồ phải lặp lại được).
-- View: 2D · Camera: nhìn ngang qua quầy ở ca tối; nhìn thẳng vào từng sạp ở chợ, mỗi màn một sạp
+- View: 2D · Camera: quán nhìn ngang toàn cảnh (bếp bên trái, quầy giữa, cửa bên phải), nhân viên đi lại phía trước quầy; nhìn thẳng vào từng sạp ở chợ, mỗi màn một sạp
 
 ## First minute
 Màn tiêu đề: bếp trưởng hắt xì làm con cá bay vèo. Chạm "Mở quán": ông chú để lại thư và cuốn sổ bị gặm. Sáng ngày 1 ở chợ cá, tay chỉ dẫn chạm con cá hồi đầu tiên; tìm thêm 2 nguyên liệu và 1 mẩu giấy tin đồn "Bà Tư ghét đồ dai". Chuyển cảnh tối, Bà Tư Kính Dày ngồi xuống; chạm bà để xem kỹ, tìm được viên kẹo mềm trong túi. Chạm trứng tamago trên khay rồi chạm bà: cận mặt bà tháo kính lau, "Mười điểm… à, chín", tiền tip bay lên. Đó là lúc hook trả thưởng.
@@ -52,12 +57,20 @@ Từ ngày 2 có hai ghế cùng lúc và khách mới chưa có trong sổ; kh�
 - Không có thua: khách không vui chỉ trả ít tip; một ngày trọn vẹn khi khách cuối cùng về.
 
 ## Features
-- [x] Ca omakase: quầy 2 ghế, 4 khách mỗi tối, khách không gọi món, chọn món trên khay rồi chạm khách, thanh hài lòng, tip, nhịp đũa
+- [x] Ca omakase trong quán nhìn ngang: 1-3 ghế quầy, khách vào cửa đi tới ghế; Kim chọn món và gọi bếp, Tomo-san nấu (thuê Hậu-san, Tam-kun để nấu song song) (thanh tiến độ), Như-chan tự bưng món ra và dọn ghế bẩn; khách chờ món quá lâu thì bớt vui; Kim tự bưng, tự dọn, giục nhân viên khi quán đông; thanh hài lòng, tip, nhịp đũa; nút AUTO (từ ngày 2): Kim tự gọi món theo sổ, tự bưng, tự dọn, quán tự chạy
+- [x] Buổi sáng trong quán: nhân viên chuẩn bị, Kim đi ra cửa để tới chợ; thuê thêm Kiên-kun (phục vụ thứ hai), Hậu-san và Tam-kun (đầu bếp) ở tab Quán ban đêm
+- [x] Thực đơn: 6 món mới mua bằng xu (Tôm, Cuộn California, Bạch tuộc, Sò điệp, Cuộn tempura, Nhím biển), giao tận quán mỗi tối; mọi món nâng cấp ★1-5: giá cao hơn, khách vui hơn
+- [x] Nhân viên lên cấp 1-5 ở tab Nhân viên: nhanh hơn, cấp 3 và 5 mở kỹ năng riêng (Như-chan dọn chớp nhoáng, tip +25%; Kiên-kun chân sáo, mời trà; Tomo-san món siêu phẩm x2 xu; Hậu-san maki ninja; Tam-kun hết vụng, thần đồng)
+- [x] Đơn đặt tiệc mỗi ngày (từ ngày 2): một bữa tiệc cần N món cùng vị, phục vụ không làm khách chê để nhận thưởng lớn
+- [x] Khách quen: độ thân 4 tim mỗi khách, mỗi tim mở một chuyện riêng (ghi trong sổ khách) và tip +10%
+- [x] Sổ sưu tập (tab Sưu tập): 10 thành tích có thưởng xu (đủ món, gặp đủ khách, tri kỷ, siêu phẩm, tiệc, nhân viên Lv5, khách izakaya, một sao)
+- [x] Quán nhậu Izakaya Kim: mua ở tab Izakaya, mỗi đêm một ca khuya 40 giây (chọn bia, đậu nành, xiên nướng, sake rồi chạm khách đang gọi đúng món, combo tăng xu); nâng món nhậu, ghế, góc karaoke; cộng thu nhập idle
+- [ ] Sau: mở rộng quán tầng hai, tự đặt đồ trang trí; vẽ quán izakaya ngoài phố ban đêm
 - [x] Đọc khách: chạm khách để mở màn xem kỹ; đồ của khách (gói kẹo, cuốn sổ, bình lắc…) bày to hai bên, viền vàng lấp lánh; chạm một món hiện thẻ to có hình và ý nghĩa; sổ khẩu vị ghi lại
 - [x] Chợ cá buổi sáng: một dãy 3-4 sạp, mỗi sạp một người bán hài hước (Bà Năm Loa la hét, Chú Tư Ngủ Gật phải gọi dậy, Ông Sáu Lươn, kho lạnh của Anh Đá từ ngày 3) và 8 món vẽ to trên đá; vuốt ngang qua sạp; chạm cá để soi mắt, mang, thớ thịt rồi chọn con tươi; người bán có dấu ! kể tin đồn; chú Tám ló đầu ở một sạp; người bán phản ứng khi chạm nhầm hoặc mua; gợi ý dẫn tới đúng sạp
 - [x] 5 khách quen có vị thích, món kỵ, câu thoại và phản ứng riêng: Bà Tư Kính Dày, Anh Tạ, Chị Lấp Lánh, Ông Ba Lưới, Ngài Bông (mèo mặc vest); và Nhà phê bình ngày 5
 - [x] Hài hước: cận mặt khách khi nếm, co giãn, mồ hôi, sao, rung màn hình, chữ "NGON!!"; chú bạch tuộc Tám trốn mỗi ngày một chỗ
-- [x] Idle: bảng băng chuyền luôn hiện dưới quầy, khách vãng lai lấy đĩa, xu rơi vào hũ; chạm hũ để thu (xu bay lên ví), nút nâng cấp băng chuyền ngay cạnh; lúc vắng mặt hũ đầy dần tối đa 8 giờ chờ thu
+- [x] Idle: quầy băng chuyền bình dân ngay ngoài cửa quán, khách vãng lai ngồi ăn, xu nhảy vào hộp; chạm quầy để Kim ra thu, hoặc chạm hũ xu dưới khay; nút nâng cấp băng chuyền ngay cạnh; băng chuyền chạy cả khi đóng game
 - [x] Tiến trình 5 ngày, màn tiêu đề, lưu tiến trình, âm thanh và tắt tiếng
 
 ## Your systems
