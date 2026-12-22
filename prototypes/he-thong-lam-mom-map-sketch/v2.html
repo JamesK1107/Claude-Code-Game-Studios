@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hệ Thống Lắm Mồm — map thử v2: Rừng tre (đi tự do)</title>
+<!--
+  Bản 2 của map thử Rừng tre. Lấy cảm hứng cơ chế bản đồ của Quỷ Cốc Bát Hoang (người dùng chọn 2026-12-23):
+  nhìn từ trên cao, chạm đâu đi đó và tốn thời gian, sương che chỗ chưa đi, sự kiện ngẫu nhiên khi đi.
+  Nét vẽ vẫn theo design/art/art-bible.md (lớp Mực Đông Hồ; neon chỉ ở bảng Hệ thống).
+  Vùng 3600×1800, khung nhìn 1600×900. Nút "Bản đồ" thu nhỏ xem cả vùng.
+  Tham số chụp ảnh: ?shot=overview | explore | explore-overview | event | elite
+-->
+<style>
+html,body{margin:0;height:100%;background:#1E1A17;overflow:hidden;touch-action:none}
+#stage{display:block;width:100vw;height:100vh;overflow:hidden;user-select:none;-webkit-user-select:none}
+.mis *{stroke:none!important}
+.mis .solid,.mis .nomis{display:none}
+.bob{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.walk{animation:walk .32s ease-in-out infinite}
+@keyframes walk{50%{transform:translateY(-4px)}}
+.smoke{animation:smoke 4s ease-in-out infinite}
+@keyframes smoke{50%{opacity:.35}}
+.scan{animation:scan 3.2s linear infinite}
+@keyframes scan{from{transform:translateY(0)}to{transform:translateY(132px)}}
+.jit{animation:jit 7s steps(1) infinite}
+@keyframes jit{0%,93%,97.5%{transform:none}94%{transform:translate(5px,0)}95.5%{transform:translate(-3px,1px)}}
+.ghost{animation:ghost 7s steps(1) infinite;opacity:0}
+@keyframes ghost{0%,93%,97.5%{opacity:0}94%,95.5%{opacity:.75}}
+.ripple{animation:ripple .9s ease-out forwards;transform-box:fill-box;transform-origin:center}
+@keyframes ripple{from{opacity:1;transform:scale(.4)}to{opacity:0;transform:scale(1.3)}}
+.gone{transition:opacity .5s;opacity:0}
+[data-btn]{cursor:pointer}
+</style>
+</head>
+<body>
+<svg id="stage" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="rough" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="glow" x="-20%" y="-40%" width="140%" height="180%">
+      <feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="paper" width="360" height="360" patternUnits="userSpaceOnUse"><image id="paperImg" width="360" height="360"/></pattern>
+    <pattern id="fogPat" width="220" height="190" patternUnits="userSpaceOnUse"><g id="fogTile"></g></pattern>
+    <mask id="fogMask" maskUnits="userSpaceOnUse" x="0" y="0" width="3600" height="1800">
+      <rect width="3600" height="1800" fill="#fff"/><g id="reveal"></g>
+    </mask>
+    <clipPath id="worldClip"><rect width="3600" height="1800"/></clipPath>
+    <clipPath id="sysClip"><polygon id="sysClipPoly"/></clipPath>
+  </defs>
+  <rect width="1600" height="900" fill="#1E1A17"/>
+  <clipPath id="viewClip"><rect width="1600" height="900"/></clipPath>
+  <g clip-path="url(#viewClip)"><g id="cam"><g id="world" clip-path="url(#worldClip)"></g></g></g>
+  <rect id="tint" width="1600" height="900" fill="#E3A82B" opacity="0" pointer-events="none" style="mix-blend-mode:multiply"/>
+  <g id="hud"></g>
+</svg>
+<script>
+'use strict';
+/* ================= Màu và tiện ích ================= */
+const C={R:'#B8322A',Y:'#E3A82B',B:'#2E4A7A',G:'#3F8A66',K:'#1E1A17',P:'#EFE3C8',
+         P2:'#F2E6C9',GR:'#E6D6B4',CL:'#E2D3B0',CY:'#2EE6FF',CY2:'#C8FAFF',SYS:'#08161F',MG:'#FF3DCB'};
+function mix(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);
+  return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');}
+const LB=mix(C.P,C.B,.55), MIDS=mix(C.P,C.B,.62);
+const WW=3600,WH=1800,VW=1600,VH=900,CELL=40,GW=WW/CELL,GH=WH/CELL;
+const SERIF="'Noto Serif','Times New Roman',serif", MONO="Consolas,'Courier New',monospace";
+let seed=7231;
+function rnd(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
+const rr=(a,b)=>a+(b-a)*rnd();
+const f1=n=>Math.round(n*10)/10;
+const dist=(ax,ay,bx,by)=>Math.hypot(ax-bx,ay-by);
+const sw=n=>`stroke="${C.K}" stroke-width="${n}" stroke-linejoin="round" stroke-linecap="round"`;
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+
+/* Catmull-Rom: đường cong mềm qua các điểm */
+function cr(p0,p1,p2,p3,t){const t2=t*t,t3=t2*t;return [0,1].map(i=>.5*((2*p1[i])+(-p0[i]+p2[i])*t+(2*p0[i]-5*p1[i]+4*p2[i]-p3[i])*t2+(-p0[i]+3*p1[i]-3*p2[i]+p3[i])*t3));}
+function sampleCR(pts,n){const out=[];for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p3=pts[i+2]||pts[i+1];
+  for(let k=0;k<n;k++)out.push(cr(p0,pts[i],pts[i+1],p3,k/n));}out.push(pts[pts.length-1]);return out;}
+function smoothD(pts){let d=`M${pts[0][0]} ${pts[0][1]}`;for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
+  d+=` C${f1(p1[0]+(p2[0]-p0[0])/6)} ${f1(p1[1]+(p2[1]-p0[1])/6)} ${f1(p2[0]-(p3[0]-p1[0])/6)} ${f1(p2[1]-(p3[1]-p1[1])/6)} ${p2[0]} ${p2[1]}`;}return d;}
+function segDist(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=Math.max(0,Math.min(1,t));return dist(px,py,ax+t*dx,ay+t*dy);}
+function polyDist(px,py,pts){let m=1e9;for(let i=0;i<pts.length-1;i++)m=Math.min(m,segDist(px,py,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1]));return m;}
+function wrap(text,n){const w=text.split(' '),lines=[];let cur='';for(const x of w){if((cur+' '+x).trim().length>n){lines.push(cur);cur=x;}else cur=(cur+' '+x).trim();}if(cur)lines.push(cur);return lines;}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+/* ================= Địa hình ================= */
+const START=[380,1400];
+const STREAM=[[1500,180],[1420,520],[1560,820],[1460,1150],[1580,1450],[1500,1800]];
+const STREAMS=sampleCR(STREAM,16);
+const BRIDGES=[[1560,820],[1580,1450]];
+const BOG={x:3100,y:1340,rx:240,ry:300};
+const PASS={x:3100,y:900};
+const TRAIL=[[380,1400],[700,1450],[1100,1300],[1340,1420],[1580,1450],[1760,1250],[1800,1130],[2350,1100],[2800,960],[3100,900],[3470,900]];
+const TRAIL2=[[1100,1300],[1250,950],[1560,820],[1720,900],[1800,1130]];
+const TRAILS=sampleCR(TRAIL,12),TRAIL2S=sampleCR(TRAIL2,12);
+const POS={tieuphu:[720,1470],nghi:[1800,1080],sugia:[2350,1090],secret:[2050,470],moc:[3100,900],exit:[3480,930]};
+const HOMES=[{id:'mang',x:880,y:1120,name:'Măng Tinh'},{id:'khi',x:2000,y:1380,name:'Khỉ Đốt Tre'},{id:'ran',x:2620,y:640,name:'Rắn Tre'}];
+
+function zone(x){return x<1450?1:x<2500?2:3;}
+const groves=[{x:2050,y:450,r:110,secret:true}];
+(function placeGroves(){
+  const want={1:9,2:17,3:13},got={1:0,2:0,3:0};
+  let tries=0;
+  while(tries++<6000&&(got[1]<want[1]||got[2]<want[2]||got[3]<want[3])){
+    const x=rr(180,3420),y=rr(340,1580),z=zone(x);if(got[z]>=want[z])continue;
+    const r=z===1?rr(70,125):z===2?rr(80,150):rr(70,130);
+    if(y-r<300||y+r>1640)continue;
+    if(x>2900&&x<3320&&(y<800+r||Math.abs(y-BOG.y)<BOG.ry+r))continue;
+    if(polyDist(x,y,TRAILS)<r+50||polyDist(x,y,TRAIL2S)<r+50)continue;
+    if(polyDist(x,y,STREAMS)<r+70)continue;
+    if(Object.values(POS).some(p=>dist(x,y,p[0],p[1])<r+110))continue;
+    if(HOMES.some(h=>dist(x,y,h.x,h.y)<r+120))continue;
+    if(dist(x,y,START[0],START[1])<r+170)continue;
+    if(groves.some(g=>dist(x,y,g.x,g.y)<g.r+r+40))continue;
+    groves.push({x,y,r});got[z]++;
+  }})();
+
+function inBog(x,y){return ((x-BOG.x)/BOG.rx)**2+((y-BOG.y)/BOG.ry)**2<1;}
+function blocked(x,y){
+  if(x>3500&&y>840&&y<960&&x<3590)return false;          // lối ra
+  if(x<130||x>3500||y<290||y>1640)return true;          // núi trên, rừng dày quanh viền
+  if(x>2950&&x<3250&&y<790)return true;                 // núi chắn phía bắc đèo
+  if(inBog(x,y))return true;                            // đầm
+  if(polyDist(x,y,STREAMS)<56&&!BRIDGES.some(b=>dist(x,y,b[0],b[1])<72))return true;
+  if(groves.some(g=>dist(x,y,g.x,g.y)<g.r*.92))return true;
+  return false;
+}
+const walk=[];for(let gy=0;gy<GH;gy++){walk.push([]);for(let gx=0;gx<GW;gx++)walk[gy].push(!blocked(gx*CELL+CELL/2,gy*CELL+CELL/2));}
+const cellOf=(x,y)=>[Math.max(0,Math.min(GW-1,Math.floor(x/CELL))),Math.max(0,Math.min(GH-1,Math.floor(y/CELL)))];
+function nearestWalk(cx,cy){if(walk[cy][cx])return [cx,cy];for(let r=1;r<12;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){
+  const x=cx+dx,y=cy+dy;if(x>=0&&y>=0&&x<GW&&y<GH&&walk[y][x])return [x,y];}return null;}
+
+/* A* trên lưới 40 px */
+function astar(s,t){
+  const N=GW*GH,g=new Float32Array(N).fill(1e9),from=new Int32Array(N).fill(-1),closed=new Uint8Array(N);
+  const heap=[];const push=(k,f)=>{heap.push([f,k]);let i=heap.length-1;while(i>0){const p=(i-1)>>1;if(heap[p][0]<=heap[i][0])break;[heap[p],heap[i]]=[heap[i],heap[p]];i=p;}};
+  const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===i)break;[heap[m],heap[i]]=[heap[i],heap[m]];i=m;}}return top;};
+  const sk=s[1]*GW+s[0],tk=t[1]*GW+t[0];g[sk]=0;push(sk,0);
+  const h=k=>{const x=k%GW,y=(k/GW)|0;return Math.hypot(x-t[0],y-t[1]);};
+  while(heap.length){const [,k]=pop();if(closed[k])continue;closed[k]=1;if(k===tk)break;const x=k%GW,y=(k/GW)|0;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH||!walk[ny][nx])continue;
+      if(dx&&dy&&(!walk[y][nx]||!walk[ny][x]))continue;const nk=ny*GW+nx,ng=g[k]+(dx&&dy?1.414:1);if(ng<g[nk]){g[nk]=ng;from[nk]=k;push(nk,ng+h(nk));}}}
+  if(from[tk]<0&&tk!==sk)return null;const path=[];for(let k=tk;k!==-1;k=from[k])path.push([(k%GW)*CELL+CELL/2,((k/GW)|0)*CELL+CELL/2]);return path.reverse();
+}
+function lineFree(ax,ay,bx,by){const n=Math.ceil(dist(ax,ay,bx,by)/12);for(let i=1;i<n;i++){const x=ax+(bx-ax)*i/n,y=ay+(by-ay)*i/n;if(blocked(x,y))return false;}return true;}
+function smoothRoute(px,py,path){const out=[];let cx=px,cy=py,i=0;while(i<path.length){let j=path.length-1;while(j>i&&!lineFree(cx,cy,path[j][0],path[j][1]))j--;out.push(path[j]);[cx,cy]=path[j];i=j+1;}return out;}
+
+/* ================= Vẽ địa hình ================= */
+function leaf(px,py,ang,len,fill,stroke,swd){
+  return `<path transform="translate(${f1(px)} ${f1(py)}) rotate(${f1(ang)})" d="M0 0 Q${f1(len*.5)} ${f1(-len*.17)} ${f1(len)} 0 Q${f1(len*.5)} ${f1(len*.17)} 0 0Z" fill="${fill}" stroke="${stroke}" stroke-width="${swd}"/>`;}
+function stalk(x,y,h,w,lean,stroke,swd){ // một cây tre đứng (bản đồ hơi nghiêng)
+  const tx=x+lean*h*.3,ty=y-h;
+  let s=`<path d="M${f1(x-w/2)} ${f1(y)} L${f1(tx-w*.35)} ${f1(ty)} L${f1(tx+w*.35)} ${f1(ty)} L${f1(x+w/2)} ${f1(y)}Z" fill="${C.G}" stroke="${stroke}" stroke-width="${swd}" stroke-linejoin="round"/>`;
+  for(let t=.28;t<.95;t+=.26){const nx=x+(tx-x)*t,ny=y-h*t;s+=`<path d="M${f1(nx-w*.45)} ${f1(ny)} H${f1(nx+w*.45)}" stroke="${C.P}" stroke-width="1.6"/>`;}
+  return s;}
+function clump(x,y,z,special){
+  const lean=z===3?rr(-.8,.8):rr(-.08,.08),n=special?1:2+Math.floor(rnd()*2);let s='',tops=[];
+  for(let i=0;i<n;i++){const ox=special?0:rr(-12,12),h=rr(70,110),w=rr(7,9),l=lean+rr(-.1,.1);
+    s+=stalk(x+ox,y,h,w,l,special?C.K:MIDS,special?2.5:1.6);tops.push([x+ox+l*h*.3,y-h]);}
+  for(const [tx,ty] of tops){const k=4+Math.floor(rnd()*2);for(let j=0;j<k;j++)s+=leaf(tx,ty+rr(0,12),rr(190,350),rr(16,24),C.G,MIDS,1.4);}
+  return {y,s};}
+function wobble(cx,cy,r,ry,n,amp){let pts=[];for(let i=0;i<n;i++){const a=i/n*2*Math.PI,k=1+rr(-amp,amp);pts.push([cx+Math.cos(a)*r*k,cy+Math.sin(a)*(ry||r)*k]);}
+  pts.push(pts[0]);let d=smoothD(pts.concat([pts[1]])).split(' C').slice(0,n+1).join(' C');return d+'Z';}
+function tri(x,base,h,w,fill,jag){return !jag
+  ?`<path d="M${f1(x-w)} ${f1(base)} L${f1(x-12)} ${f1(base-h+16)} Q${f1(x)} ${f1(base-h-4)} ${f1(x+12)} ${f1(base-h+16)} L${f1(x+w)} ${f1(base)}Z" fill="${fill}" stroke="${LB}" stroke-width="1.8"/><path d="M${f1(x-w*.42)} ${f1(base-h*.4)} Q${f1(x)} ${f1(base-h*.5)} ${f1(x+w*.42)} ${f1(base-h*.4)}" fill="none" stroke="${LB}" stroke-opacity=".6" stroke-width="1.5"/>`
+  :`<path d="M${f1(x-w)} ${f1(base)} L${f1(x-24)} ${f1(base-h+34)} L${f1(x-12)} ${f1(base-h+20)} L${f1(x-4)} ${f1(base-h)} L${f1(x+8)} ${f1(base-h+28)} L${f1(x+20)} ${f1(base-h+16)} L${f1(x+w)} ${f1(base)}Z" fill="${fill}" stroke="${LB}" stroke-width="1.8"/>`;}
+function spiral(cx,cy,r,turns,dir){let d='';const n=40;for(let i=0;i<=n;i++){const t=i/n,a=dir*t*turns*2*Math.PI,rad=r*(1-t*.85);d+=(i?'L':'M')+f1(cx+rad*Math.cos(a))+' '+f1(cy+rad*Math.sin(a));}return d;}
+
+let w=`<rect width="${WW}" height="${WH}" fill="${C.GR}"/>`;
+// cỏ
+for(let i=0;i<520;i++){const x=rr(140,3480),y=rr(300,1630);if(blocked(x,y))continue;
+  w+=`<path d="M${f1(x)} ${f1(y)} l-5 -11 M${f1(x)} ${f1(y)} l0 -14 M${f1(x)} ${f1(y)} l5 -10" fill="none" stroke="${C.G}" stroke-width="2.2" stroke-linecap="round" opacity=".7"/>`;}
+// vết nứt, vòng cung đứt ở vùng 3
+for(let i=0;i<30;i++){const x=rr(2550,3450),y=rr(380,1600),r=rr(14,30);if(blocked(x,y))continue;
+  w+=`<path d="M${f1(x-r)} ${f1(y)} A${f1(r)} ${f1(r)} 0 0 1 ${f1(x+r)} ${f1(y)} M${f1(x-r*.55)} ${f1(y)} A${f1(r*.55)} ${f1(r*.55)} 0 0 1 ${f1(x+r*.55)} ${f1(y)}" fill="none" stroke="${LB}" stroke-width="2" stroke-dasharray="9 7"/>`;}
+// ruộng vàng ngoài cổng
+w+=`<path d="M3500 800 Q3560 790 3600 795 L3600 1010 Q3550 1004 3500 1000Z" fill="${C.Y}" stroke="${LB}" stroke-width="2"/>`;
+for(let y=815;y<1000;y+=14)w+=`<path d="M3505 ${y} Q3550 ${y-5} 3600 ${y-2}" fill="none" stroke="${C.K}" stroke-opacity=".3" stroke-width="1.5"/>`;
+// đường mòn (chỉ để gợi ý, đi đâu cũng được)
+for(const T of [TRAIL,TRAIL2]){const d=smoothD(T);
+  w+=`<path d="${d}" fill="none" stroke="${C.P2}" stroke-width="42" stroke-linecap="round" opacity=".95"/>`;
+  w+=`<path d="${d}" fill="none" stroke="${C.K}" stroke-opacity=".75" stroke-width="4" stroke-dasharray="16 12" stroke-linecap="round"/>`;}
+// suối và cầu
+const sd=smoothD(STREAM);
+w+=`<path d="${sd}" fill="none" stroke="${LB}" stroke-width="104" stroke-linecap="round"/><path d="${sd}" fill="none" stroke="${mix(C.P2,C.B,.2)}" stroke-width="98" stroke-linecap="round"/>`;
+for(let i=4;i<STREAMS.length-2;i+=5){const [x,y]=STREAMS[i];if(BRIDGES.some(b=>dist(x,y,b[0],b[1])<90))continue;
+  for(const r of [8,15,22])w+=`<path d="M${f1(x-r)} ${f1(y)} A${r} ${r} 0 0 1 ${f1(x+r)} ${f1(y)}" fill="none" stroke="${C.B}" stroke-opacity=".5" stroke-width="2"/>`;}
+for(const [bx,by] of BRIDGES){for(let x=bx-78;x<=bx+66;x+=16)w+=`<rect x="${x}" y="${by-26}" width="13" height="52" rx="2" fill="${C.CL}" stroke="${LB}" stroke-width="2"/>`;
+  w+=`<path d="M${bx-82} ${by-28} H${bx+82} M${bx-82} ${by+28} H${bx+82}" stroke="${LB}" stroke-width="3"/>`;}
+// đầm
+w+=`<path d="${wobble(BOG.x,BOG.y,BOG.rx,BOG.ry,12,.06)}" fill="${mix(C.P2,C.B,.28)}" stroke="${LB}" stroke-width="2.5"/>`;
+for(let i=0;i<26;i++){const a=rr(0,6.28),k=rr(.1,.8),x=BOG.x+Math.cos(a)*BOG.rx*k,y=BOG.y+Math.sin(a)*BOG.ry*k,r=rr(10,20);
+  w+=`<path d="M${f1(x-r)} ${f1(y)} A${f1(r)} ${f1(r)} 0 0 1 ${f1(x+r)} ${f1(y)}" fill="none" stroke="${C.B}" stroke-opacity=".5" stroke-width="2" stroke-dasharray="${rnd()<.5?'none':'8 6'}"/>`;}
+for(let i=0;i<40;i++){const a=rr(0,6.28),x=BOG.x+Math.cos(a)*BOG.rx*rr(.92,1.08),y=BOG.y+Math.sin(a)*BOG.ry*rr(.92,1.08);
+  w+=`<path d="M${f1(x)} ${f1(y)} l-3 -16 M${f1(x)} ${f1(y)} l3 -20" stroke="${C.G}" stroke-width="2.2" stroke-linecap="round"/>`;}
+
+// lùm tre (vẽ theo thứ tự y để cây trước che cây sau)
+let items=[];
+for(const g of groves){
+  w+=`<path d="${wobble(g.x,g.y,g.r,g.r*.8,10,.1)}" fill="${mix(C.GR,C.G,.3)}" stroke="${LB}" stroke-width="2"/>`;
+  const n=Math.round(g.r*g.r/1500)+3,z=zone(g.x);
+  for(let i=0;i<n;i++){const a=rr(0,6.28),k=Math.sqrt(rnd())*.85;items.push(clump(g.x+Math.cos(a)*g.r*k,g.y+Math.sin(a)*g.r*.8*k+10,z,false));}
+}
+// thân tre viền đen của chỗ bí mật: ở rìa nam lùm
+const SECRET_STALK=[2050,548];
+// viền: rừng tre dày phía nam và phía tây
+for(let x=60;x<3560;x+=rr(30,50))items.push(clump(x,rr(1700,1790),zone(x),false));
+for(let y=320;y<1700;y+=rr(30,50))items.push(clump(rr(30,110),y,1,false));
+items.sort((a,b)=>a.y-b.y);
+// núi phía bắc (hai tầng), mỏm núi chắn đèo, núi viền đông
+let mt='';
+for(let x=-60;x<WW+100;x+=rr(150,230)){const h=rr(170,260);mt+=tri(x,220,h,h*rr(.9,1.3),mix(C.P2,C.B,.14),x>2600);}
+for(let x=-40;x<WW+100;x+=rr(130,200)){const h=rr(110,180);mt+=tri(x,285,h,h*rr(.9,1.3),mix(C.P2,C.G,.26),x>2600);}
+for(let base=360;base<=790;base+=70)for(let x=2960+((base/70)%2)*40;x<3260;x+=rr(90,120)){const h=rr(90,140);mt+=tri(x,base,h,h*.9,mix(C.P2,C.G,.3),true);}
+for(let base=330;base<=1640;base+=70){if(base>780&&base<1030)continue;for(let x=3520;x<3640;x+=80){const h=rr(90,130);mt+=tri(x,base,h,h*.9,mix(C.P2,C.B,.18),true);}}
+// mây xoắn trên đỉnh núi
+for(let x=200;x<WW;x+=rr(500,800)){mt+=`<path d="${spiral(x,rr(70,130),18,1.6,1)}" fill="none" stroke="${LB}" stroke-width="2.2"/><path d="M${f1(x+18)} ${f1(110)} q22 -8 44 0 t44 0" fill="none" stroke="${LB}" stroke-width="2.2"/>`;}
+w+=`<g>${mt}</g><g>${items.map(i=>i.s).join('')}</g>`;
+w+=`<g id="things"></g>`;
+w+=`<g id="fx"></g>`;
+w+=`<rect width="${WW}" height="${WH}" fill="url(#paper)" pointer-events="none" style="mix-blend-mode:multiply"/>`;
+w+=`<rect width="${WW}" height="${WH}" fill="url(#fogPat)" mask="url(#fogMask)" pointer-events="none"/>`;
+$('world').innerHTML=w;
+
+// họa tiết sương: mây xoắn Đông Hồ trên nền ngà sẫm
+$('fogTile').innerHTML=`<rect width="220" height="190" fill="${mix(C.CL,C.B,.08)}"/>
+  <path d="${spiral(60,60,26,1.7,1)}" fill="none" stroke="${LB}" stroke-width="2.4"/><path d="M86 60 q26 -10 52 0 t52 0" fill="none" stroke="${LB}" stroke-width="2.4"/>
+  <path d="${spiral(160,140,20,1.6,-1)}" fill="none" stroke="${LB}" stroke-width="2.4"/><path d="M140 140 q-26 10 -52 0 t-52 0" fill="none" stroke="${LB}" stroke-width="2.4"/>`;
+
+/* Vân giấy dó */
+(function(){const cv=document.createElement('canvas');cv.width=cv.height=360;const g=cv.getContext('2d');
+  for(let i=0;i<2600;i++){g.fillStyle=`rgba(90,60,30,${(rr(.03,.1)).toFixed(3)})`;g.fillRect(rr(0,360),rr(0,360),rr(.6,1.8),rr(.6,1.8));}
+  for(let i=0;i<150;i++){g.strokeStyle=`rgba(110,80,40,${(rr(.05,.13)).toFixed(3)})`;g.lineWidth=rr(.4,1);g.beginPath();
+    const x=rr(0,360),y=rr(0,360),a=rr(0,6.28),l=rr(8,32);g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(a)*l/2+rr(-4,4),y+Math.sin(a)*l/2+rr(-4,4),x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();}
+  $('paperImg').setAttribute('href',cv.toDataURL());})();
+
+/* ================= Hình nhân vật (lớp Mực, viền đen = bấm được) ================= */
+const SPEAR=`<path d="M0 -30 L10 -8 L3.5 -6 L3.5 8 L-3.5 8 L-3.5 -6 L-10 -8Z" fill="${C.R}" ${sw(3)}/>`;
+function eliteMark(){let pts=[];for(let i=0;i<28;i++){const a=i/28*2*Math.PI,r=i%2?26:33;pts.push(f1(Math.cos(a)*r)+','+f1(Math.sin(a)*r));}
+  return `<polygon points="${pts.join(' ')}" fill="${C.Y}" ${sw(3)}/><circle r="20" fill="${C.P}" ${sw(2.5)}/><g transform="translate(0 6) scale(.78)">${SPEAR}</g>`;}
+const QUEST=`<path d="M0 -40 V-28" ${sw(2.5)}/><rect x="-15" y="-28" width="30" height="36" rx="4" fill="${C.Y}" ${sw(3)}/><text x="0" y="1" text-anchor="middle" font-family="${SERIF}" font-size="28" font-weight="900" fill="${C.K}">!</text>`;
+const REST=`<circle r="21" fill="${C.P}" ${sw(2.5)}/><circle r="15" fill="none" stroke="${C.G}" stroke-width="5"/><path d="M-8 0H8M0 -8V8" stroke="${C.G}" stroke-width="5" stroke-linecap="round"/>`;
+
+function sKychu(){return `
+<path d="M-9 0 L-6 -24 L6 -24 L9 0 L2 0 L0 -14 L-2 0Z" fill="${C.K}" class="solid" ${sw(2)}/>
+<path d="M-12 -46 L-18 -24 M12 -46 L18 -24" fill="none" ${sw(5)}/>
+<path d="M-13 -24 L-13 -46 Q0 -53 13 -46 L13 -24Z" fill="${C.P}" ${sw(3.5)}/>
+<path d="M-2 -48 L2 -48 L4 -31 L0 -27 L-4 -31Z" fill="${C.R}" ${sw(2)}/>
+<rect x="-11" y="-40" width="7" height="6" fill="${C.Y}" ${sw(1.8)}/>
+<ellipse cx="0" cy="-61" rx="11" ry="12" fill="${C.P}" ${sw(3.5)}/>
+<path d="M-11 -62 Q-11 -77 2 -75 Q12 -73 11 -63 Q4 -69 -4 -67Z" fill="${C.K}" class="solid" ${sw(2)}/>
+<path d="M-5 -60 v2.5 M4 -60 v2.5" fill="none" ${sw(3)}/>
+<path d="M12 -70 q4 7 0 10 q-4 -3 0 -10z" fill="${C.P}" ${sw(1.8)}/>`;}
+function sMang(){return `
+<path d="M-26 0 l-10 8 M-6 0 l-2 10 M18 0 l10 8" fill="none" ${sw(3.5)}/>
+<path d="M-34 0 L32 0 Q24 -44 -4 -74 L-22 -110 Q-28 -60 -34 0Z" fill="${C.R}" ${sw(4)}/>
+<path d="M-32 -8 L-18 -16 L-2 -6 L14 -14 L29 -4" fill="none" ${sw(3)}/>
+<path d="M-27 -62 L-14 -72 L-2 -60 L6 -66" fill="none" ${sw(3)}/>
+<path d="M-10 -86 L-22 -110 L-2 -84 Q-6 -80 -10 -86Z" fill="${C.G}" ${sw(3)}/>
+<path d="M-27 -44 L-13 -42 L-15 -35 L-27 -37Z" fill="${C.P}" ${sw(2.5)}/>
+<path d="M-6 -46 L6 -48 L6 -41 L-6 -39Z" fill="${C.P}" ${sw(2.5)}/>
+<path d="M-29 -49 L-12 -46 M-7 -51 L9 -53" fill="none" ${sw(3)}/>
+<path d="M-27 -28 l4 7 l4 -7 l4 7 l4 -7 l4 7 l4 -7" fill="${C.P}" ${sw(2.5)}/>`;}
+function sKhi(){return `
+<path d="M20 -26 Q62 -30 58 -64 Q55 -84 40 -78" fill="none" ${sw(6)}/>
+<path d="M-56 -100 L-44 8" fill="none" stroke="${C.K}" stroke-width="10" stroke-linecap="round"/>
+<path d="M-56 -100 L-44 8" fill="none" stroke="${C.G}" stroke-width="4.5" stroke-linecap="round" class="nomis"/>
+<path d="M-18 0 l-6 7 M14 0 l6 7" fill="none" ${sw(4)}/>
+<path d="M-24 0 L-28 -28 L-38 -40 L-27 -46 L-30 -60 L-14 -58 L-4 -72 L8 -58 L22 -62 L18 -44 L28 -30 L22 0Z" fill="${C.R}" ${sw(4)}/>
+<path d="M-26 -36 L-46 -50 L-50 -44" fill="none" ${sw(5)}/>
+<path d="M-42 -62 Q-46 -82 -28 -86 Q-10 -86 -12 -68 Q-18 -56 -34 -58Z" fill="${C.P}" ${sw(3.5)}/>
+<path d="M-38 -77 L-28 -73 M-22 -74 L-15 -79" fill="none" ${sw(3)}/>
+<path d="M-34 -70 l3 2 M-22 -70 l3 1" fill="none" ${sw(4)}/>
+<path d="M-36 -63 l3 4 l3 -4 l3 4 l3 -4" fill="none" ${sw(2.2)}/>`;}
+function sRan(){const d="M44 -8 C18 8 -6 -22 -26 -12 C-44 -4 -40 -36 -50 -50";return `
+<path d="${d}" fill="none" stroke="${C.K}" stroke-width="22" stroke-linecap="round"/>
+<path d="${d}" fill="none" stroke="${C.R}" stroke-width="14" stroke-linecap="round" class="nomis"/>
+<path d="${d}" fill="none" stroke="${C.G}" stroke-width="14" stroke-dasharray="9 13" class="nomis"/>
+<path d="M-86 -50 l-12 -5 M-86 -50 l-12 4" fill="none" stroke="${C.R}" stroke-width="2.5" stroke-linecap="round" class="nomis"/>
+<path d="M-42 -42 L-56 -64 L-86 -60 L-74 -52 L-86 -42 L-56 -36Z" fill="${C.R}" ${sw(4)}/>
+<path d="M-56 -64 L-52 -74 L-46 -60 M-48 -62 L-40 -70 L-40 -54" fill="none" ${sw(3)}/>
+<path d="M-70 -56 L-60 -54 L-62 -50Z" fill="${C.P}" ${sw(2.5)}/>`;}
+function sMoc(){return `
+<path d="M-96 6 Q-10 -12 90 4 Q10 20 -96 6Z" fill="${C.K}" opacity=".32" class="nomis" transform="translate(9 7)"/>
+<path d="M-40 -4 L-70 12 M-14 -2 L-20 16 M22 -2 L30 16 M40 -4 L64 10" fill="none" ${sw(8)}/>
+<path d="M-38 -92 L-84 -104 L-104 -130 M-84 -104 L-116 -100 M-84 -104 L-98 -80" fill="none" ${sw(9)}/>
+<path d="M34 -84 L70 -104 L74 -134 M70 -104 L98 -102 M70 -104 L86 -82" fill="none" ${sw(9)}/>
+<path d="M-46 0 Q-52 -60 -38 -112 L-50 -146 L-28 -132 L-22 -168 L-6 -138 L8 -164 L14 -132 L38 -146 L30 -108 Q46 -54 42 0Z" fill="${C.R}" ${sw(6)}/>
+<path d="M-30 -10 Q-36 -50 -26 -96 M-4 -8 Q-10 -30 -4 -50 M24 -12 Q30 -50 20 -96" fill="none" ${sw(6)}/>
+<path d="M-50 -146 l-18 -12 l15 0Z M38 -146 l18 -12 l-6 14Z M8 -164 l2 -20 l8 14Z M-22 -168 l-6 -18 l12 10Z" fill="${C.G}" ${sw(3)}/>
+<path d="M-32 -118 L-10 -110 L-12 -99 L-31 -103Z" fill="${C.P}" ${sw(3)}/>
+<path d="M4 -110 L26 -118 L26 -103 L6 -99Z" fill="${C.P}" ${sw(3)}/>
+<path d="M-20 -110 l5 4 M13 -109 l5 -3" fill="none" ${sw(5)}/>
+<path d="M-27 -84 L23 -86 L19 -58 L-23 -58Z" fill="${C.K}" class="solid" ${sw(3)}/>
+<path d="M-23 -84 l5 10 l5 -10 l5 10 l5 -10 l5 10 l5 -10 l5 10 l5 -10" fill="${C.P}" ${sw(2)}/>`;}
+function sTieu(){return `
+<path d="M-10 0 v7 M10 0 v7" fill="none" ${sw(4)}/>
+<path d="M6 -84 L40 -92 L48 -34 L14 -28Z" fill="${C.Y}" ${sw(3.5)}/>
+<path d="M14 -80 L22 -32 M24 -84 L32 -32 M33 -88 L40 -34" fill="none" ${sw(2)}/>
+<path d="M8 -62 L44 -68" fill="none" ${sw(3)}/>
+<path d="M-20 0 Q-26 -40 -8 -54 Q6 -60 16 -50 Q26 -30 20 0Z" fill="${C.B}" ${sw(3.5)}/>
+<ellipse cx="-2" cy="-66" rx="12" ry="13" fill="${C.P}" ${sw(3.5)}/>
+<path d="M-14 -70 Q-2 -78 10 -70 L10 -75 Q-2 -84 -14 -75Z" fill="${C.K}" class="solid" ${sw(2)}/>
+<path d="M-8 -64 l3 0 M2 -64 l3 0" fill="none" ${sw(3)}/>
+<path d="M-6 -58 q4 3 8 0" fill="none" ${sw(2)}/>
+<path d="M-17 -38 L-30 -16" fill="none" ${sw(5)}/>`;}
+function sSuGia(){return `
+<path d="M-6 -82 L-12 -108 M2 -84 L4 -114 M10 -82 L20 -106" fill="none" ${sw(4)}/>
+<path d="M-12 -108 l-4 -10 l8 6Z M4 -114 l0 -11 l5 9Z M20 -106 l4 -10 l2 10Z" fill="${C.K}" class="solid" ${sw(2)}/>
+<path d="M-14 -30 Q-18 -56 0 -62 Q16 -62 22 -44 L22 -30Z" fill="${C.Y}" ${sw(3.5)}/>
+<ellipse cx="2" cy="-74" rx="12" ry="12" fill="${C.P}" ${sw(3.5)}/>
+<path d="M-11 -80 Q2 -88 15 -80" fill="none" stroke="${C.K}" stroke-width="5" stroke-linecap="round"/>
+<path d="M-4 -75 v3 M7 -75 v3" fill="none" ${sw(3.5)}/>
+<path d="M0 -66 q2 3 4 0" fill="none" ${sw(2)}/>
+<path d="M-70 4 L-60 -26 L-34 -46 L2 -42 L24 -28 L32 4Z" fill="${C.CL}" stroke="${LB}" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M-6 -42 l4 -8 l5 8 M12 -36 l4 -8 l5 8" fill="${C.P}" ${sw(2.5)}/>`;}
+function sRest(){return `
+<path d="M-62 0 V-52 M-22 0 V-52 M22 0 V-52 M62 0 V-52" fill="none" ${sw(5)}/>
+<path d="M66 -54 L86 0 M80 -54 L100 0 M71 -40 L85 -40 M76 -26 L90 -26 M81 -12 L95 -12" fill="none" ${sw(3)}/>
+<rect x="-78" y="-64" width="156" height="12" fill="${C.P}" ${sw(3.5)}/>
+<rect x="-58" y="-112" width="116" height="48" fill="${C.P}" ${sw(3.5)}/>
+<path d="M-58 -100 H58 M-58 -88 H58 M-58 -76 H58" fill="none" stroke="${C.K}" stroke-width="1.5" opacity=".5"/>
+<rect x="-12" y="-106" width="24" height="42" fill="${C.K}" class="solid" ${sw(2)}/>
+<path d="M-120 -160 Q-64 -112 0 -118 Q64 -112 120 -160 L92 -108 Q0 -96 -92 -108Z" fill="${C.Y}" ${sw(4)}/>
+<path d="M-60 -112 L-50 -128 M-30 -108 L-25 -122 M0 -106 V-118 M30 -108 L25 -122 M60 -112 L50 -128" fill="none" ${sw(2)}/>
+<path d="M96 0 L130 -8 M98 -8 L130 0" fill="none" ${sw(5)}/>
+<path d="M102 -6 Q96 -26 110 -38 Q110 -26 118 -32 Q128 -18 122 -6Z" fill="${C.R}" ${sw(3)}/>
+<path d="M107 -6 Q105 -16 112 -23 Q116 -14 117 -7Z" fill="${C.Y}" ${sw(2)}/>
+<g class="smoke"><path d="${spiral(114,-62,13,1.5,1)} M114 -49 Q104 -40 112 -38" fill="none" stroke="${LB}" stroke-width="2.5" class="nomis"/></g>`;}
+function sExit(){return `
+<path d="M-56 0 L-50 -180 L-36 -180 L-42 0Z" fill="${C.G}" ${sw(4)}/>
+<path d="M42 0 L36 -180 L50 -180 L56 0Z" fill="${C.G}" ${sw(4)}/>
+<path d="M-74 -166 L74 -170 L76 -156 L-72 -152Z" fill="${C.G}" ${sw(4)}/>
+<path d="M-34 -154 V-128 M34 -156 V-128" fill="none" ${sw(2.5)}/>
+<rect x="-62" y="-128" width="124" height="40" rx="4" fill="${C.Y}" ${sw(3.5)}/>
+<text class="nomis" x="-8" y="-101" text-anchor="middle" font-family="${SERIF}" font-weight="700" font-size="20" fill="${C.K}">Phù Đổng</text>
+<path d="M42 -116 L54 -108 L42 -100Z" fill="${C.K}" class="solid"/>`;}
+function sDesk(){return `<g opacity=".95">
+<path d="M-50 0 L-50 -40 M40 0 L40 -40" fill="none" stroke="${C.K}" stroke-width="3" stroke-linecap="round"/>
+<rect x="-58" y="-50" width="106" height="11" fill="${C.P}" stroke="${LB}" stroke-width="2.5"/>
+<rect x="-44" y="-92" width="48" height="36" rx="3" fill="${C.B}" stroke="${LB}" stroke-width="2.5"/>
+<path d="M-24 -56 h8 l2 6 h-12Z" fill="${C.K}"/>
+<path d="M14 -64 h12 l-2 14 h-8Z" fill="${C.P}" stroke="${LB}" stroke-width="2"/></g>`;}
+
+/* Bọc hình: bản màu in lệch + nét mực sần */
+function inked(shapes){return `<g class="mis" transform="translate(2.5 1.6)">${shapes}</g><g filter="url(#rough)">${shapes}</g>`;}
+function mkThing(id,x,y,sc,shapes,markerSvg,mh,base){
+  const g=document.createElementNS(NS,'g');g.id=id;g.setAttribute('transform',`translate(${f1(x)} ${f1(y)})`);
+  g.innerHTML=`${base||''}<g class="body"><g transform="scale(${sc})">${inked(shapes)}</g></g>${markerSvg?`<g transform="translate(0 ${f1(-mh*sc-24)})"><g class="bob">${markerSvg}</g></g>`:''}`;
+  $('things').appendChild(g);return g;}
+
+/* ================= Trạng thái trò chơi ================= */
+const GIO=['Tý','Sửu','Dần','Mão','Thìn','Tỵ','Ngọ','Mùi','Thân','Dậu','Tuất','Hợi'];
+const S={x:START[0],y:START[1],route:[],walked:0,timeAcc:0,evAcc:0,gio:3,day:1,kv:0,paused:false,overview:false,
+  z:1,camX:0,camY:0,face:1,pending:null,quests:{main:false,tieu:false},questDone:{tieu:false,main:false},relic:false,items:[],won:0};
+const PX_PER_GIO=400;   // đi 400 px = một canh giờ (2 tiếng)
+const EV_STEP=260,EV_CHANCE=.22;
+
+// đặt đồ vật
+mkThing('desk',START[0]-70,START[1]-6,1,sDesk(),'',0);
+const things={
+  tieuphu:{...xy(POS.tieuphu),sc:.62,shp:sTieu(),mk:QUEST,mh:92,pick:60,stand:[0,46],name:'Tiều phu'},
+  nghi:{...xy(POS.nghi),sc:.6,shp:sRest(),mk:REST,mh:162,pick:85,stand:[0,50],name:'Nhà sàn nghỉ chân'},
+  sugia:{...xy(POS.sugia),sc:.62,shp:sSuGia(),mk:QUEST,mh:118,pick:60,stand:[50,30],name:'Sứ giả vua Hùng'},
+  exit:{...xy(POS.exit),sc:.6,shp:sExit(),mk:'',mh:180,pick:70,stand:[0,10],name:'Lối ra Phù Đổng'},
+  moc:{...xy(POS.moc),sc:.62,shp:sMoc(),mk:eliteMark(),mh:170,pick:80,stand:[-90,0],name:'Mộc Tinh'},
+  secret:{x:SECRET_STALK[0],y:SECRET_STALK[1],sc:1,shp:'',mk:'',mh:100,pick:40,stand:[0,64],name:'Khóm tre lạ'},
+};
+function xy(p){return {x:p[0],y:p[1]};}
+for(const [id,t] of Object.entries(things)){
+  if(id==='secret'){const c=clump(t.x,t.y,2,true);t.el=mkThing('secret',0,0,1,c.s,'',0);t.el.setAttribute('transform','translate(0 0)');
+    t.el.insertAdjacentHTML('beforeend',`<g id="jar" style="display:none" transform="translate(${t.x+24} ${t.y+6})"><path d="M-12 0 Q-18 -16 -9 -26 L-8 -32 L8 -32 L9 -26 Q18 -16 12 0Z" fill="${C.P}" ${sw(3)}/><path d="M-14 -14 H14" stroke="${C.B}" stroke-width="4"/></g>`);continue;}
+  t.el=mkThing(id,t.x,t.y,t.sc,t.shp,t.mk,t.mh);
+}
+const mons=HOMES.map(h=>{const shp=h.id==='mang'?sMang():h.id==='khi'?sKhi():sRan();
+  const el=mkThing('m_'+h.id,h.x,h.y,.55,shp,SPEAR,h.id==='ran'?72:108,`<ellipse cx="0" cy="3" rx="22" ry="7" fill="${C.R}" opacity=".35"/>`);
+  return {...h,hx:h.x,hy:h.y,tx:h.x,ty:h.y,el,alive:true,stun:0};});
+const me=mkThing('me',S.x,S.y,.95,sKychu(),'',0,`<ellipse cx="0" cy="2" rx="24" ry="9" fill="${C.Y}" ${sw(3)}/>`);
+me.querySelector('.body').classList.add('walkwrap');
+
+/* ================= Sương ================= */
+let lastReveal=null;
+function reveal(x,y,r){const c=document.createElementNS(NS,'circle');c.setAttribute('cx',f1(x));c.setAttribute('cy',f1(y));c.setAttribute('r',r||280);c.setAttribute('fill','#000');$('reveal').appendChild(c);lastReveal=[x,y];}
+reveal(S.x,S.y,330);
+
+/* ================= HUD ================= */
+const sx0=110,sy0=24,sW=560,sH=132,ch=14;
+const sysPts=`${sx0+ch},${sy0} ${sx0+sW},${sy0} ${sx0+sW},${sy0+sH-ch} ${sx0+sW-ch},${sy0+sH} ${sx0},${sy0+sH} ${sx0},${sy0+ch}`;
+$('sysClipPoly').setAttribute('points',sysPts);
+function btn(id,x,y,label,icon){return `<g data-btn="${id}" transform="translate(${x} ${y})">
+  <rect x="4" y="4" width="96" height="96" rx="10" fill="${C.K}"/><rect width="96" height="96" rx="10" fill="${C.GR}" ${sw(3)}/>${icon}
+  <text x="48" y="86" text-anchor="middle" font-family="${SERIF}" font-weight="700" font-size="16" fill="${C.K}">${label}</text></g>`;}
+const fig=(x,y)=>`<path d="M${x-9} ${y+12} Q${x-9} ${y} ${x} ${y} Q${x+9} ${y} ${x+9} ${y+12}Z" fill="${C.K}"/><circle cx="${x}" cy="${y-6}" r="5" fill="${C.K}"/>`;
+const icTeam=fig(36,26)+fig(62,22)+fig(34,48)+fig(60,44);
+const icBag=`<path d="M30 62 Q24 36 40 30 L35 20 L61 20 L56 30 Q72 36 66 62Z" fill="${C.K}"/><path d="M38 30 H58" stroke="${C.GR}" stroke-width="3"/>`;
+const icQuest=`<rect x="30" y="18" width="36" height="44" fill="${C.P}" ${sw(3)}/><rect x="26" y="14" width="44" height="8" rx="3" fill="${C.K}"/><rect x="26" y="58" width="44" height="8" rx="3" fill="${C.K}"/><path d="M36 32 H60 M36 40 H60 M36 48 H52" ${sw(2.5)}/>`;
+const icMap=`<path d="M24 22 L40 16 L56 22 L72 16 L72 60 L56 66 L40 60 L24 66Z" fill="${C.P}" ${sw(3)}/><path d="M40 16 V60 M56 22 V66" ${sw(2)}/><path d="M30 52 L38 36 L46 50 M50 46 Q58 40 66 44" fill="none" ${sw(2.5)}/>`;
+function sysGroup(color,dx){return `<g font-family="${MONO}" fill="${color}" transform="translate(${dx} 0)">
+  <text x="${sx0+22}" y="${sy0+26}" font-size="13" letter-spacing="2" fill="${color===C.CY?C.CY2:color}">◢ HỆ THỐNG v0.1 · ĐANG LẮM MỒM</text>
+  <text class="msg" x="${sx0+22}" y="${sy0+52}" font-size="16"></text><text class="msg" x="${sx0+22}" y="${sy0+74}" font-size="16"></text><text class="msg" x="${sx0+22}" y="${sy0+96}" font-size="16"></text>
+  <text x="${sx0+22}" y="${sy0+121}" font-size="14">Khí Vận</text>
+  <rect x="${sx0+86}" y="${sy0+111}" width="120" height="9" fill="none" stroke="${color}" stroke-width="1.5"/>
+  <rect class="kvbar" x="${sx0+86}" y="${sy0+111}" width="0" height="9" fill="${color}"/>
+  <text class="kvtxt" x="${sx0+216}" y="${sy0+121}" font-size="14">0/100</text></g>`;}
+$('hud').innerHTML=`
+<g class="jit"><polygon points="${sysPts}" fill="${C.SYS}" fill-opacity=".85"/>
+  <g filter="url(#glow)"><polygon points="${sysPts}" fill="none" stroke="${C.CY}" stroke-width="1.5"/>${sysGroup(C.CY,0)}</g>
+  <g class="ghost">${sysGroup(C.MG,3)}</g>
+  <g clip-path="url(#sysClip)"><rect class="scan" x="${sx0}" y="${sy0}" width="${sW}" height="2" fill="${C.CY}" opacity=".3"/></g></g>
+<g transform="translate(1480 28)">
+  <rect x="-247" y="3" width="250" height="70" rx="6" fill="${C.K}"/><rect x="-250" y="0" width="250" height="70" rx="6" fill="${C.P}" ${sw(3)}/>
+  <text x="-18" y="34" text-anchor="end" font-family="${SERIF}" font-size="28" font-weight="900" fill="${C.K}">RỪNG TRE</text>
+  <text id="clock" x="-18" y="58" text-anchor="end" font-family="${SERIF}" font-size="16" font-weight="700" fill="${C.K}"></text></g>
+${btn('team',120,780,'Đội hình',icTeam)}${btn('bag',232,780,'Túi đồ',icBag)}
+${btn('quest',1272,780,'Nhiệm vụ',icQuest)}${btn('map',1384,780,'Bản đồ',icMap)}
+<g id="card"></g>`;
+
+let sayTimer=null;
+function say(text){const lines=wrap(text,54).slice(0,3);document.querySelectorAll('#hud .msg').forEach(e=>e.textContent='');
+  clearInterval(sayTimer);let i=0;const full=lines.join('\n');
+  const paint=n=>{const parts=full.slice(0,n).split('\n');document.querySelectorAll('#hud g[font-family] ').forEach(g=>{const ms=g.querySelectorAll('.msg');ms.forEach((m,k)=>m.textContent=(k===0?'▸ ':'  ')+(parts[k]||'')); if(!parts[1])ms[1].textContent='';if(!parts[2])ms[2].textContent='';});};
+  if(SHOT){paint(full.length);return;}
+  sayTimer=setInterval(()=>{i+=2;paint(i);if(i>=full.length)clearInterval(sayTimer);},24);}
+function addKV(n){S.kv=Math.min(100,S.kv+n);document.querySelectorAll('#hud .kvbar').forEach(e=>e.setAttribute('width',f1(S.kv*1.2)));
+  document.querySelectorAll('#hud .kvtxt').forEach(e=>e.textContent=`${S.kv}/100 · Wifi: không có`);
+  if(S.kv>=100)setTimeout(()=>say('Khí Vận đã đầy. Đủ để triệu hồi. Tiếc là bản thử chưa có màn triệu hồi. Hệ thống cũng buồn.'),2600);}
+function clock(){const night=[11,0,1,2].includes(S.gio);$('clock').textContent=`Ngày ${S.day} · giờ ${GIO[S.gio]}${night?' · đêm':''}`;
+  const t=$('tint');
+  if([3,4,5].includes(S.gio)){t.setAttribute('fill',C.P2);t.setAttribute('opacity','0');}
+  else if([6,7,8].includes(S.gio)){t.setAttribute('fill',C.Y);t.setAttribute('opacity','.05');}
+  else if([9,10].includes(S.gio)){t.setAttribute('fill',C.Y);t.setAttribute('opacity','.2');}
+  else {t.setAttribute('fill',C.B);t.setAttribute('opacity','.28');}}
+function tick(){S.gio=(S.gio+1)%12;if(S.gio===0)S.day++;clock();
+  if(S.gio===9)say('Giờ Dậu rồi. Trời sắp tối. Rừng tre ban đêm không có đèn đường, ký chủ tự hiểu.');
+  if(S.gio===11)say('Giờ Hợi. Quái đi đêm nhiều hơn. Đề xuất: về nhà sàn ngủ. Đề xuất này miễn phí.');}
+
+/* ================= Thẻ sự kiện (lớp Mực) ================= */
+function card(title,text,choices){S.paused=true;S.route=[];const lines=wrap(text,54);const H=176+lines.length*32;
+  const x0=470,y0=Math.round(450-H/2);
+  let s=`<rect x="0" y="0" width="1600" height="900" fill="${C.K}" opacity=".25"/>
+  <rect x="${x0+8}" y="${y0+8}" width="660" height="${H}" rx="6" fill="${C.K}"/>
+  <rect x="${x0}" y="${y0}" width="660" height="${H}" rx="6" fill="${C.P}" ${sw(4)}/>
+  <rect x="${x0+12}" y="${y0+12}" width="636" height="${H-24}" rx="3" fill="none" stroke="${C.K}" stroke-width="1.5"/>
+  <text x="${x0+330}" y="${y0+52}" text-anchor="middle" font-family="${SERIF}" font-size="28" font-weight="900" fill="${C.K}">${esc(title)}</text>
+  <path d="M${x0+200} ${y0+66} H${x0+460}" stroke="${C.R}" stroke-width="3"/>`;
+  lines.forEach((l,i)=>s+=`<text x="${x0+44}" y="${y0+106+i*32}" font-family="${SERIF}" font-size="21" fill="${C.K}">${esc(l)}</text>`);
+  const bw=choices.length>1?280:300,gap=24,tot=choices.length*bw+(choices.length-1)*gap;let bx=x0+330-tot/2;const by=y0+H-68;
+  choices.forEach((c,i)=>{s+=`<g data-choice="${i}" style="cursor:pointer"><rect x="${bx+4}" y="${by+4}" width="${bw}" height="48" rx="6" fill="${C.K}"/>
+    <rect x="${bx}" y="${by}" width="${bw}" height="48" rx="6" fill="${i===0?C.Y:C.GR}" ${sw(3)}/>
+    <text x="${bx+bw/2}" y="${by+31}" text-anchor="middle" font-family="${SERIF}" font-size="19" font-weight="700" fill="${C.K}">${esc(c[0])}</text></g>`;bx+=bw+gap;});
+  $('card').innerHTML=s;$('card').onclick=e=>{const g=e.target.closest('[data-choice]');if(!g)return;e.stopPropagation();
+    $('card').innerHTML='';S.paused=false;const fn=choices[+g.dataset.choice][1];if(fn)fn();};}
+
+const EVENTS=[
+ {t:'Bát nước chè xanh',x:'Một bà cụ ngồi bán nước chè xanh bên lối mòn, quạt mo cau phe phẩy. "Uống bát nước rồi hãy đi, con."',
+  c:[['Uống một bát',()=>{addKV(3);say('Chè xanh thời Hùng Vương. Hệ thống ghi nhận: không đá, không trân châu, không đường. Khí Vận +3.');}],
+     ['Cảm ơn, đi tiếp',()=>say('Từ chối đồ miễn phí. Ký chủ đúng là dân văn phòng... à không, dân văn phòng thì uống rồi.')]]},
+ {t:'Gà rừng chặn đường',x:'Một con gà rừng đứng giữa lối, nghiêng đầu nhìn ký chủ đầy khiêu khích.',
+  c:[['Đuổi gà',()=>{addKV(1);say('Đã thắng một con gà. Khí Vận +1. Đề nghị không kể chuyện này với các anh linh.');}],
+     ['Nhường đường',()=>say('Nhường gà đi trước. Ghi vào hồ sơ: chiến lược gia thận trọng, hoặc nhát.')]]},
+ {t:'Cái dây trên cổ',x:'Mấy đứa trẻ chạy tới, chỉ vào cà vạt của ký chủ: "Chú ơi, cái dây đỏ trên cổ chú để làm gì?"',
+  c:[['Giải thích cà vạt',()=>{addKV(1);say('Ký chủ vừa giải thích văn hóa công sở cho người thời đồ đồng. Hiệu quả: 0%. Khí Vận +1 vì kiên nhẫn.');}],
+     ['Tặng luôn cà vạt',()=>{addKV(8);S.items.push('(đã tặng cà vạt)');say('Cà vạt đã thành bảo vật của làng. Khí Vận +8. Phong cách của ký chủ: −100.');}]]},
+ {t:'Bông lúa lạc',x:'Dưới gốc tre có một bông lúa vàng nằm lẻ loi, chắc rơi từ gánh của ai đi chợ.',
+  c:[['Nhặt lên giữ hộ',()=>{addKV(5);S.items.push('Bông lúa');say('Khí Vận +5. Lúa này là mồ hôi dân Văn Lang. Nhớ trả bằng cách cứu nước, không phải bằng chuyển khoản.');}],
+     ['Để đó',()=>say('Để lại cho chim. Hệ thống không chấm điểm hành vi này. Hệ thống chỉ nhớ.')]]},
+ {t:'Tiếng sáo trong rừng',x:'Có tiếng sáo trúc vọng từ sâu trong rừng, lúc gần lúc xa, rồi tắt hẳn.',
+  c:[['Đứng nghe',()=>{addKV(3);say('Không tìm thấy người thổi. Có thể là gió. Có thể là... thôi, Hệ thống không bình luận.');}]]},
+ {t:'Ống tre lăn',x:'Ký chủ dẫm phải một ống tre, trượt chân, ngã sấp mặt xuống đất.',
+  c:[['Đứng dậy',()=>say('Đã ghi hình. Lưu vào mục Khoảnh khắc đáng nhớ. Không thể xóa.')]]},
+];
+let evIdx=0;
+function randomEvent(){const e=EVENTS[evIdx++%EVENTS.length];card(e.t,e.x,e.c);}
+
+/* ================= Tương tác điểm ================= */
+function interact(id){
+  const t=things[id];
+  if(id==='tieuphu'){
+    if(!S.quests.tieu){card('Tiều phu',' "Dạo này Măng Tinh phá rừng măng của làng. Cậu trông lạ thế, nhưng có vẻ khỏe. Dẹp giúp lão một con nhé?"',
+      [['Nhận lời',()=>{S.quests.tieu=true;say('Nhiệm vụ phụ: dẹp 1 quái giúp tiều phu. Thưởng: một bó củi. Hệ thống không có ý kiến gì về phần thưởng này.');}],['Để sau',null]]);}
+    else if(S.questDone.tieu&&!S.tieuPaid){S.tieuPaid=true;addKV(10);S.items.push('Bó củi');card('Tiều phu','"Cảm ơn cậu! Đây, bó củi khô nhất của lão."',[['Nhận',()=>say('Khí Vận +10, Bó củi +1. Ký chủ giờ là người có củi.')]]);}
+    else card('Tiều phu','"Quái còn lảng vảng quanh đây đấy, cẩn thận."',[['Vâng',null]]);
+  }
+  if(id==='sugia'){
+    if(!S.quests.main){card('Sứ giả vua Hùng','"Ta mang thư của vua Hùng về Phong Châu, nhưng Mộc Tinh chặn mất lối qua đèo phía đông. Người lạ ơi, giúp ta với!"',
+      [['Giúp sứ giả',()=>{S.quests.main=true;addKV(5);say('Nhiệm vụ chính: hạ Mộc Tinh, mở đường ra Phù Đổng. Khí Vận +5. Đây là lúc ký chủ nên lo.');}],['Để ta nghĩ đã',null]]);}
+    else if(S.questDone.main){card('Sứ giả vua Hùng','"Đường đã thông! Ta sẽ tâu với vua Hùng về người lạ mặc áo trắng."',[['Đi thôi',()=>say('Danh tiếng ở triều: "người mặc áo trắng". Hệ thống đề nghị đổi thành "người được Hệ thống chọn".')]]);}
+    else card('Sứ giả vua Hùng','"Mộc Tinh vẫn ở đèo phía đông. Đi men theo lối mòn là tới."',[['Được',null]]);
+  }
+  if(id==='nghi'){card('Nhà sàn nghỉ chân','Nhà sàn trống, bếp lửa còn ấm. Nghỉ lại đến sáng mai? Nơi này sẽ thành điểm quay về nếu thua trận.',
+      [['Nghỉ đến sáng',()=>{if(S.gio>=3)S.day++;S.gio=3;clock();S.timeAcc=0;S.camp=[S.x,S.y];
+        say('Ngủ trong nhà sàn không điều hòa. Ký chủ vẫn sống. Điểm quay về đã lưu. Giờ Mão, ngày mới.');}],['Đi tiếp',null]]);}
+  if(id==='secret'){if(S.relic)return;card('Khóm tre lạ','Trong khóm tre có một thân viền mực đen hơn hẳn mấy cây quanh nó. Dưới gốc, đất vừa bị ai xới lên.',
+      [['Đào thử',()=>{S.relic=true;$('jar').style.display='';addKV(15);S.items.push('Vòng đồng khắc chim Lạc');
+        say('Di vật: Vòng đồng khắc chim Lạc. Khí Vận +15. Hệ thống thừa nhận: mắt ký chủ tinh hơn dự kiến.');}],['Bỏ qua',null]]);}
+  if(id==='exit'){if(!S.questDone.main){say('Lối ra Phù Đổng. Muốn qua thì xử lý Mộc Tinh trước, hoặc học bay. Hệ thống không dạy bay.');return;}
+    card('Sang Phù Đổng','Lối mòn dẫn ra cánh đồng lúa vàng của làng Phù Đổng. Bản thử dừng ở đây.',[['Hết bản thử',()=>say('Cảm ơn ký chủ đã chơi thử. Phản hồi của ký chủ sẽ được ghi lại. Có thể sẽ được đọc.')]]);}
+}
+function battle(m){
+  card(`${m.name} lao ra!`,`${m.name} chặn đường, nhe nanh gầm gừ. Vào trận theo lượt? (Bản thử chưa có trận đánh: chọn đánh là tính thắng.)`,
+   [['Vào trận',()=>{m.alive=false;m.el.classList.add('gone');setTimeout(()=>m.el.remove(),600);S.won++;addKV(10);
+      if(S.quests.tieu)S.questDone.tieu=true;
+      const q=['Thắng. Khí Vận +10. Hệ thống ghi chú: thắng nhờ bỏ qua trận, không tính là giỏi.','Thắng. Khí Vận +10. Ký chủ đã biết đánh nhau. Mẹ ký chủ sẽ không vui.','Thắng. Khí Vận +10. Đối thủ là một cái cây. Đừng tự hào quá.'];
+      say(q[(S.won-1)%q.length]+(S.quests.tieu&&!S.tieuPaid?' Quay lại tiều phu lấy thưởng.':''));}],
+    ['Bỏ chạy',()=>{m.stun=400;pushBack(m.x,m.y,140);say('Bỏ chạy thành công. Hệ thống gắn nhãn: "rút lui chiến thuật". Nghe sang hơn.');}]]);}
+function eliteBattle(){
+  card('Tinh anh: Mộc Tinh','Gốc cây già thành tinh chắn ngang đèo, cành xòe như vuốt. Nó to gấp mấy lần quái thường.',
+   [['Vào trận',()=>{const t=things.moc;t.el.classList.add('gone');setTimeout(()=>t.el.remove(),600);t.dead=true;S.questDone.main=true;addKV(30);
+      say('Hạ tinh anh! Khí Vận +30. Hệ thống xin rút lại 30% số lời cà khịa trước đó. Chỉ 30%.');}],
+    ['Lùi lại',()=>{pushBack(PASS.x,PASS.y,160);say('Lùi lại. Quyết định khôn ngoan, hiếm thấy ở ký chủ.');}]]);}
+function pushBack(fx,fy,d){const a=Math.atan2(S.y-fy,S.x-fx);for(let k=d;k>0;k-=20){const nx=fx+Math.cos(a)*(k+60),ny=fy+Math.sin(a)*(k+60);if(!blocked(nx,ny)){S.x=nx;S.y=ny;break;}}}
+
+/* ================= Đi lại ================= */
+function goTo(wx,wy,pending){
+  const tc=nearestWalk(...cellOf(wx,wy)),sc=nearestWalk(...cellOf(S.x,S.y));if(!tc||!sc)return;
+  const p=astar(sc,tc);if(!p){say('Không có đường tới đó. Hệ thống đề nghị: đừng chạm vào núi.');return;}
+  p[p.length-1]=blocked(wx,wy)?p[p.length-1]:[wx,wy];
+  S.route=smoothRoute(S.x,S.y,p);S.pending=pending||null;
+  const fx=$('fx');const r=document.createElementNS(NS,'g');const [ex,ey]=S.route[S.route.length-1];
+  r.innerHTML=`<g class="ripple"><path d="M${ex-22} ${ey} A22 11 0 0 1 ${ex+22} ${ey} M${ex-12} ${ey} A12 6 0 0 1 ${ex+12} ${ey}" fill="none" stroke="${C.K}" stroke-width="3"/></g>`;fx.appendChild(r);setTimeout(()=>r.remove(),1000);}
+
+function stepMonsters(d){
+  for(const m of mons){if(!m.alive)continue;
+    if(m.stun>0){m.stun-=d;continue;}
+    const dp=dist(m.x,m.y,S.x,S.y);let tx=m.tx,ty=m.ty,sp=d*.55;
+    if(dp<260&&dist(S.x,S.y,m.hx,m.hy)<420){tx=S.x;ty=S.y;sp=d*.8;}
+    else if(dist(m.x,m.y,m.tx,m.ty)<10){for(let k=0;k<10;k++){const a=rr(0,6.28),r=rr(40,180),nx=m.hx+Math.cos(a)*r,ny=m.hy+Math.sin(a)*r;if(!blocked(nx,ny)){m.tx=nx;m.ty=ny;break;}}continue;}
+    const dd=dist(m.x,m.y,tx,ty);if(dd<1)continue;const nx=m.x+(tx-m.x)/dd*Math.min(sp,dd),ny=m.y+(ty-m.y)/dd*Math.min(sp,dd);
+    if(!blocked(nx,ny)){m.x=nx;m.y=ny;}else{m.tx=m.hx;m.ty=m.hy;}
+    if(dist(m.x,m.y,S.x,S.y)<52){battle(m);return;}
+  }}
+
+function update(dt){
+  if(S.paused||!S.route.length){me.querySelector('.body').classList.remove('walk');return;}
+  me.querySelector('.body').classList.add('walk');
+  let move=240*dt;
+  while(move>0&&S.route.length){const [tx,ty]=S.route[0],dd=dist(S.x,S.y,tx,ty),st=Math.min(move,dd);
+    if(dd>0){const nx=S.x+(tx-S.x)/dd*st;S.face=nx<S.x?-1:nx>S.x?1:S.face;S.y+=(ty-S.y)/dd*st;S.x=nx;}
+    move-=st;S.walked+=st;S.timeAcc+=st;S.evAcc+=st;stepMonsters(st);if(S.paused)return;
+    if(dd<=st)S.route.shift();}
+  if(!lastReveal||dist(S.x,S.y,...lastReveal)>45)reveal(S.x,S.y);
+  if(S.timeAcc>=PX_PER_GIO){S.timeAcc-=PX_PER_GIO;tick();}
+  // tinh anh ở đèo
+  if(!things.moc.dead&&dist(S.x,S.y,PASS.x,PASS.y)<110){S.route=[];eliteBattle();return;}
+  // tới nơi
+  if(!S.route.length&&S.pending){const id=S.pending;S.pending=null;interact(id);return;}
+  // sự kiện ngẫu nhiên
+  if(S.evAcc>=EV_STEP){S.evAcc=0;const near=Object.values(things).some(t=>dist(S.x,S.y,t.x,t.y)<200)||mons.some(m=>m.alive&&dist(S.x,S.y,m.x,m.y)<300);
+    if(!near&&rnd()<EV_CHANCE)randomEvent();}
+}
+
+/* ================= Máy quay ================= */
+function camera(snap){
+  const zT=S.overview?VW/WW:1;S.z=snap?zT:S.z+(zT-S.z)*.15;
+  const vw=VW/S.z,vh=VH/S.z;let cx,cy;
+  if(S.overview){cx=0;cy=(WH-vh)/2;}else{cx=Math.max(0,Math.min(WW-vw,S.x-vw/2));cy=Math.max(0,Math.min(WH-vh,S.y-vh*.55));}
+  S.camX=snap?cx:S.camX+(cx-S.camX)*.15;S.camY=snap?cy:S.camY+(cy-S.camY)*.15;
+  $('cam').setAttribute('transform',`scale(${S.z.toFixed(4)}) translate(${f1(-S.camX)} ${f1(-S.camY)})`);}
+function render(){
+  me.setAttribute('transform',`translate(${f1(S.x)} ${f1(S.y)})`);me.querySelector('.body > g').setAttribute('transform',`scale(${.95*S.face} .95)`);
+  for(const m of mons)if(m.alive)m.el.setAttribute('transform',`translate(${f1(m.x)} ${f1(m.y)})`);
+  const th=$('things');[...th.children].sort((a,b)=>ty(a)-ty(b)).forEach(n=>th.appendChild(n));}
+function ty(n){const t=n.getAttribute('transform')||'';const m=/translate\(([-\d.]+)[ ,]+([-\d.]+)/.exec(t);return n.id==='secret'?SECRET_STALK[1]:m?+m[2]:0;}
+let last=performance.now(),frame=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);camera(false);if(frame++%4===0||S.route.length)render();requestAnimationFrame(loop);}
+
+/* ================= Nhập liệu ================= */
+const svg=$('stage');let down=null;
+svg.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
+svg.addEventListener('pointerup',e=>{if(!down)return;const moved=Math.hypot(e.clientX-down[0],e.clientY-down[1]);down=null;if(moved>12)return;
+  if(e.target.closest('#card'))return;
+  const b=e.target.closest('[data-btn]');if(b){onBtn(b.dataset.btn);return;}
+  if(S.paused)return;
+  const c=svg.getScreenCTM(),vx=(e.clientX-c.e)/c.a,vy=(e.clientY-c.f)/c.d;
+  if(vx<sx0+sW&&vy<sy0+sH)return;
+  const wx=S.camX+vx/S.z,wy=S.camY+vy/S.z;
+  for(const m of mons)if(m.alive&&dist(wx,wy,m.x,m.y-25)<55){goTo(m.x,m.y);return;}
+  for(const [id,t] of Object.entries(things)){if(t.dead)continue;if(dist(wx,wy,t.x,t.y-(t.mh*t.sc)/2)<t.pick+(t.mh*t.sc)/2){goTo(t.x+t.stand[0],t.y+t.stand[1],id==='moc'?null:id);return;}}
+  goTo(wx,wy);});
+function onBtn(id){
+  if(id==='map'){S.overview=!S.overview;say(S.overview?'Bản đồ cả vùng. Chỗ còn mây là chỗ ký chủ chưa đi. Tức là gần hết.':'Quay về tầm nhìn thường.');return;}
+  if(id==='team')say('Đội hình: 1 người (ký chủ). Hàng trước: trống. Hàng sau: ký chủ. Rất tối giản, rất tiết kiệm.');
+  if(id==='bag')say(S.items.length?'Túi đồ: '+S.items.join(', ')+'. Điện thoại: hết pin từ hôm qua.':'Túi đồ: điện thoại (hết pin), thẻ nhân viên, nửa gói kẹo cao su. Không cái nào dùng được ở đây.');
+  if(id==='quest'){const q=[];
+    q.push(S.quests.main?(S.questDone.main?'✓ Hạ Mộc Tinh, mở đường ra Phù Đổng':'• Hạ Mộc Tinh, mở đường ra Phù Đổng'):'• (Chưa nhận) Có người cần giúp ở phía đông');
+    q.push(S.quests.tieu?(S.tieuPaid?'✓ Dẹp quái giúp tiều phu':S.questDone.tieu?'• Quay lại tiều phu lấy thưởng':'• Dẹp 1 quái giúp tiều phu'):'• (Chưa nhận) Tiều phu gần chỗ ký chủ tỉnh dậy');
+    q.push(S.relic?'✓ Tìm thấy di vật':'• ??? Có gì đó lạ trong một khóm tre');
+    card('Nhiệm vụ',q.join('   '),[['Đóng',null]]);}
+}
+window.addEventListener('keydown',e=>{if(e.key==='m'||e.key==='M')onBtn('map');});
+
+/* ================= Khởi động & chế độ chụp ảnh ================= */
+const SHOT=new URLSearchParams(location.search).get('shot');
+clock();addKV(0);
+function simulate(pts){for(const [px,py] of pts){goTo(px,py);let guard=0;while(S.route.length&&guard++<4000){const [tx,ty]=S.route[0],dd=dist(S.x,S.y,tx,ty),st=Math.min(20,dd);
+  if(dd>0){S.face=tx<S.x?-1:1;S.x+=(tx-S.x)/dd*st;S.y+=(ty-S.y)/dd*st;}S.timeAcc+=st;if(dd<=st)S.route.shift();
+  if(!lastReveal||dist(S.x,S.y,...lastReveal)>45)reveal(S.x,S.y);if(S.timeAcc>=PX_PER_GIO){S.timeAcc-=PX_PER_GIO;S.gio=(S.gio+1)%12;if(!S.gio)S.day++;}}}clock();$('fx').innerHTML='';}
+if(SHOT==='explore'||SHOT==='explore-overview'){simulate([[700,1440],[1100,1300],[1580,1450],[1800,1160],[2050,640],[2350,1150],[2700,980]]);
+  S.quests.main=true;S.quests.tieu=true;addKV(22);S.items.push('Bông lúa');
+  say('Đã đi được nửa vùng. Hệ thống tổng kết: ký chủ đi bộ nhiều hơn cả năm làm văn phòng cộng lại.');
+  if(SHOT==='explore-overview')S.overview=true;}
+else if(SHOT==='elite'){simulate([[700,1440],[1100,1300],[1580,1450],[1800,1160],[2350,1150],[2900,940]]);say('Phía trước là đèo. Có thứ gì đó to và màu đỏ đang đứng ở đó.');}
+else if(SHOT==='event'){simulate([[700,1440],[1000,1340]]);say('Đi đường gặp chuyện. Hệ thống đang hóng.');evIdx=2;randomEvent();}
+else if(SHOT==='overview'){S.overview=true;say('Bản đồ cả vùng. Chỗ còn mây là chỗ ký chủ chưa đi. Tức là gần hết.');}
+else say('Chúc mừng ký chủ xuyên không thành công! Chạm vào đâu thì đi tới đó. Mỗi bước đều tốn giờ, đừng đi lượn.');
+camera(true);render();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
