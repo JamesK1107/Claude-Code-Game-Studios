@@ -1,0 +1,172 @@
+# The one-shot's small check (check-run/1).
+# Written by one-shot-check.sh --record: the results are /prototype's reading of
+# evidence/self-check.tsv; never edited by hand.
+kind: check-run/1
+engine: web
+browser: "HeadlessChrome/159.0.0.0"
+time: "2026-12-23 01:47:38"
+checks:
+  - id: boots
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: shot
+    result: pass
+    evidence:
+      - "evidence/play.png"
+  - id: outlines
+    result: pass
+    evidence:
+      - "evidence/figures.png"
+  - id: brief-words
+    result: pass
+    evidence:
+      - "evidence/brief-words.tsv"
+  - id: emoji
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: nearest-game
+    result: pass
+    evidence:
+      - "evidence/nearest-game.txt"
+brief_checklist:
+  - id: L1
+    result: pass
+    evidence: "evidence/figures.png"
+    item: "Look: theo `design/art/art-bible.md` Mục 1–4. Lớp Mực: tranh Đông Hồ phẳng, viền mực không đều, vân giấy dó, 6 màu (đỏ son, vàng nghệ, xanh chàm, xanh lục, đen mực, ngà giấy). Lớp Ánh sáng: bảng neon cyan góc vát ở góc trên trái, chỉ cho Hệ thống, thỉnh thoảng nhiễu sóng. Mọi nhân vật đều được vẽ, không dùng emoji hay hình tròn trơn."
+  - id: L2
+    result: pass
+    evidence: "evidence/map-nha-san.jpg"
+    item: "References: map Rừng tre v2 (`prototypes/he-thong-lam-mom-map-sketch/v2.html`: nhìn từ trên cao, Ký chủ và quái là quân cờ nhỏ, chạm đâu đi đó, mây che chỗ chưa đi, màu giấy đổi theo giờ); ảnh `assets/heroes/son-tinh-*`; truyện mạng xuyên không hệ thống (giọng Hệ thống, bảng nhiệm vụ, gói tân thủ); mô-típ đế hoàng hệ thống (Khí Vận, Thiên Đạo) chỉ lấy làm cảm hứng; kiểu đội hình hai hàng của JRPG đánh theo lượt; năng lượng dùng chung kiểu quỷ hỏa của Onmyoji (thành Linh khí)."
+  - id: L3
+    result: pass
+    evidence: "evidence/map.png"
+    item: "View: 2D, màn hình ngang 16:9 · Camera: bản đồ nhìn từ trên xuống, rộng khoảng 2×2 màn hình; trận nhìn ngang, phe ta bên trái, địch bên phải"
+  - id: F1
+    result: pass
+    evidence: "evidence/battle-elite.png"
+    item: "Hệ thống lắm mồm: lời thoại phản ứng theo hành động người chơi"
+  - id: F2
+    result: fail
+    why: missing
+    evidence: "evidence/thang-tran-dau.jpg"
+    item: "Nhiệm vụ oái oăm cho Khí Vận; nhiệm vụ chính (của vua Hùng và của Hệ thống) cho Ký chủ lên cấp"
+  - id: F3
+    result: fail
+    why: missing
+    evidence: "evidence/doi-hinh.jpg"
+    item: "Triệu hồi bằng Khí Vận 8 tướng Chương 1, chia 4 vai (Hộ vệ, Mãnh tướng, Xạ thủ, Quân sư)"
+  - id: F4
+    result: pass
+    evidence: "evidence/battle-elite.png"
+    item: "Trận đánh theo lượt 2 hàng × 2 ô: hàng trước đỡ đòn đánh gần, đánh xa và phép trúng mọi ô"
+  - id: F5
+    result: pass
+    evidence: "evidence/battle-elite.png"
+    item: "Ký chủ đứng hàng sau, dùng kỹ năng Hệ thống (buff, xem trước đòn của địch, đổi chỗ)"
+  - id: F6
+    result: fail
+    why: missing
+    evidence: "evidence/doi-hinh.jpg"
+    item: "Tướng lên cấp, cấp tướng ≤ cấp Ký chủ; nâng bậc bằng di vật riêng (Chương 1 có 2–3 di vật) (thin stand-in)"
+  - id: F7
+    result: fail
+    why: missing
+    evidence: "evidence/map.png"
+    item: "Chương 1 Văn Lang – Âu Lạc: bản đồ vùng, nhiệm vụ của vua Hùng, phản tặc lộ mặt, trùm Hồ Tinh"
+  - id: S1
+    result: pass
+    evidence: "evidence/map-nha-san.jpg"
+    item: "phiêu lưu · thin stand-in *(guessed)*"
+  - id: S2
+    result: pass
+    evidence: "evidence/play.png"
+    item: "hệ thống trợ giúp · in the slice"
+  - id: S3
+    result: pass
+    evidence: "evidence/trieu-hoi.jpg"
+    item: "thu thập cơ hội triệu hồi tướng · in the slice"
+  - id: S4
+    result: pass
+    evidence: "evidence/doi-hinh.jpg"
+    item: "đội ngũ · in the slice"
+  - id: S5
+    result: pass
+    evidence: "evidence/battle-elite.png"
+    item: "chiến đấu theo lượt · in the slice"
+  - id: S6
+    result: pass
+    evidence: "evidence/doi-hinh.jpg"
+    item: "lên cấp tướng (giới hạn theo cấp Ký chủ) · in the slice"
+  - id: S7
+    result: pass
+    evidence: "evidence/map.png"
+    item: "nâng bậc bằng di vật · thin stand-in"
+  - id: M1
+    result: fail
+    why: missing
+    evidence: "evidence/map.png"
+    item: "Một nhân viên văn phòng ngủ gục trên bàn rồi tỉnh dậy giữa rừng tre thời Hùng Vương."
+  - id: M2
+    result: pass
+    evidence: "evidence/map-nha-san.jpg"
+    item: "Bảng Hệ thống bật lên: \"Chúc mừng ký chủ xuyên không thành công."
+  - id: M3
+    result: pass
+    evidence: "evidence/trieu-hoi.jpg"
+    item: "Gói tân thủ: đủ Khí Vận cho một lần triệu hồi (sau khi sống sót qua trận đầu).\""
+  - id: M4
+    result: pass
+    evidence: "evidence/thang-tran-dau.jpg"
+    item: "Trận đầu Ký chủ đánh một mình và thắng sát nút."
+  - id: M5
+    result: pass
+    evidence: "evidence/trieu-hoi.jpg"
+    item: "Hệ thống cho triệu hồi Thánh Gióng."
+  - id: M6
+    result: fail
+    why: missing
+    evidence: "evidence/map.png"
+    item: "Trận thứ hai là cứu sứ giả của vua Hùng khỏi yêu quái, có đồng đội, và Hệ thống giao nhiệm vụ oái oăm đầu tiên."
+  - id: M7
+    result: not_run
+    mark: not assessed
+    why: "dòng này chỉ là dấu (guessed), không phải một câu để dựng"
+    item: "*(guessed)*"
+  - id: C1
+    result: fail
+    why: missing
+    item: "Khoảng phút 3–5 gặp một con quái mạnh mà nhiệm vụ đi kèm lại cấm dùng tướng khỏe nhất."
+  - id: C2
+    result: pass
+    evidence: "evidence/doi-hinh.jpg"
+    item: "Lúc này tướng đã chạm trần cấp Ký chủ, nên muốn mạnh hơn phải làm nhiệm vụ chính hoặc nhặt di vật."
+  - id: C3
+    result: fail
+    why: missing
+    evidence: "evidence/battle-elite.png"
+    item: "Thua trận thì quay về điểm nghỉ gần nhất và mất nhiệm vụ đang làm."
+  - id: C4
+    result: fail
+    why: missing
+    item: "Trùm cuối buộc bạn phải phối hợp cả 4 vai."
+  - id: C5
+    result: pass
+    evidence: "evidence/battle-elite.png"
+    item: "*(guessed)* **Bản thử Rừng tre:** trận đầu dễ; khoảng phút 4–6 gặp tinh anh Mộc Tinh chặn đèo, gồng chiêu gây Choáng, buộc phải dùng Quét dữ liệu và xếp hàng trước cho đúng."
+  - id: C6
+    result: pass
+    evidence: "evidence/battle-elite.png"
+    item: "Thua thì đánh lại ngay trận đó với đội như lúc vào."
+  - id: C7
+    result: not_run
+    mark: not assessed
+    why: "dòng này chỉ là dấu (provisional), không phải một câu để dựng"
+    item: "*(provisional)*"
+measures:
+  - id: step-time
+    value: 1.100
+    unit: ms
+    by: browser
+    detail: "mean 0.030 ms, slowest 1.100 ms, 386 steps"

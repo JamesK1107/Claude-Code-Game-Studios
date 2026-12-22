@@ -1,0 +1,31 @@
+L1	pass	evidence/figures.png	Mực: nhân vật phẳng viền mực, giấy dó, 6 màu; neon chỉ ở bảng Hệ thống, nút kỹ năng Hệ thống và kết quả quét
+L2	pass	evidence/map-nha-san.jpg	map nhìn từ trên, quân cờ trên đế, chạm đâu đi đó có tìm đường (index.html findPath), mây che chỗ chưa đi, màu giấy đổi theo giờ; Sơn Tinh dùng ảnh thật; Linh khí dùng chung
+L3	pass	evidence/map.png	màn hình ngang 1280×720; bản đồ 2560×1440 nhìn từ trên; trận nhìn ngang, ta trái địch phải (evidence/battle-elite.png)
+F1	pass	evidence/battle-elite.png	Hệ thống nói theo từng việc: bị phát hiện, đổi giờ, thiếu Linh khí, nhiệm vụ xong/hỏng, Rễ quét, triệu hồi (index.html say)
+F2	missing	evidence/thang-tran-dau.jpg	nhiệm vụ oái oăm cho Khí Vận có; nhiệm vụ chính của Hệ thống cho Ký chủ lên cấp có; nhiệm vụ của vua Hùng chưa có (ngoài bản thử)
+F3	missing	evidence/doi-hinh.jpg	triệu hồi bằng Khí Vận có, đủ 4 vai, nhưng chỉ 4 trên 8 tướng
+F4	pass	evidence/battle-elite.png	2 hàng × 2 ô; đánh gần chỉ trúng hàng trước khi còn người (index.html meleeReach)
+F5	pass	evidence/battle-elite.png	Ký chủ đứng hàng sau, có Quét dữ liệu, Hoán đổi, Hack chỉ số, Gói cứu trợ
+F6	missing	evidence/doi-hinh.jpg	lên cấp có trần theo cấp Ký chủ, kinh nghiệm thừa giữ lại; chỉ 1 di vật (Roi sắt gãy), chưa đủ 2–3
+F7	missing	evidence/map.png	có bản đồ vùng Rừng tre; chưa có nhiệm vụ vua Hùng, phản tặc, Hồ Tinh (ngoài bản thử)
+S1	pass	evidence/map-nha-san.jpg	đi tự do trên bản đồ, sự kiện dọc đường (3 loại), nhà sàn, bí mật, đèo
+S2	pass	evidence/play.png	bảng Hệ thống neon, nhiệm vụ, lời bình
+S3	pass	evidence/trieu-hoi.jpg	Khí Vận từ trận, nhiệm vụ, sự kiện; triệu hồi với bảo hiểm vai và troll gà
+S4	pass	evidence/doi-hinh.jpg	màn Đội hình xếp 3 tướng vào 3 ô, Ký chủ cố định hàng sau
+S5	pass	evidence/battle-elite.png	trận theo lượt đủ luật combat.md (trừ Auto)
+S6	pass	evidence/doi-hinh.jpg	cấp tướng ≤ cấp Ký chủ (index.html levelLoop)
+S7	pass	evidence/map.png	một di vật ở thân tre viền mực nâng Thánh Gióng lên Bậc 1 (index.html places)
+M1	missing	evidence/map.png	Ký chủ bắt đầu cạnh bàn làm việc nhưng không có cảnh ngủ gục rồi tỉnh dậy
+M2	pass	evidence/map-nha-san.jpg	câu mở đầu "Ting! Chúc mừng Ký chủ xuyên không thành công..." (index.html startGame)
+M3	pass	evidence/trieu-hoi.jpg	thắng trận đầu thì mở một lần triệu hồi miễn phí
+M4	pass	evidence/thang-tran-dau.jpg	trận đầu Ký chủ đánh một mình, thắng còn khoảng nửa máu
+M5	pass	evidence/trieu-hoi.jpg	lần triệu hồi đầu luôn ra Thánh Gióng
+M6	missing	evidence/map.png	trận thứ hai là quái lang thang thường, chưa có cảnh cứu sứ giả vua Hùng
+M7	not_assessed	-	dòng này chỉ là dấu (guessed), không phải một câu để dựng
+C1	missing	-	chưa có nhiệm vụ cấm dùng tướng khỏe nhất
+C2	pass	evidence/doi-hinh.jpg	trần cấp hiện "chạm trần cấp Ký chủ" ở bảng thắng và Đội hình; Ký chủ lên cấp bằng nhiệm vụ chính hoặc di vật (index.html hostLevelUp)
+C3	missing	evidence/battle-elite.png	thua có lựa chọn về điểm nghỉ gần nhất; chưa có "mất nhiệm vụ đang làm"
+C4	missing	-	chưa có trùm cuối Hồ Tinh; Mộc Tinh là trận cuối của bản thử
+C5	pass	evidence/battle-elite.png	Mộc Tinh chặn đèo, nhịp quất-gồng-Rễ quét gây Choáng, Quét dữ liệu lộ hàng bị quét
+C6	pass	evidence/battle-elite.png	thua: 1. Đánh lại ngay với đội như lúc vào trận (index.html retry)
+C7	not_assessed	-	dòng này chỉ là dấu (provisional), không phải một câu để dựng

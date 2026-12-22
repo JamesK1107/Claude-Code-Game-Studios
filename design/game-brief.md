@@ -50,6 +50,10 @@ coreloop của game sau khi update cốt truyện
 
 Cập nhật bản tóm tắt và file combat theo cốt truyện mới
 
+Dựa vào các phần art hiện tại dựng một bản chơi thử cho tôi để biết còn thiếu gì
+
+1–7. Bạn chọn hết
+
 **Pitch:** Một người hiện đại xuyên không vào rừng tre thời Hùng Vương, bị gắn với một Hệ thống lắm mồm nói toàn ngôn ngữ mạng. Nó ép bạn giúp vua Hùng giữ Văn Lang bằng toàn nhiệm vụ oái oăm; mỗi việc tốt làm quốc vận tăng, Hệ thống "hút" một phần thành Khí Vận để triệu hồi anh linh sử Việt vào đội, đánh theo lượt qua từng thời kỳ lịch sử. *(guessed)*
 
 **Genre:** JRPG đánh theo lượt + triệu hồi tướng, đi theo các chương lịch sử
@@ -69,15 +73,17 @@ Cập nhật bản tóm tắt và file combat theo cốt truyện mới
 **Intent:**
 
 ## Look and references
-- Look: 2D, màu tranh Đông Hồ (giấy dó ngà, đỏ son, vàng nghệ, xanh chàm). Bảng thoại của Hệ thống là khung neon xanh, thỉnh thoảng nhiễu sóng, cố tình lạc tông. Mọi nhân vật đều được vẽ, không dùng emoji hay hình tròn trơn. *(guessed)*
-- References: truyện mạng xuyên không hệ thống (giọng Hệ thống, bảng nhiệm vụ, gói tân thủ); mô-típ đế hoàng hệ thống (Khí Vận, Thiên Đạo) chỉ lấy làm cảm hứng; kiểu đội hình hai hàng của JRPG đánh theo lượt; năng lượng dùng chung kiểu quỷ hỏa của Onmyoji (thành Linh khí).
-- View: 2D · Camera: nhìn ngang trong trận, nhìn từ trên xuống trên bản đồ vùng *(guessed)*
+- Look: theo `design/art/art-bible.md` Mục 1–4. Lớp Mực: tranh Đông Hồ phẳng, viền mực không đều, vân giấy dó, 6 màu (đỏ son, vàng nghệ, xanh chàm, xanh lục, đen mực, ngà giấy). Lớp Ánh sáng: bảng neon cyan góc vát ở góc trên trái, chỉ cho Hệ thống, thỉnh thoảng nhiễu sóng. Mọi nhân vật đều được vẽ, không dùng emoji hay hình tròn trơn.
+- References: map Rừng tre v2 (`prototypes/he-thong-lam-mom-map-sketch/v2.html`: nhìn từ trên cao, Ký chủ và quái là quân cờ nhỏ, chạm đâu đi đó, mây che chỗ chưa đi, màu giấy đổi theo giờ); ảnh `assets/heroes/son-tinh-*`; truyện mạng xuyên không hệ thống (giọng Hệ thống, bảng nhiệm vụ, gói tân thủ); mô-típ đế hoàng hệ thống (Khí Vận, Thiên Đạo) chỉ lấy làm cảm hứng; kiểu đội hình hai hàng của JRPG đánh theo lượt; năng lượng dùng chung kiểu quỷ hỏa của Onmyoji (thành Linh khí).
+- View: 2D, màn hình ngang 16:9 · Camera: bản đồ nhìn từ trên xuống, rộng khoảng 2×2 màn hình; trận nhìn ngang, phe ta bên trái, địch bên phải
 
 ## First minute
 Một nhân viên văn phòng ngủ gục trên bàn rồi tỉnh dậy giữa rừng tre thời Hùng Vương. Bảng Hệ thống bật lên: "Chúc mừng ký chủ xuyên không thành công. Gói tân thủ: đủ Khí Vận cho một lần triệu hồi (sau khi sống sót qua trận đầu)." Trận đầu Ký chủ đánh một mình và thắng sát nút. Hệ thống cho triệu hồi Thánh Gióng. Trận thứ hai là cứu sứ giả của vua Hùng khỏi yêu quái, có đồng đội, và Hệ thống giao nhiệm vụ oái oăm đầu tiên. *(guessed)*
 
 ## Challenge
 Khoảng phút 3–5 gặp một con quái mạnh mà nhiệm vụ đi kèm lại cấm dùng tướng khỏe nhất. Lúc này tướng đã chạm trần cấp Ký chủ, nên muốn mạnh hơn phải làm nhiệm vụ chính hoặc nhặt di vật. Thua trận thì quay về điểm nghỉ gần nhất và mất nhiệm vụ đang làm. Trùm cuối buộc bạn phải phối hợp cả 4 vai. *(guessed)*
+
+**Bản thử Rừng tre:** trận đầu dễ; khoảng phút 4–6 gặp tinh anh Mộc Tinh chặn đèo, gồng chiêu gây Choáng, buộc phải dùng Quét dữ liệu và xếp hàng trước cho đúng. Thua thì đánh lại ngay trận đó với đội như lúc vào. *(provisional)*
 
 ## Core loop
 - **Trận** (1–3 phút): xếp đội 2 hàng, chọn kỹ năng, cố làm nhiệm vụ oái oăm
@@ -91,12 +97,12 @@ Khoảng phút 3–5 gặp một con quái mạnh mà nhiệm vụ đi kèm lạ
 - Thua: cả đội gục thì quay về điểm nghỉ gần nhất và mất nhiệm vụ đang làm; giữ lại tướng, cấp và di vật. *(guessed)*
 
 ## Features
-- [ ] Hệ thống lắm mồm: lời thoại phản ứng theo hành động người chơi
+- [x] Hệ thống lắm mồm: lời thoại phản ứng theo hành động người chơi
 - [ ] Nhiệm vụ oái oăm cho Khí Vận; nhiệm vụ chính (của vua Hùng và của Hệ thống) cho Ký chủ lên cấp
 - [ ] Triệu hồi bằng Khí Vận 8 tướng Chương 1, chia 4 vai (Hộ vệ, Mãnh tướng, Xạ thủ, Quân sư)
-- [ ] Trận đánh theo lượt 2 hàng × 2 ô: hàng trước đỡ đòn đánh gần, đánh xa và phép trúng mọi ô
-- [ ] Ký chủ đứng hàng sau, dùng kỹ năng Hệ thống (buff, xem trước đòn của địch, đổi chỗ)
-- [ ] Tướng lên cấp, cấp tướng ≤ cấp Ký chủ; nâng bậc bằng di vật riêng (Chương 1 có 2–3 di vật)
+- [x] Trận đánh theo lượt 2 hàng × 2 ô: hàng trước đỡ đòn đánh gần, đánh xa và phép trúng mọi ô
+- [x] Ký chủ đứng hàng sau, dùng kỹ năng Hệ thống (buff, xem trước đòn của địch, đổi chỗ)
+- [ ] Tướng lên cấp, cấp tướng ≤ cấp Ký chủ; nâng bậc bằng di vật riêng (Chương 1 có 2–3 di vật) (thin stand-in)
 - [ ] Chương 1 Văn Lang – Âu Lạc: bản đồ vùng, nhiệm vụ của vua Hùng, phản tặc lộ mặt, trùm Hồ Tinh
 
 Cơ chế chiến đấu và kỹ năng chi tiết: [design/quick-specs/combat.md](quick-specs/combat.md)
@@ -130,7 +136,7 @@ Cơ chế chiến đấu và kỹ năng chi tiết: [design/quick-specs/combat.m
 - Manh mối Thiên Đạo ở các chương sau: để sau
 
 ## Build order
-1. Trận 2 hàng × 2 ô + Ký chủ hàng sau + Hệ thống cà khịa + một nhiệm vụ oái oăm. Thắng trận là đạt mục tiêu, cả đội gục là thua.
+1. **Bản thử Rừng tre, một lượt chơi trọn** *(provisional)*: tỉnh dậy cạnh bàn làm việc, đi trên map v2 (chạm đâu đi đó, quái lang thang đuổi khi lại gần); trận đầu Ký chủ đánh một mình, thắng thì gói tân thủ triệu hồi Thánh Gióng; 3 loại quái lang thang (Măng Tinh, Khỉ Đốt Tre, Rắn Tre), mỗi loại đánh một kiểu, 1–2 loại gây Bỏng hoặc Yếu; trận thật theo `design/quick-specs/combat.md` (lượt theo phe, ý đồ địch lộ một phần, Linh khí dùng chung, kỹ năng Hệ thống, nhiệm vụ oái oăm giữa trận), không chí mạng; thắng được kinh nghiệm và Khí Vận, đủ thì triệu hồi (neon, lặng, "cộp" khuôn gỗ; bảo hiểm vai; thỉnh thoảng troll gà trống); 4 tướng Thánh Gióng, Sơn Tinh, Cao Lỗ, Chử Đồng Tử (Sơn Tinh ảnh thật, ba tướng kia vẽ tạm theo Art Bible); tướng lên cấp không vượt cấp Ký chủ; nhà sàn là điểm nghỉ; một điểm bí mật có di vật roi sắt (thin stand-in); tinh anh Mộc Tinh chặn đèo là trận cuối: thắng là hết bản thử, thua thì đánh lại. Âm thanh tạm bằng Web Audio theo `design/audio/audio-chuong-1.md`, có nút tắt tiếng. Ngoài bản thử: Phong Châu, nhiệm vụ vua Hùng, 4 tướng còn lại, Hồ Tinh, nhạc thật.
 2. Khí Vận, màn triệu hồi tướng (Hệ thống bình luận và troll), xếp đội
 3. Lên cấp tướng, giới hạn theo Ký chủ, và nhiệm vụ chính cho Ký chủ lên cấp
 4. Di vật nâng bậc

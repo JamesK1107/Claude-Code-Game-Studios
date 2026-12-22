@@ -1,0 +1,1467 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Hệ thống lắm mồm với nhiệm vụ oái oăm, cộng với việc Ký chủ giới hạn cấp của tướng, có làm việc xây đội vui hơn là chỉ dồn sức cho tướng mạnh nhất không? -->
+<!-- Date: 2026-12-23 -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Hệ Thống Lắm Mồm</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1E1A17; overflow: hidden; touch-action: none; }
+  body { font-variant-numeric: tabular-nums; }
+  canvas { display: block; margin: 0 auto; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<script src="config.js"></script>
+<script>
+'use strict';
+// Hệ Thống Lắm Mồm — bản chơi thử vùng Rừng tre (Chương 1).
+// Two layers that never mix (art bible): Mực = Đông Hồ woodcut for Văn Lang; Ánh sáng = neon, the System only.
+
+// ---- Built to be checked ----------------------------------------------------------------
+const params = new URLSearchParams(location.search);
+const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value }); // live: tune.x is CONFIG.x.value
+const STEP = 1 / 60;
+const W = 1280, H = 720;
+const PIXEL = false;
+const FONT = '"Times New Roman", "Noto Serif", serif';   // Mực layer type
+const MONO = 'Consolas, "Courier New", monospace'; // Ánh sáng layer type (the System)
+const TITLE = 'Hệ Thống Lắm Mồm';
+const CONTROLS = [
+  'Bản đồ: chạm hoặc bấm chuột chỗ muốn đến (phím mũi tên cũng đi được)',
+  'Trận: chọn người (1–4), chọn chiêu (Q W E), chọn mục tiêu (bấm, hoặc Tab rồi Enter)',
+  'Kỹ năng Hệ thống: Z X C V · Kết thúc lượt: Space · Hủy: Esc',
+  'P: tạm dừng · M: tắt tiếng',
+];
+const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 };
+const CHEAP = params.get('render') === 'cheap';
+let seed;
+function rng() { // mulberry32; every gameplay random call reads this, never Math.random
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+function makeRng(s) { // a separate fixed stream for the map's layout, so ?seed= never moves the forest
+  return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), s | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const pick = a => a[Math.floor(rng() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const events = [];
+
+// ---- Palette (art bible §4) ------------------------------------------------------------
+const INK = '#1E1A17', IVORY = '#EFE3C8', RED = '#B8322A', YEL = '#E3A82B', IND = '#2E4A7A', GRN = '#3F8A66';
+const NEON = '#2EE6FF', NEON2 = '#C8FAFF', PANEL = 'rgba(8,22,31,0.88)', GLITCH = '#FF3DCB';
+const SKIN = '#E6BF92', PAPER2 = '#E2D3B2', BROWN = '#7A4E2D', GREY = '#6E6A66';
+
+// ---- Screen ---------------------------------------------------------------------------
+const canvas = document.getElementById('game');
+let ctx = canvas.getContext('2d');
+let scaleK = 1;
+function fit() {
+  const k = Math.min(innerWidth / W, innerHeight / H); scaleK = k;
+  const r = k * (devicePixelRatio || 1);
+  canvas.width = Math.round(W * r); canvas.height = Math.round(H * r);
+  canvas.style.width = Math.round(W * k) + 'px'; canvas.style.height = Math.round(H * k) + 'px';
+  canvas.style.marginTop = Math.max(0, Math.floor((innerHeight - H * k) / 2)) + 'px';
+  ctx.setTransform(r, 0, 0, r, 0, 0); ctx.imageSmoothingEnabled = true;
+}
+addEventListener('resize', fit); fit();
+function clear(c) { ctx.fillStyle = c; ctx.fillRect(0, 0, W, H); }
+function text(s, x, y, size, c, align = 'center', font = FONT, weight = '') {
+  ctx.fillStyle = c; ctx.font = `${weight} ${size}px ${font}`; ctx.textAlign = align;
+  ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function textOutlined(s, x, y, size, c, align = 'center', weight = 'bold') {
+  ctx.font = `${weight} ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.strokeText(s, x, y);
+  ctx.fillStyle = c; ctx.fillText(s, x, y);
+}
+function wrap(s, maxW, size, font = FONT) {
+  ctx.font = `${size}px ${font}`; const out = []; let line = '';
+  for (const w of String(s).split(' ')) {
+    const t = line ? line + ' ' + w : w;
+    if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t;
+  }
+  if (line) out.push(line); return out;
+}
+function para(s, x, y, maxW, size, c, lh = 1.3, font = FONT, align = 'left') {
+  const lines = wrap(s, maxW, size, font);
+  lines.forEach((l, i) => text(l, x, y + i * size * lh, size, c, align, font)); return lines.length;
+}
+
+// ---- Input: keys by position, pointer as logical coordinates ---------------------------
+const down = new Set(), hit = new Set();
+const pressed = code => hit.has(code);
+const clicks = [];
+addEventListener('keydown', e => {
+  startAudio();
+  if (!e.repeat) { down.add(e.code); hit.add(e.code); }
+  if (e.code === 'Space' || e.code === 'Tab' || e.code.startsWith('Arrow')) e.preventDefault();
+});
+addEventListener('keyup', e => down.delete(e.code));
+canvas.addEventListener('pointerdown', e => {
+  startAudio();
+  const r = canvas.getBoundingClientRect();
+  clicks.push({ x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height });
+});
+addEventListener('blur', () => down.clear());
+let ui = []; // clickable regions, rebuilt every draw; the last one drawn is on top
+function region(x, y, w, h, fn) { ui.push({ x, y, w, h, fn }); }
+
+// ---- Audio: placeholder sound made in Web Audio, after design/audio/audio-chuong-1.md ----
+// Mực = acoustic-ish (sáo, đàn đáy pluck, trống đồng, mõ); Ánh sáng = synth blips and glitches.
+let audio = null, muted = false;
+function startAudio() {
+  if (!audio) {
+    const ac = window.GAME_AUDIO || new (window.AudioContext || window.webkitAudioContext)();
+    const out = ac.createGain(); out.gain.value = muted ? 0 : tune.volume; out.connect(ac.destination);
+    const mus = ac.createGain(); mus.gain.value = 0.55; mus.connect(out);
+    const sfx = ac.createGain(); sfx.gain.value = 0.9; sfx.connect(out);
+    const len = ac.sampleRate * 0.5, nb = ac.createBuffer(1, len, ac.sampleRate), d = nb.getChannelData(0);
+    let s = 12345; for (let i = 0; i < len; i++) { s = (s * 16807) % 2147483647; d[i] = (s / 2147483647) * 2 - 1; }
+    audio = { ac, out, mus, sfx, noise: nb };
+  }
+  if (audio.ac.state === 'suspended') audio.ac.resume();
+}
+function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; }
+addEventListener('tune', () => setMuted(muted));
+function tone(freq, dur, type = 'triangle', vol = 0.2, bus = 'sfx', when = 0, slideTo = 0) {
+  if (!audio || muted) return;
+  const t = audio.ac.currentTime + when, o = audio.ac.createOscillator(), g = audio.ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(audio[bus]); o.start(t); o.stop(t + dur + 0.02);
+}
+function noise(dur, vol = 0.2, freq = 1200, bus = 'sfx', when = 0, type = 'lowpass') {
+  if (!audio || muted) return;
+  const t = audio.ac.currentTime + when, src = audio.ac.createBufferSource(), f = audio.ac.createBiquadFilter(), g = audio.ac.createGain();
+  src.buffer = audio.noise; f.type = type; f.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f).connect(g).connect(audio[bus]); src.start(t); src.stop(t + dur + 0.02);
+}
+function flute(freq, dur, vol = 0.07, when = 0) { // sáo trúc stand-in: sine with breath and vibrato
+  if (!audio || muted) return;
+  const t = audio.ac.currentTime + when, o = audio.ac.createOscillator(), g = audio.ac.createGain();
+  const lfo = audio.ac.createOscillator(), lg = audio.ac.createGain();
+  o.type = 'sine'; o.frequency.value = freq; lfo.frequency.value = 5.2; lg.gain.value = freq * 0.012;
+  lfo.connect(lg).connect(o.frequency);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.08);
+  g.gain.setValueAtTime(vol, t + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(audio.mus); o.start(t); lfo.start(t); o.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
+  noise(0.08, vol * 0.4, 3000, 'mus', when, 'bandpass');
+}
+const SFX = {
+  blip: () => tone(1500 + (state ? (state.t * 977 % 300) : 0), 0.035, 'square', 0.035),
+  click: () => tone(900, 0.05, 'triangle', 0.12),
+  mo: () => { tone(820, 0.07, 'sine', 0.25); noise(0.03, 0.15, 2500, 'sfx', 0, 'bandpass'); },        // mõ gỗ
+  stamp: () => { tone(160, 0.25, 'sine', 0.5, 'sfx', 0, 60); tone(620, 0.08, 'sine', 0.3); noise(0.06, 0.35, 900); }, // cộp
+  drum: () => { tone(110, 0.4, 'sine', 0.5, 'sfx', 0, 45); noise(0.12, 0.2, 400); },                  // trống đồng
+  hit: () => { noise(0.14, 0.3, 1600); tone(180, 0.12, 'square', 0.08, 'sfx', 0, 90); },
+  bigHit: () => { tone(90, 0.7, 'sine', 0.6, 'sfx', 0, 35); noise(0.4, 0.4, 500); },
+  shield: () => { tone(660, 0.6, 'sine', 0.12); tone(990, 0.5, 'sine', 0.08); },
+  heal: () => { tone(520, 0.45, 'triangle', 0.12, 'sfx', 0, 880); tone(780, 0.4, 'sine', 0.06, 'sfx', 0.08); },
+  sweep: () => { tone(180, 0.9, 'sawtooth', 0.06, 'sfx', 0, 2400); tone(240, 0.9, 'square', 0.03, 'sfx', 0.1, 3000); },
+  glitch: () => { for (let i = 0; i < 6; i++) tone(300 + i * 517 % 1400, 0.03, 'square', 0.05, 'sfx', i * 0.04); },
+  scan: () => { tone(1200, 0.25, 'square', 0.05, 'sfx', 0, 2400); tone(2400, 0.2, 'square', 0.03, 'sfx', 0.2, 1200); },
+  denied: () => { tone(220, 0.12, 'square', 0.06); tone(180, 0.16, 'square', 0.06, 'sfx', 0.1); },
+  win: () => { [293.66, 349.23, 392, 440, 587.33].forEach((f, i) => flute(f, 0.5, 0.1, i * 0.14)); tone(110, 0.5, 'sine', 0.4, 'sfx', 0, 50); },
+  lose: () => { [440, 392, 349.23, 293.66].forEach((f, i) => flute(f, 0.7, 0.08, i * 0.3)); },
+  levelUp: () => { [587.33, 698.46, 880].forEach((f, i) => tone(f, 0.25, 'triangle', 0.1, 'sfx', i * 0.08)); },
+  step: () => noise(0.05, 0.04, 700),
+};
+// Music: a sequencer on the fixed step. Pentatonic (Bắc: rê fa son la đô) for Văn Lang.
+const PENTA = [293.66, 349.23, 392, 440, 523.25, 587.33, 698.46, 783.99];
+const MUSIC = {
+  map: { bpm: 72, mel: [0, 2, 3, -1, 4, 3, 2, -1, 1, 2, 0, -1, -1, -1, 3, 4, 5, 4, -1, 3, 2, -1, 0, -1, -1, -1, -1, -1], bass: 4 },
+  battle: { bpm: 112, mel: [5, -1, 4, 5, 3, -1, 2, 3, 0, -1, 2, -1, 3, 4, 5, -1, 6, 5, 4, -1, 3, -1, 2, -1], drums: [1, 0, 0.4, 0, 1, 0, 0.4, 0.6] },
+  elite: { bpm: 124, mel: [0, 0, -1, 3, -1, 2, 1, -1, 0, -1, -1, 5, 4, -1, 3, -1], drums: [1, 0, 1, 0.4, 1, 0, 0.6, 0.6] },
+};
+let musicMode = 'none', musicStep = 0, musicTick = 0;
+function setMusic(m) { if (m !== musicMode) { musicMode = m; musicStep = 0; musicTick = 0; } }
+function musicUpdate(dt) {
+  if (!audio || musicMode === 'none') return;
+  const duck = sysTalking() ? Math.pow(10, tune.musicDuckDb / 20) : 1;
+  audio.mus.gain.setTargetAtTime(0.55 * duck, audio.ac.currentTime, 0.08);
+  const m = MUSIC[musicMode]; const eighth = 30 / m.bpm;
+  musicTick += dt; if (musicTick < eighth) return; musicTick -= eighth;
+  const i = musicStep++;
+  if (m.drums) {
+    const d = m.drums[i % m.drums.length];
+    if (d >= 1) { tone(95, 0.35, 'sine', 0.28, 'mus', 0, 45); noise(0.08, 0.08, 300, 'mus'); }
+    else if (d > 0) noise(0.05, 0.06 * d, 2200, 'mus', 0, 'bandpass');
+  }
+  if (i % 2 === 0) { const n = m.mel[(i / 2) % m.mel.length]; if (n >= 0) flute(PENTA[n] * (m.drums ? 1 : 1), eighth * 2.6, 0.055); }
+  if (m.bass && i % (m.bass * 2) === 0) { tone(146.83 / (i % 16 === 0 ? 1 : 1.335), 1.6, 'triangle', 0.09, 'mus'); }
+  if (!m.bass && i % 8 === 0) tone(73.42, 0.8, 'triangle', 0.08, 'mus');
+}
+
+// ---- Data: heroes, enemies, skills (design/quick-specs/combat.md) -----------------------
+const HEROES = {
+  giong:   { name: 'Thánh Gióng', role: 'Mãnh tướng', hp: 200, atk: 60, def: 30, ranged: false, front: true, skills: ['danh', 'roi', 'nhotre'] },
+  sontinh: { name: 'Sơn Tinh', role: 'Hộ vệ', hp: 260, atk: 40, def: 60, ranged: false, front: true, skills: ['danh', 'dungnui', 'nuichong'] },
+  caolo:   { name: 'Cao Lỗ', role: 'Xạ thủ', hp: 140, atk: 54, def: 15, ranged: true, front: false, skills: ['ban', 'lienchau', 'tendong'] },
+  chudt:   { name: 'Chử Đồng Tử', role: 'Quân sư', hp: 150, atk: 34, def: 20, ranged: true, front: false, skills: ['gay', 'gaythan', 'nonphep'] },
+  host:    { name: 'Ký chủ', role: 'Ký chủ', hp: 120, atk: 22, def: 10, ranged: true, skills: ['ky'] },
+};
+const ROSTER_KEYS = ['giong', 'sontinh', 'caolo', 'chudt'];
+const ENEMIES = {
+  mang: { name: 'Măng Tinh', hp: 110, atk: 30, def: 20, ranged: false, verb: 'Đâm măng' },
+  khi:  { name: 'Khỉ Đốt Tre', hp: 95, atk: 30, def: 8, ranged: true, burn: true, verb: 'Ném đuốc' },
+  ran:  { name: 'Rắn Tre', hp: 130, atk: 34, def: 15, ranged: false, weak: true, verb: 'Cắn độc' },
+  moc:  { name: 'Mộc Tinh', hp: 0, atk: 0, def: 0, ranged: false, big: true, verb: 'Quất cành' },
+};
+// target: melee (enemy front first) · enemy (any) · ally · none (no pick)
+const SK = {
+  danh:     { name: 'Đánh thường', cost: 0, target: 'melee', desc: 'Đánh gần 100% một địch hàng trước' },
+  ban:      { name: 'Bắn thường', cost: 0, target: 'enemy', desc: 'Bắn 90% một địch bất kỳ' },
+  gay:      { name: 'Gõ gậy', cost: 0, target: 'enemy', desc: 'Phép 70% một địch bất kỳ' },
+  ky:       { name: 'Ném đá', cost: 0, target: 'enemy', desc: 'Đánh xa, yếu. Định ném điện thoại nhưng Hệ thống cấm' },
+  roi:      { name: 'Roi sắt', cost: 2, target: 'melee', desc: 'Đánh gần 180% một địch' },
+  nhotre:   { name: 'Nhổ tre đánh giặc', cost: 4, target: 'none', desc: '120% vào cả hàng trước của địch' },
+  dungnui:  { name: 'Dựng núi', cost: 1, target: 'none', desc: 'Khiên 55 cho cả hàng trước, 2 lượt' },
+  nuichong: { name: 'Núi chồng núi', cost: 4, target: 'none', desc: 'Khiêu khích, chịu thay chiêu lớn, giảm 50% sát thương nhận, 1 lượt' },
+  lienchau: { name: 'Nỏ liên châu', cost: 2, target: 'none', desc: '3 phát × 60% vào địch ngẫu nhiên' },
+  tendong:  { name: 'Tên đồng', cost: 4, target: 'enemy', desc: '200%, xuyên khiên' },
+  gaythan:  { name: 'Gậy thần', cost: 2, target: 'ally', desc: 'Hồi 35% máu một đồng đội' },
+  nonphep:  { name: 'Nón phép', cost: 4, target: 'none', desc: 'Giải hiệu ứng xấu, chắn đòn kế tiếp cho cả đội' },
+};
+const SYS = [
+  { id: 'scan', name: 'Quét dữ liệu', cost: 1, key: 'KeyZ', k: 'Z', desc: 'Lộ mục tiêu và sát thương của địch lượt này' },
+  { id: 'swap', name: 'Hoán đổi', cost: 1, key: 'KeyX', k: 'X', desc: 'Đổi chỗ 2 tướng, không tốn lượt' },
+  { id: 'hack', name: 'Hack chỉ số', cost: 2, key: 'KeyC', k: 'C', desc: '+30% sức đánh cả đội lượt này' },
+  { id: 'relief', name: 'Gói cứu trợ', cost: 3, key: 'KeyV', k: 'V', desc: 'Hồi 30% máu cả đội, 1 lần mỗi trận' },
+];
+
+// ---- Drawing: Mực layer (flat woodcut fills, thick uneven ink line) ---------------------
+function ink(lw = 3) { ctx.lineWidth = lw; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; }
+function shape(fill, build, lw = 3) { ctx.beginPath(); build(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (lw) { ink(lw); ctx.stroke(); } }
+function ell(x, y, rx, ry, rot = 0) { ctx.moveTo(x + rx * Math.cos(rot), y + rx * Math.sin(rot)); ctx.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); }
+function poly(pts) { ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.closePath(); }
+function tube(pts, w, fill) { // a thick stroked path with an ink edge (rods, tails, snakes)
+  ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = w + 6; ctx.stroke();
+  ctx.strokeStyle = fill; ctx.lineWidth = w; ctx.stroke();
+}
+function eye(x, y, r = 3) { ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+
+const IMG = {};
+function loadImg(k, src) { const im = new Image(); im.onload = () => { IMG[k] = im; }; im.src = src; }
+loadImg('sontinh', 'assets/son-tinh-battle.png');
+loadImg('sontinhFace', 'assets/son-tinh-avatar.webp');
+
+// Every figure: feet at (0,0), about 150 tall, facing right. t = time for the idle bob.
+const FIG = {
+  host(t) {
+    const b = Math.sin(t * 3) * 1.5;
+    shape('#2B2B33', () => { ctx.rect(-14, -60, 11, 58); ctx.rect(3, -60, 11, 58); });
+    shape(INK, () => { ell(-8, -3, 10, 5); ell(10, -3, 10, 5); }, 2);
+    shape('#F4F1EA', () => poly([-21, -62, 21, -62, 24, -108 + b, -24, -108 + b]));
+    shape(RED, () => poly([-3, -106 + b, 3, -106 + b, 5, -76, 0, -68, -5, -76]), 2);
+    shape('#F4F1EA', () => poly([-22, -104 + b, -30, -76, -24, -73, -16, -96]));
+    shape('#F4F1EA', () => poly([18, -104 + b, 36, -86, 31, -80, 14, -94]));
+    shape('#20262B', () => ctx.roundRect(31, -104, 13, 22, 3), 2);
+    ctx.fillStyle = NEON; ctx.fillRect(33.5, -101, 8, 15); // the phone: where the System lives
+    shape(SKIN, () => ell(1, -125 + b, 16, 18));
+    shape(INK, () => poly([-17, -126 + b, -15, -147 + b, -7, -139 + b, -1, -151 + b, 5, -140 + b, 12, -149 + b, 14, -136 + b, 19, -128 + b, 9, -133 + b, -9, -131 + b]), 2);
+    eye(6, -125 + b, 2.2); eye(13, -125 + b, 2.2);
+    shape(null, () => { ctx.moveTo(6, -114 + b); ctx.lineTo(13, -115 + b); }, 2);
+  },
+  giong(t) {
+    const b = Math.sin(t * 2.6) * 1.5;
+    tube([-36, -10, 44, -196 + b], 7, '#4A4E55'); // the iron rod, behind
+    shape('#3A3030', () => { ctx.rect(-17, -64, 14, 62); ctx.rect(4, -64, 14, 62); });
+    shape(INK, () => { ell(-10, -3, 12, 5); ell(12, -3, 12, 5); }, 2);
+    shape(RED, () => poly([-30, -66, 30, -66, 34, -124 + b, -34, -124 + b]));
+    shape('#8C8F94', () => poly([-20, -118 + b, 20, -118 + b, 16, -86, -16, -86]), 2);
+    shape(YEL, () => ctx.rect(-31, -72, 62, 9), 2);
+    shape(RED, () => poly([28, -118 + b, 46, -96, 40, -88, 24, -104]));
+    shape(SKIN, () => ell(44, -92, 7, 7), 2);
+    shape(SKIN, () => ell(2, -140 + b, 16, 17));
+    eye(8, -141 + b, 2.4); eye(15, -141 + b, 2.4);
+    shape(null, () => { ctx.moveTo(4, -148 + b); ctx.lineTo(12, -146 + b); ctx.moveTo(14, -146 + b); ctx.lineTo(19, -148 + b); }, 2);
+    shape('#8C8F94', () => { ctx.moveTo(-19, -142 + b); ctx.quadraticCurveTo(0, -176 + b, 20, -142 + b); ctx.closePath(); });
+    shape('#8C8F94', () => poly([-2, -166 + b, 2, -166 + b, 0, -184 + b]), 2);
+    shape(RED, () => { ctx.moveTo(0, -182 + b); ctx.quadraticCurveTo(-22, -192 + b, -30, -168 + b); ctx.quadraticCurveTo(-14, -178 + b, 0, -176 + b); }, 2);
+  },
+  sontinh(t) {
+    const im = IMG.sontinh, b = Math.sin(t * 2.2) * 1.2;
+    if (im) { const h = 178, w = h * im.width / im.height; ctx.drawImage(im, -w / 2, -h + b, w, h); return; }
+    shape('#6B4A2B', () => poly([-24, 0, 24, 0, 28, -110, -28, -110])); shape(SKIN, () => ell(0, -126, 15, 17));
+    shape(YEL, () => poly([-16, -138, -12, -160, 0, -150, 12, -160, 16, -138]));
+  },
+  caolo(t) {
+    const b = Math.sin(t * 2.4) * 1.2;
+    shape('#3A3030', () => { ctx.rect(-13, -40, 11, 38); ctx.rect(3, -40, 11, 38); });
+    shape(INK, () => { ell(-8, -3, 10, 5); ell(9, -3, 10, 5); }, 2);
+    shape(IND, () => poly([-26, -38, 26, -38, 20, -112 + b, -20, -112 + b]));
+    shape(YEL, () => ctx.rect(-24, -72, 48, 7), 2);
+    shape(SKIN, () => ell(2, -126 + b, 14, 15));
+    eye(8, -127 + b, 2.2); eye(14, -127 + b, 2.2);
+    shape('#C9A25A', () => poly([-34, -134 + b, 38, -134 + b, 2, -164 + b]));
+    shape(null, () => { ctx.moveTo(-14, -140 + b); ctx.lineTo(18, -140 + b); }, 1.5);
+    shape('#7A4E2D', () => ctx.rect(-6, -98 + b, 60, 8), 2);                 // crossbow stock
+    shape(null, () => { ctx.moveTo(44, -124 + b); ctx.quadraticCurveTo(62, -94 + b, 44, -64 + b); }, 5);
+    ctx.strokeStyle = YEL; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(44, -124 + b); ctx.quadraticCurveTo(62, -94 + b, 44, -64 + b); ctx.stroke();
+    shape(null, () => { ctx.moveTo(44, -124 + b); ctx.lineTo(30, -94 + b); ctx.lineTo(44, -64 + b); }, 1.2);
+    shape(SKIN, () => ell(26, -92 + b, 6, 6), 2);
+  },
+  chudt(t) {
+    const b = Math.sin(t * 2) * 1.4;
+    tube([34, 0, 34, -168], 5, '#8A6A3A');                                      // gậy thần
+    shape('#C9A25A', () => poly([12, -166 + b, 56, -166 + b, 34, -190 + b]));    // nón thần on the staff
+    shape(SKIN, () => { ctx.rect(-12, -44, 10, 42); ctx.rect(3, -44, 10, 42); });
+    shape(INK, () => { ell(-7, -3, 9, 5); ell(8, -3, 9, 5); }, 2);
+    shape(GRN, () => poly([-24, -42, 24, -42, 20, -108 + b, -20, -108 + b]));
+    shape(IVORY, () => poly([-24, -42, 24, -42, 14, -62, -14, -62]), 2);
+    shape(GRN, () => poly([16, -104 + b, 36, -86, 32, -80, 12, -94]));
+    shape(SKIN, () => ell(34, -84, 6, 6), 2);
+    shape(SKIN, () => ell(0, -123 + b, 14, 16));
+    shape(INK, () => { ctx.moveTo(-15, -126 + b); ctx.quadraticCurveTo(0, -150 + b, 15, -126 + b); ctx.quadraticCurveTo(0, -134 + b, -15, -126 + b); }, 2);
+    shape(RED, () => ctx.rect(-15, -131 + b, 30, 5), 1.5);
+    eye(5, -123 + b, 2.2); eye(11, -123 + b, 2.2);
+    shape(null, () => { ctx.moveTo(4, -113 + b); ctx.quadraticCurveTo(8, -110 + b, 12, -113 + b); }, 1.5);
+  },
+  ga(t) { // the System's troll summon
+    const b = Math.sin(t * 8) * 2;
+    shape('#2E4A7A', () => { ctx.moveTo(-20, -60); ctx.quadraticCurveTo(-60, -110, -44, -40); ctx.closePath(); });
+    shape(GRN, () => { ctx.moveTo(-18, -56); ctx.quadraticCurveTo(-48, -120, -30, -40); ctx.closePath(); });
+    shape(YEL, () => { tube([-6, -20, -8, 0], 3, YEL); tube([8, -20, 10, 0], 3, YEL); }, 0);
+    shape('#D9772B', () => ell(0, -48, 30, 26));
+    shape('#D9772B', () => ell(20, -84 + b, 14, 16));
+    shape(RED, () => poly([10, -98 + b, 14, -112 + b, 20, -102 + b, 26, -112 + b, 30, -96 + b]), 2);
+    shape(YEL, () => poly([32, -88 + b, 46, -84 + b, 32, -80 + b]), 2);
+    shape(RED, () => ell(30, -72 + b, 4, 7), 2);
+    eye(26, -88 + b, 2.4);
+  },
+  mang(t) {
+    const b = Math.sin(t * 4) * 2;
+    shape(INK, () => { ell(-12, -3, 9, 5); ell(12, -3, 9, 5); }, 2);
+    for (let i = 0; i < 4; i++) {
+      const y0 = -12 - i * 24, w = 34 - i * 7;
+      shape(i % 2 ? '#B48A3C' : '#C9B24A', () => poly([-w, y0 + b * (i / 4), w, y0 + b * (i / 4), w * 0.15, y0 - 46 + b * (i / 4), -w * 0.4, y0 - 30 + b * (i / 4)]));
+    }
+    shape('#7C9A3A', () => poly([-6, -104 + b, 6, -104 + b, 0, -128 + b]), 2);
+    shape(IVORY, () => { ell(-9, -52 + b, 7, 6); ell(9, -52 + b, 7, 6); }, 2);
+    eye(-7, -51 + b, 2.6); eye(11, -51 + b, 2.6);
+    shape(null, () => { ctx.moveTo(-17, -63 + b); ctx.lineTo(-3, -58 + b); ctx.moveTo(17, -63 + b); ctx.lineTo(3, -58 + b); }, 3);
+  },
+  khi(t) {
+    const b = Math.sin(t * 5) * 2;
+    tube([-22, -20, -50, -30, -54, -58, -40, -64], 6, BROWN);                  // tail
+    shape(BROWN, () => ell(-4, -40 + b * 0.5, 26, 30));
+    shape(BROWN, () => { ell(-16, -8, 10, 8); ell(12, -8, 10, 8); });
+    shape(BROWN, () => ell(10, -78 + b, 20, 19));
+    shape(BROWN, () => ell(-8, -84 + b, 7, 8), 2);
+    shape('#D9A877', () => ell(15, -74 + b, 13, 12), 2);
+    eye(12, -79 + b, 2.4); eye(21, -79 + b, 2.4);
+    shape(null, () => { ctx.moveTo(12, -68 + b); ctx.lineTo(22, -69 + b); }, 2);
+    tube([22, -44, 36, -88], 5, '#8A6A3A');                                    // torch
+    shape(RED, () => { ctx.moveTo(30, -88); ctx.quadraticCurveTo(28 + b, -112, 38, -122 + b); ctx.quadraticCurveTo(48, -106, 44, -88); ctx.closePath(); });
+    shape(YEL, () => { ctx.moveTo(33, -90); ctx.quadraticCurveTo(34, -104, 38, -110 + b); ctx.quadraticCurveTo(43, -100, 41, -90); ctx.closePath(); }, 0);
+    shape(BROWN, () => ell(24, -46, 8, 7), 2);
+  },
+  ran(t) {
+    const b = Math.sin(t * 3) * 3;
+    const pts = [-44, -8, -10, -14, 22, -10, 30, -30, 6, -44, -14, -60, -4, -84 + b, 18, -92 + b];
+    tube(pts, 18, GRN);
+    ctx.strokeStyle = '#2C5E45'; ctx.lineWidth = 2.5;
+    for (let i = 0; i < pts.length - 2; i += 2) { const x = (pts[i] + pts[i + 2]) / 2, y = (pts[i + 1] + pts[i + 3]) / 2; ctx.beginPath(); ctx.moveTo(x - 6, y - 6); ctx.lineTo(x + 6, y + 6); ctx.stroke(); }
+    shape(GRN, () => ell(24, -96 + b, 17, 11, -0.2));
+    shape(YEL, () => ell(28, -100 + b, 4, 3), 1.5); eye(29, -100 + b, 1.6);
+    shape(null, () => { ctx.moveTo(40, -94 + b); ctx.lineTo(52, -92 + b); ctx.lineTo(57, -97 + b); ctx.moveTo(52, -92 + b); ctx.lineTo(57, -88 + b); }, 0);
+    ctx.strokeStyle = RED; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(40, -94 + b); ctx.lineTo(52, -92 + b); ctx.lineTo(57, -97 + b); ctx.moveTo(52, -92 + b); ctx.lineTo(57, -88 + b); ctx.stroke();
+  },
+  moc(t) {
+    const b = Math.sin(t * 1.6) * 2;
+    shape('#5C3D24', () => { ctx.moveTo(-70, 0); ctx.quadraticCurveTo(-40, -14, -34, -40); ctx.lineTo(-30, -130); ctx.lineTo(30, -130); ctx.lineTo(34, -40); ctx.quadraticCurveTo(40, -14, 74, 0); ctx.closePath(); });
+    shape(null, () => { ctx.moveTo(-14, -20); ctx.lineTo(-10, -110); ctx.moveTo(12, -16); ctx.lineTo(16, -100); }, 2);
+    tube([-30, -100, -70, -126 + b, -92, -112 + b], 10, '#5C3D24');
+    tube([30, -96, 74, -132 - b, 96, -150 - b], 10, '#5C3D24');
+    shape('#2F6B4F', () => { ell(-40, -166 + b, 44, 30); ell(34, -172 + b, 48, 34); ell(-2, -196 + b, 46, 30); });
+    shape(GRN, () => { ell(-20, -176 + b, 24, 16); ell(30, -186 + b, 22, 14); }, 0);
+    shape('#2B1B10', () => { ell(-13, -92, 9, 11); ell(15, -92, 9, 11); ell(1, -58, 18, 9); }, 2);
+    ctx.fillStyle = YEL; ctx.beginPath(); ctx.arc(-13, -92, 4, 0, 7); ctx.arc(15, -92, 4, 0, 7); ctx.fill();
+  },
+};
+const FIG_H = { host: 150, giong: 190, sontinh: 178, caolo: 165, chudt: 190, ga: 115, mang: 128, khi: 122, ran: 104, moc: 225 };
+function drawFig(key, x, y, s = 1, t = 0, flip = false) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(flip ? -s : s, s); FIG[key](t); ctx.restore();
+}
+
+// Neon System panel (Ánh sáng layer): chamfered box, top-left
+function neonBox(x, y, w, h, c = 12) {
+  ctx.beginPath(); ctx.moveTo(x + c, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + h - c); ctx.lineTo(x + w - c, y + h);
+  ctx.lineTo(x, y + h); ctx.lineTo(x, y + c); ctx.closePath();
+  ctx.fillStyle = PANEL; ctx.fill(); ctx.strokeStyle = NEON; ctx.lineWidth = 2; ctx.shadowColor = NEON; ctx.shadowBlur = CHEAP ? 0 : 8; ctx.stroke(); ctx.shadowBlur = 0;
+}
+function inkBox(x, y, w, h, fill = IVORY, lw = 3) { shape(fill, () => ctx.roundRect(x, y, w, h, 6), lw); }
+
+// ---- The System's voice -----------------------------------------------------------------
+function say(s, glitch = false) { const q = state.sys.q; if (q.length >= 3) q.shift(); q.push(s); if (glitch) { state.sys.glitch = 0.7; SFX.glitch(); } }
+function sysTalking() { return !!(state && state.sys && state.sys.cur && state.sys.shown < state.sys.cur.length); }
+function sysUpdate(dt) {
+  const s = state.sys; if (s.glitch > 0) s.glitch -= dt;
+  if (s.cur && s.shown < s.cur.length) {
+    const prev = Math.floor(s.shown); s.shown = Math.min(s.cur.length, s.shown + dt * 46);
+    if (Math.floor(s.shown) !== prev && prev % 3 === 0) SFX.blip();
+  } else if (s.q.length) {
+    s.hold -= dt;
+    if (!s.cur || s.hold <= 0) { s.cur = s.q.shift(); s.shown = 0; s.hold = 1.4 + s.cur.length * 0.022; }
+  }
+}
+function drawTri(x, y, s, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x, y + s); ctx.lineTo(x + s, y + s); ctx.lineTo(x + s, y); ctx.closePath(); ctx.fill(); }
+function drawSys(x = 16, y = 12, w = 560, h = 118, battle = false) {
+  const s = state.sys, g = s.glitch > 0;
+  ctx.save(); if (g) ctx.translate((Math.floor(state.t * 60) % 3 - 1) * 3, 0);
+  neonBox(x, y, w, h);
+  drawTri(x + 14, y + 12, 9, NEON);
+  text('HỆ THỐNG v0.1 · ĐANG LẮM MỒM', x + 30, y + 17, 14, NEON, 'left', MONO, 'bold');
+  const shown = s.cur ? s.cur.slice(0, Math.floor(s.shown)) : '';
+  para(shown + (sysTalking() && Math.floor(state.t * 4) % 2 ? '_' : ''), x + 16, y + 42, w - 30, 17, NEON2, 1.25, MONO);
+  const bx = x + 96, by = y + h - 18, kv = state.khiVan, cost = tune.summonCost;
+  if (battle && state.b) { const q = state.b.quest, st = { on: 'ĐANG LÀM', done: 'XONG', fail: 'HỎNG' }[q.st];
+    ctx.strokeStyle = '#1D8FA0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + 10, by - 16); ctx.lineTo(x + w - 10, by - 16); ctx.stroke();
+    text('NHIỆM VỤ: ' + q.text, x + 16, by, 14, q.st === 'fail' ? '#6FB6C2' : NEON, 'left', MONO, 'bold');
+    text(st, x + w - 14, by, 14, q.st === 'done' ? NEON2 : q.st === 'fail' ? GLITCH : NEON, 'right', MONO, 'bold'); }
+  else {
+  text('Khí Vận', x + 16, by, 14, NEON, 'left', MONO);
+  ctx.strokeStyle = NEON; ctx.lineWidth = 1.5; ctx.strokeRect(bx, by - 6, 150, 12);
+  ctx.fillStyle = kv >= cost ? NEON : '#1D8FA0'; ctx.fillRect(bx + 2, by - 4, 146 * Math.min(1, kv / cost), 8);
+  text(`${kv}/${cost} · Wifi: không có`, bx + 160, by, 14, NEON, 'left', MONO); }
+  if (g) { ctx.fillStyle = GLITCH; for (let i = 0; i < 4; i++) ctx.fillRect(x + (i * 137 + state.t * 900) % w, y + 20 + i * 23, 40 + i * 20, 3); }
+  ctx.restore();
+  region(x, y, w, h, () => { if (sysTalking()) s.shown = s.cur.length; else if (s.q.length) s.hold = 0; });
+}
+
+// ---- Stats and growth ---------------------------------------------------------------------
+function stat(key, lv, relic = 0) {
+  const h = HEROES[key], m = (1 + tune.levelStatPct * (lv - 1)) * (1 + tune.relicPct * relic);
+  return { hp: Math.round(h.hp * m), atk: Math.round(h.atk * m), def: Math.round(h.def * m) };
+}
+const xpNeed = lv => tune.xpPerLevel * lv;
+function levelLoop(key, ups) {
+  const r = state.roster[key];
+  while (r.xp >= xpNeed(r.lv) && r.lv < state.hostLv) {
+    const before = stat(key, r.lv, r.relic).hp; r.xp -= xpNeed(r.lv); r.lv++;
+    r.hp += stat(key, r.lv, r.relic).hp - before; if (ups) ups.push(`${HEROES[key].name} lên cấp ${r.lv}`);
+  }
+  r.capped = r.lv >= state.hostLv && r.xp >= xpNeed(r.lv);
+}
+function hostLevelUp(why) {
+  const before = stat('host', state.hostLv).hp; state.hostLv++;
+  state.hostHp += stat('host', state.hostLv).hp - before;
+  const ups = []; for (const k in state.roster) levelLoop(k, ups);
+  SFX.levelUp();
+  say(`Nhiệm vụ chính xong: ${why}. Ký chủ lên cấp ${state.hostLv}. Tướng giờ được lên tới cấp ${state.hostLv}.${ups.length ? ' ' + ups.join(', ') + '.' : ''}`);
+}
+const MAINQ = [
+  { id: 'q1', text: 'Sống sót qua trận đầu tiên' },
+  { id: 'q2', text: 'Tìm chỗ ngủ: nhà sàn giữa rừng' },
+  { id: 'q3', text: 'Thắng thêm 3 trận', need: 3 },
+  { id: 'q4', text: 'Tìm bí mật trong rừng: một thân tre viền mực' },
+  { id: 'q5', text: 'Qua đèo: hạ Mộc Tinh' },
+];
+function questDone(id) {
+  if (state.qdone[id]) return; state.qdone[id] = true;
+  if (id !== 'q5') hostLevelUp(MAINQ.find(q => q.id === id).text.split(':')[0]);
+}
+
+// ---- Map: Rừng tre, about 2 × 2 screens -------------------------------------------------
+const WW = 2560, WH = 1440, CELL = 40, GW = WW / CELL, GH = WH / CELL;
+const PATHPTS = [300, 1180, 700, 1110, 1150, 935, 1500, 800, 1900, 560, 2250, 335, 2470, 190];
+const PLACE = { desk: { x: 250, y: 1150 }, nha: { x: 1150, y: 860 }, nhaDoor: { x: 1150, y: 935 }, secret: { x: 420, y: 300 }, pass: { x: 2250, y: 335 }, exit: { x: 2470, y: 180 } };
+const MON = [
+  { x: 650, y: 1150, g: ['mang'], first: true },
+  { x: 900, y: 640, g: ['mang', 'mang'] },
+  { x: 1450, y: 1160, g: ['ran', 'mang'] },
+  { x: 700, y: 430, g: ['khi', 'mang'] },
+  { x: 1720, y: 930, g: ['ran', 'khi', 'mang'] },
+  { x: 1250, y: 360, g: ['mang', 'khi', 'khi'] },
+  { x: 1980, y: 1160, g: ['ran', 'ran', 'khi'] },
+  { x: 1830, y: 400, g: ['ran', 'mang', 'khi'] },
+];
+function segDist(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, t = clamp(((px - ax) * dx + (py - ay) * dy) / l, 0, 1);
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
+function pathDist(x, y) { let m = 1e9; for (let i = 0; i < PATHPTS.length - 2; i += 2) m = Math.min(m, segDist(x, y, PATHPTS[i], PATHPTS[i + 1], PATHPTS[i + 2], PATHPTS[i + 3])); return m; }
+const OBST = [], CLUMPS = [], ROCKS = [], RIDGE = [];
+(function layout() {
+  const r = makeRng(7);
+  const keep = [PLACE.desk, PLACE.nha, PLACE.secret, PLACE.pass, PLACE.exit, ...MON];
+  // the ridge that makes the pass: only way east is through Mộc Tinh's gap
+  const lines = [[2050, -40, 2250, 335], [2250, 335, 2620, 780]];
+  for (const [ax, ay, bx, by] of lines) {
+    const n = Math.ceil(Math.hypot(bx - ax, by - ay) / 70);
+    for (let i = 0; i <= n; i++) { const x = ax + (bx - ax) * i / n, y = ay + (by - ay) * i / n;
+      if (Math.hypot(x - PLACE.pass.x, y - PLACE.pass.y) < 80) continue; RIDGE.push({ x, y, r: 62 }); }
+  }
+  for (let tries = 0; tries < 900 && CLUMPS.length < 80; tries++) {
+    const x = 40 + r() * (WW - 80), y = 60 + r() * (WH - 100);
+    if (pathDist(x, y) < 95) continue;
+    if (keep.some(p => Math.hypot(p.x - x, p.y - y) < 120)) continue;
+    if (RIDGE.some(p => Math.hypot(p.x - x, p.y - y) < 110)) continue;
+    if (CLUMPS.some(p => Math.hypot(p.x - x, p.y - y) < 70)) continue;
+    CLUMPS.push({ x, y, r: 26 + r() * 10, n: 4 + Math.floor(r() * 4), seed: Math.floor(r() * 1e6) });
+  }
+  for (let i = 0; i < 14; i++) { const x = r() * WW, y = r() * WH;
+    if (pathDist(x, y) < 80 || keep.some(p => Math.hypot(p.x - x, p.y - y) < 100)) continue; ROCKS.push({ x, y, r: 16 + r() * 12 }); }
+  OBST.push(...CLUMPS, ...ROCKS, ...RIDGE, { x: PLACE.nha.x, y: PLACE.nha.y - 20, r: 58 }, { x: PLACE.desk.x, y: PLACE.desk.y - 10, r: 30 });
+})();
+const BLOCKER = { x: PLACE.pass.x, y: PLACE.pass.y, r: 52 }; // Mộc Tinh, until beaten
+function blockedAt(x, y, pr = 14) {
+  if (x < pr || y < pr + 20 || x > WW - pr || y > WH - pr) return true;
+  for (const o of OBST) if ((x - o.x) ** 2 + (y - o.y) ** 2 < (o.r + pr) ** 2) return true;
+  if (!state.eliteDown && (x - BLOCKER.x) ** 2 + (y - BLOCKER.y) ** 2 < (BLOCKER.r + pr) ** 2) return true;
+  return false;
+}
+function findPath(sx, sy, tx, ty) { // A* on a 40 px grid: "chạm đâu đi đó, tự tìm đường"
+  const cx = x => clamp(Math.floor(x / CELL), 0, GW - 1), cy = y => clamp(Math.floor(y / CELL), 0, GH - 1);
+  const free = (i, j) => !blockedAt(i * CELL + CELL / 2, j * CELL + CELL / 2, 10);
+  const s = cy(sy) * GW + cx(sx), goal = cy(ty) * GW + cx(tx);
+  const g = new Map([[s, 0]]), from = new Map(), open = [s], closed = new Set();
+  const h = n => Math.hypot(n % GW - goal % GW, Math.floor(n / GW) - Math.floor(goal / GW));
+  let best = s, bestH = h(s), guard = 0;
+  while (open.length && guard++ < 3000) {
+    let bi = 0; for (let i = 1; i < open.length; i++) if (g.get(open[i]) + h(open[i]) < g.get(open[bi]) + h(open[bi])) bi = i;
+    const n = open.splice(bi, 1)[0]; if (n === goal) { best = n; break; }
+    closed.add(n); const ni = n % GW, nj = Math.floor(n / GW);
+    if (h(n) < bestH) { bestH = h(n); best = n; }
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      if (!di && !dj) continue; const i = ni + di, j = nj + dj;
+      if (i < 0 || j < 0 || i >= GW || j >= GH) continue; const m = j * GW + i;
+      if (closed.has(m) || !free(i, j)) continue;
+      if (di && dj && (!free(ni + di, nj) || !free(ni, nj + dj))) continue;
+      const ng = g.get(n) + (di && dj ? 1.414 : 1);
+      if (!g.has(m) || ng < g.get(m)) { g.set(m, ng); from.set(m, n); if (!open.includes(m)) open.push(m); }
+    }
+  }
+  const out = []; let n = best;
+  while (n !== s && from.has(n)) { out.unshift({ x: (n % GW) * CELL + CELL / 2, y: Math.floor(n / GW) * CELL + CELL / 2 }); n = from.get(n); }
+  if (best === goal && !blockedAt(tx, ty)) out.push({ x: tx, y: ty });
+  return out;
+}
+
+// Static map layer: paper, path, bamboo, rocks, ridge, nhà sàn, desk, signpost
+let mapLayer = null, fog = null, fctx = null, battleBg = null;
+function paper(c, w, h, s) {
+  const r = makeRng(s); c.fillStyle = IVORY; c.fillRect(0, 0, w, h);
+  c.lineWidth = 1;
+  for (let i = 0; i < w * h / 900; i++) { const x = r() * w, y = r() * h, a = r() * 6.3, l = 4 + r() * 14;
+    c.strokeStyle = r() < 0.5 ? 'rgba(120,90,50,0.10)' : 'rgba(255,255,240,0.25)'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); }
+  for (let i = 0; i < w * h / 40000; i++) { c.fillStyle = 'rgba(150,110,60,0.05)'; c.beginPath(); c.arc(r() * w, r() * h, 20 + r() * 60, 0, 7); c.fill(); }
+}
+function drawClump(cl, k = ctx) {
+  const r = makeRng(cl.seed); const save = ctx; ctx = k; // draw helpers use ctx
+  shape('rgba(30,26,23,0.12)', () => ell(cl.x, cl.y + 4, cl.r + 8, 10), 0);
+  for (let i = 0; i < cl.n; i++) {
+    const x = cl.x - cl.r * 0.7 + (i / (cl.n - 1)) * cl.r * 1.4, hgt = 70 + r() * 60, lean = (r() - 0.5) * 24, w = 6;
+    shape(i % 2 ? GRN : '#4F9A72', () => poly([x - w / 2, cl.y, x + w / 2, cl.y, x + w / 2 + lean, cl.y - hgt, x - w / 2 + lean, cl.y - hgt]), 1.6);
+    ink(1.4); ctx.beginPath(); for (let s = 18; s < hgt; s += 20) { const lx = x + lean * s / hgt; ctx.moveTo(lx - 4, cl.y - s); ctx.lineTo(lx + 4, cl.y - s); } ctx.stroke();
+    for (let l = 0; l < 3; l++) { const ly = cl.y - hgt + 6 + l * 16, lx = x + lean * (1 - (6 + l * 16) / hgt), dir = (l + i) % 2 ? 1 : -1;
+      shape('#2F6B4F', () => { ctx.moveTo(lx, ly); ctx.quadraticCurveTo(lx + dir * 14, ly - 8, lx + dir * 30, ly + 4); ctx.quadraticCurveTo(lx + dir * 14, ly + 2, lx, ly); }, 1.2); }
+  }
+  ctx = save;
+}
+function drawRidgeHump(p, k) {
+  const save = ctx; ctx = k;
+  shape('#5A6680', () => { ctx.moveTo(p.x - 78, p.y + 30); ctx.quadraticCurveTo(p.x - 50, p.y - 90, p.x, p.y - 96); ctx.quadraticCurveTo(p.x + 50, p.y - 90, p.x + 78, p.y + 30); ctx.closePath(); }, 2.5);
+  shape(IND, () => { ctx.moveTo(p.x - 40, p.y + 30); ctx.quadraticCurveTo(p.x - 26, p.y - 50, p.x, p.y - 56); ctx.quadraticCurveTo(p.x + 26, p.y - 50, p.x + 40, p.y + 30); ctx.closePath(); }, 1.5);
+  ink(1.5); ctx.beginPath(); for (let i = -2; i <= 2; i++) { ctx.moveTo(p.x + i * 14, p.y - 70 + Math.abs(i) * 14); ctx.quadraticCurveTo(p.x + i * 20, p.y - 20, p.x + i * 26, p.y + 26); } ctx.stroke();
+  ctx = save;
+}
+function buildMap() {
+  mapLayer = document.createElement('canvas'); mapLayer.width = WW; mapLayer.height = WH;
+  const k = mapLayer.getContext('2d'); paper(k, WW, WH, 3);
+  k.lineCap = 'round'; k.lineJoin = 'round';
+  k.strokeStyle = PAPER2; k.lineWidth = 34; k.beginPath(); k.moveTo(PATHPTS[0], PATHPTS[1]); for (let i = 2; i < PATHPTS.length; i += 2) k.lineTo(PATHPTS[i], PATHPTS[i + 1]); k.stroke();
+  k.strokeStyle = 'rgba(30,26,23,0.55)'; k.lineWidth = 2.5; k.setLineDash([14, 12]); k.stroke(); k.setLineDash([]);
+  const save = ctx; ctx = k;
+  for (const p of ROCKS) shape('#8C8478', () => poly([p.x - p.r, p.y, p.x - p.r * 0.6, p.y - p.r * 0.9, p.x + p.r * 0.5, p.y - p.r, p.x + p.r, p.y - p.r * 0.2, p.x + p.r * 0.8, p.y + p.r * 0.3]), 2);
+  const tall = [...CLUMPS.map(c => ({ y: c.y, f: () => drawClump(c, k) })), ...RIDGE.map(p => ({ y: p.y, f: () => drawRidgeHump(p, k) })),
+    { y: PLACE.nha.y, f: () => drawNhaSan(PLACE.nha.x, PLACE.nha.y) }, { y: PLACE.desk.y, f: () => drawDesk(PLACE.desk.x, PLACE.desk.y) },
+    { y: PLACE.exit.y, f: () => drawSign(PLACE.exit.x, PLACE.exit.y) }];
+  tall.sort((a, b) => a.y - b.y).forEach(o => o.f());
+  ctx = save;
+  fog = document.createElement('canvas'); fog.width = WW / 2; fog.height = WH / 2; fctx = fog.getContext('2d');
+  fctx.fillStyle = '#CFC09E'; fctx.fillRect(0, 0, fog.width, fog.height);
+  fctx.strokeStyle = '#A8987A'; fctx.lineWidth = 1.6;
+  for (let y = 12; y < fog.height; y += 26) for (let x = ((y / 26) % 2) * 28; x < fog.width; x += 56) { // cloud scrolls
+    fctx.beginPath(); fctx.arc(x, y, 6, 0, Math.PI * 1.6); fctx.moveTo(x + 6, y); fctx.quadraticCurveTo(x + 18, y - 6, x + 30, y); fctx.stroke(); }
+  battleBg = document.createElement('canvas'); battleBg.width = W; battleBg.height = H;
+  const bk = battleBg.getContext('2d'); paper(bk, W, H, 11); ctx = bk;
+  for (const c of [{ x: 60, y: 260 }, { x: 160, y: 230 }, { x: 1130, y: 240 }, { x: 1230, y: 270 }, { x: 640, y: 210 }]) drawClump({ ...c, r: 40, n: 6, seed: c.x }, bk);
+  bk.fillStyle = 'rgba(120,90,50,0.13)'; bk.fillRect(150, 276, 450, 22); bk.fillRect(150, 496, 450, 22); bk.fillRect(690, 276, 450, 22); bk.fillRect(690, 496, 450, 22);
+  ink(2); bk.setLineDash([6, 8]); bk.beginPath(); bk.moveTo(640, 230); bk.lineTo(640, 560); bk.stroke(); bk.setLineDash([]);
+  ctx = save;
+}
+function drawNhaSan(x, y) {
+  for (const dx of [-50, -18, 18, 50]) shape(BROWN, () => ctx.rect(x + dx - 4, y - 46, 8, 46), 2);
+  shape('#9A6B3F', () => ctx.rect(x - 62, y - 54, 124, 10), 2);
+  shape('#B8834F', () => ctx.rect(x - 52, y - 96, 104, 42), 2.5);
+  shape(INK, () => ctx.rect(x - 10, y - 88, 20, 34), 0);
+  shape('#C9A25A', () => poly([x - 82, y - 92, x + 82, y - 92, x + 44, y - 150, x - 44, y - 150]), 2.5);
+  ink(1.3); ctx.beginPath(); for (let i = -70; i <= 70; i += 10) { ctx.moveTo(x + i, y - 92); ctx.lineTo(x + i * 0.55, y - 146); } ctx.stroke();
+  shape(BROWN, () => { ctx.moveTo(x + 4, y); ctx.lineTo(x + 30, y - 46); ctx.moveTo(x + 18, y); ctx.lineTo(x + 44, y - 46); }, 3);
+}
+function drawDesk(x, y) {
+  shape(BROWN, () => { ctx.rect(x - 34, y - 30, 6, 30); ctx.rect(x + 28, y - 30, 6, 30); }, 2);
+  shape('#9A6B3F', () => ctx.rect(x - 40, y - 36, 80, 8), 2);
+  shape('#B9B4AA', () => ctx.rect(x - 22, y - 70, 40, 32), 2);
+  shape('#2A2F33', () => ctx.rect(x - 17, y - 65, 30, 22), 1.5);
+  shape('#3A3A44', () => { ctx.rect(x + 40, y - 26, 22, 4); ctx.rect(x + 48, y - 22, 4, 22); ctx.rect(x + 58, y - 52, 4, 30); }, 1.5);
+}
+function drawSign(x, y) {
+  shape(BROWN, () => ctx.rect(x - 4, y - 70, 8, 70), 2);
+  shape('#C9A25A', () => poly([x - 56, y - 74, x + 46, y - 74, x + 62, y - 60, x + 46, y - 46, x - 56, y - 46]), 2.5);
+  text('Phong Châu', x - 4, y - 60, 15, INK, 'center', FONT, 'bold');
+}
+
+// ---- Game state ---------------------------------------------------------------------------
+let scene, state;
+function newGame() {
+  state = {
+    t: 0, gained: '', khiVan: 0, hostLv: 1, hostHp: HEROES.host.hp, roster: {}, slots: [null, null, null],
+    px: 330, py: 1195, path: [], walked: 0, sinceEvent: 0, day: 1, hourBase: 0,
+    monsters: MON.map(m => ({ ...m, hx: m.x, hy: m.y, wx: m.x, wy: m.y, alive: true, spotted: false })),
+    eliteDown: false, relicTaken: false, qdone: {}, q3base: 0, battles: 0, wins: 0, summons: 0, freeSummon: 0,
+    modal: null, sys: { q: [], cur: '', shown: 0, hold: 0, glitch: 0 }, pops: [], lastRest: { x: 330, y: 1195, name: 'chỗ tỉnh dậy' },
+    eventsLeft: [0, 1, 2], marker: null, b: null, sm: null, inPlace: {}, spottedOnce: false, lastReveal: { x: -999, y: 0 }, shake: 0,
+  };
+}
+function reset() {
+  seed = Number(params.get('seed')) || CONFIG.seed;
+  newGame(); if (!mapLayer) buildMap(); else { fctx.globalCompositeOperation = 'source-over'; buildFogOnly(); }
+  reveal(state.px, state.py, 2.6);
+}
+function buildFogOnly() {
+  fctx.fillStyle = '#CFC09E'; fctx.fillRect(0, 0, fog.width, fog.height); fctx.strokeStyle = '#A8987A'; fctx.lineWidth = 1.6;
+  for (let y = 12; y < fog.height; y += 26) for (let x = ((y / 26) % 2) * 28; x < fog.width; x += 56) {
+    fctx.beginPath(); fctx.arc(x, y, 6, 0, Math.PI * 1.6); fctx.moveTo(x + 6, y); fctx.quadraticCurveTo(x + 18, y - 6, x + 30, y); fctx.stroke(); }
+}
+function reveal(x, y, k = 1) {
+  const r = tune.revealRadius * k / 2, gx = x / 2, gy = y / 2;
+  const g = fctx.createRadialGradient(gx, gy, r * 0.55, gx, gy, r);
+  g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  fctx.globalCompositeOperation = 'destination-out'; fctx.fillStyle = g; fctx.beginPath(); fctx.arc(gx, gy, r, 0, 7); fctx.fill();
+  fctx.globalCompositeOperation = 'source-over';
+}
+const GIO = ['Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi', 'Tý', 'Sửu', 'Dần'];
+const GIO_TINT = ['rgba(255,190,120,0.10)', 'rgba(255,220,160,0.05)', null, null, null, 'rgba(255,200,120,0.07)', 'rgba(220,110,50,0.16)', 'rgba(70,60,120,0.24)',
+  'rgba(25,30,70,0.36)', 'rgba(20,24,60,0.40)', 'rgba(25,30,70,0.36)', 'rgba(120,100,140,0.20)'];
+function hourIdx() { return (state.hourBase + Math.floor(state.walked / tune.canhGioPx)) % 12; }
+function dayNow() { return state.day + Math.floor((state.hourBase + Math.floor(state.walked / tune.canhGioPx)) / 12); }
+function pop(x, y, s, c = '#fff', size = 26) { state.pops.push({ x, y, s, c, t: 0, size }); }
+function openModal(m) { state.modal = m; state.path = []; SFX.mo(); }
+
+// ---- Road events (thin: three kinds, each with a System line) --------------------------
+const ROAD = [
+  { title: 'Bà cụ gánh củi', body: 'Một bà cụ gánh củi bị kẹt chân trong bụi tre. Hệ thống: "Giúp đi, quốc vận nó tính KPI đấy."',
+    opts: [['Giúp bà (mất một canh giờ)', () => { state.walked += tune.canhGioPx; state.khiVan += 8; say('Ting! +8 Khí Vận. Việc tốt quy ra điểm, tôi hút một ít thôi. Ít thật mà.'); }],
+           ['Đi tiếp', () => say('Ok. Vô cảm. Tôi ghi sổ rồi nhé.')]] },
+  { title: 'Tay nải lạ', body: 'Một tay nải nằm giữa đường, không ai trông. Hệ thống: "Hàng không rõ nguồn gốc. Mở là tự chịu."',
+    opts: [['Mở ra', () => { if (rng() < 0.5) { healAll(0.3); SFX.heal(); say('Trong có xôi với thuốc nam. Cả đội hồi 30% máu. Hên thôi, đừng tập thành thói quen.'); }
+                              else { say('Bẫy. Ai bảo mở. Tôi nói rồi mà.', true); startBattle(['mang', 'mang'], { ambush: true }); } }],
+           ['Kệ nó', () => say('Khôn. Lần đầu tiên tôi thấy ông khôn.')]] },
+  { title: 'Hệ thống mất sóng', body: 'Bảng Hệ thống nhấp nháy. "Đang cập nhật bản vá... 3%... 2%... ơ sao lại lùi."',
+    opts: [['Đợi nó (nhận Khí Vận bồi thường)', () => { state.khiVan += 5; say('Cập nhật xong. Bồi thường 5 Khí Vận. Đừng review 1 sao nhé.', true); }],
+           ['Lắc điện thoại', () => say('ĐỪNG LẮC. Chóng mặt. Tôi là Hệ thống chứ không phải ly trà sữa.', true)]] },
+];
+function healAll(p) {
+  state.hostHp = Math.min(stat('host', state.hostLv).hp, state.hostHp + Math.round(stat('host', state.hostLv).hp * p));
+  for (const k in state.roster) { const r = state.roster[k], m = stat(k, r.lv, r.relic).hp; r.hp = Math.min(m, r.hp + Math.round(m * p)); }
+}
+function restFull() { healAll(1); }
+
+// ---- Scene: play (the map) ----------------------------------------------------------------
+function camera() { return { x: clamp(state.px - W / 2, 0, WW - W), y: clamp(state.py - H / 2 - 30, 0, WH - H) }; }
+function mapUpdate(dt) {
+  sysUpdate(dt);
+  if (state.modal) {
+    const m = state.modal;
+    if (m.opts) { m.opts.forEach((o, i) => { if (pressed('Digit' + (i + 1))) chooseOpt(i); }); if (pressed('Enter')) chooseOpt(0); if (pressed('Escape')) chooseOpt(m.opts.length - 1); }
+    else if (pressed('Escape') || pressed('Enter')) state.modal = null;
+    return;
+  }
+  if (pressed('KeyP') || pressed('Escape')) { scene = 'pause'; return; }
+  if (pressed('KeyT')) openTeam(); if (pressed('KeyJ')) openModal({ kind: 'quests' });
+  if (pressed('KeyG')) trySummon();
+  let vx = 0, vy = 0;
+  if (down.has('ArrowLeft') || down.has('KeyA')) vx -= 1; if (down.has('ArrowRight') || down.has('KeyD')) vx += 1;
+  if (down.has('ArrowUp') || down.has('KeyW')) vy -= 1; if (down.has('ArrowDown') || down.has('KeyS')) vy += 1;
+  if (vx || vy) { state.path = []; state.marker = null; }
+  else if (state.path.length) {
+    const p = state.path[0], dx = p.x - state.px, dy = p.y - state.py, d = Math.hypot(dx, dy);
+    if (d < 8) state.path.shift(); else { vx = dx / d; vy = dy / d; }
+    if (!state.path.length) state.marker = null;
+  }
+  let moved = 0;
+  if (vx || vy) {
+    const l = Math.hypot(vx, vy), sp = tune.walkSpeed * dt, ox = state.px, oy = state.py;
+    const nx = state.px + vx / l * sp, ny = state.py + vy / l * sp;
+    if (!blockedAt(nx, state.py)) state.px = nx; if (!blockedAt(state.px, ny)) state.py = ny;
+    moved = Math.hypot(state.px - ox, state.py - oy);
+    if (moved < sp * 0.2 && state.path.length) state.path.shift();
+  }
+  if (moved > 0) {
+    const h0 = hourIdx(); state.walked += moved; state.sinceEvent += moved;
+    if (hourIdx() !== h0) { const h = GIO[hourIdx()]; say(h === 'Tuất' ? 'Trời tối rồi. Rừng tre ban đêm, wifi vẫn không có, ma thì có thể có.' : `Giờ ${h} rồi. Đi bộ không có xe ôm, tôi hiểu nỗi đau.`); }
+    if (Math.floor(state.walked / 26) !== Math.floor((state.walked - moved) / 26)) SFX.step();
+    if (Math.hypot(state.px - state.lastReveal.x, state.py - state.lastReveal.y) > 14) { reveal(state.px, state.py); state.lastReveal = { x: state.px, y: state.py }; }
+    // wandering monsters move only while the Ký chủ walks
+    for (const m of state.monsters) {
+      if (!m.alive) continue;
+      const d = Math.hypot(state.px - m.x, state.py - m.y), msp = tune.monsterSpeed * moved;
+      if (d < tune.monsterSight || m.spotted && d < tune.monsterSight * 1.6) {
+        if (!m.spotted) { m.spotted = true; m.bang = 1.2; SFX.mo(); if (!state.spottedOnce) { state.spottedOnce = true; say('Ủa alo, có quái nhìn thấy ông rồi. Dấu chấm than đỏ đó. Chạy hay đánh tùy ông.'); } }
+        m.x += (state.px - m.x) / d * msp; m.y += (state.py - m.y) / d * msp;
+      } else {
+        m.spotted = false;
+        if (Math.hypot(m.wx - m.x, m.wy - m.y) < 6) { m.wx = m.hx + (rng() - 0.5) * 220; m.wy = m.hy + (rng() - 0.5) * 160; }
+        const wd = Math.hypot(m.wx - m.x, m.wy - m.y); m.x += (m.wx - m.x) / wd * msp * 0.5; m.y += (m.wy - m.y) / wd * msp * 0.5;
+      }
+      if (Math.hypot(state.px - m.x, state.py - m.y) < 40) { startBattle(m.g, { monster: m, first: m.first }); return; }
+    }
+    if (state.sinceEvent > tune.eventEveryPx) {
+      state.sinceEvent = 0;
+      if (state.qdone.q1 && state.eventsLeft.length && rng() < tune.eventChance) {
+        const i = state.eventsLeft.splice(Math.floor(rng() * state.eventsLeft.length), 1)[0]; const e = ROAD[i];
+        openModal({ title: e.title, body: e.body, opts: e.opts.map(([label, fn]) => ({ label, fn })) }); return;
+      }
+    }
+  }
+  places();
+}
+function near(p, r) { return Math.hypot(state.px - p.x, state.py - p.y) < r; }
+function enter(name, inside) { const was = state.inPlace[name]; state.inPlace[name] = inside; return inside && !was; }
+function places() {
+  if (enter('nha', near(PLACE.nhaDoor, 70))) openModal({ title: 'Nhà sàn', body: 'Một nhà sàn bỏ trống, bếp còn tro ấm. Nghỉ ở đây thì cả đội hồi đầy máu, sang sáng hôm sau, và đây thành điểm nghỉ: thua trận thì về đây.',
+    opts: [{ label: 'Nghỉ lại đến sáng', fn: () => { restFull(); const passed = 12 - hourIdx(); state.walked += passed * tune.canhGioPx; state.lastRest = { x: PLACE.nhaDoor.x, y: PLACE.nhaDoor.y + 20, name: 'nhà sàn' };
+      if (!state.qdone.q2) questDone('q2'); else say('Ngủ ngon. Tôi thì không ngủ, tôi đếm Khí Vận.'); SFX.heal(); } },
+      { label: 'Đi tiếp', fn: () => { if (!state.qdone.q2) say('Không nghỉ à? Tôi vẫn tính nhiệm vụ là xong khi ông nghỉ ở đây nhé.'); } }] });
+  if (!state.relicTaken && enter('secret', near(PLACE.secret, 60))) {
+    state.relicTaken = true; state.khiVan += 10;
+    const g = state.roster.giong; if (g) { const before = stat('giong', g.lv, g.relic).hp; g.relic = (g.relic || 0) + 1; g.hp += stat('giong', g.lv, g.relic).hp - before; }
+    else state.relicHeld = true;
+    questDone('q4'); SFX.stamp();
+    openModal({ title: 'Di vật: Roi sắt gãy', body: 'Trong thân tre viền mực có một đoạn roi sắt gỉ. Thánh Gióng nhận ra ngay. Thánh Gióng lên Bậc 1: +10% chỉ số, Roi sắt đánh 210%. Thêm 10 Khí Vận.', opts: [{ label: 'Nhận', fn: () => {} }] });
+  }
+  if (!state.eliteDown && enter('pass', near(PLACE.pass, 110))) openModal({ title: 'Đèo: Mộc Tinh chặn đường', body: 'Một cây cổ thụ thành tinh đứng chắn giữa đèo, rễ quét qua lại. Hệ thống: "Tinh anh. Nó gồng chiêu đấy, đọc kỹ ý đồ trước khi chơi dại."',
+    opts: [{ label: 'Vào trận', fn: () => startBattle(['moc', 'mang', 'khi'], { elite: true }) }, { label: 'Lui lại', fn: () => { state.px -= 60; state.py += 40; state.inPlace.pass = false; } }] });
+}
+function chooseOpt(i) { const m = state.modal; state.modal = null; SFX.click(); m.opts[i].fn(); }
+function mapClick(x, y) {
+  if (state.modal) return;
+  const c = camera(), wx = x + c.x, wy = y + c.y;
+  state.path = findPath(state.px, state.py, wx, wy); state.marker = { x: wx, y: wy, t: 0 };
+}
+function trySummon() {
+  if (state.freeSummon > 0) { state.freeSummon--; startSummon(true); return; }
+  if (ROSTER_KEYS.every(k => state.roster[k])) { say('Hết anh linh Chương 1 cho bản thử rồi. Bốn người là đủ ồn rồi.'); SFX.denied(); return; }
+  if (state.khiVan < tune.summonCost) { say(`Thiếu Khí Vận. Cần ${tune.summonCost}, ông có ${state.khiVan}. Đi làm việc tốt đi, tôi hút hộ cho.`); SFX.denied(); return; }
+  state.khiVan -= tune.summonCost; startSummon(false);
+}
+function openTeam() { openModal({ kind: 'team', pickSlot: null }); }
+
+function mapDraw() {
+  const c = camera();
+  ctx.drawImage(mapLayer, c.x, c.y, W, H, 0, 0, W, H);
+  ctx.save(); ctx.translate(-c.x, -c.y);
+  if (!state.relicTaken) { // the secret: one bamboo with a thick black outline
+    const s = PLACE.secret, gl = 0.5 + 0.5 * Math.sin(state.t * 3);
+    tube([s.x, s.y, s.x + 6, s.y - 120], 10, '#4F9A72'); ctx.strokeStyle = INK; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(s.x - 9, s.y); ctx.lineTo(s.x - 3, s.y - 124); ctx.moveTo(s.x + 9, s.y); ctx.lineTo(s.x + 15, s.y - 120); ctx.stroke();
+    ctx.fillStyle = `rgba(227,168,43,${0.3 * gl})`; ctx.beginPath(); ctx.arc(s.x + 3, s.y - 60, 30, 0, 7); ctx.fill();
+  }
+  if (state.marker) { const m = state.marker; ink(2.5); ctx.beginPath(); ell(m.x, m.y, 16, 7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(m.x - 8, m.y - 8); ctx.lineTo(m.x + 8, m.y + 8); ctx.moveTo(m.x + 8, m.y - 8); ctx.lineTo(m.x - 8, m.y + 8); ctx.stroke(); }
+  const tokens = state.monsters.filter(m => m.alive).map(m => ({ y: m.y, f: () => token(m.g[0], m.x, m.y, RED, 0.36, true) }));
+  if (!state.eliteDown) tokens.push({ y: PLACE.pass.y, f: () => { token('moc', PLACE.pass.x, PLACE.pass.y + 10, RED, 0.42, true); textOutlined('Tinh anh', PLACE.pass.x, PLACE.pass.y + 34, 15, YEL); } });
+  tokens.push({ y: state.py, f: () => token('host', state.px, state.py, YEL, 0.4, false) });
+  tokens.sort((a, b) => a.y - b.y).forEach(o => o.f());
+  ctx.drawImage(fog, 0, 0, WW, WH);
+  for (const m of state.monsters) if (m.alive && m.spotted) { // "!" over a monster that spotted the Ký chủ
+    const by = m.y - 64 - Math.abs(Math.sin(state.t * 6)) * 6;
+    shape(RED, () => ctx.roundRect(m.x - 11, by - 24, 22, 30, 5), 2.5); shape(IVORY, () => { ctx.rect(m.x - 3, by - 18, 6, 14); ctx.rect(m.x - 3, by - 1, 6, 5); }, 0);
+  }
+  ctx.restore();
+  const tint = GIO_TINT[hourIdx()]; if (tint) { ctx.fillStyle = tint; ctx.fillRect(0, 0, W, H); }
+  for (const m of state.monsters) { // edge arrow for a spotted monster off screen
+    if (!m.alive || !m.spotted) continue; const sx = m.x - c.x, sy = m.y - c.y;
+    if (sx > 0 && sx < W && sy > 0 && sy < H) continue;
+    const ex = clamp(sx, 30, W - 30), ey = clamp(sy, 150, H - 120), a = Math.atan2(sy - ey, sx - ex);
+    ctx.save(); ctx.translate(ex, ey); ctx.rotate(a); shape(RED, () => poly([18, 0, -10, -12, -4, 0, -10, 12])); ctx.restore();
+  }
+  drawSys();
+  // place panel, top-right
+  inkBox(1046, 12, 218, 64); text('RỪNG TRE', 1250, 34, 24, INK, 'right', FONT, 'bold');
+  text(`Ngày ${dayNow()} · giờ ${GIO[hourIdx()]}`, 1250, 60, 16, INK, 'right');
+  // team strip with HP carried between battles
+  const rows = [{ name: `Ký chủ Lv ${state.hostLv}`, hp: state.hostHp, max: stat('host', state.hostLv).hp }];
+  state.slots.forEach(k => { if (k) { const r = state.roster[k]; rows.push({ name: `${HEROES[k].name} Lv ${r.lv}`, hp: r.hp, max: stat(k, r.lv, r.relic).hp }); } });
+  inkBox(1046, 84, 218, 14 + rows.length * 30, 'rgba(239,227,200,0.92)', 2);
+  rows.forEach((r, i) => { const y = 100 + i * 30; text(r.name, 1058, y, 14, INK, 'left', FONT, 'bold'); hpBar(1058, y + 9, 194, 6, r.hp, r.max, GRN); });
+  // buttons
+  mapButton(16, 620, 'Đội hình', 'T', iconTeam, openTeam);
+  const canSum = state.freeSummon > 0 || (state.khiVan >= tune.summonCost && !ROSTER_KEYS.every(k => state.roster[k]));
+  mapButton(122, 620, 'Triệu hồi', 'G', iconSummon, trySummon, canSum);
+  mapButton(1062, 620, 'Nhiệm vụ', 'J', iconScroll, () => openModal({ kind: 'quests' }));
+  muteButton(1168, 620);
+  if (!state.qdone.q1 && state.t < 14) para('Chạm hoặc bấm vào bản đồ để đi tới đó. Phím mũi tên cũng được.', 640, 690, 600, 17, INK, 1.2, FONT, 'center');
+  drawModal();
+}
+function token(key, x, y, ring, s, flip) {
+  shape(IVORY, () => ell(x, y, 26 * s / 0.4, 10 * s / 0.4), 2.5);
+  ctx.strokeStyle = ring; ctx.lineWidth = 3; ctx.beginPath(); ell(x, y, 21 * s / 0.4, 7 * s / 0.4); ctx.stroke();
+  drawFig(key, x, y, s, state.t + x * 0.01, flip);
+}
+function hpBar(x, y, w, h, v, max, c, ghost) {
+  ctx.fillStyle = '#3A302A'; ctx.fillRect(x, y, w, h);
+  if (ghost !== undefined) { ctx.fillStyle = '#E9C27A'; ctx.fillRect(x, y, w * clamp(ghost / max, 0, 1), h); }
+  ctx.fillStyle = c; ctx.fillRect(x, y, w * clamp(v / max, 0, 1), h); ink(1.5); ctx.strokeRect(x, y, w, h);
+}
+function mapButton(x, y, label, key, icon, fn, glow) {
+  if (glow) { ctx.save(); ctx.shadowColor = NEON; ctx.shadowBlur = CHEAP ? 0 : 16 + 6 * Math.sin(state.t * 4); inkBox(x, y, 96, 88, IVORY, 3); ctx.restore(); ctx.strokeStyle = NEON; ctx.lineWidth = 2; ctx.strokeRect(x + 4, y + 4, 88, 80); }
+  else inkBox(x, y, 96, 88);
+  icon(x + 48, y + 36); text(label, x + 48, y + 72, 15, INK, 'center', FONT, 'bold'); text(key, x + 86, y + 12, 12, GREY, 'center', MONO);
+  region(x, y, 96, 88, () => { SFX.click(); fn(); });
+}
+function muteButton(x, y) {
+  inkBox(x, y, 96, 88); const cx = x + 40, cy = y + 36;
+  shape(INK, () => poly([cx - 16, cy - 7, cx - 6, cy - 7, cx + 6, cy - 17, cx + 6, cy + 17, cx - 6, cy + 7, cx - 16, cy + 7]), 2);
+  ink(3); ctx.beginPath(); if (muted) { ctx.moveTo(cx + 14, cy - 8); ctx.lineTo(cx + 28, cy + 8); ctx.moveTo(cx + 28, cy - 8); ctx.lineTo(cx + 14, cy + 8); }
+  else { ctx.arc(cx + 8, cy, 10, -0.8, 0.8); ctx.moveTo(cx + 22, cy - 14); ctx.arc(cx + 8, cy, 18, -0.8, 0.8); } ctx.stroke();
+  text(muted ? 'Bật tiếng' : 'Tắt tiếng', x + 48, y + 72, 15, INK, 'center', FONT, 'bold'); text('M', x + 86, y + 12, 12, GREY, 'center', MONO);
+  region(x, y, 96, 88, () => setMuted(!muted));
+}
+function iconTeam(x, y) { for (const dx of [-12, 12]) { shape(INK, () => ell(x + dx, y - 12, 7, 7), 0); shape(INK, () => { ctx.moveTo(x + dx - 11, y + 14); ctx.quadraticCurveTo(x + dx, y - 10, x + dx + 11, y + 14); ctx.closePath(); }, 0); } }
+function iconSummon(x, y) { shape(YEL, () => { for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 - Math.PI / 2, r = i % 2 ? 7 : 20; i ? ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) : ctx.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } ctx.closePath(); }, 2.5); }
+function iconScroll(x, y) { shape(IVORY, () => ctx.rect(x - 14, y - 16, 28, 32), 2.5); shape(BROWN, () => { ctx.rect(x - 18, y - 20, 36, 6); ctx.rect(x - 18, y + 14, 36, 6); }, 2); ink(1.5); ctx.beginPath(); for (let i = -8; i <= 6; i += 6) { ctx.moveTo(x - 8, y + i); ctx.lineTo(x + 8, y + i); } ctx.stroke(); }
+
+// ---- Modals: road events, places, team, quests ------------------------------------------
+function drawModal() {
+  const m = state.modal; if (!m) return;
+  ui = []; ctx.fillStyle = 'rgba(30,26,23,0.55)'; ctx.fillRect(0, 0, W, H);
+  if (m.kind === 'team') return drawTeam(m);
+  if (m.kind === 'quests') return drawQuests();
+  const lines = wrap(m.body, 560, 19).length, h = 120 + lines * 25 + m.opts.length * 56;
+  const x = 340, y = (H - h) / 2;
+  inkBox(x, y, 600, h, IVORY, 4); shape(null, () => ctx.rect(x + 8, y + 8, 584, h - 16), 1.5);
+  text(m.title, W / 2, y + 40, 28, RED, 'center', FONT, 'bold');
+  para(m.body, x + 20, y + 80, 560, 19, INK, 1.3);
+  m.opts.forEach((o, i) => { const by = y + 96 + lines * 25 + i * 56; inkBox(x + 60, by, 480, 46, i ? PAPER2 : YEL, 3);
+    text(`${i + 1}. ${o.label}`, W / 2, by + 23, 19, INK, 'center', FONT, 'bold'); region(x + 60, by, 480, 46, () => chooseOpt(i)); });
+}
+function drawQuests() {
+  const x = 300, y = 130, w = 680, h = 400;
+  neonBox(x, y, w, h); drawTri(x + 16, y + 18, 10, NEON);
+  text('NHIỆM VỤ CHÍNH (HỆ THỐNG GIAO)', x + 36, y + 24, 18, NEON, 'left', MONO, 'bold');
+  text('Ký chủ chỉ lên cấp khi xong nhiệm vụ chính. Tướng không vượt cấp Ký chủ.', x + 24, y + 58, 15, NEON2, 'left', MONO);
+  MAINQ.forEach((q, i) => { const yy = y + 100 + i * 50, done = state.qdone[q.id];
+    ctx.strokeStyle = done ? NEON : '#4C7C88'; ctx.lineWidth = 2; ctx.strokeRect(x + 26, yy - 10, 20, 20);
+    if (done) { ctx.beginPath(); ctx.moveTo(x + 30, yy); ctx.lineTo(x + 35, yy + 6); ctx.lineTo(x + 43, yy - 6); ctx.stroke(); }
+    let t = q.text; if (q.need && !done && state.qdone.q1) t += ` (${Math.min(q.need, state.wins - state.q3base)}/${q.need})`;
+    text(t, x + 60, yy, 18, done ? '#6FB6C2' : NEON2, 'left', MONO); text(q.id === 'q5' ? 'hết bản thử' : 'Ký chủ +1 cấp', x + w - 24, yy, 14, NEON, 'right', MONO); });
+  text('Bấm bất kỳ đâu hoặc Esc để đóng', W / 2, y + h - 22, 14, NEON, 'center', MONO);
+  region(0, 0, W, H, () => { state.modal = null; });
+}
+const SLOT_NAME = ['Hàng trước, trên', 'Hàng trước, dưới', 'Hàng sau, trên', 'Hàng sau, dưới'];
+function drawTeam(m) {
+  const x = 140, y = 70, w = 1000, h = 580;
+  inkBox(x, y, w, h, IVORY, 4); text('ĐỘI HÌNH', x + 30, y + 34, 28, RED, 'left', FONT, 'bold');
+  text(`Cấp tướng không vượt cấp Ký chủ (Lv ${state.hostLv}). Kinh nghiệm thừa được giữ lại.`, x + 210, y + 36, 16, INK, 'left');
+  text('Bấm một ô rồi bấm một tướng để xếp. Đánh gần chỉ trúng hàng trước.', x + 30, y + 70, 16, GREY, 'left');
+  for (let s = 0; s < 4; s++) { // 2 × 2 slots, front row on the right like the battle
+    const sx = x + 40 + (s < 2 ? 230 : 0), sy = y + 100 + (s % 2) * 200, sel = m.pickSlot === s;
+    inkBox(sx, sy, 210, 180, sel ? YEL : PAPER2, sel ? 4 : 2.5); text(SLOT_NAME[s], sx + 105, sy + 16, 14, INK, 'center', FONT, 'bold');
+    const k = s === 3 ? 'host' : state.slots[s];
+    if (k) { drawFig(k, sx + 105, sy + 160, 0.62 * 150 / FIG_H[k] * 1.3, state.t); text(k === 'host' ? `Ký chủ Lv ${state.hostLv}` : HEROES[k].name, sx + 105, sy + 170, 13, INK, 'center'); }
+    else text('trống', sx + 105, sy + 95, 16, GREY);
+    if (s < 3) region(sx, sy, 210, 180, () => { m.pickSlot = m.pickSlot === s ? null : s; SFX.click(); });
+  }
+  text('Anh linh đã có', x + 560, y + 112, 20, INK, 'left', FONT, 'bold');
+  const owned = ROSTER_KEYS.filter(k => state.roster[k]);
+  if (!owned.length) text('Chưa có ai. Sống sót qua trận đầu đi đã.', x + 560, y + 150, 16, GREY, 'left');
+  owned.forEach((k, i) => {
+    const r = state.roster[k], yy = y + 130 + i * 98, inSlot = state.slots.indexOf(k), max = stat(k, r.lv, r.relic).hp;
+    inkBox(x + 560, yy, 410, 88, inSlot >= 0 ? IVORY : PAPER2, 2.5);
+    ctx.save(); ctx.beginPath(); ctx.rect(x + 562, yy + 2, 80, 84); ctx.clip(); drawFig(k, x + 602, yy + 150, 0.75, 0); ctx.restore();
+    text(`${HEROES[k].name} · ${HEROES[k].role}`, x + 654, yy + 18, 17, INK, 'left', FONT, 'bold');
+    text(`Lv ${r.lv}${r.relic ? ' · Bậc ' + r.relic : ''} · ${inSlot >= 0 ? SLOT_NAME[inSlot] : 'không ra trận'}`, x + 654, yy + 42, 14, INK, 'left');
+    hpBar(x + 654, yy + 56, 150, 7, r.hp, max, GRN); text(`${r.hp}/${max}`, x + 812, yy + 60, 12, INK, 'left');
+    ctx.fillStyle = '#3A302A'; ctx.fillRect(x + 654, yy + 72, 150, 5); ctx.fillStyle = r.capped ? RED : YEL; ctx.fillRect(x + 654, yy + 72, 150 * Math.min(1, r.xp / xpNeed(r.lv)), 5);
+    text(r.capped ? 'chạm trần cấp Ký chủ' : `KN ${r.xp}/${xpNeed(r.lv)}`, x + 812, yy + 75, 12, r.capped ? RED : INK, 'left');
+    region(x + 560, yy, 410, 88, () => {
+      let s = m.pickSlot; if (s === null) { if (state.slots.includes(k)) return; s = state.slots.indexOf(null); }
+      if (s < 0) { say('Đội đủ 3 người. Bấm một ô trước, rồi bấm tướng muốn đưa vào ô đó.'); SFX.denied(); return; }
+      const old = state.slots.indexOf(k); if (old >= 0) state.slots[old] = state.slots[s]; state.slots[s] = k; m.pickSlot = null; SFX.mo(); });
+  });
+  inkBox(x + w - 170, y + h - 64, 140, 46, YEL, 3); text('Xong (Esc)', x + w - 100, y + h - 41, 18, INK, 'center', FONT, 'bold');
+  region(x + w - 170, y + h - 64, 140, 46, () => { state.modal = null; SFX.click(); });
+}
+
+// ---- Battle: side turns, partial intent, shared Linh khí (combat.md) ------------------
+const POS = { ally: [[470, 290], [470, 510], [260, 290], [260, 510]], enemy: [[810, 290], [810, 510], [1030, 290], [1030, 510]] };
+const allies = () => state.b.units.filter(u => u.side === 'ally');
+const enemies = () => state.b.units.filter(u => u.side === 'enemy');
+const alive = l => l.filter(u => !u.dead);
+function figScale(u) { return (u.key === 'moc' ? 200 : u.key === 'host' ? 128 : 140) / FIG_H[u.key]; }
+function unit(side, slot, key, name, st, hp, ranged) {
+  return { side, slot, key, name, maxHp: st.hp, hp: Math.max(0, hp), ghost: hp, atk: st.atk, def: st.def, ranged,
+    shield: 0, shieldT: 0, taunt: 0, guard: 0, ward: 0, burn: 0, weak: 0, stun: 0, acted: false, dead: hp <= 0, intent: null, lunge: 0, flash: 0 };
+}
+function startBattle(g, opt = {}) {
+  const b = { turn: 0, units: [], phase: 'player', sel: null, pending: null, pendSys: null, swapA: null, queue: [], clock: 0,
+    lk: tune.linhKhiStart, se: 0, scanned: false, hack: false, reliefUsed: false, over: null, overT: 0, opt, g, tally: null,
+    firstDead: null, cursor: 0, lastKillBy: null, lkFlash: 0 };
+  b.snap = JSON.stringify({ roster: state.roster, hostHp: state.hostHp, slots: state.slots });
+  state.b = b; state.path = []; state.marker = null; state.modal = null;
+  state.slots.forEach((k, s) => { if (!k) return; const r = state.roster[k]; b.units.push(unit('ally', s, k, HEROES[k].name, stat(k, r.lv, r.relic), r.hp, HEROES[k].ranged)); });
+  b.units.push(unit('ally', 3, 'host', 'Ký chủ', stat('host', state.hostLv), state.hostHp, true));
+  const front = [0, 1], back = [2, 3];
+  for (const kind of g) {
+    const e = ENEMIES[kind]; let st = { hp: e.hp, atk: e.atk, def: e.def };
+    if (kind === 'moc') st = { hp: tune.eliteHp, atk: tune.eliteAtk, def: tune.eliteDef };
+    if (opt.first) st = { hp: 72, atk: 32, def: 20 };
+    const slot = e.ranged ? (back.length ? back.shift() : front.shift()) : (front.length ? front.shift() : back.shift());
+    b.units.push(unit('enemy', slot, kind, e.name, st, st.hp, e.ranged));
+  }
+  b.quest = pickQuest(b); state.sys.q = []; if (state.sys.cur) state.sys.shown = state.sys.cur.length; state.sys.hold = 0;
+  scene = 'battle'; setMusic(opt.elite ? 'elite' : 'battle'); SFX.drum();
+  say(opt.first ? 'Cảnh báo: Măng Tinh hoang dã. Ông đánh một mình. Đừng lo, tôi cổ vũ tinh thần.'
+    : opt.elite ? 'Mộc Tinh đánh theo nhịp: quất, gồng, rồi Rễ quét cả một hàng. Quét dữ liệu để biết nó quét hàng nào.'
+    : opt.ambush ? 'Phục kích! Tôi đã bảo đừng mở rồi mà.' : pick(['Vào trận. Linh khí dùng chung, đừng để một ông xài hết.', 'Quái kìa. Đánh đi, tôi lo phần bình luận.', 'Trận mới. Nhớ đọc ý đồ trên đầu địch, tôi vẽ cho rồi đấy.']));
+  say('Nhiệm vụ oái oăm: ' + b.quest.text);
+  startPlayerTurn();
+}
+function pickQuest(b) {
+  const back = enemies().filter(u => u.slot >= 2);
+  if (b.opt.first) return { id: 'tut', text: 'Dùng 1 kỹ năng Hệ thống. Chưa cần nạp VIP.', st: 'on' };
+  if (b.opt.elite) return { id: 'scanElite', text: 'Quét Mộc Tinh lúc nó đang gồng chiêu.', st: 'on' };
+  const pool = [{ id: 'noHostBasic', text: 'Thắng mà Ký chủ không đánh thường lần nào.' }, { id: 'fast', text: 'Thắng trong 3 lượt. Tôi có hẹn.' }, { id: 'noHeal', text: 'Không hồi máu trong trận. Đau mới nhớ.' }];
+  if (back.length) pool.push({ id: 'firstKill', target: back[0], text: `Hạ ${back[0].name} trước tiên.` }, { id: 'firstKill', target: back[0], text: `Hạ ${back[0].name} trước tiên.` });
+  if (state.slots.includes('caolo')) pool.push({ id: 'archerKill', text: 'Kết liễu con cuối cùng bằng Xạ thủ (Cao Lỗ).' });
+  const q = { ...pick(pool) }; q.st = 'on'; return q;
+}
+function questSet(st) {
+  const b = state.b, q = b.quest; if (q.st !== 'on') return; q.st = st;
+  if (st === 'done') { b.se = Math.min(tune.sysEnergyMax, b.se + tune.sysEnergyQuest); SFX.levelUp(); say(`Nhiệm vụ xong! +${tune.sysEnergyQuest} năng lượng Hệ thống, +${tune.khiVanQuest} Khí Vận sau trận. Thấy chưa, tin tôi là đúng.`); }
+  else say('Nhiệm vụ hỏng. Không phạt đâu. Chỉ là tôi thất vọng thôi.', true);
+}
+function meleeReach(list) { const l = alive(list), f = l.filter(u => u.slot < 2); return f.length ? f : l; }
+function lowest(l) { return l.reduce((a, u) => (!a || u.hp / u.maxHp < a.hp / a.maxHp ? u : a), null); }
+function pickTarget(e) {
+  const al = alive(allies()); if (!al.length) return null;
+  if (e.ranged) { const w = al.map(u => u.key === 'host' ? tune.rangedPicksHost : 1), sum = w.reduce((a, x) => a + x, 0); let r = rng() * sum;
+    for (let i = 0; i < al.length; i++) { r -= w[i]; if (r <= 0) return al[i]; } return al[al.length - 1]; }
+  const tau = al.filter(u => u.taunt > 0); if (tau.length) return tau[0];
+  return pick(meleeReach(al));
+}
+function chooseIntent(e) {
+  const b = state.b; e.intent = null; if (e.dead) return;
+  if (e.stun > 0) { e.intent = { type: 'stun' }; return; }
+  if (e.key === 'moc') {
+    const ph = (b.turn - 1) % 3;
+    if (ph === 0) e.intent = { type: 'attack', target: pickTarget(e), mult: 1 };
+    else if (ph === 1) { e.row = rng() < 0.5 ? 'front' : 'back'; e.intent = { type: 'charge', row: e.row }; }
+    else e.intent = { type: 'big', row: e.row, mult: tune.bigHitMult };
+    return;
+  }
+  if (!b.opt.first && rng() < tune.enemyDefendChance) { e.intent = { type: 'defend' }; return; }
+  e.intent = { type: 'attack', target: pickTarget(e), mult: 1 };
+}
+function tickStatus(side) {
+  for (const u of state.b.units) {
+    if (u.side !== side || u.dead) continue;
+    if (u.burn > 0) { const d = Math.max(1, Math.round(u.maxHp * tune.burnPct)); u.hp = Math.max(0, u.hp - d); u.burn--; popU(u, `-${d} Bỏng`, '#FFB070', 22); if (u.hp <= 0) kill(u, null); }
+    if (u.shieldT > 0) { u.shieldT--; if (!u.shieldT) u.shield = 0; }
+    if (u.taunt > 0) u.taunt--; if (u.guard > 0) u.guard--; if (u.weak > 0) u.weak--;
+  }
+}
+function startPlayerTurn() {
+  const b = state.b; if (b.over) return;
+  b.turn++; b.phase = 'player';
+  if (b.turn > 1) b.lk = Math.min(tune.linhKhiMax, b.lk + tune.linhKhiPerTurn);
+  b.se = Math.min(tune.sysEnergyMax, b.se + tune.sysEnergyPerTurn);
+  b.scanned = false; b.hack = false;
+  tickStatus('ally');
+  for (const u of allies()) { u.acted = u.dead; if (!u.dead && u.stun > 0) { u.stun--; u.acted = true; popU(u, 'Choáng, mất lượt', YEL, 20); } }
+  for (const e of enemies()) chooseIntent(e);
+  if (b.quest.id === 'fast' && b.turn > 3) questSet('fail');
+  autoSelect(); checkEnd();
+}
+function autoSelect() { const b = state.b; b.sel = allies().filter(u => !u.acted && !u.dead).sort((a, c) => a.slot - c.slot)[0] || null; b.pending = null; b.cursor = 0; }
+function popU(u, s, c, size = 26, dy = 0) { const [x, y] = POS[u.side][u.slot]; pop(x + (rng() - 0.5) * 20, y - 150 * (u.key === 'moc' ? 1.3 : 0.75) + dy, s, c, size); }
+function giveShield(u, amt, turns) { u.shield = Math.max(u.shield, amt); u.shieldT = turns; popU(u, `Khiên ${amt}`, '#9FC3E8', 22); SFX.shield(); }
+function healU(t, h) { t.hp = Math.min(t.maxHp, t.hp + h); popU(t, `+${h}`, '#A8F0A8'); SFX.heal(); if (state.b.quest.id === 'noHeal') questSet('fail'); }
+function estDmg(src, t, mult) { let a = src.atk * (src.weak > 0 ? 1 - tune.weakPct : 1); let d = Math.max(1, Math.round(a * mult * 100 / (100 + t.def))); if (t.guard > 0) d = Math.round(d * 0.5); return d; }
+function hitUnit(src, t, mult, o) {
+  const b = state.b; if (!t || t.dead) return 0;
+  let atk = src.atk; if (src.weak > 0) atk *= 1 - tune.weakPct; if (src.side === 'ally' && b.hack) atk *= 1 + tune.hackPct;
+  let dmg = Math.max(1, Math.round(atk * mult * 100 / (100 + t.def)));
+  if (t.guard > 0) dmg = Math.round(dmg * 0.5);
+  if (t.ward > 0) { t.ward = 0; popU(t, 'Nón phép chắn!', YEL, 22); SFX.shield(); return 0; }
+  let hpd = dmg;
+  if (!o.pierce && t.shield > 0) { const a = Math.min(t.shield, hpd); t.shield -= a; hpd -= a; popU(t, `-${a} khiên`, '#9FC3E8', 20, -34); if (t.shield <= 0) t.shieldT = 0; }
+  if (hpd > 0) {
+    t.hp = Math.max(0, t.hp - hpd); t.flash = 0.25; popU(t, `-${hpd}`, t.side === 'ally' ? '#FFB0A0' : '#FFFFFF', mult >= 1.8 ? 36 : 28);
+    if (o.burn) { t.burn = 3; popU(t, 'Bỏng', '#FFB070', 18, 34); } if (o.weak) { t.weak = 2; popU(t, 'Yếu', '#D8B0F0', 18, 34); } if (o.stun) t.stun = 1;
+  }
+  if (t.hp <= 0 && !t.dead) kill(t, src);
+  return hpd;
+}
+function kill(t, src) {
+  const b = state.b; t.dead = true; t.shield = 0; t.burn = 0; t.weak = 0; t.taunt = 0; t.intent = null;
+  if (t.side === 'enemy') {
+    SFX.stamp(); if (!b.firstDead) { b.firstDead = t; if (b.quest.id === 'firstKill') questSet(t === b.quest.target ? 'done' : 'fail'); }
+    b.lastKillBy = src ? src.key : null;
+  } else { popU(t, 'Gục', '#FFB0A0', 24, -40); if (t.key === 'caolo' && b.quest.id === 'archerKill') questSet('fail');
+    if (t.key === 'host') say('Ký chủ gục. Tôi mất kết nối với... ông. Kỹ năng Hệ thống khóa cho tới hết trận.', true); }
+}
+function checkEnd() {
+  const b = state.b; if (b.over) return true;
+  if (!alive(enemies()).length) { victory(); return true; }
+  if (!alive(allies()).length) { defeat(); return true; }
+  return false;
+}
+function chooseSkill(u, i) {
+  const b = state.b, id = HEROES[u.key].skills[i]; if (!id || u.acted || u.dead) return;
+  const sk = SK[id];
+  if (sk.cost > b.lk) { b.lkFlash = 0.8; SFX.denied(); say(`Thiếu Linh khí. Cần ${sk.cost}, đội còn ${b.lk}. Dùng chung mà, chia nhau mà xài.`); return; }
+  if (sk.target === 'none') { doSkill(u, id, null); return; }
+  b.pending = { u, id }; b.cursor = 0; b.pendSys = null; SFX.click();
+}
+function validTargets(id) { const t = SK[id].target, en = enemies();
+  if (t === 'melee') return meleeReach(en); if (t === 'enemy') return alive(en); if (t === 'ally') return alive(allies()); return []; }
+function doSkill(u, id, t) {
+  const b = state.b, sk = SK[id]; b.lk -= sk.cost; u.acted = true; u.lunge = 1; b.pending = null;
+  const en = () => alive(enemies());
+  switch (id) {
+    case 'danh': SFX.hit(); hitUnit(u, t, 1, {}); break;
+    case 'ban': SFX.hit(); hitUnit(u, t, 0.9, {}); break;
+    case 'gay': SFX.mo(); hitUnit(u, t, 0.7, {}); break;
+    case 'ky': SFX.hit(); hitUnit(u, t, 1, {}); if (b.quest.id === 'noHostBasic') questSet('fail'); break;
+    case 'roi': SFX.drum(); hitUnit(u, t, state.roster.giong && state.roster.giong.relic ? 2.1 : 1.8, {}); break;
+    case 'nhotre': { SFX.bigHit(); let f = en().filter(e => e.slot < 2); if (!f.length) f = en(); f.forEach(e => hitUnit(u, e, 1.2, {})); say('Nhổ cả bụi tre mà quật. Đây mới gọi là xanh, sạch, đẹp.'); break; }
+    case 'dungnui': alive(allies()).filter(a => a.slot < 2).forEach(a => giveShield(a, 55, 2)); break;
+    case 'nuichong': u.taunt = 1; u.guard = 1; popU(u, 'Khiêu khích', YEL, 24); SFX.drum(); break;
+    case 'lienchau': SFX.hit(); for (let i = 0; i < 3; i++) { const l = en(); if (!l.length) break; hitUnit(u, pick(l), 0.6, {}); } break;
+    case 'tendong': SFX.bigHit(); hitUnit(u, t, 2, { pierce: true }); break;
+    case 'gaythan': healU(t, Math.round(t.maxHp * 0.35)); break;
+    case 'nonphep': SFX.shield(); alive(allies()).forEach(a => { a.burn = 0; a.weak = 0; a.stun = 0; a.ward = 1; popU(a, 'Nón phép', YEL, 20); }); break;
+  }
+  if (!checkEnd()) autoSelect();
+}
+function useSys(id) {
+  const b = state.b; if (b.phase !== 'player' || b.over) return;
+  const host = allies().find(u => u.key === 'host'), s = SYS.find(x => x.id === id);
+  if (!host || host.dead) { say('Ký chủ gục rồi, tôi mất kết nối. Tự lo nhé.', true); SFX.denied(); return; }
+  if (b.se < s.cost) { SFX.denied(); say(`Năng lượng Hệ thống thiếu. Cần ${s.cost}, có ${b.se}. Mỗi lượt tôi sạc 1, làm nhiệm vụ thì sạc nhanh.`); return; }
+  if (id === 'relief' && b.reliefUsed) { SFX.denied(); say('Gói cứu trợ mỗi trận một lần. Khuyến mãi chứ có phải từ thiện đâu.'); return; }
+  if (id === 'swap') {
+    if (allies().filter(u => u.key !== 'host').length < 2) { SFX.denied(); say('Cần ít nhất 2 tướng mới hoán đổi được. Ông định đổi chỗ với tôi à?'); return; }
+    b.pendSys = 'swap'; b.swapA = null; b.pending = null; SFX.scan(); say('Chọn 2 tướng để đổi chỗ. Kéo thả thôi mà, dễ như xếp file.'); return;
+  }
+  b.se -= s.cost;
+  if (id === 'scan') { b.scanned = true; SFX.scan(); say('Đã quét. Nó định đánh ai, bao nhiêu, ghi trên đầu nó cả rồi đấy.');
+    if (b.quest.id === 'scanElite' && alive(enemies()).some(e => e.key === 'moc' && e.intent && (e.intent.type === 'charge' || e.intent.type === 'big'))) questSet('done'); }
+  if (id === 'hack') { b.hack = true; say(`Hack chỉ số: +${Math.round(tune.hackPct * 100)}% sức đánh lượt này. Đừng hỏi tôi lấy chỉ số ở đâu ra.`, true); }
+  if (id === 'relief') { b.reliefUsed = true; alive(allies()).forEach(u => healU(u, Math.round(u.maxHp * tune.reliefPct))); say('Gói cứu trợ! Khuyến mãi duy nhất hôm nay.'); }
+  if (b.quest.id === 'tut') questSet('done');
+}
+function endTurn() {
+  const b = state.b; if (b.phase !== 'player' || b.over) return;
+  b.phase = 'enemy'; b.sel = null; b.pending = null; b.pendSys = null; SFX.mo();
+  tickStatus('enemy');
+  let d = 0.3; b.clock = 0; b.queue = [];
+  for (const e of enemies()) if (!e.dead) { d += tune.enemyActDelay; b.queue.push({ at: d, fn: () => enemyAct(e) }); }
+  b.queue.push({ at: d + tune.enemyActDelay, fn: () => { if (!checkEnd()) startPlayerTurn(); } });
+}
+function enemyAct(e) {
+  const b = state.b; if (e.dead || b.over) return; const I = e.intent; if (!I) return;
+  if (I.type === 'stun') { e.stun--; popU(e, 'Choáng', YEL, 22); return; }
+  if (I.type === 'defend') { giveShield(e, tune.defendShield, 1); return; }
+  if (I.type === 'charge') { popU(e, 'Gồng chiêu...', YEL, 26); SFX.drum(); return; }
+  const al = alive(allies()); if (!al.length) return;
+  e.lunge = 1;
+  if (I.type === 'big') {
+    const tau = al.filter(u => u.taunt > 0);
+    let tg = tau.length ? tau : al.filter(u => I.row === 'front' ? u.slot < 2 : u.slot >= 2); if (!tg.length) tg = al;
+    state.shake = 0.5; SFX.bigHit(); tg.forEach(t => hitUnit(e, t, I.mult, { stun: true }));
+    say(tau.length ? `${tau[0].name} chịu thay cả đội. Thế mới là Hộ vệ.` : `Rễ quét hàng ${I.row === 'front' ? 'trước' : 'sau'}! Lần sau Quét dữ liệu trước đi, gói đó rẻ mà.`, !tau.length);
+    return;
+  }
+  let t = I.target;
+  if (!e.ranged) { const tau = al.filter(u => u.taunt > 0), reach = meleeReach(al); if (tau.length) t = tau[0]; else if (!t || t.dead || !reach.includes(t)) t = lowest(reach); }
+  else if (!t || t.dead) t = lowest(al);
+  SFX.hit(); const en = ENEMIES[e.key]; hitUnit(e, t, I.mult, { burn: en.burn, weak: en.weak });
+}
+function victory() {
+  const b = state.b; b.over = 'win'; b.overT = 0; setMusic('none'); SFX.win();
+  const q = b.quest;
+  if (q.st === 'on') { if (['noHostBasic', 'fast', 'noHeal'].includes(q.id)) q.st = 'done'; else if (q.id === 'archerKill') q.st = b.lastKillBy === 'caolo' ? 'done' : 'fail'; else q.st = 'fail'; }
+  const kv = tune.khiVanWin + (q.st === 'done' ? tune.khiVanQuest : 0); state.khiVan += kv;
+  const xp = tune.xpWin + tune.xpPerEnemy * enemies().length, ups = [], capped = [];
+  state.slots = [null, null, null];
+  for (const u of allies()) {
+    const hp = u.dead ? Math.max(1, Math.round(u.maxHp * tune.reviveAfterWinPct)) : u.hp;
+    if (u.key === 'host') { state.hostHp = hp; continue; }
+    const r = state.roster[u.key]; r.hp = hp; state.slots[u.slot] = u.key; r.xp += xp; levelLoop(u.key, ups); if (r.capped) capped.push(u.name);
+  }
+  state.battles++; state.wins++;
+  if (b.opt.monster) b.opt.monster.alive = false;
+  b.tally = { kv, xp, ups, capped, q: q.st, gens: allies().filter(u => u.key !== 'host').length };
+  if (ups.length) SFX.levelUp();
+  say(q.st === 'done' ? 'Thắng, lại còn xong nhiệm vụ. Ông được khen, tôi được Khí Vận. Win-win.' : 'Thắng. Nhiệm vụ thì... thôi, thắng là được.');
+}
+function defeat() { const b = state.b; b.over = 'lose'; b.overT = 0; setMusic('none'); SFX.lose(); say('Toang. Cả đội nằm hết rồi. Tôi đề nghị làm lại, lần này đọc ý đồ địch giùm tôi.', true); }
+function afterWin() {
+  const o = state.b.opt; state.b = null; scene = 'play'; setMusic('map');
+  if (o.first) { questDone('q1'); state.q3base = state.wins; state.freeSummon = 1; trySummon(); return; }
+  if (!state.qdone.q3 && state.qdone.q1 && state.wins - state.q3base >= 3) questDone('q3');
+  if (o.elite) { state.eliteDown = true; questDone('q5'); scene = 'results'; setMusic('map');
+    state.gained = `Qua đèo ngày ${dayNow()}, ${state.wins} trận thắng, Ký chủ cấp ${state.hostLv}`; say('Qua đèo rồi. Phong Châu ở bên kia, vua Hùng đang chờ. Hồ Tinh chắc cũng đang chờ. Bản sau nhé.'); return; }
+  if (state.khiVan >= tune.summonCost && !ROSTER_KEYS.every(k => state.roster[k])) say(`Đủ ${tune.summonCost} Khí Vận rồi. Bấm Triệu hồi (G) đi. Tôi hút hộ, à nhầm, giữ hộ.`);
+  else if (state.hostHp < stat('host', state.hostLv).hp * 0.4) say('Máu không tự hồi đâu nhé. Nhà sàn giữa rừng có chỗ nghỉ.');
+}
+function retry(home) {
+  const b = state.b, s = JSON.parse(b.snap), o = b.opt, g = b.g;
+  state.roster = s.roster; state.hostHp = s.hostHp; state.slots = s.slots; state.b = null;
+  if (!home) { startBattle(g, o); return; }
+  restFull(); state.px = state.lastRest.x; state.py = state.lastRest.y; state.walked += 4 * tune.canhGioPx; state.inPlace = { nha: true, pass: false };
+  if (o.monster) { o.monster.x = o.monster.hx; o.monster.y = o.monster.hy; o.monster.spotted = false; }
+  scene = 'play'; setMusic('map'); say(`Về ${state.lastRest.name}. Cả đội hồi đầy, quái vẫn ở đó chờ. Mất bốn canh giờ, coi như học phí.`);
+}
+function battleUpdate(dt) {
+  const b = state.b; state.t += dt; sysUpdate(dt);
+  for (const u of b.units) { u.lunge = Math.max(0, u.lunge - dt * 4); u.flash = Math.max(0, u.flash - dt); u.ghost += (u.hp - u.ghost) * Math.min(1, dt * 3); }
+  b.lkFlash = Math.max(0, b.lkFlash - dt); state.shake = Math.max(0, state.shake - dt);
+  if (b.over) {
+    b.overT += dt; if (b.overT < 0.8) return;
+    if (b.over === 'win' && (pressed('Enter') || pressed('Space'))) afterWin();
+    if (b.over === 'lose') { if (pressed('Digit1') || pressed('Enter') || pressed('KeyR')) retry(false); else if (pressed('Digit2')) retry(true); }
+    return;
+  }
+  if (b.phase === 'enemy') { b.clock += dt; while (b.queue.length && b.queue[0].at <= b.clock) b.queue.shift().fn(); return; }
+  if (pressed('KeyP')) { scene = 'pause'; return; }
+  for (let i = 0; i < 4; i++) if (pressed('Digit' + (i + 1))) { const u = allies().find(x => x.slot === i); if (u) unitClick(u); }
+  ['KeyQ', 'KeyW', 'KeyE'].forEach((k, i) => { if (pressed(k) && b.sel) chooseSkill(b.sel, i); });
+  SYS.forEach(s => { if (pressed(s.key)) useSys(s.id); });
+  if (b.pending) {
+    const tg = validTargets(b.pending.id), n = tg.length;
+    if (pressed('Tab') || pressed('ArrowRight') || pressed('ArrowDown')) b.cursor = (b.cursor + 1) % n;
+    if (pressed('ArrowLeft') || pressed('ArrowUp')) b.cursor = (b.cursor + n - 1) % n;
+    if (pressed('Enter') && n) doSkill(b.pending.u, b.pending.id, tg[b.cursor % n]);
+  } else if (pressed('Enter') && b.sel) chooseSkill(b.sel, 0);
+  if (pressed('Escape')) { b.pending = null; b.pendSys = null; }
+  if (pressed('Space')) endTurn();
+}
+function unitClick(u) {
+  const b = state.b; if (b.phase !== 'player' || b.over) return;
+  if (b.pendSys === 'swap') {
+    if (u.side !== 'ally' || u.key === 'host') return;
+    if (!b.swapA) { b.swapA = u; SFX.click(); return; }
+    if (u === b.swapA) { b.swapA = null; return; }
+    const s = b.swapA.slot; b.swapA.slot = u.slot; u.slot = s; b.se -= 1; b.pendSys = null; b.swapA = null; SFX.mo();
+    if (b.quest.id === 'tut') questSet('done'); return;
+  }
+  if (b.pending) { if (validTargets(b.pending.id).includes(u)) { doSkill(b.pending.u, b.pending.id, u); return; } }
+  if (u.side === 'ally' && !u.dead && !u.acted) { b.sel = u; b.pending = null; SFX.click(); }
+}
+function battleDraw() {
+  const b = state.b; ctx.save();
+  if (state.shake > 0) ctx.translate((Math.sin(state.t * 90) * 8) * state.shake, 0);
+  ctx.drawImage(battleBg, 0, 0);
+  const targets = b.pending ? validTargets(b.pending.id) : [];
+  const order = [...b.units].sort((a, c) => POS[a.side][a.slot][1] - POS[c.side][c.slot][1]);
+  for (const u of order) drawUnit(u, targets);
+  for (const u of enemies()) drawIntent(u);
+  ctx.restore();
+  drawPops();
+  drawSys(16, 12, 560, 120, true);
+  inkBox(1046, 12, 218, 64); text(`Lượt ${b.turn}`, 1250, 34, 26, INK, 'right', FONT, 'bold');
+  text(b.opt.elite ? 'Tinh anh: Mộc Tinh' : 'Rừng tre', 1250, 60, 16, INK, 'right');
+  const hint = b.over ? '' : b.phase === 'enemy' ? 'Lượt địch...' : b.pendSys === 'swap' ? (b.swapA ? `Đổi ${b.swapA.name} với ai?` : 'Hoán đổi: chọn tướng thứ nhất (Esc: thôi)')
+    : b.pending ? `${SK[b.pending.id].name}: chọn mục tiêu (Tab, Enter)` : b.sel ? `${b.sel.name}: chọn chiêu Q W E` : 'Hết người đánh: Kết thúc lượt (Space)';
+  text(hint, 810, 28, 17, INK, 'center', FONT, 'bold');
+  drawBar();
+  if (b.over && b.overT > 0.8) drawOver();
+}
+function drawUnit(u, targets) {
+  const b = state.b, [x0, y] = POS[u.side][u.slot], dir = u.side === 'ally' ? 1 : -1, x = x0 + dir * u.lunge * 26 * Math.sin(u.lunge * 3);
+  const s = figScale(u), fh = FIG_H[u.key] * s;
+  shape('rgba(30,26,23,0.16)', () => ell(x0, y, 52, 13), 0);
+  if (b.sel === u && b.phase === 'player') { ctx.strokeStyle = YEL; ctx.lineWidth = 5; ctx.beginPath(); ell(x0, y, 56, 15); ctx.stroke(); ink(2); ctx.beginPath(); ell(x0, y, 60, 18); ctx.stroke(); }
+  if (b.swapA === u) { ctx.strokeStyle = NEON; ctx.lineWidth = 3; ctx.beginPath(); ell(x0, y, 58, 16); ctx.stroke(); }
+  ctx.save();
+  if (u.dead) { ctx.globalAlpha = 0.35; if (!CHEAP) ctx.filter = 'grayscale(1)'; }
+  else if (u.side === 'ally' && u.acted && b.phase === 'player') ctx.globalAlpha = 0.55;
+  if (u.flash > 0 && Math.floor(u.flash * 30) % 2) ctx.globalAlpha *= 0.4;
+  drawFig(u.key, x, y, s, state.t + u.slot, u.side === 'enemy');
+  ctx.restore();
+  if (u.ward) { ctx.strokeStyle = YEL; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.beginPath(); ell(x0, y - fh / 2, 54, fh / 2 + 8); ctx.stroke(); ctx.setLineDash([]); }
+  if (u.taunt) { ctx.strokeStyle = RED; ctx.lineWidth = 3; ctx.beginPath(); ell(x0, y - fh / 2, 58, fh / 2 + 12); ctx.stroke(); }
+  if (targets.includes(u)) {
+    const pulse = 0.5 + 0.5 * Math.sin(state.t * 8); ctx.strokeStyle = `rgba(184,50,42,${0.6 + 0.4 * pulse})`; ctx.lineWidth = 3.5; ctx.setLineDash([10, 7]);
+    ctx.strokeRect(x0 - 60, y - fh - 10, 120, fh + 24); ctx.setLineDash([]);
+    if (targets[state.b.cursor % targets.length] === u) { shape(RED, () => poly([x0 - 12, y - fh - 34, x0 + 12, y - fh - 34, x0, y - fh - 16]), 2.5); }
+  }
+  region(x0 - 60, y - fh - 10, 120, fh + 50, () => unitClick(u));
+  const nm = u.key === 'host' ? `Ký chủ Lv ${state.hostLv}` : u.side === 'ally' ? `${u.slot + 1}. ${u.name}` : u.name;
+  textOutlined(nm, x0, y + 14, 15, u.dead ? '#C9BBA0' : IVORY);
+  hpBar(x0 - 60, y + 25, 120, 9, u.hp, u.maxHp, u.side === 'ally' ? GRN : RED, u.ghost);
+  text(`${u.hp}/${u.maxHp}`, x0, y + 43, 13, INK, 'center', FONT, 'bold');
+  const chips = []; if (u.shield > 0) chips.push([`Khiên ${u.shield}`, IND]); if (u.burn) chips.push([`Bỏng ${u.burn}`, '#B5531E']);
+  if (u.weak) chips.push(['Yếu', '#6A4A8A']); if (u.stun) chips.push(['Choáng', '#8A6A1A']); if (u.ward) chips.push(['Nón', '#8A6A1A']); if (u.taunt) chips.push(['Khiêu khích', RED]);
+  chips.forEach(([t, c], i) => { ctx.font = `bold 12px ${FONT}`; const w = ctx.measureText(t).width + 10, cx = x0 + 64, cy = y - 8 + i * 18 - chips.length * 9 + 30;
+    shape(c, () => ctx.roundRect(cx, cy - 8, w, 16, 4), 1.5); text(t, cx + 5, cy, 12, IVORY, 'left', FONT, 'bold'); });
+}
+function drawIntent(e) {
+  const b = state.b; if (e.dead || !e.intent || b.over) return;
+  const [x, y] = POS.enemy[e.slot], top = y - FIG_H[e.key] * figScale(e) - 18, I = e.intent;
+  const lab = { attack: e.ranged ? 'Đánh xa' : 'Đánh gần', defend: 'Phòng thủ', charge: 'Gồng chiêu', big: 'Rễ quét!', stun: 'Choáng' }[I.type];
+  const col = I.type === 'big' ? RED : I.type === 'charge' ? YEL : I.type === 'defend' ? IND : I.type === 'stun' ? GREY : RED;
+  let s = null;
+  if (b.scanned && (I.type === 'attack' || I.type === 'big' || I.type === 'charge')) { // Ánh sáng: what the scan reveals
+    if (I.type === 'attack') { const t = I.target && !I.target.dead ? I.target : null; s = t ? `→ ${t.name} · ${estDmg(e, t, I.mult)}` : '→ ?'; }
+    else { const al = alive(allies()).filter(u => I.row === 'front' ? u.slot < 2 : u.slot >= 2);
+      s = `→ hàng ${I.row === 'front' ? 'trước' : 'sau'}${al.length ? ' · ~' + estDmg(e, al[0], tune.bigHitMult) : ''}${I.type === 'charge' ? ' (lượt sau)' : ''}`; }
+  }
+  ctx.font = `bold 15px ${FONT}`; const w = ctx.measureText(lab).width + 40;
+  ctx.font = `bold 14px ${MONO}`; const sw = s ? ctx.measureText(s).width + 16 : 0, x0 = x - (w + (s ? sw + 6 : 0)) / 2;
+  inkBox(x0, top - 16, w, 30, IVORY, 2.5);
+  if (s) { neonBox(x0 + w + 6, top - 15, sw, 28, 6); text(s, x0 + w + 6 + sw / 2, top - 1, 14, NEON2, 'center', MONO, 'bold'); }
+  const ix = x0 + 16, iy = top - 1;
+  if (I.type === 'attack' || I.type === 'big') { tube([ix - 7, iy + 7, ix + 7, iy - 7], 4, col); shape(col, () => ctx.rect(ix - 9, iy + 3, 6, 6), 1.5); }
+  else if (I.type === 'defend') shape(col, () => { ctx.moveTo(ix - 8, iy - 8); ctx.lineTo(ix + 8, iy - 8); ctx.lineTo(ix + 8, iy); ctx.quadraticCurveTo(ix, iy + 10, ix - 8, iy); ctx.closePath(); }, 2);
+  else if (I.type === 'charge') { ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(ix, iy, 7, 0, Math.PI * 1.6); ctx.stroke(); }
+  else shape(col, () => ell(ix, iy, 7, 7), 2);
+  text(lab, ix + 14, iy, 15, col === YEL ? '#8A6A1A' : col, 'left', FONT, 'bold');
+}
+function drawPops() {
+  for (const p of state.pops) { const a = clamp(1.4 - p.t, 0, 1); ctx.globalAlpha = a; textOutlined(p.s, p.x, p.y - p.t * 50, p.size, p.c); }
+  ctx.globalAlpha = 1;
+}
+function drawBar() {
+  const b = state.b;
+  shape('#E6D6B4', () => ctx.rect(-4, 562, W + 8, 170), 3);
+  text(`Linh khí chung: ${b.lk}/${tune.linhKhiMax}`, 18, 584, 17, b.lkFlash > 0 && Math.floor(b.lkFlash * 10) % 2 ? RED : INK, 'left', FONT, 'bold');
+  for (let i = 0; i < tune.linhKhiMax; i++) { const x = 30 + i * 26, y = 614, full = i < b.lk;
+    shape(full ? RED : IVORY, () => { ctx.moveTo(x, y - 14); ctx.quadraticCurveTo(x + 10, y - 2, x + 9, y + 4); ctx.arc(x, y + 4, 9, 0, Math.PI); ctx.quadraticCurveTo(x - 10, y - 2, x, y - 14); }, 2); }
+  text(`Năng lượng Hệ thống: ${b.se}/${tune.sysEnergyMax}`, 18, 652, 16, INK, 'left', FONT, 'bold');
+  for (let i = 0; i < tune.sysEnergyMax; i++) { ctx.fillStyle = i < b.se ? NEON : '#2A3A40'; ctx.fillRect(22 + i * 30, 670, 22, 22); ctx.strokeStyle = '#08161F'; ctx.lineWidth = 2; ctx.strokeRect(22 + i * 30, 670, 22, 22); }
+  const u = b.sel && b.phase === 'player' ? b.sel : null;
+  if (u) HEROES[u.key].skills.forEach((id, i) => {
+    const sk = SK[id], x = 252 + i * 212, y = 572, ok = sk.cost <= b.lk, on = b.pending && b.pending.id === id;
+    inkBox(x, y, 204, 84, on ? YEL : ok ? IVORY : '#D4C6A8', on ? 4 : 2.5);
+    shape(IND, () => ctx.rect(x + 8, y + 8, 20, 20), 1.5); text('QWE'[i], x + 18, y + 18, 14, IVORY, 'center', FONT, 'bold');
+    text(sk.name.length > 20 ? sk.name.slice(0, 19) + '…' : sk.name, x + 34, y + 18, 15, ok ? INK : GREY, 'left', FONT, 'bold');
+    text(sk.cost ? `Tốn ${sk.cost} Linh khí` : 'Miễn phí', x + 10, y + 40, 13, sk.cost ? RED : GRN, 'left', FONT, 'bold');
+    para(sk.desc, x + 10, y + 58, 186, 12, INK, 1.2);
+    region(x, y, 204, 84, () => chooseSkill(u, i));
+  });
+  else text(b.phase === 'player' ? 'Chọn một người còn lượt (bấm vào họ hoặc phím 1–4)' : 'Địch đang ra đòn...', 570, 612, 17, GREY);
+  const host = allies().find(x => x.key === 'host');
+  SYS.forEach((s, i) => { const x = 252 + i * 160, y = 664, ok = host && !host.dead && b.se >= s.cost && !(s.id === 'relief' && b.reliefUsed) && b.phase === 'player', on = b.pendSys === s.id || (s.id === 'scan' && b.scanned) || (s.id === 'hack' && b.hack);
+    neonBox(x, y, 152, 46, 8); if (!ok && !on) { ctx.fillStyle = 'rgba(8,22,31,0.6)'; ctx.fillRect(x, y, 152, 46); }
+    if (on) { ctx.strokeStyle = NEON2; ctx.lineWidth = 3; ctx.strokeRect(x + 3, y + 3, 146, 40); }
+    text(`${s.k} ${s.name}`, x + 10, y + 16, 14, ok || on ? NEON2 : '#4C7C88', 'left', MONO, 'bold'); text(`năng lượng ${s.cost}`, x + 10, y + 34, 12, ok ? NEON : '#4C7C88', 'left', MONO);
+    region(x, y, 152, 46, () => useSys(s.id)); });
+  const left = allies().filter(x => !x.dead && !x.acted).length, pl = b.phase === 'player' && !b.over;
+  inkBox(1080, 574, 184, 132, pl ? RED : GREY, 3);
+  text(pl ? 'Kết thúc lượt' : 'Lượt địch', 1172, 618, 22, IVORY, 'center', FONT, 'bold');
+  if (pl) { text('phím Space', 1172, 646, 14, IVORY); text(left ? `Còn ${left} chưa đánh` : 'Cả đội đã đánh', 1172, 676, 15, IVORY, 'center', FONT, 'bold'); }
+  region(1080, 574, 184, 132, endTurn);
+}
+function drawOver() {
+  const b = state.b; ui = []; ctx.fillStyle = 'rgba(30,26,23,0.5)'; ctx.fillRect(0, 0, W, H);
+  if (b.over === 'win') {
+    const T = b.tally, k = clamp((b.overT - 0.8) / 1.2, 0, 1), lines = [];
+    lines.push(`Khí Vận +${Math.round(T.kv * k)}${T.q === 'done' ? ' (có thưởng nhiệm vụ)' : ''}`);
+    if (T.gens) lines.push(`Kinh nghiệm +${Math.round(T.xp * k)} cho mỗi tướng ra trận`); else lines.push('Chưa có tướng nào để nhận kinh nghiệm');
+    lines.push(`Nhiệm vụ oái oăm: ${T.q === 'done' ? 'XONG' : 'hỏng'}`);
+    T.ups.forEach(s => lines.push(s)); if (T.capped.length) lines.push(`${T.capped.join(', ')}: chạm trần cấp Ký chủ (Lv ${state.hostLv}), kinh nghiệm thừa được giữ`);
+    const h = 150 + lines.length * 30; const y = (H - h) / 2;
+    inkBox(370, y, 540, h, IVORY, 4); text('THẮNG', W / 2, y + 40, 40, RED, 'center', FONT, 'bold');
+    lines.forEach((l, i) => text(l, W / 2, y + 86 + i * 30, 18, i >= 3 && l.includes('chạm trần') ? RED : INK, 'center', FONT, i >= 3 ? 'bold' : ''));
+    inkBox(W / 2 - 110, y + h - 54, 220, 42, YEL, 3); text('Tiếp tục (Enter)', W / 2, y + h - 33, 18, INK, 'center', FONT, 'bold');
+    region(W / 2 - 110, y + h - 54, 220, 42, afterWin);
+  } else {
+    inkBox(370, 220, 540, 260, IVORY, 4); text('CẢ ĐỘI GỤC', W / 2, 262, 38, RED, 'center', FONT, 'bold');
+    text('Thua không mất tướng, cấp hay di vật.', W / 2, 304, 17, INK);
+    inkBox(420, 330, 440, 46, YEL, 3); text('1. Đánh lại ngay (đội như lúc vào trận)', W / 2, 353, 17, INK, 'center', FONT, 'bold'); region(420, 330, 440, 46, () => retry(false));
+    inkBox(420, 390, 440, 46, PAPER2, 3); text(`2. Về ${state.lastRest.name} nghỉ (hồi đầy, quái vẫn ở đó)`, W / 2, 413, 17, INK, 'center', FONT, 'bold'); region(420, 390, 440, 46, () => retry(true));
+  }
+}
+
+// ---- Summon: neon sweep (Ánh sáng), silence, then the woodblock "cộp" (Mực) -------------
+const HERO_QUOTE = { giong: '"Giặc đến thì ta lớn. Đưa roi sắt đây."', sontinh: '"Nước dâng bao nhiêu, núi cao bấy nhiêu."',
+  caolo: '"Nỏ đã lên dây, chỉ chờ hiệu lệnh."', chudt: '"Gậy với nón này, cứu người là chính."', ga: '"Ò ó o."' };
+const HERO_SYS = { giong: 'Thánh Gióng vào đội. Từ giờ ông bớt phải ném đá rồi.', sontinh: 'Sơn Tinh vào đội. Có người đỡ đòn rồi, ông đứng sau mà bấm nút.',
+  caolo: 'Cao Lỗ vào đội. Người ta bắn nỏ, ông ném đá. Học hỏi đi.', chudt: 'Chử Đồng Tử vào đội. Có người hồi máu rồi, ông bớt khóc.' };
+function startSummon(free) {
+  const pool = ROSTER_KEYS.filter(k => !state.roster[k]); let key, insured = false;
+  if (!state.summons) key = 'giong';
+  else if (tune.roleInsurance && !Object.keys(state.roster).some(k => HEROES[k].role === 'Hộ vệ') && pool.includes('sontinh')) { key = 'sontinh'; insured = true; }
+  else key = pick(pool);
+  state.sm = { t: 0, key, troll: state.summons > 0 && rng() < tune.trollChance, insured, stamps: 0 };
+  state.summons++; scene = 'summon'; setMusic('none'); SFX.sweep();
+  say(free ? 'Gói tân thủ: triệu hồi anh linh. Đang kết nối với... lịch sử. Vui lòng không tắt máy.' : `Đốt ${tune.summonCost} Khí Vận. Đang triệu hồi. Không phải quay gacha đâu nhé, khác nhau lắm.`);
+}
+function summonUpdate(dt) {
+  const m = state.sm; m.t += dt; state.t += dt; sysUpdate(dt);
+  const first = 1.4, real = m.troll ? 3.6 : first;
+  if (m.stamps === 0 && m.t >= first) { m.stamps = 1; SFX.stamp(); if (m.troll) say('Chúc mừng Ký chủ nhận được: Gà Trống. Công 1, Thủ 1, gáy rất to.'); else { if (m.insured) say('Đội không ai đỡ đòn, tôi châm chước cho một Hộ vệ. Đừng quen.'); say(HERO_SYS[m.key]); } }
+  if (m.troll && m.stamps === 1 && m.t >= 3.0) { m.stamps = 1.5; say('Đùa thôi. Lag tí. Đây mới là hàng thật:', true); }
+  if (m.troll && m.stamps === 1.5 && m.t >= real) { m.stamps = 2; SFX.stamp(); if (m.insured) say('Đội không ai đỡ đòn, tôi châm chước cho một Hộ vệ. Đừng quen.'); say(HERO_SYS[m.key]); }
+  if (m.t > real + 0.6 && (pressed('Enter') || pressed('Space'))) finishSummon();
+}
+function finishSummon() {
+  const k = state.sm.key, relic = k === 'giong' && state.relicHeld ? 1 : 0;
+  state.roster[k] = { lv: 1, xp: 0, hp: stat(k, 1, relic).hp, relic, capped: false };
+  const pref = HEROES[k].front ? [0, 1, 2] : [2, 0, 1], free = pref.find(s => !state.slots[s]);
+  if (free !== undefined) state.slots[free] = k; else say('Đội đủ 3 người rồi. Vào Đội hình (T) để thay người nếu muốn.');
+  state.sm = null; scene = 'play'; setMusic('map');
+}
+function summonDraw() {
+  const m = state.sm, first = 1.4, real = m.troll ? 3.6 : first;
+  clear('#0B141A');
+  if (m.t < first) { // Ánh sáng: scan lines
+    ctx.strokeStyle = NEON; ctx.globalAlpha = 0.5;
+    for (let i = 0; i < 18; i++) { const y = (i * 40 + m.t * 600) % H; ctx.lineWidth = i % 3 ? 1 : 2; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    ctx.globalAlpha = 1; const p = Math.min(99, Math.floor(m.t / first * 140));
+    text(m.t < 1.1 ? `ĐANG TRIỆU HỒI... ${p}%` : '', W / 2, H / 2, 30, NEON2, 'center', MONO, 'bold');
+  } else {
+    ctx.drawImage(battleBg, 0, 0); ctx.fillStyle = 'rgba(30,26,23,0.35)'; ctx.fillRect(0, 0, W, H);
+    const showGa = m.troll && m.stamps < 2, key = showGa ? 'ga' : m.key, since = m.t - (showGa ? first : real), sc = 1 + Math.max(0, 0.35 - since) * 1.6;
+    if (m.stamps === 1.5 || (m.troll && m.stamps === 1 && m.t > 2.9)) { ctx.fillStyle = GLITCH; for (let i = 0; i < 7; i++) ctx.fillRect((i * 211 + m.t * 1300) % W, (i * 97) % H, 120, 4); }
+    if (since >= 0) {
+      ctx.save(); ctx.translate(W / 2, 380); ctx.scale(sc, sc);
+      inkBox(-170, -260, 340, 470, IVORY, 5); shape(null, () => ctx.rect(-158, -248, 316, 446), 2); ctx.strokeStyle = RED; ctx.lineWidth = 3; ctx.strokeRect(-150, -240, 300, 430);
+      drawFig(key, 0, 60, (key === 'ga' ? 160 : 230) / FIG_H[key], m.t);
+      text(key === 'ga' ? 'Gà Trống' : HEROES[key].name, 0, 104, 32, RED, 'center', FONT, 'bold');
+      text(key === 'ga' ? 'Gà' : HEROES[key].role, 0, 138, 18, INK, 'center', FONT, 'bold');
+      para(HERO_QUOTE[key], 0, 166, 280, 15, INK, 1.2, FONT, 'center');
+      ctx.restore();
+    }
+    if (m.t > real + 0.6) text('Bấm để tiếp tục', W / 2, 690, 18, IVORY, 'center', FONT, 'bold');
+  }
+  drawSys();
+  if (m.t > real + 0.6) region(0, 0, W, H, finishSummon);
+}
+
+// ---- Scenes -------------------------------------------------------------------------------
+function startGame() {
+  reset(); scene = 'play'; setMusic('map');
+  say('Ting! Chúc mừng Ký chủ xuyên không thành công. Đây là rừng tre, năm... trước Công nguyên. Wifi: không có.');
+  say('Tôi là Hệ thống. Nhiệm vụ đầu: sống sót. Phần thưởng: được sống tiếp. Hời chưa.');
+  say('Có con Măng Tinh bên phải đang nhìn ông kìa. Chạm vào đâu thì đi tới đó.');
+}
+const scenes = {
+  figures: {
+    update(dt) { state.t += dt; },
+    draw() {
+      ctx.drawImage(battleBg || (buildMap(), battleBg), 0, 0);
+      text('Mọi nhân vật trong bản thử', W / 2, 40, 26, RED, 'center', FONT, 'bold');
+      const row1 = ['host', 'giong', 'sontinh', 'caolo', 'chudt', 'ga'], row2 = ['mang', 'khi', 'ran', 'moc'];
+      const nm = k => k === 'host' ? 'Ký chủ' : k === 'ga' ? 'Gà Trống' : HEROES[k] ? HEROES[k].name : ENEMIES[k].name;
+      row1.forEach((k, i) => { const x = 120 + i * 208; drawFig(k, x, 290, 150 / FIG_H[k] * 1.1, state.t); text(nm(k), x, 312, 17, INK, 'center', FONT, 'bold'); });
+      row2.forEach((k, i) => { const x = 200 + i * 290; drawFig(k, x, 640, (k === 'moc' ? 250 : 150) / FIG_H[k], state.t, true); text(nm(k), x, 666, 17, INK, 'center', FONT, 'bold'); });
+    },
+  },
+  title: {
+    update(dt) { state.t += dt; if (pressed('Enter') || pressed('Space')) startGame(); },
+    draw() {
+      ctx.drawImage(battleBg, 0, 0);
+      ['caolo', 'giong', 'host', 'sontinh', 'chudt'].forEach((k, i) => drawFig(k, 250 + i * 195, 470, (k === 'host' ? 150 : 175) / FIG_H[k], state.t));
+      ctx.font = `bold 72px ${FONT}`; ctx.textAlign = 'center'; ctx.lineWidth = 8; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.strokeText(TITLE, W / 2, 118);
+      ctx.fillStyle = RED; ctx.fillText(TITLE, W / 2, 118);
+      text('Chương 1 · Văn Lang · vùng Rừng tre (bản chơi thử)', W / 2, 172, 22, INK, 'center', FONT, 'bold');
+      neonBox(W / 2 - 230, 196, 460, 36, 8); text('HỆ THỐNG ĐANG KHỞI ĐỘNG... WIFI: KHÔNG CÓ', W / 2, 214, 15, NEON2, 'center', MONO, 'bold');
+      inkBox(140, 510, 1000, 150, 'rgba(239,227,200,0.94)', 3);
+      CONTROLS.forEach((c, i) => text(c, W / 2, 536 + i * 28, 17, INK));
+      const p = 0.6 + 0.4 * Math.sin(state.t * 4);
+      ctx.globalAlpha = p; text('Bấm Enter hoặc chạm để bắt đầu', W / 2, 690, 22, RED, 'center', FONT, 'bold'); ctx.globalAlpha = 1;
+      region(0, 0, W, H, startGame);
+    },
+  },
+  play: { update(dt) { state.t += dt; mapUpdate(dt); updatePops(dt); }, draw: mapDraw, click: mapClick },
+  battle: { update(dt) { battleUpdate(dt); updatePops(dt); }, draw: battleDraw },
+  summon: { update: summonUpdate, draw: summonDraw },
+  pause: {
+    update() { if (pressed('KeyP') || pressed('Escape') || pressed('Enter')) scene = state.b ? 'battle' : 'play'; },
+    draw() { (state.b ? battleDraw : mapDraw)(); ui = []; ctx.fillStyle = 'rgba(30,26,23,0.6)'; ctx.fillRect(0, 0, W, H);
+      inkBox(440, 280, 400, 140, IVORY, 4); text('Tạm dừng', W / 2, 330, 40, RED, 'center', FONT, 'bold'); text('P, Esc hoặc chạm để chơi tiếp', W / 2, 382, 18, INK);
+      region(0, 0, W, H, () => { scene = state.b ? 'battle' : 'play'; }); },
+  },
+  results: {
+    update(dt) { state.t += dt; sysUpdate(dt); if (pressed('Enter')) { reset(); scene = 'title'; setMusic('none'); } },
+    draw() {
+      ctx.drawImage(battleBg, 0, 0);
+      ctx.font = `bold 60px ${FONT}`; ctx.textAlign = 'center'; ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.strokeText('QUA ĐÈO RỪNG TRE', W / 2, 200); ctx.fillStyle = RED; ctx.fillText('QUA ĐÈO RỪNG TRE', W / 2, 200);
+      text(`Ngày ${dayNow()} · ${state.wins} trận thắng · ${state.summons} lần triệu hồi · Ký chủ cấp ${state.hostLv}`, W / 2, 250, 22, INK, 'center', FONT, 'bold');
+      const team = ['host', ...state.slots.filter(Boolean)];
+      team.forEach((k, i) => { const x = W / 2 + (i - (team.length - 1) / 2) * 190; drawFig(k, x, 500, 165 / FIG_H[k], state.t);
+        text(k === 'host' ? `Ký chủ Lv ${state.hostLv}` : `${HEROES[k].name} Lv ${state.roster[k].lv}`, x, 524, 16, INK, 'center', FONT, 'bold'); });
+      text('Hết bản thử. Phong Châu, vua Hùng và Hồ Tinh: bản sau.', W / 2, 600, 20, INK);
+      text('Enter hoặc chạm: về màn hình đầu', W / 2, 650, 18, RED, 'center', FONT, 'bold');
+      drawSys(); region(0, 140, W, H - 140, () => { reset(); scene = 'title'; setMusic('none'); });
+    },
+  },
+};
+function updatePops(dt) { for (const p of state.pops) p.t += dt; state.pops = state.pops.filter(p => p.t < 1.4); }
+
+// ---- Loop: fixed step, frame time clamped ---------------------------------------------
+function step() {
+  if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
+  while (clicks.length) {
+    const c = clicks.shift(); let r = null;
+    for (let i = ui.length - 1; i >= 0; i--) { const u = ui[i]; if (c.x >= u.x && c.x <= u.x + u.w && c.y >= u.y && c.y <= u.y + u.h) { r = u; break; } }
+    if (r) r.fn(); else if (scenes[scene].click) scenes[scene].click(c.x, c.y);
+  }
+  scenes[scene].update(STEP); musicUpdate(STEP); hit.clear();
+}
+let last, acc = 0, ALPHA = 1;
+function tick() {
+  const now = clock.now();
+  acc += Math.min(now - last, 0.25); last = now;
+  while (acc >= STEP) { step(); acc -= STEP; }
+  ALPHA = acc / STEP;
+  drawFrame();
+}
+function drawFrame() { ui = []; scenes[scene].draw(); }
+function frame() { tick(); requestAnimationFrame(frame); }
+function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
+
+// ---- What a check can read and drive (?manual=1 stops the loop; players never see it) ----
+window.game = {
+  get scene() { return scene; },
+  get state() { return state; },
+  press(code) { hit.add(code); },
+  hold(code, on) { on ? down.add(code) : down.delete(code); },
+  get events() { return events; },
+  step(n = 1, draw = true, alpha = 1) {
+    for (let i = 0; i < n; i++) step();
+    if (draw) { ALPHA = alpha; drawFrame(); }
+  },
+};
+
+reset();
+scene = params.get('scene') || 'title';
+if (scene === 'play') setMusic('map');
+if (params.get('battle') === 'elite') { state.roster = { giong: { lv: 3, xp: 0, hp: stat('giong', 3).hp, relic: 0 }, sontinh: { lv: 3, xp: 0, hp: stat('sontinh', 3).hp, relic: 0 }, caolo: { lv: 3, xp: 0, hp: stat('caolo', 3).hp, relic: 0 } };
+  state.slots = ['sontinh', 'giong', 'caolo']; state.hostLv = 3; state.hostHp = stat('host', 3).hp; startBattle(['moc', 'mang', 'khi'], { elite: true }); }
+else if (params.get('battle')) { state.roster = { giong: { lv: 2, xp: 0, hp: stat('giong', 2).hp, relic: 0 }, chudt: { lv: 2, xp: 0, hp: stat('chudt', 2).hp, relic: 0 } };
+  state.slots = ['giong', null, 'chudt']; state.hostLv = 2; state.hostHp = stat('host', 2).hp; startBattle(['ran', 'mang', 'khi'], {}); }
+last = clock.now();
+if (params.get('manual') === '1') drawFrame();
+else { requestAnimationFrame(frame); setInterval(timer, 50); }
+</script>
+</body>
+</html>
