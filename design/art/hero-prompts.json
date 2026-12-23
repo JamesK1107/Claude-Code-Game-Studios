@@ -1,0 +1,58 @@
+{
+  "style_reference": "assets/heroes/son-tinh.webp",
+  "style_core": "Vietnamese Dong Ho woodblock print style, flat solid color areas with no gradients, bold uneven black ink outlines like carved wood, visible handmade do-paper texture in warm ivory, limited traditional palette of cinnabar red #B8322A, turmeric yellow #E3A82B, indigo #2E4A7A, verdigris green #3F8A66, ink black and paper ivory, full-body standing hero facing the viewer, solemn and dignified heroic posture, Hung King era Bronze Age attire decorated with Dong Son bronze drum motifs (sun star, concentric circles, flying Lac birds), respectful folk-art portrait, no humor, no caricature, no text, no seal",
+  "variants": {
+    "card": "complete illustration with a stylized background of layered mountains and swirling clouds printed on do paper, portrait orientation 3:4 aspect ratio, absolutely no text, no letters, no calligraphy, no red seal stamp, no signature, no watermark, no border text",
+    "battle": "full body visible from head to feet, standing facing forward turned slightly three-quarter to the right, isolated on a perfectly flat solid uniform chroma magenta background #FF00FF, no shadow, no ground, no scenery, no props in the background, no text, no watermark, generous empty margin around the character, portrait orientation 2:3 aspect ratio"
+  },
+  "heroes": [
+    {
+      "id": "son-tinh",
+      "name": "Sơn Tinh",
+      "role": "Hộ vệ",
+      "subject": "Son Tinh, the Mountain Spirit, a broad-shouldered towering guardian with a calm stern face and short black beard, wearing heavy layered bronze-plated armor in turmeric yellow and earth tones with Dong Son drum sun motifs on the chest, a tall feathered headdress, holding a large round bronze shield and a long staff, small mountain peaks rising at his feet, wide immovable defensive stance, dominant color yellow and brown."
+    },
+    {
+      "id": "lac-long-quan",
+      "name": "Lạc Long Quân",
+      "role": "Hộ vệ",
+      "subject": "Lac Long Quan, the Dragon Lord of the sea and father of the Vietnamese people, a majestic regal man with long flowing hair and dragon-whisker mustache, wearing indigo armor of overlapping fish-dragon scales, a crown with small dragon horns, a coiling stylized water dragon wrapping around his body with curling wave patterns, holding a trident-tipped spear upright, broad protective stance, dominant color deep indigo with white wave crests."
+    },
+    {
+      "id": "thanh-giong",
+      "name": "Thánh Gióng",
+      "role": "Mãnh tướng",
+      "subject": "Saint Giong, the giant boy-hero who grew overnight to repel invaders, a tall powerful young warrior with a fierce determined face, wearing a black iron helmet and dark iron armor with cinnabar red sash and drum motifs, gripping a long iron whip raised over his shoulder, standing beside his iron horse breathing small stylized flames, an uprooted bamboo stalk at his side, aggressive forward-leaning charging pose, dominant colors iron black and red."
+    },
+    {
+      "id": "thach-sanh",
+      "name": "Thạch Sanh",
+      "role": "Mãnh tướng",
+      "subject": "Thach Sanh, the humble woodcutter hero who slew the python demon and the giant eagle, a strong honest young man with a kind but resolute face, bare muscular arms, wearing a simple undyed coarse hemp tunic and loincloth with a red cloth belt, gripping a large woodcutter's battle axe in both hands, a magical moon lute slung on his back, grounded powerful stance, dominant colors plain ivory hemp and cinnabar red accents."
+    },
+    {
+      "id": "cao-lo",
+      "name": "Cao Lỗ",
+      "role": "Xạ thủ",
+      "subject": "Cao Lo, the master general and engineer of Au Lac, a lean focused middle-aged officer with a thin beard and sharp eyes, wearing light lamellar armor in indigo and red over a scholar's robe, a bronze quiver of arrowheads at his hip, aiming a large repeating crossbow loaded with several bronze bolts held level at chest height, alert precise archer's stance, dominant colors red and indigo, slimmer silhouette than the warriors."
+    },
+    {
+      "id": "an-duong-vuong",
+      "name": "An Dương Vương",
+      "role": "Xạ thủ",
+      "subject": "King An Duong Vuong, founder of Au Lac and builder of Co Loa citadel, a dignified mature king with a long black beard and solemn gaze, wearing flowing royal robes in turmeric yellow with cinnabar trim and drum motifs, a tall bronze crown, holding the sacred golden divine crossbow whose trigger is the golden turtle claw gleaming, a small golden turtle emblem on his belt, regal upright archer stance, dominant color royal yellow and gold."
+    },
+    {
+      "id": "chu-dong-tu",
+      "name": "Chử Đồng Tử",
+      "role": "Quân sư",
+      "subject": "Chu Dong Tu, the poor fisherman who became an immortal sage, a serene gentle young man with a calm compassionate face, wearing a simple loose robe in soft indigo and ivory with a sash, holding a tall magic walking staff in one hand and a wide conical magic hat in the other, faint swirling spirit clouds around the staff, peaceful upright healer stance, dominant colors pale indigo and ivory, soft rounded silhouette."
+    },
+    {
+      "id": "au-co",
+      "name": "Âu Cơ",
+      "role": "Quân sư",
+      "subject": "Au Co, the mountain fairy and mother of the Vietnamese people, a graceful noble woman with long black hair adorned with a feathered crown, a serene motherly expression, wearing a flowing gown and cape of layered bird feathers in cinnabar red and turmeric yellow with Lac bird motifs, arms gently open, a stylized phoenix-like Lac bird spreading wings behind her, elegant upright stance, dominant colors red and gold feathers."
+    }
+  ]
+}
