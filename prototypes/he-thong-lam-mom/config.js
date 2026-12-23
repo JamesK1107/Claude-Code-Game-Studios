@@ -37,6 +37,12 @@ window.CONFIG = {
   enemyActDelay: { value: 0.7, min: 0.2, max: 2, step: 0.1 }, // seconds between enemy actions
   reviveAfterWinPct: { value: 0.2, min: 0.01, max: 1, step: 0.01 }, // a downed general stands up with this after a win (guessed)
 
+  // ---- Battle effects (look and pace only, never the rules) ----
+  fxSpeed: { value: 1, min: 0.5, max: 2, step: 0.05 },        // × speed of wind-ups, blows and pauses between moves
+  fxGlow: { value: 1, min: 0, max: 1.5, step: 0.1 },          // × light the effects give off
+  fxShake: { value: 1, min: 0, max: 2, step: 0.1 },           // × screen shake on big blows; 0 turns it off
+  fxHitStop: { value: 0.08, min: 0, max: 0.25, step: 0.01 },  // seconds everything holds still when a blow lands
+
   // ---- Growth ----
   levelStatPct: { value: 0.1, min: 0, max: 0.3, step: 0.01 }, // stat × (1 + this × (level − 1))
   xpPerLevel: { value: 20, min: 5, max: 100, step: 5 },       // XP to the next level = this × level

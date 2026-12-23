@@ -11,11 +11,18 @@
 #   placeholder: true         # until it is replaced; leave the line out otherwise
 - path: assets/son-tinh-battle.png
   origin: ai
-  tool: "copied from assets/heroes/son-tinh-battle.png (the art team's Son Tinh battle sprite)"
+  tool: "copied from assets/heroes/son-tinh-battle.png (the art team's Son Tinh battle sprite); not used since the pixel redraw"
   date: 2026-12-23
-  ships: true
+  ships: false
 - path: assets/son-tinh-avatar.webp
   origin: ai
-  tool: "copied from assets/heroes/son-tinh-avatar.webp (the art team's Son Tinh avatar)"
+  tool: "copied from assets/heroes/son-tinh-avatar.webp (the art team's Son Tinh avatar); not used since the pixel redraw"
+  date: 2026-12-23
+  ships: false
+- path: vendor/pixelfx.classic.js
+  origin: licensed
+  tool: "19 effects and the core of pixelfx 0.3.1 (commit 5294518ce7c72e48b6100a744596e0acf57f2826), joined into one classic script so the page runs from a file; licence and notice kept at its top"
+  source: {vendor: "Patch and Hugo Duprez", product: "pixelfx", url: "https://github.com/patch-gg/pixelfx"}
+  licence: {id: MIT}
   date: 2026-12-23
   ships: true

@@ -1,84 +1,51 @@
-time	2026-12-23 01:47:38
+time	2026-12-24 00:13:09
 keep	lines	0	pinned	0
-checklist	L1	unlisted	-	Look: theo `design/art/art-bible.md` Mục 1–4. Lớp Mực: tranh Đông Hồ phẳng, viền mực không đều, vân giấy dó, 6 màu (đỏ son, vàng nghệ, xanh chàm, xanh lục, đen mực, ngà giấy). Lớp Ánh sáng: bảng neon cyan góc vát ở góc trên trái, chỉ cho Hệ thống, thỉnh thoảng nhiễu sóng. Mọi nhân vật đều được vẽ, không dùng emoji hay hình tròn trơn.	
-checklist	L2	unlisted	-	References: map Rừng tre v2 (`prototypes/he-thong-lam-mom-map-sketch/v2.html`: nhìn từ trên cao, Ký chủ và quái là quân cờ nhỏ, chạm đâu đi đó, mây che chỗ chưa đi, màu giấy đổi theo giờ); ảnh `assets/heroes/son-tinh-*`; truyện mạng xuyên không hệ thống (giọng Hệ thống, bảng nhiệm vụ, gói tân thủ); mô-típ đế hoàng hệ thống (Khí Vận, Thiên Đạo) chỉ lấy làm cảm hứng; kiểu đội hình hai hàng của JRPG đánh theo lượt; năng lượng dùng chung kiểu quỷ hỏa của Onmyoji (thành Linh khí).	
-checklist	L3	unlisted	-	View: 2D, màn hình ngang 16:9 · Camera: bản đồ nhìn từ trên xuống, rộng khoảng 2×2 màn hình; trận nhìn ngang, phe ta bên trái, địch bên phải	
-checklist	F1	unlisted	-	Hệ thống lắm mồm: lời thoại phản ứng theo hành động người chơi	
-checklist	F2	unlisted	-	Nhiệm vụ oái oăm cho Khí Vận; nhiệm vụ chính (của vua Hùng và của Hệ thống) cho Ký chủ lên cấp	
-checklist	F3	unlisted	-	Triệu hồi bằng Khí Vận 8 tướng Chương 1, chia 4 vai (Hộ vệ, Mãnh tướng, Xạ thủ, Quân sư)	
-checklist	F4	unlisted	-	Trận đánh theo lượt 2 hàng × 2 ô: hàng trước đỡ đòn đánh gần, đánh xa và phép trúng mọi ô	
-checklist	F5	unlisted	-	Ký chủ đứng hàng sau, dùng kỹ năng Hệ thống (buff, xem trước đòn của địch, đổi chỗ)	
-checklist	F6	unlisted	-	Tướng lên cấp, cấp tướng ≤ cấp Ký chủ; nâng bậc bằng di vật riêng (Chương 1 có 2–3 di vật)	
-checklist	F7	unlisted	-	Chương 1 Văn Lang – Âu Lạc: bản đồ vùng, nhiệm vụ của vua Hùng, phản tặc lộ mặt, trùm Hồ Tinh	
-checklist	S1	unlisted	-	phiêu lưu · thin stand-in *(guessed)*	
-checklist	S2	unlisted	-	hệ thống trợ giúp · in the slice	
-checklist	S3	unlisted	-	thu thập cơ hội triệu hồi tướng · in the slice	
-checklist	S4	unlisted	-	đội ngũ · in the slice	
-checklist	S5	unlisted	-	chiến đấu theo lượt · in the slice	
-checklist	S6	unlisted	-	lên cấp tướng (giới hạn theo cấp Ký chủ) · in the slice	
-checklist	S7	unlisted	-	nâng bậc bằng di vật · thin stand-in	
-checklist	M1	unlisted	-	Một nhân viên văn phòng ngủ gục trên bàn rồi tỉnh dậy giữa rừng tre thời Hùng Vương.	
-checklist	M2	unlisted	-	Bảng Hệ thống bật lên: "Chúc mừng ký chủ xuyên không thành công.	
-checklist	M3	unlisted	-	Gói tân thủ: đủ Khí Vận cho một lần triệu hồi (sau khi sống sót qua trận đầu)."	
-checklist	M4	unlisted	-	Trận đầu Ký chủ đánh một mình và thắng sát nút.	
-checklist	M5	unlisted	-	Hệ thống cho triệu hồi Thánh Gióng.	
-checklist	M6	unlisted	-	Trận thứ hai là cứu sứ giả của vua Hùng khỏi yêu quái, có đồng đội, và Hệ thống giao nhiệm vụ oái oăm đầu tiên.	
-checklist	M7	unlisted	-	*(guessed)*	
-checklist	C1	unlisted	-	Khoảng phút 3–5 gặp một con quái mạnh mà nhiệm vụ đi kèm lại cấm dùng tướng khỏe nhất.	
-checklist	C2	unlisted	-	Lúc này tướng đã chạm trần cấp Ký chủ, nên muốn mạnh hơn phải làm nhiệm vụ chính hoặc nhặt di vật.	
-checklist	C3	unlisted	-	Thua trận thì quay về điểm nghỉ gần nhất và mất nhiệm vụ đang làm.	
-checklist	C4	unlisted	-	Trùm cuối buộc bạn phải phối hợp cả 4 vai.	
-checklist	C5	unlisted	-	*(guessed)* **Bản thử Rừng tre:** trận đầu dễ; khoảng phút 4–6 gặp tinh anh Mộc Tinh chặn đèo, gồng chiêu gây Choáng, buộc phải dùng Quét dữ liệu và xếp hàng trước cho đúng.	
-checklist	C6	unlisted	-	Thua thì đánh lại ngay trận đó với đội như lúc vào.	
-checklist	C7	unlisted	-	*(provisional)*	
-conflict	nâng bậc bằng di vật	thin stand-in	F6	tướng lên cấp, cấp tướng ≤ cấp ký chủ; nâng bậc bằng di vật riêng (chương 1 có 2–3 di vật)
+checklist	L1	pass	evidence/figures.png	Look: theo `design/art/art-bible.md` Mục 1–4. Lớp Mực: tranh Đông Hồ phẳng, viền mực không đều, vân giấy dó, 6 màu (đỏ son, vàng nghệ, xanh chàm, xanh lục, đen mực, ngà giấy). Lớp Ánh sáng: bảng neon cyan góc vát ở góc trên trái, chỉ cho Hệ thống, thỉnh thoảng nhiễu sóng. Mọi nhân vật đều được vẽ, không dùng emoji hay hình tròn trơn.	Mực: nhân vật phẳng viền mực, giấy dó, 6 màu; neon chỉ ở bảng Hệ thống, nút kỹ năng Hệ thống và kết quả quét
+checklist	L2	pass	evidence/map-nha-san.jpg	References: map Rừng tre v2 (`prototypes/he-thong-lam-mom-map-sketch/v2.html`: nhìn từ trên cao, Ký chủ và quái là quân cờ nhỏ, chạm đâu đi đó, mây che chỗ chưa đi, màu giấy đổi theo giờ); ảnh `assets/heroes/son-tinh-*`; truyện mạng xuyên không hệ thống (giọng Hệ thống, bảng nhiệm vụ, gói tân thủ); mô-típ đế hoàng hệ thống (Khí Vận, Thiên Đạo) chỉ lấy làm cảm hứng; kiểu đội hình hai hàng của JRPG đánh theo lượt; năng lượng dùng chung kiểu quỷ hỏa của Onmyoji (thành Linh khí).	map nhìn từ trên, quân cờ trên đế, chạm đâu đi đó có tìm đường (index.html findPath), mây che chỗ chưa đi, màu giấy đổi theo giờ; Sơn Tinh dùng ảnh thật; Linh khí dùng chung
+checklist	L3	pass	evidence/map.png	View: 2D, màn hình ngang 16:9 · Camera: bản đồ nhìn từ trên xuống, rộng khoảng 2×2 màn hình; trận nhìn ngang, phe ta bên trái, địch bên phải	màn hình ngang 1280×720; bản đồ 2560×1440 nhìn từ trên; trận nhìn ngang, ta trái địch phải (evidence/battle-elite.png)
+checklist	F1	pass	evidence/battle-elite.png	Hệ thống lắm mồm: lời thoại phản ứng theo hành động người chơi	Hệ thống nói theo từng việc: bị phát hiện, đổi giờ, thiếu Linh khí, nhiệm vụ xong/hỏng, Rễ quét, triệu hồi (index.html say)
+checklist	F2	missing	evidence/thang-tran-dau.jpg	Nhiệm vụ oái oăm cho Khí Vận; nhiệm vụ chính (của vua Hùng và của Hệ thống) cho Ký chủ lên cấp	nhiệm vụ oái oăm cho Khí Vận có; nhiệm vụ chính của Hệ thống cho Ký chủ lên cấp có; nhiệm vụ của vua Hùng chưa có (ngoài bản thử)
+checklist	F3	missing	evidence/doi-hinh.jpg	Triệu hồi bằng Khí Vận 8 tướng Chương 1, chia 4 vai (Hộ vệ, Mãnh tướng, Xạ thủ, Quân sư)	triệu hồi bằng Khí Vận có, đủ 4 vai, nhưng chỉ 4 trên 8 tướng
+checklist	F4	pass	evidence/battle-elite.png	Trận đánh theo lượt 2 hàng × 2 ô: hàng trước đỡ đòn đánh gần, đánh xa và phép trúng mọi ô	2 hàng × 2 ô; đánh gần chỉ trúng hàng trước khi còn người (index.html meleeReach)
+checklist	F5	pass	evidence/battle-elite.png	Ký chủ đứng hàng sau, dùng kỹ năng Hệ thống (buff, xem trước đòn của địch, đổi chỗ)	Ký chủ đứng hàng sau, có Quét dữ liệu, Hoán đổi, Hack chỉ số, Gói cứu trợ
+checklist	F6	missing	evidence/doi-hinh.jpg	Tướng lên cấp, cấp tướng ≤ cấp Ký chủ; nâng bậc bằng di vật riêng (Chương 1 có 2–3 di vật) (thin stand-in)	lên cấp có trần theo cấp Ký chủ, kinh nghiệm thừa giữ lại; chỉ 1 di vật (Roi sắt gãy), chưa đủ 2–3
+checklist	F7	missing	evidence/map.png	Chương 1 Văn Lang – Âu Lạc: bản đồ vùng, nhiệm vụ của vua Hùng, phản tặc lộ mặt, trùm Hồ Tinh	có bản đồ vùng Rừng tre; chưa có nhiệm vụ vua Hùng, phản tặc, Hồ Tinh (ngoài bản thử)
+checklist	S1	pass	evidence/map-nha-san.jpg	phiêu lưu · thin stand-in *(guessed)*	đi tự do trên bản đồ, sự kiện dọc đường (3 loại), nhà sàn, bí mật, đèo
+checklist	S2	pass	evidence/play.png	hệ thống trợ giúp · in the slice	bảng Hệ thống neon, nhiệm vụ, lời bình
+checklist	S3	pass	evidence/trieu-hoi.jpg	thu thập cơ hội triệu hồi tướng · in the slice	Khí Vận từ trận, nhiệm vụ, sự kiện; triệu hồi với bảo hiểm vai và troll gà
+checklist	S4	pass	evidence/doi-hinh.jpg	đội ngũ · in the slice	màn Đội hình xếp 3 tướng vào 3 ô, Ký chủ cố định hàng sau
+checklist	S5	pass	evidence/battle-elite.png	chiến đấu theo lượt · in the slice	trận theo lượt đủ luật combat.md (trừ Auto)
+checklist	S6	pass	evidence/doi-hinh.jpg	lên cấp tướng (giới hạn theo cấp Ký chủ) · in the slice	cấp tướng ≤ cấp Ký chủ (index.html levelLoop)
+checklist	S7	pass	evidence/map.png	nâng bậc bằng di vật · thin stand-in	một di vật ở thân tre viền mực nâng Thánh Gióng lên Bậc 1 (index.html places)
+checklist	M1	missing	evidence/map.png	Một nhân viên văn phòng ngủ gục trên bàn rồi tỉnh dậy giữa rừng tre thời Hùng Vương.	Ký chủ bắt đầu cạnh bàn làm việc nhưng không có cảnh ngủ gục rồi tỉnh dậy
+checklist	M2	pass	evidence/map-nha-san.jpg	Bảng Hệ thống bật lên: "Chúc mừng ký chủ xuyên không thành công.	câu mở đầu "Ting! Chúc mừng Ký chủ xuyên không thành công..." (index.html startGame)
+checklist	M3	pass	evidence/trieu-hoi.jpg	Gói tân thủ: đủ Khí Vận cho một lần triệu hồi (sau khi sống sót qua trận đầu)."	thắng trận đầu thì mở một lần triệu hồi miễn phí
+checklist	M4	pass	evidence/thang-tran-dau.jpg	Trận đầu Ký chủ đánh một mình và thắng sát nút.	trận đầu Ký chủ đánh một mình, thắng còn khoảng nửa máu
+checklist	M5	pass	evidence/trieu-hoi.jpg	Hệ thống cho triệu hồi Thánh Gióng.	lần triệu hồi đầu luôn ra Thánh Gióng
+checklist	M6	missing	evidence/map.png	Trận thứ hai là cứu sứ giả của vua Hùng khỏi yêu quái, có đồng đội, và Hệ thống giao nhiệm vụ oái oăm đầu tiên.	trận thứ hai là quái lang thang thường, chưa có cảnh cứu sứ giả vua Hùng
+checklist	M7	not_assessed	-	*(guessed)*	dòng này chỉ là dấu (guessed), không phải một câu để dựng
+checklist	C1	missing	-	Khoảng phút 3–5 gặp một con quái mạnh mà nhiệm vụ đi kèm lại cấm dùng tướng khỏe nhất.	chưa có nhiệm vụ cấm dùng tướng khỏe nhất
+checklist	C2	pass	evidence/doi-hinh.jpg	Lúc này tướng đã chạm trần cấp Ký chủ, nên muốn mạnh hơn phải làm nhiệm vụ chính hoặc nhặt di vật.	trần cấp hiện "chạm trần cấp Ký chủ" ở bảng thắng và Đội hình; Ký chủ lên cấp bằng nhiệm vụ chính hoặc di vật (index.html hostLevelUp)
+checklist	C3	missing	evidence/battle-elite.png	Thua trận thì quay về điểm nghỉ gần nhất và mất nhiệm vụ đang làm.	thua có lựa chọn về điểm nghỉ gần nhất; chưa có "mất nhiệm vụ đang làm"
+checklist	C4	missing	-	Trùm cuối buộc bạn phải phối hợp cả 4 vai.	chưa có trùm cuối Hồ Tinh; Mộc Tinh là trận cuối của bản thử
+checklist	C5	pass	evidence/battle-elite.png	*(guessed)* **Bản thử Rừng tre:** trận đầu dễ; khoảng phút 4–6 gặp tinh anh Mộc Tinh chặn đèo, gồng chiêu gây Choáng, buộc phải dùng Quét dữ liệu và xếp hàng trước cho đúng.	Mộc Tinh chặn đèo, nhịp quất-gồng-Rễ quét gây Choáng, Quét dữ liệu lộ hàng bị quét
+checklist	C6	pass	evidence/battle-elite.png	Thua thì đánh lại ngay trận đó với đội như lúc vào.	thua: 1. Đánh lại ngay với đội như lúc vào trận (index.html retry)
+checklist	C7	not_assessed	-	*(provisional)*	dòng này chỉ là dấu (provisional), không phải một câu để dựng
 browser	HeadlessChrome/159.0.0.0
 scene	play	0	title
 scene	play	1	play
 scene	play	60	battle
 digits	log	bold 22px "Times New Roman", "Noto Serif", serif	tabular	0
 digits	log	17px "Times New Roman", "Noto Serif", serif	tabular	0
-digits	log	bold 13px "Times New Roman", "Noto Serif", serif	tabular	0
-digits	log	bold 15px "Times New Roman", "Noto Serif", serif	tabular	0
-digits	log	bold 14px Consolas, "Courier New", monospace	tabular	0
-digits	log	bold 26px "Times New Roman", "Noto Serif", serif	tabular	0
-digits	log	bold 17px "Times New Roman", "Noto Serif", serif	tabular	0
-digits	log	bold 16px "Times New Roman", "Noto Serif", serif	tabular	0
-digits	log	12px Consolas, "Courier New", monospace	tabular	0
-digits	log	bold 28px "Times New Roman", "Noto Serif", serif	tabular	0
-measure	step-time	play	0.030	1.100	386
-lane	play	stop	6.4	280
+digits	log	bold 15px Tahoma, Verdana, "DejaVu Sans", "Noto Sans", sans-serif	tabular	0
+digits	log	bold 14px Tahoma, Verdana, "DejaVu Sans", "Noto Sans", sans-serif	tabular	0
+digits	log	13px Tahoma, Verdana, "DejaVu Sans", "Noto Sans", sans-serif	tabular	0
+digits	log	bold 16px Tahoma, Verdana, "DejaVu Sans", "Noto Sans", sans-serif	tabular	0
+digits	log	bold 17px Tahoma, Verdana, "DejaVu Sans", "Noto Sans", sans-serif	tabular	0
+digits	log	bold 20px Tahoma, Verdana, "DejaVu Sans", "Noto Sans", sans-serif	tabular	0
+measure	step-time	play	0.057	1.600	378
+lane	play	stop	6.3	965
 uncaught	play	0
-text	play	canvas	773,298,847,311	19.5	13.57	inside	Măng Tinh
-text	play	canvas	795,327,825,336	18.0	13.57	inside	72/72
-text	play	canvas	221,518,299,531	19.5	13.57	inside	Ký chủ Lv 1
-text	play	canvas	242,547,279,556	18.0	13.57	inside	91/120
-text	play	canvas	788,121,852,138	19.5	4.67	inside	Đánh gần
-text	play	canvas	46,19,262,35	18.0	9.06	inside	HỆ THỐNG v0.1 · ĐANG LẮM MỒM
-text	play	canvas	32,46,294,61	21.0	12.13	inside	Nhiệm vụ oái oăm: Dùng 1 kỹ_
-text	play	canvas	32,104,431,120	18.0	9.06	inside	NHIỆM VỤ: Dùng 1 kỹ năng Hệ thống. Chưa cần nạp VIP.
-text	play	canvas	499,104,562,117	18.0	9.17	inside	ĐANG LÀM
-text	play	canvas	1175,24,1250,47	34.5	13.57	inside	Lượt 2
-text	play	canvas	1193,53,1250,67	21.0	13.57	inside	Rừng tre
-text	play	canvas	713,20,907,36	22.5	13.57	inside	Ký chủ: chọn chiêu Q W E
-text	play	canvas	18,577,162,592	22.5	12.05	inside	Linh khí chung: 7/8
-text	play	canvas	18,642,195,659	21.0	12.05	inside	Năng lượng Hệ thống: 2/5
-text	play	canvas	265,584,276,597	19.5	6.94	inside	Q
-text	play	canvas	285,584,336,594	19.5	13.57	inside	Ném đá
-text	play	canvas	261,603,314,618	18.0	3.27	inside	Miễn phí
-text	play	canvas	261,621,431,636	18.0	13.57	inside	Đánh xa, yếu. Định ném điện thoại
-text	play	canvas	261,636,363,651	18.0	13.57	inside	nhưng Hệ thống cấm
-text	play	canvas	262,672,370,686	18.0	12.46	inside	Z Quét dữ liệu
-text	play	canvas	262,692,342,703	15.0	9.31	inside	năng lượng 1
-text	play	canvas	421,672,499,683	18.0	12.46	inside	X Hoán đổi
-text	play	canvas	422,692,502,703	15.0	9.31	inside	năng lượng 1
-text	play	canvas	582,672,683,683	18.0	12.46	inside	C Hack chỉ số
-text	play	canvas	582,692,662,703	15.0	9.31	inside	năng lượng 2
-text	play	canvas	741,672,843,686	18.0	3.63	inside	V Gói cứu trợ
-text	play	canvas	742,692,822,703	15.0	3.63	inside	năng lượng 3
-text	play	canvas	1109,604,1235,628	30.0	4.67	inside	Kết thúc lượt
-text	play	canvas	1138,640,1206,653	19.5	4.67	inside	phím Space
-text	play	canvas	1117,670,1227,680	19.5	4.67	inside	Còn 1 chưa đánh
 screen	play	drawn
 shot	play	prototypes/he-thong-lam-mom/evidence/play.png
 responds	changed	4
