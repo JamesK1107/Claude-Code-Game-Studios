@@ -196,6 +196,27 @@ Khi không chắc một thứ nên vẽ thế nào, hỏi: nó thuộc về ai?
 - Vật đứng trước che vật đứng sau. Riêng Ký chủ không bao giờ bị che hẳn: phần tre che lên người anh ta được làm thưa.
 - Chỗ chưa đi phủ mây ngà cuộn xoắn, mép mây tan bằng chấm xen kẽ.
 
+### Người trò chuyện và hộp thoại
+- Bốn người ở Phong Châu có ba dáng đứng (thở 2 khung, nói) trên khung 64 × 64, và một chân dung 64 × 64 với hai khung miệng. Biểu cảm nằm ở chân dung.
+- **Vua Hùng:** áo choàng đỏ viền vàng, mũ lông chim, mặt trống đồng trước ngực, hai tay đặt trên chuôi gươm; đứng thẳng, đối xứng, không dùng để gây cười.
+- **Lạc hầu Sứ:** áo chàm, khăn trắng, ria mép, ống thư sau lưng.
+- **Quan lang Dực:** mọi thứ lệch một bên: áo choàng một vai rách nhọn, lông trĩ gãy góc, tóc xõa một bên. Tránh búi tóc cài trâm kiểu Trung Hoa.
+- **Bà Mo Bạch:** khăn áo trắng, mặt hiền. Dấu hiệu Hồ Tinh chỉ được ngầm: mắt hổ phách, tay áo thuôn như đuôi, quạt chín lông. Không vẽ tai cáo.
+- **Hộp thoại:** khung gỗ viền vàng ở đáy màn hình, chân dung bên trái, tên trên bảng đỏ. Không dùng cyan. Hệ thống im khi người đang nói.
+
+### Cảnh mở đầu
+- Năm khung, khoảng 10 giây: gõ phím lúc 2 giờ sáng, gục xuống bàn, điện thoại kêu "Ting!", rừng tre lan ra từ điện thoại, tỉnh dậy.
+- Ký chủ, bàn và ghế đứng nguyên một chỗ; chỉ thế giới phía sau đổi.
+- **Văn phòng:** chàm và đen, đèn thành phố vàng nhỏ. Màn hình máy tính sáng màu ngà. Cyan chỉ có từ lúc Hệ thống bật lên trong điện thoại.
+- **Rừng lúc tỉnh:** sáng sớm, lục và ngà, sương thấp.
+
+### Bản đồ Phong Châu
+- **Sân triều** là mặt trống đồng đặt nằm: ngôi sao ở tâm, các vành họa tiết quanh. Điện vua mái cong hai tầng, đầu mái hình chim Lạc.
+- **Nền:** cỏ úa vàng, đường đất ấm, ruộng lúa chín; sáng hơn Rừng tre. Vàng nghệ và đỏ son chỉ dồn vào điện, cờ và trống.
+- **Cổng thành:** chòi canh gỗ và hàng cọc nhọn. Tránh cổng hai cột một xà (giống cổng đền Nhật).
+- **Trại cướp:** lán lợp lá vá víu, cờ đen, cọc xiên. Tránh lều chóp (giống lều da Bắc Mỹ). Mây che kín cho tới nhiệm vụ 2.
+- **Sông:** sóng là các cung tròn đồng tâm; thuyền mũi cong như trên trống đồng.
+
 ### Phân biệt phe trong một giây
 - **Anh linh:** đứng thẳng, vũ khí rõ, màu trang phục đậm. Sơn Tinh: mũ miện và giáp vàng, áo choàng đỏ, khiên tròn mặt trống đồng, gậy gỗ; Thánh Gióng: giáp và mũ sắt đen, chùm lông và đai đỏ, roi sắt giơ cao; Cao Lỗ: áo chàm, nón, nỏ ngang ngực, ống tên; Chử Đồng Tử: áo lục, khố trắng, gậy cao đội nón vàng.
 - **Ký chủ:** sơ mi trắng, cà vạt đỏ, điện thoại sáng cyan.
