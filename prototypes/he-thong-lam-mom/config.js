@@ -7,9 +7,18 @@ window.CONFIG = {
   seed: 1, // every gameplay random call reads rng(), seeded from this (or ?seed= in the address)
   volume: { value: 0.5, min: 0, max: 1, step: 0.05 },
   musicDuckDb: { value: -5, min: -15, max: 0, step: 1 },      // dB on the music while the System talks
+  talkCps: { value: 42, min: 10, max: 200, step: 2 },         // letters a second in the people's dialogue box
+
+  // ---- Opening: seconds each drawing stays (a tap moves on) ----
+  introType: { value: 2.6, min: 0.5, max: 8, step: 0.1 },     // two in the morning, still typing
+  introSleep: { value: 2, min: 0.8, max: 8, step: 0.1 },      // asleep on the desk
+  introPhone: { value: 1.6, min: 0.6, max: 8, step: 0.1 },    // the phone wakes
+  introCross: { value: 1.8, min: 0.5, max: 8, step: 0.1 },    // the forest spreads over the office
+  introWake: { value: 2.6, min: 0.5, max: 8, step: 0.1 },     // awake in the bamboo; the System talks on into the map
 
   // ---- Map (Rừng tre) ----
   walkSpeed: { value: 230, min: 100, max: 500, step: 10 },    // px per second on the map
+  guideSpeed: { value: 1.1, min: 0.5, max: 2, step: 0.05 },   // × walk speed: Lạc hầu Sứ leading the way in Phong Châu
   revealRadius: { value: 230, min: 120, max: 400, step: 10 }, // px of cloud cleared around the Ký chủ
   canhGioPx: { value: 1400, min: 400, max: 4000, step: 100 }, // px walked per canh giờ (two hours)
   monsterSight: { value: 260, min: 100, max: 500, step: 10 }, // px: a wandering monster chases inside this
@@ -49,10 +58,12 @@ window.CONFIG = {
   xpWin: { value: 14, min: 0, max: 60, step: 1 },
   xpPerEnemy: { value: 8, min: 0, max: 40, step: 1 },
   relicPct: { value: 0.1, min: 0, max: 0.5, step: 0.05 },     // each relic tier
+  newGeneralGap: { value: 1, min: 0, max: 5, step: 1 },       // a summoned general joins this many levels under the Ký chủ, never below 1
 
   // ---- Khí Vận and summoning ----
   khiVanWin: { value: 10, min: 0, max: 50, step: 1 },
   khiVanQuest: { value: 20, min: 0, max: 60, step: 1 },
+  khiVanSide: { value: 10, min: 0, max: 60, step: 1 },       // for finding the stilt house, and for finding the secret (instead of a level)
   summonCost: { value: 30, min: 5, max: 100, step: 5 },
   trollChance: { value: 0.25, min: 0, max: 1, step: 0.05 },   // the System pretends it summoned a rooster
   roleInsurance: { value: 1, min: 0, max: 1, step: 1 },       // 1: a missing role comes first
