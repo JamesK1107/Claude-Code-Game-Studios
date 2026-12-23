@@ -24,6 +24,12 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "8126", "--bind", "127.0.0.1", "--directory", "prototypes/sushi-kim"],
       "port": 8126
+    },
+    {
+      "name": "he-thong-lam-mom",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8127", "--bind", "127.0.0.1", "--directory", "prototypes/he-thong-lam-mom"],
+      "port": 8127
     }
   ]
 }
