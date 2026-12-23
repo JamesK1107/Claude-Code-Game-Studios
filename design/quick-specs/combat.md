@@ -142,7 +142,99 @@ Trừ Rùa Đá và Chằn Tinh, mỗi lượt địch có 15% khả năng phòn
 - Tướng gục trong trận thắng thì sang trận sau ra sao: vẫn gục tới điểm nghỉ, hay đứng dậy với ít máu?
 - Cân lại độ khó các trận theo luật máu mang sang trận sau.
 
-## Trận trùm Chương 1 *(guessed)*
-- Hồ Tinh (cáo chín đuôi) đứng hàng sau, hoàng tử phản nghịch và hai tay sai đứng hàng trước.
-- Hạ hoàng tử thì Hồ Tinh lộ ra và bị đánh gần được.
-- Ý đồ của Hồ Tinh có chiêu gồng "Mê hồn": làm một tướng quay sang đánh đồng đội trong 1 lượt.
+## Trận trùm Chương 1: Hồ Tinh
+
+Đã duyệt 2026-12-24, theo [kịch bản Chương 1](../narrative/kich-ban-chuong-1.md). Số liệu chỉnh theo máy đánh thử ngày 2026-12-24, với Ký chủ và tướng cấp 6. Chưa có người chơi thật.
+
+### Luật chung hai chặng
+- Thắng chặng 1 thì mở màn Đội hình, rồi vào chặng 2.
+- **Giữ nguyên:** máu, tướng đã gục, Năng lượng Hệ thống. Gói cứu trợ chỉ dùng một lần cho cả hai chặng.
+- **Làm mới:** Linh khí về 4, xóa khiên và hiệu ứng.
+- **Địch mạnh dần:** sau mỗi chu kỳ (3 lượt ở chặng 1, 4 lượt ở chặng 2), sát thương phe địch +25%, cộng dồn. Sang chặng 2 thì tính lại từ đầu. Mục đích: chặn kiểu hồi máu câu giờ.
+- Tướng gục không vào được chặng 2, nhưng thay được bằng tướng còn sống ngoài đội.
+- Thua ở chặng 2: đánh lại từ đầu chặng 2 với máu lúc vừa sang, được xếp lại đội. Nếu chọn về điểm nghỉ thì đánh lại từ chặng 1.
+
+### Chặng 1: Dực và Bà Mo Bạch
+
+| Địch | Hàng | Máu | Công | Thủ | Cách đánh |
+|---|---|---|---|---|---|
+| Quan lang Dực | trước | 900 | 85 | 30 | đánh gần |
+| Tay sai cầm giáo | trước | 180 | 55 | 15 | đánh gần |
+| Tay sai bắn nỏ | sau | 150 | 50 | 8 | đánh xa |
+| Bà Mo Bạch | sau | không hạ được | 40 | 20 | theo chu kỳ dưới |
+
+**Thắng khi Dực gục**, các địch khác rút. Đánh vào Bà Mo thì trừ trước máu của Hồ Tinh ở chặng 2, tối đa 200.
+
+**Bà Mo luôn ra tay đầu tiên trong lượt địch**, để đòn của Dực không đánh vỡ Nón phép trước khi Mê hồn tới.
+
+**Chu kỳ 3 lượt của Bà Mo**
+1. **Khiên sương:** mỗi địch nhận khiên 120, kéo dài 2 lượt, không cộng dồn. Tên đồng xuyên qua.
+2. **Gồng Mê hồn:** báo trước, không đánh. Quét dữ liệu cho biết ai bị nhắm.
+3. **Mê hồn:** nhắm tướng có Công cao nhất, không nhắm Ký chủ.
+   - Tướng đó lập tức đánh đồng đội ít máu nhất, 175% sát thương.
+   - Sau đó mất lượt kế tiếp.
+   - Nón phép chặn được hoàn toàn. Khiên của đồng đội vẫn đỡ sát thương.
+
+### Chặng 2: Hồ Tinh
+
+| Địch | Hàng | Máu | Công | Thủ | Cách đánh |
+|---|---|---|---|---|---|
+| Hồ Tinh | sau | 1300 | 90 | 35 | đánh xa, có chiêu lớn |
+| Đuôi cáo ×3 | 2 trước, 1 sau | 100 | 45 | 10 | đánh gần |
+
+- Ba đuôi có mặt từ đầu. **Còn đuôi nào thì Hồ Tinh giảm 50% sát thương nhận.**
+- Hai đuôi trước chặn đòn đánh gần. Dọn hết hàng trước thì đánh gần tới được Hồ Tinh.
+
+**Chu kỳ 4 lượt của Hồ Tinh**
+1. **Đánh xa** một mục tiêu.
+2. **Đánh xa**, lần này gây Yếu.
+3. **Gồng Cửu vĩ.**
+4. **Cửu vĩ:** 300% lên cả hàng trước. Ai đang khiêu khích thì chịu thay. Sau chiêu này, đuôi đã mất mọc lại đủ ba.
+
+### Vai nào giải việc gì
+
+| Vấn đề | Cách tốt nhất | Thiếu vai đó thì |
+|---|---|---|
+| Khiên sương | Xạ thủ: Tên đồng | Phá khiên bằng đòn thường, chậm hơn |
+| Mê hồn | Quân sư: Nón phép | Dựng khiên cho đồng đội, chịu mất một lượt |
+| Cửu vĩ | Hộ vệ: Núi chồng núi | Hoán đổi người khỏe lên trước, dùng Gói cứu trợ |
+| Ba đuôi | Mãnh tướng: Nhổ tre (hai đuôi trước) | Hạ từng đuôi |
+
+Không vai nào là bắt buộc tuyệt đối, để người chơi mất một tướng không bị kẹt. Nếu máy thử cho thấy bỏ hẳn một vai vẫn thắng dễ thì tăng số.
+
+### Nhiệm vụ oái oăm
+- **Chặng 1:** "Đừng để ai bị mê hồn. Tình công sở, tôi cấm."
+- **Chặng 2:** "Hạ cả ba đuôi trong một lượt. Mua 3 tính tiền 1."
+
+### Tiêu chí đạt khi cho máy đánh thử
+
+| Cách đánh | Tỉ lệ thắng cả hai chặng |
+|---|---|
+| Chỉ đánh thường | dưới 5% |
+| Đánh đúng cách, đổi đội giữa chặng | 80–95% |
+| Đánh đúng cách, không đổi đội | 40–60% |
+
+Mỗi chặng dài khoảng 5–8 lượt.
+
+### Kết quả máy đánh thử (2026-12-24)
+
+Mô phỏng riêng ngoài game, 300 trận mỗi dòng, cấp 6, chưa có di vật, tính thắng cả hai chặng ngay lần đầu.
+
+| Cách đánh | Thắng | So với tiêu chí |
+|---|---|---|
+| Chỉ đánh thường | 0% | đạt |
+| Đánh giỏi, đổi đội giữa chặng | 86–93% | đạt |
+| Đánh tạm được, đổi đội | 53–73% | chưa đặt tiêu chí |
+| Giỏi, không đổi, thiếu Hộ vệ | 54% | đạt |
+| Giỏi, không đổi, thiếu Mãnh tướng | 69% | hơi cao |
+| Giỏi, không đổi, thiếu Quân sư | 22% | thấp |
+| Giỏi, không đổi, thiếu Xạ thủ | 90% | **không đạt** |
+
+Bộ số đầu tiên (Dực 700 máu, Hồ Tinh 1100 máu, không có luật mạnh dần) quá dễ: 91–100% với mọi đội biết dùng chiêu.
+
+### Còn vướng, chỉnh sau khi có người chơi
+- **Xạ thủ chưa thật sự cần.** Đã thử khiên sương giảm nửa sát thương và tay sai nỏ mạnh hơn, không giải quyết được. Có lẽ phải chỉnh chiêu của Cao Lỗ.
+- **Quân sư gần như bắt buộc:** Gậy thần hồi 35% máu với 2 Linh khí đang rất mạnh.
+- **Chặng 2 dài 8–11 lượt**, quá mục tiêu 5–8.
+- **Rất nhạy với cấp** (100 trận mỗi mức): cấp 5 thắng 41%, cấp 7 thắng 94%. Phải bảo đảm người chơi tới trùm ở cấp 6.
+- **Công 40 của Bà Mo chưa dùng tới**, vì chu kỳ của bà không có đòn đánh thường.
