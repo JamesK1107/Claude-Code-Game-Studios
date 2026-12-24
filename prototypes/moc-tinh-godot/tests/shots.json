@@ -1,0 +1,20 @@
+[
+{"step": 0, "t": 0.6, "name": "s00-start"},
+{"step": 1, "t": 0.55, "name": "s01-roi"},
+{"step": 1, "t": 0.72, "name": "s01-roi-hit"},
+{"step": 2, "t": 0.4, "name": "s02-spikes"},
+{"step": 3, "t": 0.5, "name": "s03-splash"},
+{"step": 5, "t": 0.5, "name": "s05-enemy"},
+{"step": 6, "t": 0.4, "name": "s06-enemy"},
+{"step": 7, "t": 0.35, "name": "s07-enemy"},
+{"step": 7, "t": 0.6, "name": "s07-enemy-hit"},
+{"step": 10, "t": 0.45, "name": "s10-scan"},
+{"step": 11, "t": 0.6, "name": "s11-heal"},
+{"step": 13, "t": 0.6, "name": "s13-relief"},
+{"step": 20, "t": 0.3, "name": "s20-pull"},
+{"step": 20, "t": 0.7, "name": "s20-slam"},
+{"step": 43, "t": 0.5, "name": "s43-wall"},
+{"step": 55, "t": 0.55, "name": "s55-hack"},
+{"step": 23, "t": 0.62, "name": "s23-big"},
+{"step": 74, "t": 3.0, "name": "s74-win"}
+]

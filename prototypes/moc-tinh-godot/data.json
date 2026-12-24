@@ -1,0 +1,304 @@
+{
+ "tune": {
+  "volume": 0.5,
+  "musicDuckDb": -5,
+  "talkCps": 42,
+  "introType": 2.6,
+  "introSleep": 2,
+  "introPhone": 1.6,
+  "introCross": 1.8,
+  "introWake": 2.6,
+  "walkSpeed": 230,
+  "guideSpeed": 1.1,
+  "revealRadius": 230,
+  "canhGioPx": 1400,
+  "monsterSight": 260,
+  "monsterSpeed": 0.8,
+  "eventEveryPx": 1100,
+  "eventChance": 0.55,
+  "linhKhiStart": 4,
+  "linhKhiPerTurn": 3,
+  "linhKhiMax": 8,
+  "sysEnergyPerTurn": 1,
+  "sysEnergyQuest": 3,
+  "sysEnergyMax": 5,
+  "enemyDefendChance": 0.15,
+  "defendShield": 30,
+  "rangedPicksHost": 2,
+  "bigHitMult": 3,
+  "burnPct": 0.05,
+  "weakPct": 0.3,
+  "hackPct": 0.3,
+  "reliefPct": 0.3,
+  "enemyActDelay": 0.7,
+  "autoPreview": 0.6,
+  "banMult": 0.9,
+  "goMult": 0.7,
+  "roiMult": 1.8,
+  "roiRelicMult": 2.1,
+  "treMult": 1.2,
+  "nuiShield": 55,
+  "tauntCut": 0.5,
+  "lienHits": 3,
+  "lienMult": 0.6,
+  "dongMult": 2,
+  "gayHeal": 0.35,
+  "thornPct": 0.3,
+  "thornRelicPct": 0.6,
+  "thornCut": 0.75,
+  "buaMult": 1.5,
+  "buaBig": 1.4,
+  "luteDeaf": 3,
+  "thanMult": 1.1,
+  "ruaMult": 1.2,
+  "ruaPct": 0.3,
+  "trungHeal": 0.2,
+  "tienHeal": 0.4,
+  "reviveAfterWinPct": 0.2,
+  "fxSpeed": 1,
+  "fxGlow": 1,
+  "fxShake": 1,
+  "fxHitStop": 0.08,
+  "levelStatPct": 0.1,
+  "xpPerLevel": 20,
+  "xpWin": 14,
+  "xpPerEnemy": 8,
+  "relicPct": 0.1,
+  "newGeneralGap": 1,
+  "khiVanWin": 10,
+  "khiVanQuest": 20,
+  "khiVanSide": 10,
+  "summonCost": 30,
+  "trollChance": 0.25,
+  "roleInsurance": 1,
+  "eliteHp": 900,
+  "eliteAtk": 62,
+  "eliteDef": 40,
+  "xpMainQuest": 70,
+  "gearRiu": 0.12,
+  "gearGiao": 0.07,
+  "gearLay": 0.12,
+  "gearGay": 0.2,
+  "gearNa": 0.5,
+  "gearAo": 0.1,
+  "gearKhien": 30,
+  "gearDa": 0.06,
+  "gearTam": 0.25,
+  "gearKhuyen": 1,
+  "gearNgai": 0.03,
+  "gearNanh": 0.12,
+  "soldierQ1": 1.2,
+  "soldierQ2": 1.3,
+  "soldierQ3": 1.45,
+  "soldierBoss": 1,
+  "soldierAtk": 1.4,
+  "guardShield": 25,
+  "granaryTurns": 6,
+  "granaryReward": 10,
+  "banReward": 30,
+  "chiefHp": 600,
+  "chiefAtk": 85,
+  "chiefDef": 30,
+  "chiefBigMult": 2.5,
+  "ducHp": 850,
+  "ducAtk": 110,
+  "ducDef": 30,
+  "moHp": 200,
+  "moAtk": 40,
+  "moDef": 20,
+  "mistShield": 120,
+  "charmMult": 2,
+  "foxHp": 700,
+  "foxAtk": 120,
+  "foxDef": 35,
+  "nineMult": 3.8,
+  "tailHp": 60,
+  "tailAtk": 45,
+  "tailDef": 10,
+  "tailCut": 0.5,
+  "rageStep": 0.15,
+  "mercyStep": 0.07,
+  "mercyMax": 0.28,
+  "khiVanBoss": 50,
+  "sysSilence": 2,
+  "endDike": 6,
+  "endGold": 9,
+  "endHome": 9,
+  "endDark": 6.5,
+  "saveEvery": 3,
+  "musicLowTeam": 0.35
+ },
+ "heroes": {
+  "giong": {
+   "name": "Thánh Gióng",
+   "role": "Mãnh tướng",
+   "hp": 200,
+   "atk": 60,
+   "def": 30,
+   "ranged": false,
+   "front": true,
+   "skills": [
+    "danh",
+    "roi",
+    "nhotre"
+   ]
+  },
+  "sontinh": {
+   "name": "Sơn Tinh",
+   "role": "Hộ vệ",
+   "hp": 260,
+   "atk": 40,
+   "def": 60,
+   "ranged": false,
+   "front": true,
+   "skills": [
+    "danh",
+    "dungnui",
+    "nuichong"
+   ]
+  },
+  "chudt": {
+   "name": "Chử Đồng Tử",
+   "role": "Quân sư",
+   "hp": 150,
+   "atk": 34,
+   "def": 20,
+   "ranged": true,
+   "front": false,
+   "skills": [
+    "gay",
+    "gaythan",
+    "nonphep"
+   ]
+  },
+  "host": {
+   "name": "Ký chủ",
+   "role": "Ký chủ",
+   "hp": 120,
+   "atk": 22,
+   "def": 10,
+   "ranged": true,
+   "skills": [
+    "ky"
+   ]
+  }
+ },
+ "skills": {
+  "danh": {
+   "name": "Đánh thường",
+   "cost": 0,
+   "target": "melee",
+   "desc": "Đánh gần 100% một địch hàng trước"
+  },
+  "roi": {
+   "name": "Roi sắt",
+   "cost": 2,
+   "target": "melee",
+   "desc": "Đánh gần 180% một địch"
+  },
+  "nhotre": {
+   "name": "Nhổ tre đánh giặc",
+   "cost": 4,
+   "target": "none",
+   "desc": "120% vào cả hàng trước của địch"
+  },
+  "dungnui": {
+   "name": "Dựng núi",
+   "cost": 1,
+   "target": "none",
+   "desc": "Khiên 55 cho cả hàng trước, 2 lượt"
+  },
+  "nuichong": {
+   "name": "Núi chồng núi",
+   "cost": 4,
+   "target": "none",
+   "desc": "Khiêu khích, chịu thay chiêu lớn, giảm 50% sát thương nhận, 1 lượt"
+  },
+  "gay": {
+   "name": "Gõ gậy",
+   "cost": 0,
+   "target": "enemy",
+   "desc": "Phép 70% một địch bất kỳ"
+  },
+  "gaythan": {
+   "name": "Gậy thần",
+   "cost": 2,
+   "target": "ally",
+   "desc": "Hồi 35% máu một đồng đội"
+  },
+  "nonphep": {
+   "name": "Nón phép",
+   "cost": 4,
+   "target": "none",
+   "desc": "Giải hiệu ứng xấu, chắn đòn kế tiếp cho cả đội"
+  },
+  "ky": {
+   "name": "Ném đá",
+   "cost": 0,
+   "target": "enemy",
+   "desc": "Đánh xa, yếu. Định ném điện thoại nhưng Hệ thống cấm"
+  }
+ },
+ "enemies": {
+  "moc": {
+   "name": "Mộc Tinh",
+   "hp": 0,
+   "atk": 0,
+   "def": 0,
+   "ranged": false,
+   "big": true,
+   "verb": "Quất cành"
+  },
+  "mang": {
+   "name": "Măng Tinh",
+   "hp": 110,
+   "atk": 30,
+   "def": 20,
+   "ranged": false,
+   "verb": "Đâm măng"
+  },
+  "khi": {
+   "name": "Khỉ Đốt Tre",
+   "hp": 95,
+   "atk": 30,
+   "def": 8,
+   "ranged": true,
+   "burn": true,
+   "verb": "Ném đuốc"
+  }
+ },
+ "sys": [
+  {
+   "id": "scan",
+   "name": "Quét dữ liệu",
+   "cost": 1,
+   "key": "KeyZ",
+   "k": "Z",
+   "desc": "Lộ mục tiêu và sát thương của địch lượt này"
+  },
+  {
+   "id": "swap",
+   "name": "Hoán đổi",
+   "cost": 1,
+   "key": "KeyX",
+   "k": "X",
+   "desc": "Đổi chỗ 2 tướng, không tốn lượt"
+  },
+  {
+   "id": "hack",
+   "name": "Hack chỉ số",
+   "cost": 2,
+   "key": "KeyC",
+   "k": "C",
+   "desc": "+30% sức đánh cả đội lượt này"
+  },
+  {
+   "id": "relief",
+   "name": "Gói cứu trợ",
+   "cost": 3,
+   "key": "KeyV",
+   "k": "V",
+   "desc": "Hồi 30% máu cả đội, 1 lần mỗi trận"
+  }
+ ]
+}
