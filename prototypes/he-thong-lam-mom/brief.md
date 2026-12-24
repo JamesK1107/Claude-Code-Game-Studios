@@ -54,6 +54,10 @@ Dựa vào các phần art hiện tại dựng một bản chơi thử cho tôi 
 
 1–7. Bạn chọn hết
 
+Tôi có ý tưởng tiếp tục là game có yếu tố du hành thời gian ví dụ chương 1 đang là mốc hiện tại qua chương 2 sẽ có thể là triều Trần, Lý, Lê vân vân, nhóm nhân vật thần tướng và phản diện cũng có thể lấy từ lịch sữ, thần thoại tương ứng
+
+Đi từ Bắc thuộc
+
 **Pitch:** Một người hiện đại xuyên không vào rừng tre thời Hùng Vương, bị gắn với một Hệ thống lắm mồm nói toàn ngôn ngữ mạng. Nó ép bạn giúp vua Hùng giữ Văn Lang bằng toàn nhiệm vụ oái oăm; mỗi việc tốt làm quốc vận tăng, Hệ thống "hút" một phần thành Khí Vận để triệu hồi anh linh sử Việt vào đội, đánh theo lượt qua từng thời kỳ lịch sử. *(guessed)*
 
 **Genre:** JRPG đánh theo lượt + triệu hồi tướng, đi theo các chương lịch sử
@@ -90,6 +94,21 @@ Khoảng phút 3–5 gặp một con quái mạnh mà nhiệm vụ đi kèm lạ
 - **Chặng** (3–5 phút): nhận nhiệm vụ, đánh hoặc gặp sự kiện; nhận kinh nghiệm, Khí Vận, di vật; đủ Khí Vận thì triệu hồi anh linh
 - **Chương** (30–60 phút): vào triều nhận nhiệm vụ của vua Hùng, Ký chủ lên cấp qua nhiệm vụ chính, lộ mặt phản tặc, đánh trùm, mở thời kỳ mới
 - **Dài hạn** *(later)*: anh linh mới, di vật cho tướng cũ ở chương mới, manh mối về Hệ thống và Thiên Đạo; trấn thủ, sai đi làm việc, cộng hưởng thời kỳ
+
+## Du hành thời gian
+Sáu chương là sáu thời kỳ, đi đúng trình tự lịch sử. Hệ thống đưa Ký chủ nhảy qua từng thời; việc nó hút Khí Vận ở thời trước làm lịch sử thời sau bị lệch, và Ký chủ phải gỡ. *(guessed)*
+
+| Chương | Thời kỳ | Trạng thái |
+|---|---|---|
+| 1 | Văn Lang – Âu Lạc | chơi được |
+| 2 | Bắc thuộc, tới Ngô Quyền | có [kịch bản nháp](narrative/kich-ban-chuong-2.md) |
+| 3 | Đinh – Lý | ý tưởng |
+| 4 | Trần | ý tưởng |
+| 5 | Lê | ý tưởng |
+| 6 | Tây Sơn | ý tưởng |
+
+- Việc lớn của lịch sử không đổi. Việc nhỏ Ký chủ làm để lại **dấu vết** ở chương sau. *(guessed)*
+- Tướng và phản diện lấy từ lịch sử và thần thoại của đúng thời đó. Nhân vật có thật thì bám sử, không gán thêm tội. *(guessed)*
 
 ## Goal & fail state
 - Mục tiêu: giữ Văn Lang cho vua Hùng, đánh bại trùm cuối Chương 1: Hồ Tinh, kẻ đứng sau một hoàng tử phản nghịch trong triều. Hệ thống hứa làm xong nhiệm vụ chính thì cho về nhà, nhưng có vẻ nó không nói thật hết. *(guessed)*
@@ -128,7 +147,7 @@ Cơ chế chiến đấu và kỹ năng chi tiết: [design/quick-specs/combat.m
 -
 
 ## Out of scope
-- Chương 2 trở đi (Bắc thuộc, Ngô – Đinh – Lý, Trần, Lê, Tây Sơn)
+- Dựng Chương 2 trở đi trong bản hiện tại: mới có lộ trình và kịch bản nháp Chương 2
 - Không nạp tiền, không gacha bằng tiền thật
 - Không cho "ăn" tướng để lấy kinh nghiệm *(guessed)*
 - Không ô dự bị

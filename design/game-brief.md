@@ -1,152 +1,137 @@
-# Game Brief: Hệ Thống Lắm Mồm
+# Game Brief: Đại Việt Triệu Thần
 
 ## In your words
-Tôi có một ý tưởng về tựa game kiểu 1 main đi phiêu lưu có một hệ thống trợ giúp rồi thu thập các cơ hội triều hồi tướng để vào đội ngũ, chiến đấu theo lượt
+Cốt truyện gốc https://truyenfull.live/toi-cuong-than-thoai-de-hoang/
 
-Mài ý tưởng trước
+Với quy mô đồ sộ lên tới hơn 2.300 chương và hệ thống tu tiên/triệu hoán cực kỳ đặc trưng của truyện này, đây là bản chuyển thể thành Tài liệu Thiết kế Cốt truyện Game (Game Narrative Design Document) chuẩn xác nhất theo nguyên tác, phù hợp cho thể loại ARPG Thế giới mở kết hợp Gacha / Chiến thuật Thẻ tướng (Summoner RPG).
+1. Tổng Quan Thế Giới & Cơ Chế Cốt Lõi (Core Lore & Mechanics)
 
-Chọn: Hệ thống lắm mồm (Hệ thống là nhân vật hay cà khịa, giao nhiệm vụ oái oăm; làm xong được lượt triệu hồi tướng lấy cảm hứng thần thoại Việt; đánh theo lượt kiểu JRPG hai hàng)
+* Nhân vật chính (Player Character): Tần Quân – Thanh niên hiện đại xuyên không nhập vào thân xác Tam hoàng tử phế vật của Càn Nguyệt Quốc. Mang trong mình huyết mạch Cực Viêm Ma Thần và bí mật kiếp trước là Chiến Thần Thánh Đình Cơ Vĩnh Sinh chuyển thế.
+* Bàn tay vàng (Core Mechanic - Thần Thoại Hệ Thống):
+   * Triệu Hoán Thần Ma (Gacha System): Tiêu tốn điểm tích lũy để triệu hồi ngẫu nhiên hoặc chỉ định các nhân vật từ kho tàng Thần thoại – Lịch sử Trung Hoa (Tây Du Ký, Phong Thần Bảng, Tam Quốc, Hồng Hoang...).
+   * Triệu Hoán Quân Đoàn: Triệu hồi các đội quân tinh nhuệ (như Thiên Binh Thiên Tướng, Hãm Trận Doanh...).
+   * Kỹ Năng Truyền Thừa & Trang Bị Hiện Đại: Tần Quân có thể học kỹ năng của Thần Ma (như 72 phép biến hóa, Cân Đẩu Vân) và thậm chí rút ra vũ khí hiện đại (như súng Desert Eagle ở đầu game).
+* Hệ thống Cảnh giới (Progression Tiers - 19 Cấp độ): Chia làm 4 giai đoạn tiến hóa nhân vật rõ rệt:
+   1. Phàm Nhân Giới: Luyện Khí ➔ Trúc Cơ ➔ Kim Đan ➔ Thuế Phàm ➔ Hóa Hư.
+   2. Tiên Đạo Giới: Địa Tiên ➔ Thiên Tiên ➔ Chân Tiên ➔ Kim Tiên.
+   3. Thượng Cổ Đại Năng: Thái Ất (Kim/Tán/Huyền Tiên) ➔ Đại La (Kim/Chí/Thủy Tiên).
+   4. Chí Cao Thần Thoại: Nhập Thánh ➔ Hiển Thánh ➔ Thánh Nhân ➔ Đại Đạo Chí Thánh.
 
-viết bản tóm tắt trước
+2. Phân Chia Các Chương Hồi Cốt Truyện (Main Campaign Acts)
+Hồi I: Phế Đế Khởi Nguyên – Nam Vực Tranh Bá (Early Game)
 
-Ý tưởng của tôi bắt đầu từ những bộ truyện xuyên không hệ thống
+* Bối cảnh & Mở đầu (Prologue): Tần Quân bị Đại hoàng tử hãm hại, đày đến vùng đất cằn cỗi Nam Vực / Biên Hải. Trong tuyệt cảnh, Thần Thoại Hệ Thống kích hoạt.
+* Đồng hành khởi đầu (Starter Party):
+   * Triệu hồi Tô Đát Kỷ (hỗ trợ mưu lược, mị hoặc, quản lý hậu phương).
+   * Triệu hồi Hạo Thiên Khuyển, Bạch Trạch, Quan Vũ (Vũ Thánh) và sau đó là Tôn Ngộ Không (giai đoạn đầu bị phong ấn sức mạnh, mở khóa dần theo cấp độ của Tần Quân).
+* Tuyến nhiệm vụ chính:
+   1. Vượt qua Thú Triều tại Thanh Đàn Thành, thu phục các thiên tài bản địa làm Thần tử (như Trần Thư Lễ - Hạo Nhiên Chính Khí, Yến Tam).
+   2. Đánh bại các thế lực phản loạn như Huyết Đao Vệ, tiến quân về Vương Đô Càn Nguyệt Quốc.
+   3. Lật đổ các hoàng tử phản nghịch và Càn Hoàng Đế bù nhìn, chính thức xưng vương (Việt Vương ➔ Tần Đế), lập nên Đại Tần Thiên Đình.
 
-lộ trình chơi tôi muốn đi theo kiểu lịch sử còn về nhân vật thì phân bố đội hình làm sao cho hợp lý?
+Hồi II: Vận Triều Quật Khởi – Chinh Phạt Chư Thiên (Mid-Game)
 
-Tôi muốn các tướng cũng được lên level...vv
-làm rõ coreloop của game nếu đi qua các chương khác nhau thì tướng dư sẽ làm gì?
+* Bối cảnh: Thế giới mở rộng ra ngoài đại lục ban đầu, tiến vào Thánh Thành Đại Lục và các tinh vực xung quanh. Lúc này, các Thần Ma triệu hồi bắt đầu khôi phục ký ức và sức mạnh đỉnh phong.
+* Đội hình Mở rộng (Mid-game Roster): Triệu hồi các chiến thần hạng nặng như Dương Tiễn (Nhị Lang Thần), Na Tra, Lý Nguyên Bá, Hạng Vũ, Gia Cát Lượng, Bạch Khởi.
+* Tuyến nhiệm vụ chính:
+   1. Xây dựng hệ thống Vận Triều (Dùng khí vận quốc gia để tăng tốc độ tu luyện cho toàn bộ tướng lĩnh và bản thân người chơi).
+   2. Đối đầu với các Thánh Địa, Cổ Tộc và các "Thiên Mệnh Chi Tử" (nhân vật chính của thế giới bản địa mang hào quang nhân vật chính).
+   3. Sự kiện bước ngoặt (Mid-game Twist): Tần Quân phát hiện thân thế thật sự của mình là Cơ Vĩnh Sinh (Chiến Thần của Thánh Đình năm xưa) chuyển thế, đồng thời khám phá ra âm mưu của các thế lực Thánh Nhân đứng sau thao túng toàn bộ vũ trụ.
 
-suy nghĩ theo hướng thay vì dự bị thì có thể sinh ra cơ chế nâng cấp, các tướng chương trước nếu tìm được các phần nâng cấp phù hợp thì sẽ được nâng cấp tăng sức mạnh, bên cạnh đó ràng buộc sức mạnh của tướng không được vượt quá nhân vật để hạn chế việc chỉ chăm chăm dùng tướng mạnh nhất để nâng cấp
+Hồi III: Hồng Hoang Giáng Lâm – Đại Đạo Chí Thánh (End-Game)
 
-Theo cấp
+* Bối cảnh: Đại Tần Thiên Đình của Tần Quân đã thâu tóm vô số tinh vực. Các nhân vật cấp độ tối cao trong thần thoại như Như Lai Phật Tổ, Thái Thượng Lão Quân, Thông Thiên Giáo Chủ, Bàn Cổ chính thức xuất hiện.
+* Tuyến nhiệm vụ chính:
+   1. Đánh tan liên minh của các Đại Đạo Thánh Nhân cổ xưa muốn dập tắt sự trỗi dậy của Đại Tần.
+   2. Giải mã nguồn gốc của Thần Thoại Hệ Thống (thực chất gắn liền với bản nguyên Đại Đạo và ký ức kiếp trước của Tần Quân).
+   3. Trận chiến cuối cùng (Final Boss): Tần Quân hợp nhất sức mạnh của toàn bộ chư thần Đại Tần và huyết mạch Cực Viêm Ma Thần, bước lên cảnh giới Đại Đạo Chí Thánh / Sáng Tạo Thần, đánh bại chúa tể đứng sau Đại Đạo để tự mình định đoạt trật tự mới cho vạn giới.
 
-Tiếp theo về cơ chế chiến đấu và kỹ năng thì sao?
+3. Gợi Ý Chuyển Thể Thành Tính Năng Game (Gameplay Adaptation)
+Nếu bạn dùng kịch bản này để làm game, 3 cơ chế sau sẽ là "linh hồn" giữ chân người chơi đúng chất Tối Cường Thần Thoại Đế Hoàng:
 
-Theo phe, lộ ý đồ
+1. Hệ thống "Vận Triều" (Kingdom Buff): Càng chiếm được nhiều lãnh thổ trên bản đồ thế giới (World Map), chỉ số Khí Vận của Đại Tần càng cao, trực tiếp cộng % sát thương và tốc độ hồi chiêu cho toàn bộ đội hình Thần Ma.
+2. Cơ chế "Phá Giải Phong Ấn" cho Tướng Triệu Hồi: Tướng triệu hồi ra (như Tôn Ngộ Không hay Dương Tiễn) sẽ bị giới hạn cảnh giới bằng với người chơi. Khi người chơi đột phá cảnh giới mới (ví dụ từ Kim Tiên lên Đại La Kim Tiên), các tướng sẽ mở khóa thêm hình thái mới và tuyệt kỹ tối thượng (như Pháp Thiên Tượng Địa, Chưởng Trung Phật Quốc).
+3. Săn Bắt "Thiên Mệnh Chi Tử" (Boss/Rival System): Trên bản đồ sẽ xuất hiện ngẫu nhiên các NPC mang danh hiệu Thiên Mệnh Chi Tử (con cưng của trời). Đánh bại hoặc thu phục họ sẽ cướp được lượng lớn Khí Vận và mảnh ghép Thần Khí.
 
-Tham khảo một số cơ chế combat đánh theo lượt và cho tôi ví dụ
+Answers:
+1. Battles: "Đánh theo lượt kiểu thẻ tướng"
+2. Feel: "Hướng phù hợp với kiểu đánh theo lượt"
+3. Summoning: "Quay ngẫu nhiên, đủ điểm thì được chỉ định"
+4. Unsealing: "Tướng bị giới hạn theo cảnh giới của Tần Quân, đột phá thì mở chiêu mới (mặc định)"
+5. Look: "art style này đưa gợi ý cho tôi"
+6. Challenge: "Độ khó tăng tiến thua thì đánh lại hoặc đi train tiếp"
+7. Scope: "Một lát cắt chơi được từ đầu đến cuối (mặc định)"
 
-Cơ chế combat của Onmyoji thì sao
+Change: "Tôi cần thay đổi một chổ là các nhân vật phải sử dụng là lịch sử, thần thoại Việt Nam"
 
-Đổi sang Linh khí
+Art: "team art dựng demo 3 bản của Trần hưng đạo sau đó tôi duyệt"
 
-Không cần cơ chế khiên lúc đầu nên đơn giản thôi
+**Pitch:** Xuyên không thành hoàng tử bị phế, triệu hồi anh hùng và thần linh đất Việt, xếp thẻ tướng đánh theo lượt để giữ thành Cổ Loa trước bầy yêu.
 
-Giữ Khiên
+**Genre:** turn-based JRPG + thẻ tướng triệu hồi
 
-Phần combat tạm ổn giờ cho tôi đi tiếp với phần gacha
+**Controls:** chuột; phím 1–4 chọn chiêu *(guessed)*
 
-Cho tôi bộ coreloop của game
+**Question:** Vòng "đánh → có điểm → triệu hồi → đột phá → đánh trận khó hơn" có làm người chơi muốn chơi tiếp không? *(guessed)*
 
-Phần cốt truyện đang có sẵn bộ truyện tuy nhiên toàn bộ câu truyện đang rất dài và nhiều chữ có khả thi không khi tôi đưa cho bạn để tham khảo cốt truyện, các cơ chế triệu hồi, lên cấp vv
-
-Của tác giả khác
-
-*(Đã dán một dàn ý truyện của tác giả khác, mô-típ đế hoàng hệ thống, chỉ để tham khảo; nội dung không chép vào đây.)*
-
-Giữ người hiện đại
-
-coreloop của game sau khi update cốt truyện
-
-Cập nhật bản tóm tắt và file combat theo cốt truyện mới
-
-Dựa vào các phần art hiện tại dựng một bản chơi thử cho tôi để biết còn thiếu gì
-
-1–7. Bạn chọn hết
-
-**Pitch:** Một người hiện đại xuyên không vào rừng tre thời Hùng Vương, bị gắn với một Hệ thống lắm mồm nói toàn ngôn ngữ mạng. Nó ép bạn giúp vua Hùng giữ Văn Lang bằng toàn nhiệm vụ oái oăm; mỗi việc tốt làm quốc vận tăng, Hệ thống "hút" một phần thành Khí Vận để triệu hồi anh linh sử Việt vào đội, đánh theo lượt qua từng thời kỳ lịch sử. *(guessed)*
-
-**Genre:** JRPG đánh theo lượt + triệu hồi tướng, đi theo các chương lịch sử
-
-**Controls:** chạm hoặc bấm chuột để chọn đường đi trên bản đồ, chọn kỹ năng rồi chọn mục tiêu trong trận, kéo tướng vào ô đội hình, bấm nút triệu hồi. Màn hình ngang 16:9 cho điện thoại, máy tính cũng chơi được. *(guessed)*
-
-**Question:** Hệ thống lắm mồm với nhiệm vụ oái oăm, cộng với việc Ký chủ giới hạn cấp của tướng, có làm việc xây đội vui hơn là chỉ dồn sức cho tướng mạnh nhất không? *(guessed)*
-
-**Hooks:**
-- Hệ thống là một nhân vật có giọng riêng, bình luận theo đúng việc bạn vừa làm. Nhiệm vụ oái oăm làm thay đổi cách đánh. *(guessed)*
-- Hai thời vênh nhau: Hệ thống và Ký chủ nói kiểu hiện đại, còn tướng và dân làng nói kiểu xưa. Hệ thống chỉ cà khịa Ký chủ và chính nó, không chế giễu các anh hùng. *(guessed)*
-- Tướng các chương trước không bị bỏ xó, vì di vật của họ nằm ở chương sau.
-- Sức mạnh cả đội bị cấp Ký chủ giới hạn, và Ký chủ chỉ mạnh lên khi làm nhiệm vụ của Hệ thống.
-- Khí Vận: triệu hồi bằng quốc vận mà Hệ thống "hút" từ việc bạn giúp Văn Lang. Hệ thống hút để làm gì là bí ẩn xuyên suốt game. *(guessed)*
-- Hệ thống can thiệp lúc triệu hồi: tăng tỉ lệ ra vai đội đang thiếu, thỉnh thoảng troll (giả vờ ra con gà). Không chia độ hiếm theo sức mạnh. *(guessed)*
-
-**Intent:**
+**Hooks:** Tướng không vượt được cảnh giới của nhân vật chính; đột phá thì cả đội phá phong ấn và mở chiêu mới.
 
 ## Look and references
-- Look: theo `design/art/art-bible.md` Mục 1–4. Toàn bộ game là pixel: khung gốc 320 × 180 phóng 4 lần, bảng 36 màu. Văn Lang mang màu đất, lá, vàng nghệ, đỏ son; khung giao diện nâu tím viền vàng đồng. Bảng Hệ thống viền cyan ở góc trên trái, cyan chỉ dành cho Hệ thống, thỉnh thoảng nhiễu sóng. Trận đánh lúc chạng vạng, bản đồ ban ngày đổi màu theo giờ. Mọi nhân vật đều được vẽ, không dùng emoji hay hình tròn trơn.
-- References: map Rừng tre v2 (`prototypes/he-thong-lam-mom-map-sketch/v2.html`: nhìn từ trên cao, Ký chủ và quái là quân cờ nhỏ, chạm đâu đi đó, mây che chỗ chưa đi, màu giấy đổi theo giờ); ảnh `assets/heroes/son-tinh-*`; truyện mạng xuyên không hệ thống (giọng Hệ thống, bảng nhiệm vụ, gói tân thủ); mô-típ đế hoàng hệ thống (Khí Vận, Thiên Đạo) chỉ lấy làm cảm hứng; kiểu đội hình hai hàng của JRPG đánh theo lượt; năng lượng dùng chung kiểu quỷ hỏa của Onmyoji (thành Linh khí).
-- View: 2D, màn hình ngang 16:9 · Camera: bản đồ nhìn từ trên xuống, rộng khoảng 2×2 màn hình; trận nhìn ngang, phe ta bên trái, địch bên phải
+- Look: chưa chốt, chờ duyệt 3 bản demo thẻ Trần Hưng Đạo (tranh Đông Hồ, sơn mài, thủy mặc). Mỗi tướng và mỗi loại địch một dáng riêng; không emoji, không hình tròn trơn.
+- References: không có.
+- View: 2D · Camera: màn trận nhìn chính diện, bản đồ tĩnh *(guessed)*
 
 ## First minute
-Một nhân viên văn phòng ngủ gục trên bàn rồi tỉnh dậy giữa rừng tre thời Hùng Vương. Bảng Hệ thống bật lên: "Chúc mừng ký chủ xuyên không thành công. Gói tân thủ: đủ Khí Vận cho một lần triệu hồi (sau khi sống sót qua trận đầu)." Trận đầu Ký chủ đánh một mình và thắng sát nút. Hệ thống cho triệu hồi Thánh Gióng. Trận thứ hai là cứu sứ giả của vua Hùng khỏi yêu quái, có đồng đội, và Hệ thống giao nhiệm vụ oái oăm đầu tiên. *(guessed)*
+Lạc Quân, hoàng tử bị phế, bị đày ra vùng biên; Hệ Thống thức tỉnh. Công chúa Tiên Dung đến giúp. Đánh một trận ngắn, nhận điểm, quay lần đầu ra một tướng, xếp vào đội và thấy tướng đó đổi cục diện trận kế. *(guessed)*
 
 ## Challenge
-Khoảng phút 3–5 gặp một con quái mạnh mà nhiệm vụ đi kèm lại cấm dùng tướng khỏe nhất. Lúc này tướng đã chạm trần cấp Ký chủ, nên muốn mạnh hơn phải làm nhiệm vụ chính hoặc nhặt di vật. Thua trận thì quay về điểm nghỉ gần nhất và mất nhiệm vụ đang làm. Trùm cuối buộc bạn phải phối hợp cả 4 vai. *(guessed)*
-
-**Bản thử Rừng tre:** trận đầu dễ; khoảng phút 4–6 gặp tinh anh Mộc Tinh chặn đèo, gồng chiêu gây Choáng, buộc phải dùng Quét dữ liệu và xếp hàng trước cho đúng. Thua thì đánh lại ngay trận đó với đội như lúc vào. *(provisional)*
+Khó tăng dần; trận khó thật khoảng đợt 3 *(guessed)*. Thua thì đánh lại ngay hoặc ra bãi luyện cày thêm, không mất gì.
 
 ## Core loop
-- **Trận** (1–3 phút): xếp đội 2 hàng, chọn kỹ năng, cố làm nhiệm vụ oái oăm
-- **Chặng** (3–5 phút): nhận nhiệm vụ, đánh hoặc gặp sự kiện; nhận kinh nghiệm, Khí Vận, di vật; đủ Khí Vận thì triệu hồi anh linh
-- **Chương** (30–60 phút): vào triều nhận nhiệm vụ của vua Hùng, Ký chủ lên cấp qua nhiệm vụ chính, lộ mặt phản tặc, đánh trùm, mở thời kỳ mới
-- **Dài hạn** *(later)*: anh linh mới, di vật cho tướng cũ ở chương mới, manh mối về Hệ thống và Thiên Đạo; trấn thủ, sai đi làm việc, cộng hưởng thời kỳ
+- Xếp đội hai hàng, đánh theo lượt; thanh thứ tự cho thấy ai ra đòn kế, đòn lớn của địch được báo trước.
+- Thắng được điểm và tu vi. Điểm để quay tướng, đủ mốc thì được chỉ định.
+- Tu vi để đột phá Luyện Khí → Trúc Cơ → Kim Đan, mở chiêu cho cả đội.
+- Thua thì đổi đội hình hoặc đi luyện rồi quay lại.
 
 ## Goal & fail state
-- Mục tiêu: giữ Văn Lang cho vua Hùng, đánh bại trùm cuối Chương 1: Hồ Tinh, kẻ đứng sau một hoàng tử phản nghịch trong triều. Hệ thống hứa làm xong nhiệm vụ chính thì cho về nhà, nhưng có vẻ nó không nói thật hết. *(guessed)*
-- Dài hạn *(later)*: đằng sau Hệ thống là Thiên Đạo, ý chí muốn kìm hãm Khí Vận của nhân gian. Kẻ thù cuối là Thiên Đạo, không phải thần thánh dân gian Việt. *(guessed)*
-- Thua: cả đội gục thì quay về điểm nghỉ gần nhất và mất nhiệm vụ đang làm; giữ lại tướng, cấp và di vật. *(guessed)*
+- Hạ Chằn Tinh ở đợt cuối. Cả đội gục là thua trận, không mất gì.
 
 ## Features
-- [x] Hệ thống lắm mồm: lời thoại phản ứng theo hành động người chơi
-- [x] Nhiệm vụ oái oăm cho Khí Vận; nhiệm vụ chính (của vua Hùng và của Hệ thống) cho Ký chủ lên cấp
-- [x] Triệu hồi bằng Khí Vận 8 tướng Chương 1, chia 4 vai (Hộ vệ, Mãnh tướng, Xạ thủ, Quân sư)
-- [x] Trận đánh theo lượt 2 hàng × 2 ô: hàng trước đỡ đòn đánh gần, đánh xa và phép trúng mọi ô
-- [x] Ký chủ đứng hàng sau, dùng kỹ năng Hệ thống (buff, xem trước đòn của địch, đổi chỗ)
-- [x] Tướng lên cấp, cấp tướng ≤ cấp Ký chủ; nâng bậc bằng di vật riêng (Chương 1 có 3 di vật)
-- [x] Trang bị: mỗi người một Vũ khí và một Hộ thân, 13 món, lấy từ trận chính và nhiệm vụ oái oăm
-- [x] Chương 1 Văn Lang – Âu Lạc: bản đồ vùng, nhiệm vụ của vua Hùng, phản tặc lộ mặt, trùm Hồ Tinh
-
-Cơ chế chiến đấu và kỹ năng chi tiết: [design/quick-specs/combat.md](quick-specs/combat.md)
+- [ ] Trận theo lượt tối đa 5 thẻ, hai hàng, báo trước đòn lớn
+- [ ] Lạc Quân (chiêu rút Desert Eagle), Tiên Dung, Trần Hưng Đạo, Bà Triệu, Nghê, Thần Kim Quy, Thánh Gióng bị phong ấn *(guessed)*
+- [ ] Triệu hồi ngẫu nhiên, có mốc chỉ định
+- [ ] Cảnh giới và phá phong ấn
+- [ ] 4 loại địch đánh khác nhau (Hồ Tinh, Ngư Tinh, Mộc Tinh, Hổ Tinh) và boss Chằn Tinh *(guessed)*
+- [ ] Bản đồ nhỏ: các đợt tấn công và bãi luyện
+- [ ] Vận Triều: thắng ải thì tăng sát thương cả đội (thin stand-in)
+- [ ] Lý Thông, đối thủ thiên mệnh tùy chọn, rất mạnh, thưởng lớn (thin stand-in)
 
 ## Your systems
-- phiêu lưu · thin stand-in *(guessed)*
-- hệ thống trợ giúp · in the slice
-- thu thập cơ hội triệu hồi tướng · in the slice
-- đội ngũ · in the slice
-- chiến đấu theo lượt · in the slice
-- lên cấp tướng (giới hạn theo cấp Ký chủ) · in the slice
-- nâng bậc bằng di vật · in the slice
-- trang bị · in the slice
-- trấn thủ · later *(guessed)*
-- sai đi làm việc · later *(guessed)*
-- cộng hưởng thời kỳ · later *(guessed)*
+- Đánh theo lượt · in the slice *(guessed)*
+- Triệu hồi thần ma · in the slice *(guessed)*
+- Cảnh giới, phá phong ấn · in the slice *(guessed)*
+- Vận Triều · thin stand-in *(guessed)*
+- Săn Thiên Mệnh Chi Tử · thin stand-in *(guessed)*
+- Vũ khí hiện đại · thin stand-in *(guessed)*
+- Triệu hồi quân đoàn · later *(guessed)*
+- Thế giới mở · later *(guessed)*
+- Cốt truyện Hồi II, III · later *(guessed)*
 
 ## Keep
 -
 
 ## Avoid
--
+- Không dùng nhân vật hay bối cảnh Trung Hoa; chỉ lịch sử, thần thoại Việt Nam
+- Không nạp tiền thật; không chép chữ hay tranh từ truyện
 
 ## Out of scope
-- Chương 2 trở đi (Bắc thuộc, Ngô – Đinh – Lý, Trần, Lê, Tây Sơn)
-- Không nạp tiền, không gacha bằng tiền thật
-- Không cho "ăn" tướng để lấy kinh nghiệm *(guessed)*
-- Không ô dự bị
-- Không PvP, không chơi mạng
-- Không thiết triều (quản lý quốc gia, tấu chương), không quốc chiến kiểu ARPG/Musou, không các chỉ số quốc gia (Uy vọng, Dân tâm, Quân lực)
-- Nhiệm vụ tàn nhẫn và đa kết thúc theo Nhân tâm / Bạo quyền: để sau *(guessed)*
-- Manh mối Thiên Đạo ở các chương sau: để sau
+- Triệu hồi quân đoàn: add it as a feature
+- Thế giới mở, Hồi II và III: grow it
 
 ## Build order
-1. **Bản thử Rừng tre, một lượt chơi trọn** *(provisional)*: cảnh mở đầu văn phòng 2 giờ sáng khoảng 10 giây (chạm để sang khung, bỏ qua được), rồi tỉnh dậy cạnh bàn làm việc, đi trên map v2 (chạm đâu đi đó, quái lang thang đuổi khi lại gần); trận đầu Ký chủ đánh một mình, thắng thì gói tân thủ triệu hồi Thánh Gióng; trận thứ hai cứu Lạc hầu Sứ khỏi hai Khỉ Đốt Tre; 3 loại quái lang thang (Măng Tinh, Khỉ Đốt Tre, Rắn Tre), mỗi loại đánh một kiểu, 1–2 loại gây Bỏng hoặc Yếu; trận thật theo `design/quick-specs/combat.md` (lượt theo phe, ý đồ địch lộ một phần, Linh khí dùng chung, kỹ năng Hệ thống, nhiệm vụ oái oăm giữa trận), không chí mạng; thắng được kinh nghiệm và Khí Vận, đủ thì triệu hồi (neon, lặng, "cộp" khuôn gỗ; bảo hiểm vai; thỉnh thoảng troll gà trống); 4 tướng Thánh Gióng, Sơn Tinh, Cao Lỗ, Chử Đồng Tử (vẽ pixel theo Art Bible); tướng lên cấp không vượt cấp Ký chủ, tướng mới vào ở cấp Ký chủ trừ 1; Ký chủ rời rừng ở cấp 3; nhà sàn là điểm nghỉ; một điểm bí mật có di vật roi sắt (thin stand-in); tinh anh Mộc Tinh chặn đèo, chỉ mở khi đã thắng đủ 3 trận và cứu Sứ: thắng thì nhặt mảnh ấn rồi đi tiếp tới Phong Châu, thua thì đánh lại; bản thử hết khi nhận nhiệm vụ đầu tiên của vua Hùng. Âm thanh tạm bằng Web Audio theo `design/audio/audio-chuong-1.md`, có nút tắt tiếng. Ngoài bản thử: ba nhiệm vụ của vua Hùng, 4 tướng còn lại, Hồ Tinh, nhạc thật.
-2. Khí Vận, màn triệu hồi tướng (Hệ thống bình luận và troll), xếp đội
-3. Lên cấp tướng, giới hạn theo Ký chủ, và nhiệm vụ chính cho Ký chủ lên cấp
-4. Di vật nâng bậc
-5. Bản đồ Chương 1, nhiệm vụ của vua Hùng, phản tặc và trùm Hồ Tinh
+1. Một lát cắt trọn vẹn: mở đầu → vài đợt → triệu hồi và đột phá → Chằn Tinh.
 
 ---
-**Kill condition:** sau hai lần chỉnh mà người chơi bỏ qua không đọc lời Hệ thống, hoặc vẫn chỉ dồn sức cho một tướng. *(guessed)*
+**Kill condition:** sau hai vòng chỉnh, trận theo lượt vẫn chỉ là bấm chiêu mạnh nhất. *(guessed)*
 
-**Who it's for / what they feel:** người đọc truyện xuyên không hệ thống và thích JRPG nhẹ nhàng, muốn chơi 15–20 phút vừa cười vừa tính đội hình. *(guessed)*
-
-**Games you love / don't:**
+**Who it's for / what they feel:** người thích truyện hệ thống và thẻ tướng; cảm giác đội mình lớn mạnh. *(guessed)*
