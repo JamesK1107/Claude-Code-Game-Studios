@@ -44,6 +44,31 @@ window.CONFIG = {
   hackPct: { value: 0.3, min: 0, max: 1, step: 0.05 },        // Hack chỉ số: team attack bonus, 1 turn
   reliefPct: { value: 0.3, min: 0, max: 1, step: 0.05 },      // Gói cứu trợ: heal share, once a battle
   enemyActDelay: { value: 0.7, min: 0.2, max: 2, step: 0.1 }, // seconds between enemy actions
+  autoPreview: { value: 0.6, min: 0.1, max: 2, step: 0.1 },   // seconds Auto shows its move before making it
+
+  // ---- Skills: × attack, or a share of max HP ----
+  banMult: { value: 0.9, min: 0.1, max: 3, step: 0.05 },      // Bắn thường
+  goMult: { value: 0.7, min: 0.1, max: 3, step: 0.05 },       // Gõ gậy
+  roiMult: { value: 1.8, min: 0.5, max: 5, step: 0.05 },      // Roi sắt
+  roiRelicMult: { value: 2.1, min: 0.5, max: 5, step: 0.05 }, // Roi sắt with Thánh Gióng's relic
+  treMult: { value: 1.2, min: 0.5, max: 5, step: 0.05 },      // Nhổ tre đánh giặc, each in the front row
+  nuiShield: { value: 55, min: 0, max: 200, step: 5 },        // Dựng núi, 2 turns
+  tauntCut: { value: 0.5, min: 0, max: 1, step: 0.05 },       // Núi chồng núi: × damage taken
+  lienHits: { value: 3, min: 1, max: 8, step: 1 },            // Nỏ liên châu: bolts
+  lienMult: { value: 0.6, min: 0.1, max: 3, step: 0.05 },
+  dongMult: { value: 2, min: 0.5, max: 5, step: 0.05 },       // Tên đồng
+  gayHeal: { value: 0.35, min: 0.05, max: 1, step: 0.05 },    // Gậy thần
+  thornPct: { value: 0.3, min: 0, max: 2, step: 0.05 },       // Long thân: share of a melee blow thrown back
+  thornRelicPct: { value: 0.6, min: 0, max: 2, step: 0.05 },  // Long thân with Lạc Long Quân's relic
+  thornCut: { value: 0.75, min: 0, max: 1, step: 0.05 },      // Long thân: × damage taken
+  buaMult: { value: 1.5, min: 0.5, max: 5, step: 0.05 },      // Búa xả
+  buaBig: { value: 1.4, min: 1, max: 4, step: 0.1 },            // × Búa xả on a big enemy
+  luteDeaf: { value: 3, min: 1, max: 8, step: 1 },            // turns an enemy cannot be stunned again by Đàn thần
+  thanMult: { value: 1.1, min: 0.1, max: 4, step: 0.05 },     // Nỏ thần, each enemy in the lane
+  ruaMult: { value: 1.2, min: 0.1, max: 4, step: 0.05 },      // Móng rùa vàng
+  ruaPct: { value: 0.3, min: 0, max: 0.9, step: 0.05 },       // Móng rùa vàng: what is left under this share of HP falls (never a big enemy)
+  trungHeal: { value: 0.2, min: 0.05, max: 1, step: 0.01 },  // Bọc trăm trứng, the whole team
+  tienHeal: { value: 0.4, min: 0.05, max: 1, step: 0.05 },    // Mẹ Tiên: HP of the general who stands up
   reviveAfterWinPct: { value: 0.2, min: 0.01, max: 1, step: 0.01 }, // a downed general stands up with this after a win (guessed)
 
   // ---- Battle effects (look and pace only, never the rules) ----
@@ -72,4 +97,67 @@ window.CONFIG = {
   eliteHp: { value: 900, min: 300, max: 2000, step: 50 },
   eliteAtk: { value: 62, min: 20, max: 150, step: 2 },
   eliteDef: { value: 40, min: 0, max: 100, step: 5 },
+
+  // ---- Chapter 1: the king's orders (design/levels/phong-chau.md) ----
+  xpMainQuest: { value: 70, min: 0, max: 200, step: 5 },  // every general, on reporting an order to the king
+  // ---- Gear (combat.md: Trang bị): shares of the wearer's own numbers, so the Ký chủ's level still caps everyone ----
+  gearRiu: { value: 0.12, min: 0, max: 1, step: 0.01 },       // Rìu lưỡi xéo: attack
+  gearGiao: { value: 0.07, min: 0, max: 1, step: 0.01 },      // Giáo đồng: attack and defence
+  gearLay: { value: 0.12, min: 0, max: 1, step: 0.01 },       // Lẫy nỏ đồng: attack
+  gearGay: { value: 0.2, min: 0, max: 1, step: 0.05 },        // Gậy lõi trầm: healing given
+  gearNa: { value: 0.5, min: 0, max: 3, step: 0.05 },         // Ná gỗ ổi: the Ký chủ's attack
+  gearAo: { value: 0.1, min: 0, max: 1, step: 0.01 },         // Áo vỏ cây: HP
+  gearKhien: { value: 30, min: 0, max: 200, step: 5 },        // Khiên mây: shield at the start of a battle, 2 turns
+  gearDa: { value: 0.06, min: 0, max: 1, step: 0.01 },        // Áo da cọp: HP and attack
+  gearTam: { value: 0.25, min: 0, max: 1, step: 0.01 },       // Tấm che ngực đồng: defence
+  gearKhuyen: { value: 1, min: 0, max: 4, step: 1 },          // Khuyên tai hai đầu thú: Linh khí at the start of a battle
+  gearNgai: { value: 0.03, min: 0, max: 0.2, step: 0.01 },    // Túi ngải cứu: HP back each turn
+  gearNanh: { value: 0.12, min: 0, max: 1, step: 0.01 },      // Bùa nanh cọp: damage on big enemies
+
+  soldierQ1: { value: 1.2, min: 0.5, max: 3, step: 0.05 }, // × HP and attack of soldiers: the granary
+  soldierQ2: { value: 1.3, min: 0.5, max: 3, step: 0.05 }, // the bandits' camp
+  soldierQ3: { value: 1.45, min: 0.5, max: 3, step: 0.05 }, // the river at night, and the lake shore
+  soldierBoss: { value: 1, min: 0.5, max: 3, step: 0.05 }, // the two soldiers in the boss's first half
+  soldierAtk: { value: 1.4, min: 0.5, max: 3, step: 0.05 },  // × attack of every soldier, on top of the lines above it
+  guardShield: { value: 25, min: 0, max: 150, step: 5 },  // Cận vệ, odd turns: shield for the whole side
+  granaryTurns: { value: 6, min: 1, max: 10, step: 1 },   // win the burning granary within this many turns
+  granaryReward: { value: 10, min: 0, max: 60, step: 5 }, // Khí Vận for it
+  banReward: { value: 30, min: 0, max: 90, step: 5 },     // Khí Vận for leaving the strongest general at home
+  chiefHp: { value: 600, min: 200, max: 2000, step: 50 }, // Thủ lĩnh cướp
+  chiefAtk: { value: 85, min: 20, max: 200, step: 5 },
+  chiefDef: { value: 30, min: 0, max: 100, step: 5 },
+  chiefBigMult: { value: 2.5, min: 1, max: 5, step: 0.1 }, // Bổ đôi, × attack on the front row
+
+  // ---- The boss (design/quick-specs/combat.md: Trận trùm Chương 1) ----
+  ducHp: { value: 850, min: 200, max: 2500, step: 50 },   // Quan lang Dực
+  ducAtk: { value: 110, min: 20, max: 200, step: 5 },
+  ducDef: { value: 30, min: 0, max: 100, step: 5 },
+  moHp: { value: 200, min: 0, max: 600, step: 20 },       // Bà Mo cannot fall; blows on her come off the fox's HP, up to this
+  moAtk: { value: 40, min: 0, max: 150, step: 5 },
+  moDef: { value: 20, min: 0, max: 100, step: 5 },
+  mistShield: { value: 120, min: 0, max: 400, step: 10 }, // Khiên sương, 2 turns
+  charmMult: { value: 2, min: 0.5, max: 4, step: 0.05 }, // Mê hồn: the charmed general's blow on a friend
+  foxHp: { value: 700, min: 300, max: 3000, step: 50 },  // Hồ Tinh
+  foxAtk: { value: 120, min: 20, max: 200, step: 5 },
+  foxDef: { value: 35, min: 0, max: 100, step: 5 },
+  nineMult: { value: 3.8, min: 1, max: 6, step: 0.1 },      // Cửu vĩ, × attack on the front row
+  tailHp: { value: 60, min: 20, max: 400, step: 10 },    // Đuôi cáo
+  tailAtk: { value: 45, min: 0, max: 150, step: 5 },
+  tailDef: { value: 10, min: 0, max: 100, step: 5 },
+  tailCut: { value: 0.5, min: 0.1, max: 1, step: 0.05 },  // × damage on the fox while a tail stands
+  rageStep: { value: 0.15, min: 0, max: 1, step: 0.05 },  // both halves: enemy damage grows by this each full cycle
+  mercyStep: { value: 0.07, min: 0, max: 0.5, step: 0.01 }, // each defeat at the boss takes this much off its blows
+  mercyMax: { value: 0.28, min: 0, max: 0.8, step: 0.01 },  // and never more than this
+  khiVanBoss: { value: 50, min: 0, max: 200, step: 10 },
+  sysSilence: { value: 2, min: 0, max: 6, step: 0.1 },    // seconds the System says nothing after what the fox told it
+
+  // ---- The ending: seconds each drawing stays ----
+  endDike: { value: 6, min: 2, max: 20, step: 0.5 },
+  endGold: { value: 9, min: 3, max: 20, step: 0.5 },
+  endHome: { value: 9, min: 3, max: 20, step: 0.5 },
+  endDark: { value: 6.5, min: 3, max: 20, step: 0.5 },
+
+  // ---- Keeping the game ----
+  saveEvery: { value: 3, min: 1, max: 60, step: 1 },      // seconds of free walking between saves
+  musicLowTeam: { value: 0.35, min: 0, max: 1, step: 0.05 }, // share of the team's HP under which the battle music tightens
 };
