@@ -52,15 +52,12 @@ Spawn `art-director` with the idea, the asset list and these inputs:
   sections 1, 3, 4, 5 (6 for backgrounds), or its brief. A new game with no style yet:
   the director proposes 2 or 3 directions that fit the idea, the user picks one, and the
   first image drawn is its anchor.
-- For Hệ Thống Lắm Mồm only, while its style test is open: the style block in message 1 of
-  `design/art/style-test-prompts.md` instead of the pixel rules in the art bible.
 - Say in the report which style was used. When two sources conflict and the user has
   chosen neither, ask the user before drawing.
 - The character's facts, found by Grep in `design/`. A detail no document states is
   the director's proposal: list it.
 - An approved image of the same character, or the approved anchor for the style, as the
-  reference. `son-tinh-card.webp` and the other files committed in `assets/heroes/`
-  before the style test are **not** references: their costume is wrong.
+  reference. An image nobody approved is **not** a reference.
 
 It writes one file per asset, `design/art/prompts/<game>/<id>.txt`, in English, complete on its
 own: style, subject, costume, props, pose, facing, silhouette, canvas, background

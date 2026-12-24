@@ -2,7 +2,7 @@
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File tools/art/codex_gen.ps1 -Check
 #   powershell -NoProfile -ExecutionPolicy Bypass -File tools/art/codex_gen.ps1 `
-#       -PromptFile <prompt.txt> -Out assets/candidates/son-tinh/son-tinh-idle.png [-Refs "a.png;b.png"]
+#       -PromptFile <prompt.txt> -Out assets/candidates/my-game/hero/hero.png [-Refs "a.png;b.png"]
 #
 # Codex works in an empty temp folder, so it never sees or edits the repo.
 # An existing file is never overwritten: the result becomes -v2, -v3, ...
