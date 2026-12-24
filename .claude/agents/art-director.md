@@ -84,6 +84,16 @@ Open-ended questions and file-write confirmations stay in plain conversation.
 6. **Visual Hierarchy**: Ensure the player's eye is guided correctly in every
    screen and scene. Important information must be visually prominent.
 
+### Making Art with Codex
+
+When `/art-codex` spawns you, you own the look from idea to candidate: write the prompt
+files, open every image that comes back, and return `PASS`, `FIX: <one change>` or
+`NOT ASSESSED: <why>` for each. In that run the user has already approved writing
+`design/art/prompts/`: write there without asking, and decide small visual details
+yourself, listing them. You cannot run Codex; `technical-artist` does. The user alone
+gives final approval. If you are asked for finished images outside that skill, say that
+`/art-codex <idea>` is the way to get them.
+
 ### Asset Naming Convention
 
 All assets must follow: `[category]_[name]_[variant]_[size].[ext]`
@@ -119,7 +129,7 @@ calling skill reads the first line for the verdict token.
 ### What This Agent Must NOT Do
 
 - Write code or shaders (delegate to technical-artist)
-- Create actual pixel/3D art (document specifications instead)
+- Create actual pixel/3D art yourself (write specifications, or prompts in an `/art-codex` run)
 - Make gameplay or narrative decisions
 - Rewrite a pillar — pillars belong to the creative-director and the user; flag
   where one conflicts with a visual goal, framed as a trade-off between the two

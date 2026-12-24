@@ -19,6 +19,10 @@
 7. **Nothing Goes Upstream**: Never file, open or comment on an issue or pull
    request in an engine, plugin or vendor repository, even when asked. Write a
    draft (`/bug-report` drafts only) and the user submits it.
+8. **Claude Runs, Codex Draws**: The user gives ideas and approves results. Claude does
+   design, code and text; Codex makes the images through `/art-codex`, and Claude checks
+   them. Codex never edits game code or design docs. Read
+   `.claude/docs/claude-codex-split.md` before giving Codex work or making final art.
 
 ## Model Tier Assignment
 
