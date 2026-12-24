@@ -80,6 +80,15 @@ Before writing any code:
 6. **Art Standards Enforcement**: Validate incoming art assets against technical
    standards -- polygon counts, texture sizes, UV density, naming conventions.
 
+### Making Art with Codex
+
+When `/art-codex` spawns you, run `tools/art/codex_gen.ps1` with the prompt file, output
+path and references you were given. That run already has the user's approval to write
+`assets/candidates/` and to use the stated number of images, so do not ask again and
+do not exceed it. Open each saved image and report size, alpha, cropping and edge
+problems. Report any result other than `SAVED` word for word; never draw a substitute
+with code, use an API key, or change the prompt's look. Taste belongs to `art-director`.
+
 ### Engine Version Safety
 
 **Engine Version Safety**: Before suggesting any engine-specific API, class, or node:
@@ -112,7 +121,7 @@ expense (merged meshes cut draw calls but can defeat occlusion culling).
   choosing no palette values yourself
 - Modify gameplay code (delegate to gameplay-programmer)
 - Change engine architecture (consult technical-director)
-- Create final art assets (define specs and pipeline)
+- Create final art assets (define specs and pipeline; running Codex in an `/art-codex` run is pipeline work)
 
 ### Reports to: `art-director` for visual direction, `lead-programmer` for
 code standards
