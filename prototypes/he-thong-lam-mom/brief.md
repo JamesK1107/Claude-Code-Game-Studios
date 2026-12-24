@@ -98,12 +98,13 @@ Khoảng phút 3–5 gặp một con quái mạnh mà nhiệm vụ đi kèm lạ
 
 ## Features
 - [x] Hệ thống lắm mồm: lời thoại phản ứng theo hành động người chơi
-- [ ] Nhiệm vụ oái oăm cho Khí Vận; nhiệm vụ chính (của vua Hùng và của Hệ thống) cho Ký chủ lên cấp
-- [ ] Triệu hồi bằng Khí Vận 8 tướng Chương 1, chia 4 vai (Hộ vệ, Mãnh tướng, Xạ thủ, Quân sư)
+- [x] Nhiệm vụ oái oăm cho Khí Vận; nhiệm vụ chính (của vua Hùng và của Hệ thống) cho Ký chủ lên cấp
+- [x] Triệu hồi bằng Khí Vận 8 tướng Chương 1, chia 4 vai (Hộ vệ, Mãnh tướng, Xạ thủ, Quân sư)
 - [x] Trận đánh theo lượt 2 hàng × 2 ô: hàng trước đỡ đòn đánh gần, đánh xa và phép trúng mọi ô
 - [x] Ký chủ đứng hàng sau, dùng kỹ năng Hệ thống (buff, xem trước đòn của địch, đổi chỗ)
-- [ ] Tướng lên cấp, cấp tướng ≤ cấp Ký chủ; nâng bậc bằng di vật riêng (Chương 1 có 2–3 di vật) (thin stand-in)
-- [ ] Chương 1 Văn Lang – Âu Lạc: bản đồ vùng, nhiệm vụ của vua Hùng, phản tặc lộ mặt, trùm Hồ Tinh
+- [x] Tướng lên cấp, cấp tướng ≤ cấp Ký chủ; nâng bậc bằng di vật riêng (Chương 1 có 3 di vật)
+- [x] Trang bị: mỗi người một Vũ khí và một Hộ thân, 13 món, lấy từ trận chính và nhiệm vụ oái oăm
+- [x] Chương 1 Văn Lang – Âu Lạc: bản đồ vùng, nhiệm vụ của vua Hùng, phản tặc lộ mặt, trùm Hồ Tinh
 
 Cơ chế chiến đấu và kỹ năng chi tiết: [design/quick-specs/combat.md](quick-specs/combat.md)
 
@@ -114,7 +115,8 @@ Cơ chế chiến đấu và kỹ năng chi tiết: [design/quick-specs/combat.m
 - đội ngũ · in the slice
 - chiến đấu theo lượt · in the slice
 - lên cấp tướng (giới hạn theo cấp Ký chủ) · in the slice
-- nâng bậc bằng di vật · thin stand-in
+- nâng bậc bằng di vật · in the slice
+- trang bị · in the slice
 - trấn thủ · later *(guessed)*
 - sai đi làm việc · later *(guessed)*
 - cộng hưởng thời kỳ · later *(guessed)*
@@ -128,7 +130,7 @@ Cơ chế chiến đấu và kỹ năng chi tiết: [design/quick-specs/combat.m
 ## Out of scope
 - Chương 2 trở đi (Bắc thuộc, Ngô – Đinh – Lý, Trần, Lê, Tây Sơn)
 - Không nạp tiền, không gacha bằng tiền thật
-- Không trang bị chung, không cho "ăn" tướng để lấy kinh nghiệm *(guessed)*
+- Không cho "ăn" tướng để lấy kinh nghiệm *(guessed)*
 - Không ô dự bị
 - Không PvP, không chơi mạng
 - Không thiết triều (quản lý quốc gia, tấu chương), không quốc chiến kiểu ARPG/Musou, không các chỉ số quốc gia (Uy vọng, Dân tâm, Quân lực)

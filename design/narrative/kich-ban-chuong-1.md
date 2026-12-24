@@ -2,7 +2,7 @@
 
 > **Trạng thái:** đã duyệt 2026-12-24
 > **Nguồn:** [game-brief.md](../game-brief.md), [combat.md](../quick-specs/combat.md)
-> **Phạm vi:** bản chơi thử Chương 1 sớm nhất, 4 tướng (Thánh Gióng, Sơn Tinh, Cao Lỗ, Chử Đồng Tử)
+> **Phạm vi:** Chương 1 đủ 8 tướng. Kịch bản viết cho 4 tướng đầu (Thánh Gióng, Sơn Tinh, Cao Lỗ, Chử Đồng Tử); từ 2026-12-25 thêm Lạc Long Quân, Thạch Sanh, An Dương Vương, Âu Cơ, không đổi cốt truyện
 
 **Một câu:** Ký chủ giúp vua Hùng tìm kẻ phá quốc vận, rồi phát hiện quan lang được tin nhất đang bị Hồ Tinh dắt mũi.
 
@@ -76,6 +76,13 @@ Một trận thường, một điểm nghỉ, rồi trận trùm hai chặng. **
 
 Số liệu và luật chi tiết: mục "Trận trùm Chương 1: Hồ Tinh" trong [combat.md](../quick-specs/combat.md).
 
-## Phần phải làm thêm
+## Đã cài vào game (2026-12-24)
+
+Cả chương chơi được từ văn phòng tới "1/6". Giám đốc sáng tạo duyệt lời thoại sau 10 chỗ sửa. Các điểm thêm so với kịch bản:
+- Bà Mo nhận đã dạy khỉ cầm đuốc và giấu mảnh ấn trong Mộc Tinh, trả lời câu hỏi ở Hồi 1.
+- Sứ tâu rõ Bà Mo có mặt ở bến đêm đó.
+- Đầu mối kho lúa thống nhất là "giáp", không phải "áo".
+
+## Phần phải làm thêm (danh sách lúc duyệt)
 
 3 khu vực (văn phòng, Phong Châu, Hồ Tây), 4 nhân vật thoại, 3 loại lính, Hồ Tinh và khoảng 6 trận.
