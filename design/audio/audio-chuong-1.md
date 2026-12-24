@@ -114,6 +114,13 @@ Không thông tin gameplay nào chỉ truyền bằng âm thanh. Các tín hiệ
 - Hook gameplay cần có: đổi lượt, lộ ý đồ theo loại, vạch đếm chiêu lớn, % sát thương, áp và hết hiệu ứng, Linh khí và năng lượng Hệ thống thay đổi, ký tự Hệ thống hiện ra, các pha triệu hồi, Khí Vận tụ và hút, lên cấp và chạm trần, địa hình dưới chân.
 - Chưa có engine nên chưa có kiểm tra tích hợp theo engine, và chưa viết code âm thanh.
 
+### Đã có trong bản web (2026-12-24)
+Toàn bộ là âm tổng hợp tạm bằng Web Audio, chưa có bản thu nhạc cụ thật.
+- Nhạc: Phong Châu, đêm ở bến sông, Hồ Tây, trùm hai chặng, đoạn kết. Hồ Tây và trùm dùng hơi Oán với tiếng giả đàn bầu.
+- Lượt địch thì lớp giai điệu lùi đi. Địch gồng chiêu lớn hoặc đội còn dưới 35% máu thì thêm lớp gõ căng.
+- Tiếng mới: khiên sương, mê hồn, cáo kêu, nước, đàn bầu, Khí Vận.
+- Đã đo: mọi bài đều phát và không vỡ tiếng. **Chưa ai nghe duyệt bằng tai.**
+
 ## 9. Câu hỏi mở
 1. Đợt 1 có những tướng nào (giả định hiện tại: Thánh Gióng đủ kỹ năng và tuyệt chiêu; Sơn Tinh, Cao Lỗ, Chử Đồng Tử chỉ kỹ năng).
 2. Có cơ chế chí mạng không (combat spec chưa có).

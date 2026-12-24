@@ -98,6 +98,12 @@ Khi không chắc một thứ nên vẽ thế nào, hỏi: nó thuộc về ai?
 | Hỏng / rối | Rung cả khung hình khi có đòn nặng | Nhiễu sóng: cắt ngang, dịch từng nấc 4 px, vệt hồng |
 | Không bao giờ | Cyan | Vàng đồng, đỏ son, hoa văn trống đồng |
 
+### Ánh sáng và mảng tối trên nhân vật
+- Một nguồn sáng duy nhất: trăng ở trên trái. Mép trái trên sáng hơn một nấc, mép phải dưới tối hơn một nấc, tính trên cả thân người chứ không theo từng mảnh.
+- Mỗi dải màu dùng đủ 4 nấc: khoảng 50% nấc giữa, 25% bóng, 15% sáng, không quá 5% nấc sáng nhất.
+- Đường đen chỉ nằm giữa hai chất liệu khác nhau. Trong cùng chất liệu, dùng nấc tối nhất của chính nó.
+- Cụm màu rộng từ 2 điểm ảnh trở lên. Không chấm xen kẽ trên nhân vật; chỉ dùng cho trời và mảng đất rộng.
+
 ### Hình chính và hình phụ
 - **Hình chính** (anh linh, Ký chủ, quái, trùm): viền đen bao quanh 1 điểm ảnh, đủ màu, mỗi mảng có mặt sáng ở trên trái và mặt tối ở dưới phải.
 - **Hình phụ** (dân làng, đạo cụ): viền 1 điểm ảnh, tối đa 2–3 màu.
@@ -191,9 +197,9 @@ Khi không chắc một thứ nên vẽ thế nào, hỏi: nó thuộc về ai?
 - Nền sprite trong suốt. Ảnh do AI sinh ra phải đưa về đúng lưới và đúng bảng màu trước khi dùng.
 
 ### Quân cờ trên bản đồ
-- Cao 15–19 điểm ảnh, vẽ riêng, không thu nhỏ từ sprite trận. Ký chủ: vòng vàng dưới chân, có 2 khung bước. Quái: vòng đỏ, nhún khi đứng.
+- Cao 15–19 điểm ảnh (riêng Vua Hùng 25, để cao hơn người quanh ông), vẽ riêng, không thu nhỏ từ sprite trận. Ký chủ: vòng vàng dưới chân, có 2 khung bước. Quái: vòng đỏ, nhún khi đứng.
 - Mộc Tinh chặn đèo dùng nguyên sprite trận, để người chơi thấy nó to từ xa.
-- Vật đứng trước che vật đứng sau. Riêng Ký chủ không bao giờ bị che hẳn: phần tre che lên người anh ta được làm thưa.
+- Vật đứng trước che vật đứng sau. Riêng Ký chủ và yêu quái không bao giờ bị che hẳn: phần tre che lên họ được làm thưa.
 - Chỗ chưa đi phủ mây ngà cuộn xoắn, mép mây tan bằng chấm xen kẽ.
 
 ### Người trò chuyện và hộp thoại
@@ -201,7 +207,7 @@ Khi không chắc một thứ nên vẽ thế nào, hỏi: nó thuộc về ai?
 - **Vua Hùng:** áo choàng đỏ viền vàng, mũ lông chim, mặt trống đồng trước ngực, hai tay đặt trên chuôi gươm; đứng thẳng, đối xứng, không dùng để gây cười.
 - **Lạc hầu Sứ:** áo chàm, khăn trắng, ria mép, ống thư sau lưng.
 - **Quan lang Dực:** mọi thứ lệch một bên: áo choàng một vai rách nhọn, lông trĩ gãy góc, tóc xõa một bên. Tránh búi tóc cài trâm kiểu Trung Hoa.
-- **Bà Mo Bạch:** khăn áo trắng, mặt hiền. Dấu hiệu Hồ Tinh chỉ được ngầm: mắt hổ phách, tay áo thuôn như đuôi, quạt chín lông. Không vẽ tai cáo.
+- **Bà Mo Bạch:** khăn trắng quấn ngang đầu có hai nút thắt, tóc đen dài, lông cò trắng, áo trắng, mặt hiền. Tránh khăn trùm kín đầu hoặc mũ trùm nhọn. Dấu hiệu Hồ Tinh chỉ được ngầm: mắt hổ phách, tay áo thuôn như đuôi, quạt chín lông. Không vẽ tai cáo.
 - **Hộp thoại:** khung gỗ viền vàng ở đáy màn hình, chân dung bên trái, tên trên bảng đỏ. Không dùng cyan. Hệ thống im khi người đang nói.
 
 ### Cảnh mở đầu
@@ -217,8 +223,18 @@ Khi không chắc một thứ nên vẽ thế nào, hỏi: nó thuộc về ai?
 - **Trại cướp:** lán lợp lá vá víu, cờ đen, cọc xiên. Tránh lều chóp (giống lều da Bắc Mỹ). Mây che kín cho tới nhiệm vụ 2.
 - **Sông:** sóng là các cung tròn đồng tâm; thuyền mũi cong như trên trống đồng.
 
+- **Ban đêm** (nhiệm vụ 3): phủ chàm, ánh đuốc và cửa sổ ấm. Quân cờ của Ký chủ và địch giữ nửa màu ban ngày để không chìm.
+
+### Bản đồ Hồ Tây
+- Xanh xám và sương, ít bão hòa hơn mọi vùng khác. Màu ấm chỉ ở chòi chài và mắt cáo.
+- Hang là đầu cáo bằng đá há miệng, mắt vàng. Lửa ma màu xanh lá, không bao giờ cyan.
+
 ### Phân biệt phe trong một giây
-- **Anh linh:** đứng thẳng, vũ khí rõ, màu trang phục đậm. Sơn Tinh: mũ miện và giáp vàng, áo choàng đỏ, khiên tròn mặt trống đồng, gậy gỗ; Thánh Gióng: giáp và mũ sắt đen, chùm lông và đai đỏ, roi sắt giơ cao; Cao Lỗ: áo chàm, nón, nỏ ngang ngực, ống tên; Chử Đồng Tử: áo lục, khố trắng, gậy cao đội nón vàng.
+- **Anh linh:** đứng thẳng, vũ khí rõ, màu trang phục đậm. Tướng đi chân trần, đeo vòng cổ chân, trang phục theo người trên trống đồng:
+  - **Sơn Tinh:** lông chim dựng thẳng cài băng đỏ, ngực trần xăm chàm, tấm che ngực vuông bằng đồng, khố đỏ dài bay phía sau, khiên mặt trống đồng, gậy gỗ. Tránh: mũ miện, giáp vai vàng và áo choàng (giống lính La Mã); lông xòe hình quạt rộng (giống Bắc Mỹ).
+  - **Thánh Gióng:** giáp sắt đen, băng đầu đỏ, hai lông dài, roi sắt.
+  - **Cao Lỗ:** nón, râu bạc, áo chàm, nỏ cánh ngắn thân dày với ba mũi tên. Tránh cánh nỏ dài đứng (giống cung).
+  - **Chử Đồng Tử:** ngực trần, khố trắng, khăn lục bay, gậy treo nón.
 - **Ký chủ:** sơ mi trắng, cà vạt đỏ, điện thoại sáng cyan.
 - **Quái:** dáng không phải người, mắt dễ thấy, chúi về bên trái.
 
@@ -239,21 +255,37 @@ Khi không chắc một thứ nên vẽ thế nào, hỏi: nó thuộc về ai?
 - Tướng mới phải đủ các dáng ở bảng trên trước khi vào trận.
 
 ### Mức chi tiết
-- Mặt chỉ có mắt và mảng sáng tối; biểu cảm để cho thẻ tướng và ảnh đại diện.
+- Đầu rộng 12, cao 13 điểm ảnh, xoay ba phần tư: có mày, mắt, mũi, bóng dưới hàm. Mỗi người một kiểu mặt; có thêm mặt đau khi trúng đòn.
 - Mỗi nhân vật tối đa 5 dải màu, cộng dải đen và ánh ngà.
 - Chi tiết nhỏ hơn 2 điểm ảnh thì bỏ.
 
 ## 6. Environment Design Language
 
-[To be designed] — architectural style and its tie to the world's culture,
-texture philosophy (painted, PBR or stylised, and why), prop density rules per
-area type, and environmental storytelling guidelines.
+### Màn hình đầu
+- Mặt trống đồng khổng lồ mọc lên như mặt trăng sau tre đen; chim Lạc tách khỏi vành trống bay đi. Bốn anh linh là bóng đen viền vàng, trang nghiêm, đứng trên mây.
+- Ký chủ nhỏ, quay lưng, cạnh bàn và ghế văn phòng. Cyan chỉ có ở điện thoại và khung Hệ thống.
+
+### Sân đấu
+- Năm lớp: trời đêm và trăng, bụi tre xa mờ, bụi tre giữa, trống đồng rêu phủ ở giữa phía sau, thân tre gần đen đóng khung hai mép.
+- Nền đất dưới hai đội tối và ít màu hơn nhân vật, in chìm vòng trống đồng. Không rải đá hay chấm lẻ.
+
+- **Sân của Chương 1:** kho lúa cháy, trại cướp với trống đồng phủ bao gai, bến sông trăng, bờ Hồ Tây, hang cáo. Mỗi sân một vật mốc ở khoảng trống giữa hai đội.
+- **Nhãn ý đồ:** đứng trên đầu, địch to thì ở khoảng đất trống trước mặt. Không che mặt, thân, tên hay số máu.
+
+### Rừng tre
+- Bốn kiểu bụi: cao, nghiêng, thưa, thấp rậm; thân đốt lộ rõ, lá gom thành khối sáng tối. Chỗ che đường, hang quái hay cửa nhà thì dùng bụi thưa hoặc thấp.
+- Cỏ là mảng lớn, êm; hoa mọc thành cụm 5–9 điểm ảnh. Bàn làm việc là vật mốc sáng nhất ở điểm bắt đầu.
+- Mây che có hai lớp núi mờ phía sau.
 
 ## 7. UI/HUD Visual Direction
 
-[To be designed] — diegetic versus screen-space HUD, typography (personality,
-weight, size hierarchy, minimum readable size), iconography style, UI animation
-feel, and any art-direction versus readability conflict and how it was decided.
+- **Khung Văn Lang:** gỗ sơn sẫm, viền đồng sáng ở trên trái, đinh đồng bốn góc. Chỉ bảng lớn mới có dải hoa văn trống đồng, mặt trống và chim Lạc.
+- **Chim Lạc:** mỏ dài thẳng, mào, cánh giơ, đuôi dài. Một mẫu dùng chung cho mọi nơi.
+- **Khung Hệ thống:** phẳng, cyan, khuyết một góc, không có đồng hay hoa văn.
+- **Trận:** thẻ chiêu dùng được nền đỏ viền vàng, không dùng được thì xám. Nút kết thúc lượt là chiêng đồng. Thanh máu có vạch mỗi phần tư; Mộc Tinh có thanh dài gần gấp đôi.
+- Nhãn và khung không che đầu nhân vật. Ẩn các nút bản đồ khi đang nói chuyện.
+- Mọi khung bám bội số của 4 điểm màn hình.
+- **Chưa làm:** phông chữ pixel tiếng Việt đủ dấu, chữ lớn hơn cho điện thoại, nhãn trạng thái (Khiên, Bỏng, Yếu) theo kiểu mới.
 
 ## 8. Asset Standards
 
