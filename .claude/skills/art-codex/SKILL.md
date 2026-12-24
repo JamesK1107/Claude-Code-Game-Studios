@@ -27,10 +27,20 @@ illustration), facing, size shape. Ask **one** question only when two readings w
 give clearly different pictures; otherwise choose, and name the choice in the report.
 Over 12 images at one image each: propose a first batch and ask.
 
-## 2. Check Codex
+## 2. Ask the model, then check Codex
+
+On the first art request of a session, ask which Codex model to use, before any Codex
+run. Offer the `slug` values whose `visibility` is `list` in `~/.codex/models_cache.json`,
+and say which one `~/.codex/config.toml` sets. File unreadable: say so and ask for the
+name. Say that this picks the model that runs Codex, not the one inside `image_gen`.
+Already answered in this session: use that answer and do not ask again. Not sure it was
+(after a compaction): ask. No answer: stop, and report that no image was made. Only the
+main session asks; spawned agents are given the model.
+
+`check` needs no question: run it without `-Model`.
 
 ```
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/art/codex_gen.ps1 -Check
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/art/codex_gen.ps1 -Check -Model <model>
 ```
 
 - `READY`: go on.
@@ -69,10 +79,10 @@ existing character is an edit: change only the pose, and list everything that st
 Spawn `technical-artist` to run, one asset at a time, with a tool timeout of 600000 ms:
 
 ```
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/art/codex_gen.ps1 -PromptFile design/art/prompts/<game>/<id>.txt -Out assets/candidates/<game>/<id>/<id>.png -Refs "<image>;<image>"
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/art/codex_gen.ps1 -PromptFile design/art/prompts/<game>/<id>.txt -Out assets/candidates/<game>/<id>/<id>.png -Refs "<image>;<image>" -Model <model>
 ```
 
-Leave `-Refs` out when there is none. A new character or style needs its anchor first:
+`<model>` is the answer from step 2; put it in the agent's brief. Leave `-Refs` out when there is none. A new character or style needs its anchor first:
 make that one image, take it through step 6, and only then draw what depends on it.
 The agent opens each saved image and returns the `SAVED` line, size, alpha, cropping,
 leftover background and edge problems. Any other line than `SAVED` is reported as is.
@@ -97,13 +107,13 @@ images per asset; then show the best one with what is still wrong.
 ## 6. The user judges
 
 Show the images themselves (send the files when a tool for that exists, otherwise
-link them), best first. For each: verdict, known flaws, images used out of 4, details the
+link them), best first. Name the Codex model used. For each: verdict, known flaws, images used out of 4, details the
 team proposed. Then ask one question: approve, or what to change.
 
 - **Change:** back to step 3 with their words. Their feedback opens a new round of 4.
 - **Approve:** copy the image to `assets/<game>/<heroes|monsters|backgrounds|illustrations>/<id>.png`,
   never over an existing file, and add to `assets/provenance.yaml` its path,
-  `origin: ai`, tool `Codex image_gen`, prompt file, date and `ships: false`. Keep the candidates.
+  `origin: ai`, tool `Codex image_gen`, Codex model, prompt file, date and `ships: false`. Keep the candidates.
 - No answer is not approval: leave everything in `assets/candidates/`.
 
 Putting an approved image into the game is separate work. Offer it; do not start it.

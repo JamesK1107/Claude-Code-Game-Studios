@@ -24,3 +24,7 @@ tool.
    (`/art-codex check`), say so, hand over the prompts for ChatGPT, and mark any stand-in
    as a placeholder.
 5. **No paid API or `OPENAI_API_KEY`** unless the user agrees for that task.
+6. **Ask for the model once per session.** Before the first image of a session, ask the
+   user which Codex model to use, and pass it to every run as `-Model`. The answer holds
+   until the session ends or the user changes it. No answer: draw nothing. The model in
+   `~/.codex/config.toml` is an option to offer, never a silent default.
