@@ -1,0 +1,23 @@
+L1	pass	index.html:353	index.html MODES, art.js - hình vẽ tạm bằng code, mỗi đơn vị một dáng; phong cách tranh còn chờ duyệt
+L2	pass	brief.md:81	brief.md - không có tham chiếu
+L3	pass	index.html:452	index.html MODES.battle - 2D, trận nhìn chính diện, bản đồ tĩnh
+F1	pass	index.html:173	index.html startBattle, foeTurn - tối đa 5, hai hàng, cảnh báo Chằn Tinh gồng
+F2	pass	evidence/figures.png	evidence/figures.png - đủ nhân vật, Gióng hai dạng
+F3	pass	index.html:306	index.html summon, choose - quay và mốc chỉ định
+F4	pass	index.html:314	index.html breakthrough, usable - đột phá mở chiêu
+F5	pass	index.html:250	index.html ENEMIES, foeTurn - bốn loại địch và boss
+F6	pass	index.html:375	index.html MODES.map - bản đồ, bãi luyện
+F7	pass	index.html:163	index.html vanTrieu - cộng sát thương theo ải
+F8	pass	index.html:138	index.html STAGES.lythong - ải tùy chọn
+S1	pass	index.html:270	index.html nextTurn - theo lượt
+S2	pass	index.html:306	index.html summon - triệu hồi
+S3	pass	index.html:314	index.html breakthrough - cảnh giới
+S4	pass	index.html:163	index.html vanTrieu - stand-in
+S5	pass	index.html:138	index.html STAGES.lythong - stand-in
+S6	pass	index.html:102	index.html HEROES.lacquan - chiêu Desert Eagle
+M1	pass	index.html:141	index.html STORY - mở đầu
+M2	pass	index.html:145	index.html STORY - Tiên Dung
+M3	pass	index.html:281	index.html endBattle, summon - trận đầu, quay, tướng vào đội
+M4	pass	brief.md:84	brief.md - dòng này chỉ là dấu guessed
+C1	not_assessed	config.js	config.js stage3_power - chạy tự đánh thắng ải 2 và boss ngay lần đầu; độ khó cần người chơi đánh giá
+C2	pass	index.html:444	index.html MODES.defeat - đánh lại hoặc về bản đồ, không mất gì

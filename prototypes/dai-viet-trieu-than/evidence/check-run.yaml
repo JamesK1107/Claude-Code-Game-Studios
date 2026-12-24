@@ -1,0 +1,133 @@
+# The one-shot's small check (check-run/1).
+# Written by one-shot-check.sh --record: the results are /prototype's reading of
+# evidence/self-check.tsv; never edited by hand.
+kind: check-run/1
+engine: web
+browser: "HeadlessChrome/159.0.0.0"
+time: "2026-12-25 02:57:05"
+checks:
+  - id: boots
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: shot
+    result: pass
+    evidence:
+      - "evidence/play.png"
+  - id: outlines
+    result: pass
+    evidence:
+      - "evidence/figures.png"
+  - id: brief-words
+    result: pass
+    evidence:
+      - "evidence/brief-words.tsv"
+  - id: emoji
+    result: pass
+    evidence:
+      - "evidence/self-check.tsv"
+  - id: nearest-game
+    result: pass
+    evidence:
+      - "evidence/nearest-game.txt"
+brief_checklist:
+  - id: L1
+    result: pass
+    evidence: "index.html:353"
+    item: "Look: chưa chốt, chờ duyệt 3 bản demo thẻ Trần Hưng Đạo (tranh Đông Hồ, sơn mài, thủy mặc). Mỗi tướng và mỗi loại địch một dáng riêng; không emoji, không hình tròn trơn."
+  - id: L2
+    result: pass
+    evidence: "brief.md:81"
+    item: "References: không có."
+  - id: L3
+    result: pass
+    evidence: "index.html:452"
+    item: "View: 2D · Camera: màn trận nhìn chính diện, bản đồ tĩnh *(guessed)*"
+  - id: F1
+    result: pass
+    evidence: "index.html:173"
+    item: "Trận theo lượt tối đa 5 thẻ, hai hàng, báo trước đòn lớn"
+  - id: F2
+    result: pass
+    evidence: "evidence/figures.png"
+    item: "Lạc Quân (chiêu rút Desert Eagle), Tiên Dung, Trần Hưng Đạo, Bà Triệu, Nghê, Thần Kim Quy, Thánh Gióng bị phong ấn *(guessed)*"
+  - id: F3
+    result: pass
+    evidence: "index.html:306"
+    item: "Triệu hồi ngẫu nhiên, có mốc chỉ định"
+  - id: F4
+    result: pass
+    evidence: "index.html:314"
+    item: "Cảnh giới và phá phong ấn"
+  - id: F5
+    result: pass
+    evidence: "index.html:250"
+    item: "4 loại địch đánh khác nhau (Hồ Tinh, Ngư Tinh, Mộc Tinh, Hổ Tinh) và boss Chằn Tinh *(guessed)*"
+  - id: F6
+    result: pass
+    evidence: "index.html:375"
+    item: "Bản đồ nhỏ: các đợt tấn công và bãi luyện"
+  - id: F7
+    result: pass
+    evidence: "index.html:163"
+    item: "Vận Triều: thắng ải thì tăng sát thương cả đội (thin stand-in)"
+  - id: F8
+    result: pass
+    evidence: "index.html:138"
+    item: "Lý Thông, đối thủ thiên mệnh tùy chọn, rất mạnh, thưởng lớn (thin stand-in)"
+  - id: S1
+    result: pass
+    evidence: "index.html:270"
+    item: "Đánh theo lượt · in the slice *(guessed)*"
+  - id: S2
+    result: pass
+    evidence: "index.html:306"
+    item: "Triệu hồi thần ma · in the slice *(guessed)*"
+  - id: S3
+    result: pass
+    evidence: "index.html:314"
+    item: "Cảnh giới, phá phong ấn · in the slice *(guessed)*"
+  - id: S4
+    result: pass
+    evidence: "index.html:163"
+    item: "Vận Triều · thin stand-in *(guessed)*"
+  - id: S5
+    result: pass
+    evidence: "index.html:138"
+    item: "Săn Thiên Mệnh Chi Tử · thin stand-in *(guessed)*"
+  - id: S6
+    result: pass
+    evidence: "index.html:102"
+    item: "Vũ khí hiện đại · thin stand-in *(guessed)*"
+  - id: M1
+    result: pass
+    evidence: "index.html:141"
+    item: "Lạc Quân, hoàng tử bị phế, bị đày ra vùng biên; Hệ Thống thức tỉnh."
+  - id: M2
+    result: pass
+    evidence: "index.html:145"
+    item: "Công chúa Tiên Dung đến giúp."
+  - id: M3
+    result: pass
+    evidence: "index.html:281"
+    item: "Đánh một trận ngắn, nhận điểm, quay lần đầu ra một tướng, xếp vào đội và thấy tướng đó đổi cục diện trận kế."
+  - id: M4
+    result: pass
+    evidence: "brief.md:84"
+    item: "*(guessed)*"
+  - id: C1
+    result: not_run
+    mark: not assessed
+    why: "config.js stage3_power - chạy tự đánh thắng ải 2 và boss ngay lần đầu; độ khó cần người chơi đánh giá"
+    evidence: "config.js"
+    item: "Khó tăng dần; trận khó thật khoảng đợt 3 *(guessed)*."
+  - id: C2
+    result: pass
+    evidence: "index.html:444"
+    item: "Thua thì đánh lại ngay hoặc ra bãi luyện cày thêm, không mất gì."
+measures:
+  - id: step-time
+    value: 0.200
+    unit: ms
+    by: browser
+    detail: "mean 0.004 ms, slowest 0.200 ms, 508 steps"

@@ -1,0 +1,38 @@
+time	2026-12-25 02:57:05
+keep	lines	0	pinned	0
+checklist	L1	unlisted	-	Look: chưa chốt, chờ duyệt 3 bản demo thẻ Trần Hưng Đạo (tranh Đông Hồ, sơn mài, thủy mặc). Mỗi tướng và mỗi loại địch một dáng riêng; không emoji, không hình tròn trơn.	
+checklist	L2	unlisted	-	References: không có.	
+checklist	L3	unlisted	-	View: 2D · Camera: màn trận nhìn chính diện, bản đồ tĩnh *(guessed)*	
+checklist	F1	unlisted	-	Trận theo lượt tối đa 5 thẻ, hai hàng, báo trước đòn lớn	
+checklist	F2	unlisted	-	Lạc Quân (chiêu rút Desert Eagle), Tiên Dung, Trần Hưng Đạo, Bà Triệu, Nghê, Thần Kim Quy, Thánh Gióng bị phong ấn *(guessed)*	
+checklist	F3	unlisted	-	Triệu hồi ngẫu nhiên, có mốc chỉ định	
+checklist	F4	unlisted	-	Cảnh giới và phá phong ấn	
+checklist	F5	unlisted	-	4 loại địch đánh khác nhau (Hồ Tinh, Ngư Tinh, Mộc Tinh, Hổ Tinh) và boss Chằn Tinh *(guessed)*	
+checklist	F6	unlisted	-	Bản đồ nhỏ: các đợt tấn công và bãi luyện	
+checklist	F7	unlisted	-	Vận Triều: thắng ải thì tăng sát thương cả đội (thin stand-in)	
+checklist	F8	unlisted	-	Lý Thông, đối thủ thiên mệnh tùy chọn, rất mạnh, thưởng lớn (thin stand-in)	
+checklist	S1	unlisted	-	Đánh theo lượt · in the slice *(guessed)*	
+checklist	S2	unlisted	-	Triệu hồi thần ma · in the slice *(guessed)*	
+checklist	S3	unlisted	-	Cảnh giới, phá phong ấn · in the slice *(guessed)*	
+checklist	S4	unlisted	-	Vận Triều · thin stand-in *(guessed)*	
+checklist	S5	unlisted	-	Săn Thiên Mệnh Chi Tử · thin stand-in *(guessed)*	
+checklist	S6	unlisted	-	Vũ khí hiện đại · thin stand-in *(guessed)*	
+checklist	M1	unlisted	-	Lạc Quân, hoàng tử bị phế, bị đày ra vùng biên; Hệ Thống thức tỉnh.	
+checklist	M2	unlisted	-	Công chúa Tiên Dung đến giúp.	
+checklist	M3	unlisted	-	Đánh một trận ngắn, nhận điểm, quay lần đầu ra một tướng, xếp vào đội và thấy tướng đó đổi cục diện trận kế.	
+checklist	M4	unlisted	-	*(guessed)*	
+checklist	C1	unlisted	-	Khó tăng dần; trận khó thật khoảng đợt 3 *(guessed)*.	
+checklist	C2	unlisted	-	Thua thì đánh lại ngay hoặc ra bãi luyện cày thêm, không mất gì.	
+browser	HeadlessChrome/159.0.0.0
+scene	play	0	title
+scene	play	1	play
+digits	log	22px Georgia, "Times New Roman", serif	proportional	4.05
+measure	step-time	play	0.004	0.200	508
+lane	play	stop	8.5	410
+uncaught	play	0
+text	play	canvas	109,493,222,516	33.0	8.09	inside	Tiên Dung
+text	play	canvas	110,543,692,569	31.5	16.63	inside	Điện hạ, thiếp theo người. Kìa, hai con hồ tinh đã tới cổng!
+text	play	canvas	1029,657,1148,676	27.0	8.09	inside	Nghênh địch!
+screen	play	drawn
+shot	play	prototypes/dai-viet-trieu-than/evidence/play.png
+responds	changed	34

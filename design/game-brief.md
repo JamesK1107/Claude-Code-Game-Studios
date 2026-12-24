@@ -97,14 +97,14 @@ Khó tăng dần; trận khó thật khoảng đợt 3 *(guessed)*. Thua thì đ
 - Hạ Chằn Tinh ở đợt cuối. Cả đội gục là thua trận, không mất gì.
 
 ## Features
-- [ ] Trận theo lượt tối đa 5 thẻ, hai hàng, báo trước đòn lớn
-- [ ] Lạc Quân (chiêu rút Desert Eagle), Tiên Dung, Trần Hưng Đạo, Bà Triệu, Nghê, Thần Kim Quy, Thánh Gióng bị phong ấn *(guessed)*
-- [ ] Triệu hồi ngẫu nhiên, có mốc chỉ định
-- [ ] Cảnh giới và phá phong ấn
-- [ ] 4 loại địch đánh khác nhau (Hồ Tinh, Ngư Tinh, Mộc Tinh, Hổ Tinh) và boss Chằn Tinh *(guessed)*
-- [ ] Bản đồ nhỏ: các đợt tấn công và bãi luyện
-- [ ] Vận Triều: thắng ải thì tăng sát thương cả đội (thin stand-in)
-- [ ] Lý Thông, đối thủ thiên mệnh tùy chọn, rất mạnh, thưởng lớn (thin stand-in)
+- [x] Trận theo lượt tối đa 5 thẻ, hai hàng, báo trước đòn lớn
+- [x] Lạc Quân (chiêu rút Desert Eagle), Tiên Dung, Trần Hưng Đạo, Bà Triệu, Nghê, Thần Kim Quy, Thánh Gióng bị phong ấn *(guessed)*
+- [x] Triệu hồi ngẫu nhiên, có mốc chỉ định
+- [x] Cảnh giới và phá phong ấn
+- [x] 4 loại địch đánh khác nhau (Hồ Tinh, Ngư Tinh, Mộc Tinh, Hổ Tinh) và boss Chằn Tinh *(guessed)*
+- [x] Bản đồ nhỏ: các đợt tấn công và bãi luyện
+- [x] Vận Triều: thắng ải thì tăng sát thương cả đội (thin stand-in)
+- [x] Lý Thông, đối thủ thiên mệnh tùy chọn, rất mạnh, thưởng lớn (thin stand-in)
 
 ## Your systems
 - Đánh theo lượt · in the slice *(guessed)*
