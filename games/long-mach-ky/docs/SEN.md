@@ -62,12 +62,14 @@ Làm theo thứ tự trong bảng, từ trên xuống.
 | Phiếu | Việc | Cần xong trước |
 |---|---|---|
 | S00 | Dọn lỗi đã thấy khi đọc code | |
+| **S12** | Chỗ cho art vào game. **Làm ngay sau S00** | S00 |
 | S01 | Tu vi thay cho cấp và sao | S00 |
 | S02 | Long Hoàng ra trận | S01 |
 | S03 | Trận đột phá và 3 thiên phú | S02 |
 | S04 | Thức tỉnh 3 bậc | S01 |
 | **S11** | Vũ khí thay Linh Ấn. **Làm ngay sau S04** | S04, S02 |
 | S05 | Kho 14 tướng, hai loại gacha | S11 |
+| **S13** | Hiệu ứng vẽ tay | S05, S12 |
 | S06 | Di vật, quét ải, rương | S05 |
 | S07 | Bản đồ mở, cảnh báo quái mạnh | S01 |
 | S08 | Đưa truyện mới vào game | S05 |
@@ -89,6 +91,50 @@ Boss tìm thấy khi đọc code, **chưa tái hiện**. Sen kiểm tra từng c
 - [ ] `src/core/battle/battle.ts`: `moc_tinh` viết cứng 3 chỗ. Chuyển thành thuộc tính trong `data/bosses.json`, kết quả trận không được đổi.
 
 **Xong khi:** mỗi mục có kết luận; mục đã sửa có test hoặc ảnh.
+
+## S12. Chỗ cho art vào game
+
+Làm **ngay sau S00**. Boss đang chờ phiếu này để gắn ảnh. **Boss gắn ảnh, sen chỉ làm code**: ảnh thật Boss đẩy vào `assets/art/`, sen `git pull` rồi chạy lại `npm run dev` là thấy.
+
+**1. Cỡ riêng cho từng nhân vật**
+- `tools/art.mjs` đang căn mọi nhân vật cao bằng nhau (`TARGET_H`), nên cậu bé Gióng và Cóc Tía to như người lớn.
+- Thêm `data/art_scale.json`, tra theo đường dẫn ảnh, không có tên thì là 1:
+
+```json
+{
+"heroes/thanh_giong": 0.62,
+"heroes/thanh_giong_awakened": 1.3,
+"heroes/coc_tia": 0.65,
+"heroes/nghe_da": 0.8,
+"heroes/ma_troi": 0.6,
+"heroes/chim_lac": 0.7,
+"enemies/ho_tinh_rung": 0.8,
+"enemies/cao_con": 0.6,
+"enemies/ma_ga": 0.55,
+"enemies/linh_cua": 0.65,
+"enemies/binh_dau": 0.7
+}
+```
+
+- Trong `src/scenes/battleScene.ts`, nhân số này vào `UnitView.size`, để hình, bóng, vòng lượt, thanh máu và số sát thương cùng theo. Đổi hình giữa trận (`morph`) thì bóng và vòng cũng phải cập nhật.
+- Chỉ là hình ảnh: không đụng `unit.scale`, vị trí đứng, chỉ số hay kết quả trận. Hình tạm cũng dùng số này.
+
+**2. Thẻ tướng có nền**
+- Ảnh cũ của Boss là tranh dọc có sẵn cảnh nền. `portrait` bắt buộc nền trong suốt nên không nhận được.
+- Thêm loại ảnh `card`, 1024×1536, không cần trong suốt, không bắt buộc phải có: `heroes/<mã>/card`, `heroes/<mã>_awakened/card`, `heir/<male|female>/card`, `bosses/<mã>/card`.
+- Thứ tự tìm: `card`, `portrait`, rồi `idle`. Tướng bậc 3 tìm hết trong thư mục `_awakened` rồi mới lùi về thư mục thường.
+- Dùng `card` ở: thẻ trong danh sách tướng, màn hình chi tiết tướng, đài trống và kết quả quay, hồ sơ Long Hoàng. `card` phủ kín khung, giữ tỉ lệ, ưu tiên phần mặt ở trên.
+- Cảnh cắt tuyệt kỹ và khung thoại vẫn dùng `portrait` nền trong suốt.
+- Cập nhật `tools/art-spec.mjs` và `docs/05_ASSET_CONTRACT.md` cho khớp.
+
+**3. Trang xem ảnh cho Boss**
+- Mở `http://localhost:5173/?art` (đúng cổng đang chạy) khi `npm run dev`. Không có trong bản build.
+- Mỗi nhân vật một hàng: đủ các dáng, đúng cỡ và cùng một mặt đất như trong trận, kèm thẻ và icon. Có một người mẫu cao cỡ 1 đứng cạnh để so.
+- Ghi rõ ô nào là ảnh thật, ô nào là hình tạm, ô nào đang mượn dáng khác. Có nút lọc chỉ hiện nhân vật đã có ảnh thật.
+
+**Test cần có:** cỡ theo đường dẫn ảnh, thứ tự tìm `card`, `card` có nền không báo lỗi trong `art:check`, cùng seed vẫn ra cùng kết quả trận. Dùng ảnh nhỏ tự tạo trong test, không cần chờ ảnh của Boss.
+
+**Xong khi:** test đạt; có ảnh chụp trang xem ảnh, một trận đấu và màn hình tướng.
 
 ## S01. Tu vi
 
@@ -231,7 +277,7 @@ Dữ liệu cho file mới `data/weapons.json`:
 - Bỏ Hộp Linh Ấn khỏi chợ. Động Khắc Ấn thành **Lò Rèn Cổ**, rơi Tinh Thạch. Kho Đồng Cổ chỉ còn rơi Đồng Tiền.
 - Sắc phong tăng tỉ lệ Linh Ấn (`realms.json`) đổi thành tăng cùng tỉ lệ cho Tinh Thạch.
 - `goals.json`: việc nâng ấn thành nâng vũ khí, thành tựu ấn +15 thành vũ khí +10, thưởng ấn thành Tinh Thạch.
-- Danh sách ảnh: thay `icons/seals/*` bằng `icons/weapons/<mã tướng>`, `icons/weapons/heir_1` và `heir_2`. Boss vẽ.
+- Danh sách ảnh: thay `icons/seals/*` bằng `icons/weapons/<mã tướng>`, `icons/weapons/heir_1` và `heir_2`. Boss vẽ. Icon hiện cạnh tên vũ khí ở màn hình tướng, chưa có ảnh thì dùng ký hiệu tạm.
 - Tăng `SAVE_VERSION`, viết bước nâng cấp: xoá ấn, đổi mỗi ấn đang có thành 3 Tinh Thạch.
 
 **Xong khi:** test chỉ số từng cấp, hiệu ứng ở +4, +5, +10, đổi vũ khí của Long Hoàng, nâng cấp save; không còn chữ "Linh Ấn" trong game; `npm run sim` vẫn chạy hết. Địch có thể tạm quá mạnh vì mất Linh Ấn: ghi lại trong PR, cân ở S10.
@@ -278,6 +324,30 @@ Dữ liệu cho file mới `data/weapons.json`:
 
 **Xong khi:** test tỉ lệ, hai loại bảo hiểm, khoá và mở, trùng tướng, không bao giờ ra tướng ngoài kho.
 
+## S13. Hiệu ứng vẽ tay
+
+Làm **sau S05**. Boss có 7 hình hiệu ứng trắng viền đen, game tô màu theo tướng.
+
+- Thêm loại ảnh `fx`, 512×512, nền trong suốt, không bắt buộc phải có. Hình vẽ hướng sang phải, phe địch thì lật lại.
+
+| Ảnh | Dùng khi |
+|---|---|
+| `fx/slash` | Đánh gần (`melee`) |
+| `fx/smash` | Đập mạnh (`smash`) |
+| `fx/shot` | Trúng đòn đánh xa (`ranged`) |
+| `fx/stab` | Chiêu có ghi `"fx": "stab"` |
+| `fx/fire` | Sát thương Thiêu đốt, hoặc chiêu có ghi `"fx": "fire"` |
+| `fx/shield` | Nhận khiên |
+| `fx/heal` | Hồi máu |
+
+- Chiêu có thể ghi `"fx"` trong dữ liệu để đổi hình mặc định. Tướng nào dùng hình nào Boss điền sau.
+- Nhân màu với ảnh, hoà trộn thường, để giữ viền đen. Hiện nhanh, phóng to rồi tan, theo tốc độ trận.
+- Chưa có ảnh thì giữ nguyên hiệu ứng bằng code đang có. Bật giảm chuyển động thì không phóng to, không xoay.
+- Đánh nhiều mục tiêu cùng lúc phải dùng lại vật thể, không tạo mới mỗi đòn.
+- Thêm 7 hình này vào trang xem ảnh `?art`.
+
+**Xong khi:** test chọn đúng hình theo chiêu và lùi về hiệu ứng cũ khi thiếu ảnh; kết quả trận không đổi; ảnh chụp từng hiệu ứng.
+
 ## S06. Di vật, quét ải, rương
 
 - Thắng một ải lần đầu thì mở **Quét**: nhận thưởng ngay, không đánh lại, tốn 1 ngày trong game.
@@ -301,7 +371,7 @@ Dữ liệu cho file mới `data/weapons.json`:
 
 - Chép [STORY_CHAPTER_1.md](STORY_CHAPTER_1.md) vào `data/story.json`. **Giữ nguyên từng chữ.** Câu nào dài quá khung thì tách khung, không cắt câu.
 - Thêm vào hệ truyện:
-  - **Lựa chọn:** cảnh 8, 13, 14. Lưu lựa chọn, hiện đoạn thoại tương ứng. Cảnh 14 có 3 nhánh, làng chài hiện khác nhau theo lựa chọn, dùng hình tạm. Chưa có Thánh Gióng thì Thạch Sanh nói câu thay thế ghi trong truyện.
+  - **Lựa chọn:** cảnh 8, 13, 14. Lưu lựa chọn, hiện đoạn thoại tương ứng. Cảnh 14 có 3 nhánh, làng chài hiện khác nhau theo lựa chọn, dùng hình tạm. Tên ảnh: `map/hai_mon/sites/village_dike`, `village_wharf`, `village_both`, thêm vào danh sách ảnh. Chưa có Thánh Gióng thì Thạch Sanh nói câu thay thế ghi trong truyện.
   - Thoại chen giữa trận: đầu trận, trùm còn nửa máu, tuyệt kỹ, thắng trận.
   - `{heir}` là tên người chơi đặt. Trong truyện, nhân vật chính tên An.
 - **Nhận tướng qua truyện:** Thạch Sanh ở cảnh 3, Thánh Gióng ở cảnh 6, Chử Đồng Tử và Tiên Dung ở cảnh 11.
