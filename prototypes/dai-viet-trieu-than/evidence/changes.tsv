@@ -1,0 +1,2 @@
+iteration 1	Chapter 1 added; bug fixes (tutorial reward, notices, enrage, double regen); deadline 48->36, threat 0.1->0.15, power_step 0.09->0.11, kiep 0.85/1.15->1/1.35, boss 1.5->2.6, van trieu 0.08->0.05, rage 0.6, yeu respawn yearly	errors: none	prototypes/dai-viet-trieu-than/evidence/iteration-1-play.png prototypes/dai-viet-trieu-than/evidence/iteration-1-map.jpg
+iteration 1	team limit 5 -> 6 (config team_max), compact battle cards for crowded columns	errors: none	prototypes/dai-viet-trieu-than/evidence/iteration-1-team6.jpg

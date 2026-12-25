@@ -160,7 +160,7 @@ function reset() {
   buttons = []; click = null;
 }
 const realmMult = () => state.realm === 1 ? 1 : state.realm === 2 ? tune.realm2_mult : tune.realm3_mult;
-const vanTrieu = () => ['s1', 's2', 's3'].filter(k => state.cleared[k]).length * tune.vantrieu_bonus;
+const vanTrieu = () => Object.keys(state.cleared).length * tune.vantrieu_bonus; // một ải hay cứ điểm đã chiếm
 const realmCost = () => state.realm === 1 ? tune.realm2_cost : state.realm === 2 ? tune.realm3_cost : Infinity;
 function heroStats(id) {
   const h = HEROES[id], o = state.owned[id];
@@ -297,7 +297,7 @@ function join(id) {
   const starCap = state.realm * 2;
   if (!state.owned[id]) {
     state.owned[id] = { star: 0, row: HEROES[id].row };
-    if (state.team.length < 5) state.team.push(id);
+    if (state.team.length < tune.team_max) state.team.push(id);
     return 'Gia nhập đội hình!';
   }
   if (state.owned[id].star < starCap) { state.owned[id].star++; return `Trùng tướng: lên ${state.owned[id].star} sao`; }
@@ -353,7 +353,7 @@ function header() {
 function card(id, x, y, w, h, extra) {
   const hd = HEROES[id], s = heroStats(id), o = state.owned[id];
   box(x, y, w, h, C.white, C.red, 4);
-  drawFigure(ctx, id, x + w / 2, y + h * .36, Math.min(w, h) / 165, state.realm);
+  drawFigure(ctx, id, x + w / 2, y + h * (h < 180 ? .3 : .36), Math.min(w, h) / (h < 180 ? 210 : 165), state.realm);
   text(hd.name, x + w / 2, y + h - 68, 18, C.red);
   text(id === 'thanhgiong' && state.realm > 1 ? 'Đã phá phong ấn' : hd.role, x + w / 2, y + h - 46, 14, C.ink);
   text(`Máu ${s.hp} · Công ${s.atk} · ${o.star} sao`, x + w / 2, y + h - 24, 14, C.ink);
@@ -388,7 +388,7 @@ const MODES = {
     drawFigure(ctx, 'tranhungdao', 330, 386, .9); box(195, 460, 270, 62, C.white);
     btn(195, 460, 270, 62, 'Bãi luyện', () => startBattle('train'), { key: 4, sub: 'Đánh lại được mãi' });
     btn(60, 610, 320, 70, 'Triệu hồi', () => { state.mode = 'summon'; }, { key: 6, sub: `${tune.summon_cost} điểm một lần · phím 6` });
-    btn(420, 610, 320, 70, 'Đội hình', () => { state.mode = 'team'; }, { key: 7, sub: `${state.team.length}/5 · phím 7` });
+    btn(420, 610, 320, 70, 'Đội hình', () => { state.mode = 'team'; }, { key: 7, sub: `${state.team.length}/${tune.team_max} · phím 7` });
     const ready = state.tuvi >= realmCost();
     btn(900, 610, 320, 70, state.realm >= 3 ? 'Đã đạt Kim Đan' : 'Đột phá ' + REALMS[state.realm + 1], breakthrough, { off: !ready, primary: ready, sub: state.realm >= 3 ? '' : ready ? 'Đủ tu vi! (Enter)' : 'Chưa đủ tu vi' });
   },
@@ -418,13 +418,13 @@ const MODES = {
   },
   team() {
     paper(); header();
-    text('Đội hình: tối đa 5. Hàng trước che cho hàng sau trước đòn cận chiến.', W / 2, 96, 22, C.ink);
+    text(`Đội hình: tối đa ${tune.team_max}. Hàng trước che cho hàng sau trước đòn cận chiến.`, W / 2, 96, 22, C.ink);
     Object.keys(state.owned).forEach((id, i) => {
       const x = 40 + (i % 4) * 305, y = 120 + Math.floor(i / 4) * 250, on = state.team.includes(id), o = state.owned[id];
       card(id, x, y, 285, 190);
       btn(x, y + 194, 140, 40, on ? (id === 'lacquan' ? 'Chủ tướng' : 'Trong đội ✓') : 'Cho vào', () => {
-        if (on) state.team = state.team.filter(t => t !== id); else if (state.team.length < 5) state.team.push(id);
-      }, { off: id === 'lacquan' || (!on && state.team.length >= 5), size: 17 });
+        if (on) state.team = state.team.filter(t => t !== id); else if (state.team.length < tune.team_max) state.team.push(id);
+      }, { off: id === 'lacquan' || (!on && state.team.length >= tune.team_max), size: 17 });
       btn(x + 145, y + 194, 140, 40, o.row === 0 ? 'Hàng trước' : 'Hàng sau', () => { o.row = 1 - o.row; }, { size: 17 });
     });
     btn(520, 640, 240, 52, 'Về bản đồ (Enter)', () => { state.mode = 'map'; }, { primary: true });
@@ -465,8 +465,9 @@ const MODES = {
       if (q.hp <= 0) { ctx.globalAlpha = .28; }
       const mark = targets.includes(q) ? C.gold : q === u ? C.red : C.ink;
       box(x, y, w, h, q.flash > 0 ? '#ff9a7a' : q.side ? '#e9d3b4' : C.white, mark, mark === C.ink ? 2 : 6);
-      drawFigure(ctx, q.id, x + w / 2, y + (h - 30) / 2, (h - 36) / 108, state.realm);
-      text(q.name, x + 6, y + 13, 15, C.ink, 'left');
+      const low = h < 120; // cột đông người: hình sang trái, tên sang phải
+      drawFigure(ctx, q.id, low ? x + 40 : x + w / 2, y + (low ? h - 22 : h - 30) / 2, (h - (low ? 28 : 36)) / 108, state.realm);
+      text(q.name, low ? x + w - 6 : x + 6, y + 13, 15, C.ink, low ? 'right' : 'left');
       const flags = [q.shield > 0 && 'Khiên', q.stun > 0 && 'Choáng', q.buffT > 0 && 'Công+', q.weakT > 0 && 'Công-', q.charging && 'ĐANG GỒNG'].filter(Boolean).join(' ');
       if (flags) text(flags, x + w - 6, y + h - 32, 14, C.red, 'right');
       box(x + 6, y + h - 24, w - 12, 16, '#4a3426', C.ink, 1);
@@ -597,5 +598,6 @@ last = clock.now();
 if (params.get('manual') === '1') drawFrame();
 else { requestAnimationFrame(frame); setInterval(timer, 50); }
 </script>
+<script src="chapter1.js"></script>
 </body>
 </html>

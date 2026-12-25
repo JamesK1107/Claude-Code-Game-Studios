@@ -31,5 +31,11 @@
       "runtimeArgs": ["-m", "http.server", "8127", "--bind", "127.0.0.1", "--directory", "prototypes/he-thong-lam-mom"],
       "port": 8127
     }
+    ,{
+      "name": "dai-viet-trieu-than",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8128", "--bind", "127.0.0.1", "--directory", "prototypes/dai-viet-trieu-than"],
+      "port": 8128
+    }
   ]
 }

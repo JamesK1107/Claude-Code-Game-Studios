@@ -66,6 +66,9 @@ Change: "Tôi cần thay đổi một chổ là các nhân vật phải sử d�
 
 Art: "team art dựng demo 3 bản của Trần hưng đạo sau đó tôi duyệt"
 
+After play: "Giờ thử làm chương 1 trước, tôi muốn học tập cơ chế của quỷ cốc bát hoang nhưng vẫn giữ được đánh theo lượt, triệu hồi"
+After play: "Tôi muốn lên trận tối đa tính luôn main là 6 tướng"
+
 **Pitch:** Xuyên không thành hoàng tử bị phế, triệu hồi anh hùng và thần linh đất Việt, xếp thẻ tướng đánh theo lượt để giữ thành Cổ Loa trước bầy yêu.
 
 **Genre:** turn-based JRPG + thẻ tướng triệu hồi
@@ -77,7 +80,7 @@ Art: "team art dựng demo 3 bản của Trần hưng đạo sau đó tôi duy�
 **Hooks:** Tướng không vượt được cảnh giới của nhân vật chính; đột phá thì cả đội phá phong ấn và mở chiêu mới.
 
 ## Look and references
-- Look: chưa chốt, chờ duyệt 3 bản demo thẻ Trần Hưng Đạo (tranh Đông Hồ, sơn mài, thủy mặc). Mỗi tướng và mỗi loại địch một dáng riêng; không emoji, không hình tròn trơn.
+- Look: thẻ tướng phong cách webtoon (nét viền rõ, tô cel, màu rực, hiệu ứng phát sáng), duyệt ngày 2026-12-25 theo bản Trần Hưng Đạo. Mỗi tướng và mỗi loại địch một dáng riêng; không emoji, không hình tròn trơn.
 - References: không có.
 - View: 2D · Camera: màn trận nhìn chính diện, bản đồ tĩnh *(guessed)*
 
@@ -85,19 +88,19 @@ Art: "team art dựng demo 3 bản của Trần hưng đạo sau đó tôi duy�
 Lạc Quân, hoàng tử bị phế, bị đày ra vùng biên; Hệ Thống thức tỉnh. Công chúa Tiên Dung đến giúp. Đánh một trận ngắn, nhận điểm, quay lần đầu ra một tướng, xếp vào đội và thấy tướng đó đổi cục diện trận kế. *(guessed)*
 
 ## Challenge
-Khó tăng dần; trận khó thật khoảng đợt 3 *(guessed)*. Thua thì đánh lại ngay hoặc ra bãi luyện cày thêm, không mất gì.
+Khó tăng dần; trận khó thật khoảng đợt 3 *(guessed)*. Thua thì đánh lại ngay hoặc ra bãi luyện cày thêm; thua mất 3 tháng dưỡng thương, không mất đồ.
 
 ## Core loop
 - Xếp đội hai hàng, đánh theo lượt; thanh thứ tự cho thấy ai ra đòn kế, đòn lớn của địch được báo trước.
 - Thắng được điểm và tu vi. Điểm để quay tướng, đủ mốc thì được chỉ định.
 - Tu vi để đột phá Luyện Khí → Trúc Cơ → Kim Đan, mở chiêu cho cả đội.
-- Thua thì đổi đội hình hoặc đi luyện rồi quay lại.
+- Thua thì mất 3 tháng, đổi đội hình hoặc đi luyện rồi quay lại.
 
 ## Goal & fail state
-- Hạ Chằn Tinh ở đợt cuối. Cả đội gục là thua trận, không mất gì.
+- Hạ Chằn Tinh ở đợt cuối. Cả đội gục là thua trận, mất 3 tháng dưỡng thương, không mất đồ.
 
 ## Features
-- [x] Trận theo lượt tối đa 5 thẻ, hai hàng, báo trước đòn lớn
+- [x] Trận theo lượt tối đa 6 thẻ, tính cả Lạc Quân, hai hàng, báo trước đòn lớn
 - [x] Lạc Quân (chiêu rút Desert Eagle), Tiên Dung, Trần Hưng Đạo, Bà Triệu, Nghê, Thần Kim Quy, Thánh Gióng bị phong ấn *(guessed)*
 - [x] Triệu hồi ngẫu nhiên, có mốc chỉ định
 - [x] Cảnh giới và phá phong ấn
@@ -105,6 +108,10 @@ Khó tăng dần; trận khó thật khoảng đợt 3 *(guessed)*. Thua thì đ
 - [x] Bản đồ nhỏ: các đợt tấn công và bãi luyện
 - [x] Vận Triều: thắng ải thì tăng sát thương cả đội (thin stand-in)
 - [x] Lý Thông, đối thủ thiên mệnh tùy chọn, rất mạnh, thưởng lớn (thin stand-in)
+- [x] Chương 1: bản đồ ô 10x5 có sương mù, mỗi bước một tháng; quá tháng 36 thì boss nổi điên; mỗi năm yêu quái tràn về ô trống
+- [x] Kỳ ngộ có lựa chọn, linh địa, chợ, bí cảnh
+- [x] Đột phá cần tu vi, Yêu Đan và trận độ kiếp; chọn 1 trong 3 Thiên Mệnh
+- [x] Bí tịch ba phẩm, trang bị cho từng tướng
 
 ## Your systems
 - Đánh theo lượt · in the slice *(guessed)*
