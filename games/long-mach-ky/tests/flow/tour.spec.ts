@@ -5,7 +5,7 @@ async function mid(page: Page, o: { region?: number; step?: number; wp?: number;
   const bad = await open(page); await page.evaluate(async (o) => {
     const G = await import('/src/core/game.ts' as string), T = await import('/src/ui/world.ts' as string), A = (window as any).__lmk.app; const s = G.newGame(4242); A.s = s; A.slot = '3';
     s.flags.prologue = true; for (const k of ['prologue', 'after_first', 'phong_chau_shrine', 'phong_chau_boss', 'long_bien_shrine', 'long_bien_boss', 'hai_mon_shrine', 'hai_mon_boss', 'dai_la_boss']) s.flags[`story_${k}`] = true; s.bag.coins = 90000; s.bag.ngoc = 3000; s.bag.tokens = 5; Object.assign(s.bag, { tinh_thach: 90, linh_moc: 50, linh_thuy: 50, linh_hai: 50 });
-    G.summon(s, 10); G.summon(s, 10); G.summon(s, 10); s.heir.step = o.step ?? 10; const ids = ['thach_sanh', ...Object.keys(s.heroes).filter((x) => x !== 'thach_sanh')]; s.team = ids.slice(0, 5); for (const id of ids) { s.heroes[id].step = o.lv ?? 24; } for (const id of ids) s.heroes[id].wp = o.wp ?? 5; s.bag.tinh_thach = 200;
+    for (const id of ['thanh_giong', 'chu_dong_tu', 'tam', 'nghe_da', 'mai_an_tiem', 'tien_dung']) G.addHero(s, id); s.heir.step = o.step ?? 10; const ids = ['thach_sanh', ...Object.keys(s.heroes).filter((x) => x !== 'thach_sanh')]; s.team = ids.slice(0, 5); for (const id of ids) { s.heroes[id].step = o.lv ?? 24; } for (const id of ids) s.heroes[id].wp = o.wp ?? 5; s.bag.tinh_thach = 200;
     const R = ['phong_chau', 'long_bien', 'hai_mon'].slice(0, (o.region ?? 0) + 1); for (const r of R) { G.enterRegion(s, r); if (r !== R[R.length - 1]) { s.regions[r].nail = true; s.regions[r].decree = 'x'; } } T.showWorld();
   }, o); await page.locator('.world').waitFor(); return bad;
 }
@@ -18,7 +18,7 @@ test('mọi màn hình mở được', async ({ page }) => {
   await page.getByRole('tab', { name: 'Vũ khí' }).click(); await page.getByRole('button', { name: 'Nâng cấp' }).click(); await expect(page.locator('.weapon b').first()).toContainText('+6'); await shot(page, '24-weapon');
   await page.locator('.back').click(); await page.locator('.back').click(); await page.locator('.world').waitFor();
   await nav('Long Hoàng', '25-heir'); await page.locator('.back').click(); await nav('Thí Luyện', '26-trials'); await page.locator('.back').click(); await nav('Nhiệm vụ', '27-goals'); await page.locator('.back').click(); await nav('Danh Lục', '28-codex'); await page.locator('.back').click(); await nav('Vùng đất', '29-regions'); await page.keyboard.press('Escape'); await nav('Cài đặt', '30-settings'); await page.keyboard.press('Escape');
-  await page.evaluate(() => { const g = (window as any).__lmk.app.s; g.regions.phong_chau.done.push('shrine0'); }); await nav('Long Hoàng', '25b'); await page.locator('.back').click(); await nav('Gọi hồn', '31-summon'); await page.getByRole('button', { name: 'Tỉ lệ và luật' }).click(); await page.waitForTimeout(200); await shot(page, '32-rates'); expect(bad).toEqual([]);
+  await page.evaluate(() => { const g = (window as any).__lmk.app.s; g.regions.phong_chau.done.push('shrine0'); g.bag.calls = 3; }); await nav('Long Hoàng', '25b'); await page.locator('.back').click(); await nav('Gọi hồn', '31-summon'); await page.getByRole('button', { name: 'Tỉ lệ và luật' }).click(); await page.waitForTimeout(200); await shot(page, '32-rates'); expect(bad).toEqual([]);
 });
 for (const [i, id] of ['phong_chau', 'long_bien', 'hai_mon', 'dai_la'].entries()) test(`trùm ${id} đánh được trên màn hình`, async ({ page }) => {
   const bad = await mid(page, { region: Math.min(2, i), step: 18, lv: 36 });

@@ -29,7 +29,7 @@ export function showWorld(o: { bloom?: string } = {}): void {
   const navs = h('nav', { class: 'navs' }), site = h('div', { class: 'herebar' });
   const hud = (): void => {
     date.textContent = `${reg.name} · Tháng ${Math.floor((s.day - 1) / 30) + 1}, ngày ${((s.day - 1) % 30) + 1}`; cash.replaceChildren(money()); const x = G.objective(s); objB.replaceChildren(h('small', {}, 'Mục tiêu'), h('b', {}, x.text)); const g = goalsReady(s) > 0;
-    navs.replaceChildren(nav('🗡️', 'Tướng', showHeroes), ...(R.done.includes('shrine0') || s.flags.freeTen || s.region !== 'phong_chau' ? [nav('🥁', 'Gọi hồn', showSummon, !s.flags.freeTen)] : []), nav('👑', 'Long Hoàng', showHeir, !G.trialBlock(s) || G.pendingTrait(s) > 0), nav('⚔️', 'Thí Luyện', showTrials), nav('📜', 'Nhiệm vụ', showGoals, g), nav('🗺️', 'Vùng đất', () => void regions()), nav('📖', 'Danh Lục', showCodex), nav('⚙️', 'Cài đặt', () => void showSettings()));
+    navs.replaceChildren(nav('🗡️', 'Tướng', showHeroes), ...(G.commonOpen(s) ? [nav('🥁', 'Gọi hồn', showSummon, s.bag.calls > 0)] : []), nav('👑', 'Long Hoàng', showHeir, !G.trialBlock(s) || G.pendingTrait(s) > 0), nav('⚔️', 'Thí Luyện', showTrials), nav('📜', 'Nhiệm vụ', showGoals, g), nav('🗺️', 'Vùng đất', () => void regions()), nav('📖', 'Danh Lục', showCodex), nav('⚙️', 'Cài đặt', () => void showSettings()));
     const q = m.sites.find((z) => z.x === R.x && z.y === R.y); site.replaceChildren(); if (q && !(q.type === 'event' && G.siteDone(s, q.id))) { site.append(btn(`${GLYPH[q.type]} Vào ${NAME[q.type].toLowerCase()}`, () => void enter(q), 'big')); }
   };
   const pinEls = m.sites.map((q) => { const e = h('button', { class: `pin ${q.type}`, 'aria-label': label(q), click: () => tapTile(q.x, q.y) }, ['event', 'npc'].includes(q.type) && h('i', {}, q.type === 'npc' ? NPCS.find((n) => n.id === q.ref)!.glyph : '❓'), h('span', {})); pins.append(e); return { q, e, p: scene.at(q.x, q.y) }; });
@@ -72,7 +72,7 @@ export function showWorld(o: { bloom?: string } = {}): void {
     const done = G.siteDone(s, q.id);
     if (q.type === 'shrine' || q.type === 'landmark' || q.type === 'den') { if (!done) { await fight(G.siteFight(s, q)); return; } if (q.type === 'shrine') await restDialog(); else toast(q.type === 'den' ? 'Hang đã yên.' : 'Màu đã về lại nơi này.'); }
     else if (q.type === 'nail') { if (done) { if (!R.decree) await decreeDialog(s.region); else toast('Long mạch vùng này đã thông.'); } else if (!G.nailReady(s)) { const l = G.required(s).filter((id) => !R.done.includes(id)).length; await dialog('Đinh long mạch', () => [h('p', {}, `Chiếc đinh còn được ghim chặt. Khôi phục thêm ${l} nơi (miếu, thắng cảnh) trong vùng rồi quay lại.`)]); } else { await fight(G.siteFight(s, q)); return; } }
-    else if (q.type === 'altar') { if (!R.done.includes('shrine0') && !s.flags.freeTen && s.region === 'phong_chau') toast('Trống chưa đủ tiếng. Khôi phục Miếu ven rừng trước.'); else { showSummon(); return; } }
+    else if (q.type === 'altar') { if (!G.commonOpen(s)) toast('Trống chưa đủ tiếng. Khôi phục Miếu ven rừng trước.'); else { showSummon(); return; } }
     else if (q.type === 'dungeon') { showTrials(); return; } else if (q.type === 'market') await shop(); else if (q.type === 'village') await restDialog();
     else if (q.type === 'event' && !done) { if (await eventDialog(q)) return; } else if (q.type === 'npc') await npcDialog(q.ref!); refresh(q);
   };
@@ -115,8 +115,9 @@ export function showHeir(): void {
 }
 // ---------- trials ----------
 export function showTrials(): void {
-  const s = app.s, f = Math.min(30, s.tower + 1), t = G.towerFight(f);
-  mount('page', null, header('Thí Luyện'), h('div', { class: 'scroll' }, h('div', { class: 'cards3' }, G.DUNGEONS.map((d) => { const best = s.dungeons[d.id], n = Math.min(10, best + 1); let pick = n; const lv = h('small', { class: 'muted' }), out = h('b', {}), set = (v: number): void => { pick = Math.max(1, Math.min(n, v)); out.textContent = `Tầng ${pick}`; lv.textContent = `Địch ${stepName(G.dungeonFight(d.id, pick).level)}`; }; set(n); return h('div', { class: 'card' }, h('div', { class: 'ski' }, d.glyph), h('b', {}, d.name), h('p', {}, d.text), h('div', { class: 'row mid' }, btn('−', () => set(pick - 1), 'ghost sm', { 'aria-label': 'Tầng thấp hơn' }), out, btn('+', () => set(pick + 1), 'ghost sm', { 'aria-label': 'Tầng cao hơn' })), lv, btn('Vào', () => void fight(G.dungeonFight(d.id, pick), { back: showTrials }))); }), h('div', { class: 'card tower' }, h('div', { class: 'ski' }, '🐚'), h('b', {}, 'Tháp Cổ Loa'), h('p', {}, `Đã leo ${s.tower}/30 tầng. Cứ 10 tầng có một trùm.`), s.tower < 30 ? [h('small', { class: 'muted' }, `Tầng ${f}: địch ${stepName(t.level)}. ${G.towerRule(f).text}.`), btn('Leo tiếp', () => void fight(t, { back: showTrials }))] : h('p', { class: 'ok' }, 'Đã lên đỉnh.')))));
+  // The Cổ Loa tower is out of this chapter. Its rules stay in core/game.ts (towerFight).
+  const s = app.s;
+  mount('page', null, header('Thí Luyện'), h('div', { class: 'scroll' }, h('div', { class: 'cards3' }, G.DUNGEONS.map((d) => { const best = s.dungeons[d.id], n = Math.min(10, best + 1); let pick = n; const lv = h('small', { class: 'muted' }), out = h('b', {}), set = (v: number): void => { pick = Math.max(1, Math.min(n, v)); out.textContent = `Tầng ${pick}`; lv.textContent = `Địch ${stepName(G.dungeonFight(d.id, pick).level)}`; }; set(n); return h('div', { class: 'card' }, h('div', { class: 'ski' }, d.glyph), h('b', {}, d.name), h('p', {}, d.text), h('div', { class: 'row mid' }, btn('−', () => set(pick - 1), 'ghost sm', { 'aria-label': 'Tầng thấp hơn' }), out, btn('+', () => set(pick + 1), 'ghost sm', { 'aria-label': 'Tầng cao hơn' })), lv, btn('Vào', () => void fight(G.dungeonFight(d.id, pick), { back: showTrials }))); }))));
 }
 // ---------- goals ----------
 export function showGoals(): void {

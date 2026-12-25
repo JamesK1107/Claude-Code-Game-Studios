@@ -9,7 +9,7 @@ export type Effect = Base & (
   | { t: 'heal'; of: 'hp' | 'atk'; m: number }
   | { t: 'shield'; of: 'hp' | 'targetHp'; m: number }
   | { t: 'status'; s: StatusId; ch: number; turns: number; v?: number }
-  | { t: 'gauge'; v: number }
+  | { t: 'gauge'; v: number; ch?: number }
   | { t: 'fire'; v: number }
   | { t: 'cleanse'; n: number }
   | { t: 'revive'; hp: number }
@@ -31,6 +31,8 @@ export type BaseStats = Pick<Stats, 'hp' | 'atk' | 'def' | 'spd' | 'crit'>;
 export type Rarity = 'N' | 'R' | 'SR' | 'SSR';
 export type Motion = 'light' | 'heavy' | 'floating' | 'mounted';
 export interface HeroDef {
+  /** First chapter this hero can appear in, 1 when left out. */
+  chapter?: number;
   id: string; name: string; rarity: Rarity; role: string; motion: Motion; color: string; glyph: string; stats: BaseStats;
   lore: { mark: string; text: string; src: string }; voice: string[]; skills: SkillDef[];
   /** The form worn below the last tier: its motion, and the share of the base stats at tiers 0, 1 and 2. */

@@ -25,12 +25,18 @@ export interface Cultivation { floors: number; lead: number; heirSteps: number; 
 /** A breakthrough into realm `to`, open once region `after` is freed. The heir brings `allies` heroes and wins by lasting `survive` ally turns. */
 export interface Trial extends Fight { to: number; after: string; boss: string; allies: number; survive: number; name: string; rule: string }
 export interface Panel { bg?: string; caption?: string; shot: 'wide' | 'close' | 'tilt'; grey?: number; who?: string; name?: string; text?: string; sfx?: string }
-export interface Goal { id: string; text: string; stat: string; n: number; give: Give }
+export interface Goal { id: string; text: string; stat: string; n: number; give: Give; hidden?: boolean }
 export interface ShopItem { id: string; name: string; give: Give; coins: number; perMonth: number; region?: string }
 
 export const ECO = economy as unknown as {
-  start: { coins: number; ngoc: number; tokens: number };
-  summon: { cost: number; rates: Record<'R' | 'SR' | 'SSR', number>; pity: number; featuredShare: number; commonCost: number; dupShards: Record<Rarity, number>; shardsToOwn: number };
+  start: { coins: number; ngoc: number; tokens: number; calls: number };
+  summon: {
+    /** Gọi Thường: `coins` buys a call, `monthly` free calls a month until the heir reaches realm `monthlyUntil`, `gift` calls when it opens. */
+    common: { rates: Record<'N' | 'R', number>; pity: number; coins: number; buyPerMonth: number; monthly: number; monthlyUntil: number; gift: number };
+    /** Gọi Thần: `ngoc` is the price of one ticket, `gift` tickets when it opens. */
+    divine: { rates: Record<'SR' | 'SSR', number>; pity: number; featuredShare: number; ngoc: number; gift: number };
+    dupShards: Record<Rarity, number>;
+  };
   levelCost: { base: number; growth: number }; xp: { base: number; growth: number; rarity: Record<Rarity, number> };
   strength: { low: number; high: number; steps: number; stars: [number, number][] }; /** `bonus` and `skillLv` are indexed by tier, `cost` by the tier being left. */ awaken: { bonus: number[]; skillLv: number[]; cost: { mats: Give; relics: number }[] };
   battle: { coinsBase: number; coinsPerLevel: number; xpBase: number; xpPerLevel: number; stoneChance: number };
@@ -47,10 +53,10 @@ export const DECREES = realms.decrees as Record<string, Decree[]>;
 export const EVENTS = events as unknown as EventDef[];
 export const NPCS = npcs as unknown as NpcDef[];
 export const TASKS = goals.tasks as unknown as Goal[];
-export const ACHIEVEMENTS = goals.achievements as unknown as Goal[];
+export const ACHIEVEMENTS = (goals.achievements as unknown as Goal[]).filter((g) => !g.hidden);
 export const STORY = story as unknown as Record<string, Panel[]>;
 export const regionDef = (id: string): RegionDef => { const r = REGIONS.find((x) => x.id === id); if (!r) throw new Error(`Không có vùng ${id}`); return r; };
 export const MATERIALS: Record<string, { name: string; glyph: string }> = {
-  coins: { name: 'Đồng Tiền', glyph: '🪙' }, ngoc: { name: 'Linh Ngọc', glyph: '💎' }, tokens: { name: 'Phù Trống', glyph: '🥁' }, tinh_thach: { name: 'Tinh Thạch', glyph: '✨' },
+  coins: { name: 'Đồng Tiền', glyph: '🪙' }, ngoc: { name: 'Linh Ngọc', glyph: '💎' }, tokens: { name: 'Vé Thần', glyph: '🎫' }, calls: { name: 'Lượt Gọi Thường', glyph: '🥁' }, tinh_thach: { name: 'Tinh Thạch', glyph: '✨' },
   linh_moc: { name: 'Linh Mộc', glyph: '🌿' }, linh_thuy: { name: 'Linh Thủy', glyph: '💧' }, linh_hai: { name: 'Linh Hải', glyph: '🐚' }, merit: { name: 'Tu vi Long Hoàng', glyph: '☀️' },
 };

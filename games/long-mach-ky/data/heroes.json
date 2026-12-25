@@ -27,7 +27,7 @@
   {"id":"3","name":"Hồng Thủy","cost":3,"target":"enemies","anim":"cast","sfx":"ÀO ÀO!","effects":[{"t":"dmg","m":1.3},{"t":"gauge","v":-0.3,"need":{"k":"Triều","n":3}},{"t":"stack","k":"Triều","v":-3,"max":3,"to":"self","need":{"k":"Triều","n":3}}]}],
  "awaken":{"name":"Thủy Triều Vương","stats":{"spd":10},"skill":{"3":[{"t":"status","s":"slow","ch":0.5,"turns":1}]},"art":"full",
   "ultimate":{"id": "3", "name": "Năm Nào Cũng Đánh", "cost": 3, "target": "enemies", "anim": "cast", "sfx": "ÀO ÀO!", "shout": "Ta tới muộn. Nhưng ta tới.", "effects": [{"t": "dmg", "m": 1.55}, {"t": "status", "s": "slow", "ch": 0.5, "turns": 1}, {"t": "gauge", "v": -0.35, "need": {"k": "Triều", "n": 3}}, {"t": "status", "s": "defbreak", "ch": 0.4, "turns": 2, "need": {"k": "Triều", "n": 3}}, {"t": "stack", "k": "Triều", "v": -3, "max": 3, "to": "self", "need": {"k": "Triều", "n": 3}}]}}},
-{"id":"hai_ba_trung","name":"Hai Bà Trưng","rarity":"SSR","role":"Song đấu sĩ","motion":"mounted","color":"#D69E2E","glyph":"🐘","stats":{"hp":11800,"atk":3150,"def":450,"spd":111,"crit":0.1},
+{"id":"hai_ba_trung","chapter":2,"name":"Hai Bà Trưng","rarity":"SSR","role":"Song đấu sĩ","motion":"mounted","color":"#D69E2E","glyph":"🐘","stats":{"hp":11800,"atk":3150,"def":450,"spd":111,"crit":0.1},
  "lore":{"mark":"Lịch sử","text":"Trưng Trắc và Trưng Nhị, con gái Lạc tướng Mê Linh. Mùa xuân năm 40, hai bà phất cờ khởi nghĩa chống nhà Đông Hán, hào kiệt nhiều quận hưởng ứng. Trưng Trắc xưng vương, đóng đô ở Mê Linh. Đền thờ hai bà có ở nhiều nơi.","src":"Đại Việt sử ký toàn thư, Ngoại kỷ"},
  "voice":["Chị đi trước, em giữ sau.","Mê Linh còn đây!"],
  "skills":[
@@ -35,7 +35,7 @@
   {"id":"2","name":"Chị Em Đồng Lòng","passive":[{"on":"turnStart","effects":[{"t":"toggle","k":"Thế Công"},{"t":"status","s":"atkup","ch":1,"turns":1,"to":"self","need":{"k":"Thế Công","n":1}},{"t":"heal","of":"hp","m":0.04,"to":"allies","need":{"k":"Thế Công","n":0}}]}]},
   {"id":"3","name":"Trống Mê Linh","cost":3,"target":"enemy","anim":"smash","sfx":"TÙNG! TÙNG!","effects":[{"t":"dmg","m":1.35,"hits":2},{"t":"gauge","v":0.12,"to":"allies"}]}],
  "awaken":{"name":"Trưng Nữ Vương","stats":{"atk":0.08},"skill":{"3":[{"t":"status","s":"atkup","ch":1,"turns":1,"to":"allies"}]}}},
-{"id":"tran_hung_dao","name":"Trần Hưng Đạo","rarity":"SSR","role":"Chỉ huy","motion":"light","color":"#3E4C7C","glyph":"🚩","stats":{"hp":10900,"atk":2800,"def":440,"spd":117,"crit":0.08},
+{"id":"tran_hung_dao","chapter":2,"name":"Trần Hưng Đạo","rarity":"SSR","role":"Chỉ huy","motion":"light","color":"#3E4C7C","glyph":"🚩","stats":{"hp":10900,"atk":2800,"def":440,"spd":117,"crit":0.08},
  "lore":{"mark":"Lịch sử","text":"Quốc công Tiết chế Trần Quốc Tuấn, người chỉ huy quân dân Đại Việt trong các cuộc kháng chiến chống Nguyên Mông năm 1285 và 1288. Ông soạn Hịch tướng sĩ, dùng bãi cọc trên sông Bạch Đằng để phá đoàn thuyền địch. Dân gian tôn ông là Đức Thánh Trần.","src":"Đại Việt sử ký toàn thư, Bản kỷ, kỷ nhà Trần"},
  "voice":["Chờ nước rút, rồi hãy đánh.","Khoan thư sức dân, ấy là kế giữ nước."],
  "skills":[
@@ -44,7 +44,7 @@
   {"id":"3","name":"Cọc Bạch Đằng","cost":3,"target":"enemies","anim":"cast","sfx":"RẮC!","effects":[{"t":"dmg","m":0.75},{"t":"status","s":"stake","ch":1,"turns":2,"v":0.6}]}],
  "awaken":{"name":"Hưng Đạo Đại Vương","stats":{"spd":10},"passive":[{"on":"battleStart","effects":[{"t":"gauge","v":0.15,"to":"allies"}]}]}},
 
-{"id":"trieu_thi_trinh","name":"Triệu Thị Trinh","rarity":"SR","role":"Phản đòn","motion":"mounted","color":"#ECC94B","glyph":"🗡️","stats":{"hp":11000,"atk":2850,"def":430,"spd":107,"crit":0.12},
+{"id":"trieu_thi_trinh","chapter":2,"name":"Triệu Thị Trinh","rarity":"SR","role":"Phản đòn","motion":"mounted","color":"#ECC94B","glyph":"🗡️","stats":{"hp":11000,"atk":2850,"def":430,"spd":107,"crit":0.12},
  "lore":{"mark":"Lịch sử và truyền thuyết","text":"Bà Triệu cùng anh là Triệu Quốc Đạt nổi dậy ở Cửu Chân chống nhà Ngô năm 248. Dân gian kể bà mặc áo vàng, cưỡi voi trắng ra trận, nói muốn cưỡi cơn gió mạnh, đạp luồng sóng dữ chứ không chịu cúi đầu.","src":"Đại Việt sử ký toàn thư, Ngoại kỷ; truyền thuyết Thanh Hóa"},
  "voice":["Ai đụng tới người của ta?","Gió lớn mới đáng cưỡi."],
  "skills":[
@@ -52,7 +52,7 @@
   {"id":"2","name":"Không Cúi Đầu","passive":[{"on":"allyHit","ch":0.35,"effects":[{"t":"dmg","m":0.7,"to":"attacker"}]},{"on":"lowHp","once":true,"effects":[{"t":"heal","of":"hp","m":0.2,"to":"self"},{"t":"status","s":"atkup","ch":1,"turns":3,"to":"self"}]}]},
   {"id":"3","name":"Cưỡi Gió Đạp Sóng","cost":3,"target":"enemy","anim":"smash","sfx":"VÚT!","effects":[{"t":"dmg","m":2.4},{"t":"status","s":"counter","ch":1,"turns":2,"to":"self"}]}],
  "awaken":{"name":"Nhụy Kiều Tướng Quân","stats":{"crit":0.1}}},
-{"id":"an_duong_vuong","name":"An Dương Vương","rarity":"SR","role":"Đánh nhiều phát","motion":"light","color":"#B7791F","glyph":"🏹","stats":{"hp":10000,"atk":3000,"def":400,"spd":109,"crit":0.15},
+{"id":"an_duong_vuong","chapter":2,"name":"An Dương Vương","rarity":"SR","role":"Đánh nhiều phát","motion":"light","color":"#B7791F","glyph":"🏹","stats":{"hp":10000,"atk":3000,"def":400,"spd":109,"crit":0.15},
  "lore":{"mark":"Truyền thuyết và lịch sử","text":"Thục Phán lập nước Âu Lạc, xây thành Cổ Loa hình xoáy ốc. Truyền thuyết kể thần Kim Quy giúp vua xây thành và tặng móng làm lẫy nỏ, một phát bắn muôn mũi tên. Mất nỏ thần vì cả tin, vua mất nước.","src":"Lĩnh Nam chích quái, truyện Rùa Vàng"},
  "voice":["Lần này ta giữ kỹ lẫy nỏ.","Một phát, muôn tên."],
  "skills":[
@@ -60,7 +60,7 @@
   {"id":"2","name":"Mắt Thần Kim Quy","passive":[{"on":"battleStart","effects":[{"t":"status","s":"mark","ch":1,"turns":3,"to":"random_enemy"}]},{"on":"turnEnd","ch":0.3,"effects":[{"t":"status","s":"mark","ch":1,"turns":2,"to":"random_enemy"}]}]},
   {"id":"3","name":"Nỏ Thần Muôn Mũi","cost":3,"target":"random_enemies","anim":"ranged","sfx":"PHẬP PHẬP!","effects":[{"t":"dmg","m":0.68,"hits":6,"vsMark":1.3}]}],
  "awaken":{"name":"Chủ Thành Cổ Loa","stats":{"crit":0.1}}},
-{"id":"ly_thuong_kiet","name":"Lý Thường Kiệt","rarity":"SR","role":"Tăng ích","motion":"heavy","color":"#2F855A","glyph":"📜","stats":{"hp":11600,"atk":2500,"def":480,"spd":113,"crit":0.05},
+{"id":"ly_thuong_kiet","chapter":2,"name":"Lý Thường Kiệt","rarity":"SR","role":"Tăng ích","motion":"heavy","color":"#2F855A","glyph":"📜","stats":{"hp":11600,"atk":2500,"def":480,"spd":113,"crit":0.05},
  "lore":{"mark":"Lịch sử","text":"Danh tướng triều Lý, chỉ huy phòng tuyến sông Như Nguyệt chống quân Tống năm 1077. Bài thơ Nam quốc sơn hà gắn với trận này; tác giả thật sự của bài thơ đến nay vẫn chưa xác định chắc chắn.","src":"Đại Việt sử ký toàn thư, kỷ nhà Lý"},
  "voice":["Nghe tiếng thơ trên sông chưa?","Núi sông này đã có chủ."],
  "skills":[
@@ -86,7 +86,16 @@
   {"id":"3","name":"Dạ Trạch Hoàn Sinh","cost":3,"target":"dead_ally","uses":1,"anim":"cast","sfx":"BỪNG!","effects":[{"t":"revive","hp":0.5}]}],
  "awaken":{"name":"Thánh Chử","stats":{"hp":0.1},"skill":{"2":[{"t":"cleanse","n":1}]},"art":"portrait",
   "ultimate":{"id": "3", "name": "Một Đêm Dựng Thành", "cost": 3, "uses": 1, "target": "dead_ally", "anim": "cast", "sfx": "BỪNG!", "shout": "Trời chưa sáng, chưa ai được đi.", "effects": [{"t": "revive", "hp": 0.7}, {"t": "shield", "of": "targetHp", "m": 0.12, "to": "allies"}]}}},
-{"id":"yet_kieu","name":"Yết Kiêu","rarity":"SR","role":"Sát thủ","motion":"light","color":"#2C7A7B","glyph":"🤿","stats":{"hp":9700,"atk":3200,"def":380,"spd":115,"crit":0.18},
+{"id":"tien_dung","name":"Tiên Dung","rarity":"SR","role":"Hỗ trợ","motion":"light","color":"#F6AD55","glyph":"👑","stats":{"hp":10800,"atk":2300,"def":430,"spd":114,"crit":0.05},
+ "lore": {"mark": "Truyền thuyết", "text": "Công chúa con vua Hùng, không chịu lấy chồng, chỉ thích đi thuyền ngắm sông nước. Nàng quây màn tắm trên bãi cát, nước dội trôi cát, lộ ra chàng trai nghèo Chử Đồng Tử đang trốn. Nàng cho là duyên trời, tự quyết cưới chàng. Vua cha giận, hai vợ chồng ở lại bến sông mở chợ, dạy dân buôn bán. Khi quân vua kéo tới, chỉ trong một đêm, cả lâu đài bay về trời, để lại Đầm Một Đêm.", "src": "Lĩnh Nam chích quái, truyện Đầm Một Đêm"},
+ "voice": ["Thuyền ta, ta lái. Chồng ta, ta chọn.", "Mất ngai thì mở chợ, có gì mà khóc?"],
+ "skills":[
+  {"id":"1","name":"Dải Lụa","cost":0,"target":"enemy","anim":"melee","effects":[{"t":"dmg","m":0.75},{"t":"gauge","v":-0.15,"ch":0.25}]},
+  {"id":"2","name":"Thuyền Rồng","cost":2,"target":"allies","anim":"cast","effects":[{"t":"shield","of":"hp","m":0.14}]},
+  {"id":"3","name":"Chọn Người Bến Sông","cost":3,"target":"ally","anim":"cast","effects":[{"t":"gauge","v":0.5},{"t":"cleanse","n":1}]}],
+ "awaken":{"name":"Tiên Dung Dạ Trạch","stats":{"hp":0.1},"skill":{"2":[{"t":"cleanse","n":1}]},"art":"portrait",
+  "ultimate":{"id": "3", "name": "Quây Màn Bến Cát", "cost": 3, "target": "ally", "anim": "cast", "sfx": "XOẠT!", "shout": "Ta tự chọn. Cha ta không chọn.", "effects": [{"t": "gauge", "v": 0.5}, {"t": "cleanse", "n": 1}, {"t": "status", "s": "hidden", "ch": 1, "turns": 1}, {"t": "shield", "of": "targetHp", "m": 0.08, "to": "allies"}]}}},
+{"id":"yet_kieu","chapter":2,"name":"Yết Kiêu","rarity":"SR","role":"Sát thủ","motion":"light","color":"#2C7A7B","glyph":"🤿","stats":{"hp":9700,"atk":3200,"def":380,"spd":115,"crit":0.18},
  "lore":{"mark":"Lịch sử và truyền thuyết","text":"Gia tướng của Trần Hưng Đạo, nổi tiếng trung thành và bơi lặn giỏi. Dân gian kể ông ở dưới nước lâu như đi trên cạn, lặn xuống đục thủng thuyền giặc.","src":"Đại Việt sử ký toàn thư; truyện dân gian Hải Dương"},
  "voice":["Thuyền nào chẳng có đáy.","Suỵt, nghe tiếng nước."],
  "skills":[
@@ -94,7 +103,7 @@
   {"id":"2","name":"Lặn Sâu","cost":1,"target":"self","anim":"cast","effects":[{"t":"status","s":"hidden","ch":1,"turns":1},{"t":"status","s":"atkup","ch":1,"turns":2},{"t":"gauge","v":0.4}]},
   {"id":"3","name":"Đục Thuyền","cost":3,"target":"enemy","anim":"smash","sfx":"CỐP!","effects":[{"t":"dmg","m":2.5,"pierce":0.5}]}],
  "awaken":{"name":"Rái Cá Sông Bạch Đằng","stats":{"crit":0.1}}},
-{"id":"tu_dao_hanh","name":"Từ Đạo Hạnh","rarity":"SR","role":"Khống chế","motion":"floating","color":"#975A16","glyph":"📿","stats":{"hp":10500,"atk":2600,"def":420,"spd":114,"crit":0.05},
+{"id":"tu_dao_hanh","chapter":2,"name":"Từ Đạo Hạnh","rarity":"SR","role":"Khống chế","motion":"floating","color":"#975A16","glyph":"📿","stats":{"hp":10500,"atk":2600,"def":420,"spd":114,"crit":0.05},
  "lore":{"mark":"Lịch sử và truyền thuyết","text":"Thiền sư đời Lý, tu ở chùa Thầy. Truyện kể ông luyện phép để đòi công bằng cho cha, rồi buông bỏ, đi vào thiền. Chùa Thầy vẫn thờ ông, và nhiều nơi coi ông là ông tổ múa rối nước.","src":"Thiền uyển tập anh; Lĩnh Nam chích quái"},
  "voice":["Im lặng cũng là một câu trả lời.","Có thì có tự mảy may."],
  "skills":[
@@ -102,7 +111,7 @@
   {"id":"2","name":"Gieo Nhân","cost":2,"target":"enemy","anim":"cast","effects":[{"t":"status","s":"defbreak","ch":0.8,"turns":2},{"t":"copyStatus"}]},
   {"id":"3","name":"Vô Ngôn","cost":3,"target":"enemies","anim":"cast","sfx":"...","effects":[{"t":"dmg","m":0.85},{"t":"status","s":"silence","ch":0.55,"turns":1}]}],
  "awaken":{"name":"Thánh Tổ Chùa Thầy","stats":{"hit":0.2}}},
-{"id":"pham_ngu_lao","name":"Phạm Ngũ Lão","rarity":"SR","role":"Khiêu khích, chịu đòn","motion":"heavy","color":"#742A2A","glyph":"🎋","stats":{"hp":13600,"atk":2450,"def":500,"spd":102,"crit":0.05},
+{"id":"pham_ngu_lao","chapter":2,"name":"Phạm Ngũ Lão","rarity":"SR","role":"Khiêu khích, chịu đòn","motion":"heavy","color":"#742A2A","glyph":"🎋","stats":{"hp":13600,"atk":2450,"def":500,"spd":102,"crit":0.05},
  "lore":{"mark":"Lịch sử","text":"Chàng trai làng Phù Ủng ngồi đan sọt bên đường, mải nghĩ việc nước đến mức lính đâm giáo vào đùi mà không hay. Trần Hưng Đạo nhận ra chí lớn, thu nạp. Ông trở thành danh tướng và để lại bài thơ Thuật hoài.","src":"Đại Việt sử ký toàn thư, kỷ nhà Trần"},
  "voice":["Xin lỗi, tôi mải nghĩ.","Đâm nữa đi, tôi chưa đan xong."],
  "skills":[
@@ -111,7 +120,7 @@
   {"id":"3","name":"Ngồi Giữa Đường","cost":2,"target":"enemies","anim":"cast","sfx":"HỪM!","effects":[{"t":"status","s":"taunt","ch":0.85,"turns":1},{"t":"status","s":"defup","ch":1,"turns":2,"to":"self"},{"t":"shield","of":"hp","m":0.1,"to":"self"}]}],
  "awaken":{"name":"Điện Súy Thượng Tướng","stats":{"hp":0.1}}},
 
-{"id":"cao_lo","name":"Cao Lỗ","rarity":"R","role":"Phá giáp","motion":"light","color":"#C05621","glyph":"⚙️","stats":{"hp":9900,"atk":2650,"def":400,"spd":108,"crit":0.1},
+{"id":"cao_lo","chapter":2,"name":"Cao Lỗ","rarity":"R","role":"Phá giáp","motion":"light","color":"#C05621","glyph":"⚙️","stats":{"hp":9900,"atk":2650,"def":400,"spd":108,"crit":0.1},
  "lore":{"mark":"Truyền thuyết","text":"Tướng tài của An Dương Vương, tương truyền là người chế ra nỏ liên châu. Ông can vua đừng cả tin Triệu Đà nhưng không được nghe. Đền thờ ông có ở vùng Bắc Ninh.","src":"Lĩnh Nam chích quái; thần tích địa phương"},
  "voice":["Để tôi chỉnh lại cái lẫy.","Giáp nào cũng có khe."],
  "skills":[
@@ -119,7 +128,7 @@
   {"id":"2","name":"Tay Thợ","passive":[{"on":"turnEnd","ch":0.25,"effects":[{"t":"gauge","v":0.25,"to":"self"}]}]},
   {"id":"3","name":"Tên Xuyên Hàng","cost":3,"target":"enemies","anim":"ranged","sfx":"VÚT!","effects":[{"t":"dmg","m":1.05},{"t":"status","s":"defbreak","ch":0.7,"turns":2}]}],
  "awaken":{"name":"Tổ Nghề Nỏ","stats":{"spd":8}}},
-{"id":"da_tuong","name":"Dã Tượng","rarity":"R","role":"Xung phong","motion":"heavy","color":"#718096","glyph":"🦣","stats":{"hp":12000,"atk":2550,"def":440,"spd":103,"crit":0.08},
+{"id":"da_tuong","chapter":2,"name":"Dã Tượng","rarity":"R","role":"Xung phong","motion":"heavy","color":"#718096","glyph":"🦣","stats":{"hp":12000,"atk":2550,"def":440,"spd":103,"crit":0.08},
  "lore":{"mark":"Lịch sử","text":"Gia tướng của Trần Hưng Đạo, thường được nhắc cùng Yết Kiêu. Sử chép hai ông khuyên chủ giữ trọn lòng trung, được Hưng Đạo Vương khen ngợi. Tên ông gắn với tài thuần voi.","src":"Đại Việt sử ký toàn thư, kỷ nhà Trần"},
  "voice":["Voi còn hiểu chuyện hơn người.","Tránh đường!"],
  "skills":[
@@ -154,7 +163,7 @@
   {"id":"3","name":"Khung Cửi Oán","cost":3,"target":"enemy","anim":"cast","sfx":"CÓT CA CÓT KÉT!","effects":[{"t":"dmg","m":2.15},{"t":"heal","of":"hp","m":0.12,"to":"self"}]}],
  "awaken":{"name":"Cô Tấm Quả Thị","stats":{"atk":0.08},"art":"portrait",
   "ultimate":{"id": "3", "name": "Quả Thị Rụng", "cost": 3, "target": "enemy", "anim": "smash", "sfx": "BỊCH!", "shout": "Giết ta mấy lần rồi, đếm chưa?", "effects": [{"t": "dmg", "m": 2.5}, {"t": "heal", "of": "hp", "m": 0.2, "to": "self"}, {"t": "status", "s": "atkup", "ch": 1, "turns": 2, "to": "self"}]}}},
-{"id":"my_chau","name":"Mỵ Châu","rarity":"R","role":"Đánh dấu","motion":"light","color":"#EDF2F7","glyph":"🪶","stats":{"hp":9800,"atk":2450,"def":390,"spd":113,"crit":0.08},
+{"id":"my_chau","chapter":2,"name":"Mỵ Châu","rarity":"R","role":"Đánh dấu","motion":"light","color":"#EDF2F7","glyph":"🪶","stats":{"hp":9800,"atk":2450,"def":390,"spd":113,"crit":0.08},
  "lore":{"mark":"Truyền thuyết","text":"Con gái An Dương Vương, vì tin chồng là Trọng Thủy mà để lộ bí mật nỏ thần. Áo lông ngỗng nàng rải dọc đường trở thành dấu cho quân giặc đuổi theo. Tương truyền máu nàng hóa thành ngọc trai.","src":"Lĩnh Nam chích quái, truyện Rùa Vàng"},
  "voice":["Lần này lông ngỗng chỉ đường cho ta.","Ta không để lộ lần nữa."],
  "skills":[

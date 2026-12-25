@@ -1,3 +1,4 @@
+import { HEROES } from './content';
 import { SAVE_VERSION, type GameState } from './game';
 export interface SaveFile { app: 'long-mach-ky'; version: number; sum: string; body: string }
 export function checksum(t: string): string { let a = 1, b = 0; for (let i = 0; i < t.length; i++) { a = (a + t.charCodeAt(i)) % 65521; b = (b + a) % 65521; } return ((b << 16) | a).toString(16); }
@@ -18,6 +19,15 @@ const MIGRATIONS: Record<number, (s: Record<string, unknown>) => void> = {
     x.bag.tinh_thach = (x.bag.tinh_thach ?? 0) + (x.seals?.length ?? 0) * 3; delete x.seals; delete x.nextSeal;
     for (const h of Object.values(x.heroes)) { h.wp = 0; delete h.seals; } x.heir.wp = 0;
     x.dungeons.forge = x.dungeons.seal ?? 0; delete x.dungeons.seal;
+  },
+  // S05: two kinds of calls, and only heroes of the open chapters.
+  4: (s) => {
+    const x = s as { summon: { pity: number; guaranteed: boolean; total: number; featured: string; history: unknown[] }; bag: Record<string, number>; heroes: Record<string, unknown>; team: string[]; flags: Record<string, boolean> };
+    const o = x.summon, known = new Set(HEROES.map((h) => h.id));
+    s.summon = { common: 0, divine: { pity: o.pity, guaranteed: o.guaranteed, featured: known.has(o.featured) ? o.featured : 'thanh_giong' }, total: o.total, history: o.history };
+    x.bag.calls = 0; if (x.flags.freeTen) x.flags.called = true; delete x.flags.freeTen;
+    for (const id of Object.keys(x.heroes)) if (!known.has(id)) delete x.heroes[id];
+    x.team = x.team.filter((id) => known.has(id)); if (!x.team.length) x.team = Object.keys(x.heroes).slice(0, 1);
   },
 };
 export function unpack(f: unknown): GameState {

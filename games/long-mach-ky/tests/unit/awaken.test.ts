@@ -3,7 +3,7 @@ import * as G from '../../src/core/game';
 import { ECO } from '../../src/core/config';
 import { HEROES, heroDef } from '../../src/core/content';
 import { pack, unpack } from '../../src/core/save';
-const READY = ['thanh_giong', 'son_tinh', 'thuy_tinh', 'thach_sanh', 'chu_dong_tu', 'mai_an_tiem', 'chu_cuoi', 'tam', 'truong_chi', 'coc_tia', 'nghe_da', 'ma_troi', 'chim_lac'];
+const READY = ['thanh_giong', 'son_tinh', 'thuy_tinh', 'thach_sanh', 'chu_dong_tu', 'tien_dung', 'mai_an_tiem', 'chu_cuoi', 'tam', 'truong_chi', 'coc_tia', 'nghe_da', 'ma_troi', 'chim_lac'];
 const at = (id: string, awaken: number, step = 20): G.GameState => { const s = G.newGame(1); G.addHero(s, id); s.heroes[id].step = step; s.heroes[id].awaken = awaken as G.AwakenTier; return s; };
 const stats = (id: string, tier: number): ReturnType<typeof G.heroStats> => { const s = at(id, tier); return G.heroStats(s, s.heroes[id]); };
 

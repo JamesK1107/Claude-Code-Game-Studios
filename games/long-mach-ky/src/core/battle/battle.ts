@@ -289,7 +289,7 @@ export class Battle {
           case 'heal': this.heal(v, (f.of === 'atk' ? this.atk(u) : u.stats.hp) * f.m * mult, u); break;
           case 'shield': this.shield(v, (f.of === 'targetHp' ? v.stats.hp : u.stats.hp) * f.m * mult); break;
           case 'status': this.afflict(u, v, f.s, f.ch, f.turns, f.v); break;
-          case 'gauge': if (f.v < 0 && u.side !== v.side) { if (v.boss) this.gauge(v, f.v * 0.5); else this.gauge(v, f.v); } else this.gauge(v, f.v); break;
+          case 'gauge': if (f.ch !== undefined && !this.rng.chance(f.ch)) break; if (f.v < 0 && u.side !== v.side) { if (v.boss) this.gauge(v, f.v * 0.5); else this.gauge(v, f.v); } else this.gauge(v, f.v); break;
           case 'cleanse': for (const s of v.statuses.filter((x) => isBad(x.id)).slice(0, f.n)) this.unstatus(v, s.id); break;
           case 'stack': { const n = Math.max(0, Math.min(f.max, (v.stacks[f.k] ?? 0) + f.v)); if (n !== (v.stacks[f.k] ?? 0)) { v.stacks[f.k] = n; this.emit({ e: 'stack', uid: v.uid, k: f.k, n }); } break; }
           case 'toggle': v.stacks[f.k] = v.stacks[f.k] ? 0 : 1; break;

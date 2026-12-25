@@ -6,7 +6,7 @@ import { findPath, generate, tileCost, type Site, type Travel, type WorldMap } f
 import type { BattleSetup, UnitSetup } from './battle/battle';
 import type { Rarity, Stats } from './types';
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 export type AwakenTier = 0 | 1 | 2 | 3;
 const TOP: AwakenTier = 3;
 export interface Hero { id: string; step: number; xp: number; awaken: AwakenTier; /** Weapon level, 0 to 10. */ wp: number }
@@ -16,7 +16,7 @@ export interface GameState {
   version: number; seed: number; name: string; gender: 'male' | 'female'; day: number; bag: Give; shards: Give;
   heroes: Record<string, Hero>; team: string[];
   heir: { step: number; xp: number; wp: number; skills: string[]; traits: string[] };
-  summon: { pity: number; guaranteed: boolean; total: number; featured: string; history: { id: string; r: Rarity; at: number }[] };
+  /** `common`: calls since the last R. */ summon: { common: number; divine: DivineState; total: number; history: { id: string; r: Rarity; at: number }[] };
   region: string; regions: Record<string, RegionState>; npcs: Record<string, { rel: number; asked: number }>;
   flags: Record<string, boolean>; dungeons: Record<string, number>; tower: number; stats: Give; month: { n: number; bought: Give; stats: Give; claimed: string[] };
   achieved: string[]; rng: { battle: number; map: number; event: number; summon: number }; playMs: number;
@@ -29,7 +29,7 @@ export function newGame(seed: number, name = 'Lạc An', gender = HEIR.genders[0
   const s: GameState = {
     version: SAVE_VERSION, seed, name, gender: HEIR.genders.includes(gender) ? gender : HEIR.genders[0], day: 1, bag: { ...ECO.start, tinh_thach: 0, linh_moc: 0, linh_thuy: 0, linh_hai: 0 }, shards: {},
     heroes: {}, team: [], heir: { step: 1, xp: 0, wp: 0, skills: ['1', '2'], traits: [] },
-    summon: { pity: 0, guaranteed: false, total: 0, featured: 'thanh_giong', history: [] }, region: 'phong_chau', regions: {}, npcs: {}, flags: {}, dungeons: { forge: 0, awaken: 0, gold: 0 }, tower: 0,
+    summon: { common: 0, divine: { pity: 0, guaranteed: false, featured: 'thanh_giong' }, total: 0, history: [] }, region: 'phong_chau', regions: {}, npcs: {}, flags: {}, dungeons: { forge: 0, awaken: 0, gold: 0 }, tower: 0,
     stats: {}, month: { n: 0, bought: {}, stats: {}, claimed: [] }, achieved: [],
     rng: { battle: hashSeed(seed, 'b'), map: hashSeed(seed, 'm'), event: hashSeed(seed, 'e'), summon: hashSeed(seed, 's') }, playMs: 0,
   };
@@ -79,7 +79,6 @@ export function addHero(s: GameState, id: string): { fresh: boolean; note: strin
   const n = ECO.summon.dupShards[d.rarity]; addShards(s, id, n); return { fresh: false, note: `+${n} Di vật` };
 }
 export function addShards(s: GameState, id: string, n: number): void { s.shards[id] = (s.shards[id] ?? 0) + n; }
-export function redeemShards(s: GameState, id: string): boolean { if ((s.shards[id] ?? 0) < ECO.summon.shardsToOwn) return false; s.shards[id] -= ECO.summon.shardsToOwn; addHero(s, id); return true; }
 /** Highest step the team may reach under this heir. */
 export const stepCap = (s: GameState): number => heroCap(s.heir.step);
 /** Experience to leave a step. Famous heroes need less. */
@@ -151,35 +150,51 @@ export function upgradeWeapon(s: GameState, id: string): string | null {
 
 // ---------- summoning ----------
 export interface Pull { id: string; r: Rarity; fresh: boolean; note: string }
-export type SummonState = Pick<GameState['summon'], 'pity' | 'guaranteed' | 'total' | 'featured'>;
-/** Pure rule for one main-banner pull. Used by the game, the rates screen and the simulator. */
-export function rollOne(st: SummonState, rng: Rng, floorSR = false): { id: string; r: Rarity; st: SummonState } {
-  const { rates, pity, featuredShare } = ECO.summon, x = rng.next();
-  let r: Rarity = st.pity + 1 >= pity || x < rates.SSR ? 'SSR' : x < rates.SSR + rates.SR ? 'SR' : 'R';
-  if (r === 'R' && floorSR) r = 'SR';
-  const n: SummonState = { ...st, total: st.total + 1, pity: r === 'SSR' ? 0 : st.pity + 1 };
-  let id: string;
-  if (r === 'SSR') { if (st.guaranteed || rng.chance(featuredShare)) { id = st.featured; n.guaranteed = false; } else { id = rng.pick(HEROES.filter((h) => h.rarity === 'SSR' && h.id !== st.featured)).id; n.guaranteed = true; } }
-  else id = rng.pick(HEROES.filter((h) => h.rarity === r)).id;
-  return { id, r, st: n };
+/** Memory of the Gọi Thần banner: calls since the last SSR, whether the next SSR is the chosen one, and who that is. */
+export interface DivineState { pity: number; guaranteed: boolean; featured: string }
+type Roll = { id: string; r: Rarity };
+const pool = (r: Rarity): string[] => HEROES.filter((h) => h.rarity === r).map((h) => h.id);
+/** Pure rule for one Gọi Thường. `pity` counts calls since the last R. */
+export function rollCommon(pity: number, rng: Rng): Roll & { pity: number } {
+  const c = ECO.summon.common, r: Rarity = rng.next() < c.rates.R || pity + 1 >= c.pity ? 'R' : 'N';
+  return { r, id: rng.pick(pool(r)), pity: r === 'R' ? 0 : pity + 1 };
 }
-export function rollMany(st: SummonState, n: number, rng: Rng): { pulls: { id: string; r: Rarity }[]; st: SummonState } {
-  const pulls: { id: string; r: Rarity }[] = [];
-  for (let i = 0; i < n; i++) { const o = rollOne(st, rng, n === 10 && i === 9 && pulls.every((p) => p.r === 'R')); st = o.st; pulls.push({ id: o.id, r: o.r }); }
-  return { pulls, st };
+/** Pure rule for one Gọi Thần. Used by the game, the rates screen and the tests. */
+export function rollDivine(st: DivineState, rng: Rng): Roll & { st: DivineState } {
+  const c = ECO.summon.divine;
+  if (rng.next() >= c.rates.SSR && st.pity + 1 < c.pity) return { r: 'SR', id: rng.pick(pool('SR')), st: { ...st, pity: st.pity + 1 } };
+  const hit = st.guaranteed || rng.chance(c.featuredShare);
+  return { r: 'SSR', id: hit ? st.featured : rng.pick(pool('SSR').filter((id) => id !== st.featured)), st: { ...st, pity: 0, guaranteed: !hit } };
 }
-export function summonCost(s: GameState, n: number): Give | null { if (n === 10 && !s.flags.freeTen) return {}; const t = Math.min(n, s.bag.tokens); const g = (n - t) * ECO.summon.cost; return s.bag.ngoc >= g ? { tokens: t, ngoc: g } : null; }
-export function summon(s: GameState, n: 1 | 10): Pull[] | null {
-  const c = summonCost(s, n); if (!c || !pay(s, c)) return null;
-  s.flags.freeTen ||= n === 10;
+/** Gọi Thường opens with the first shrine, Gọi Thần once Cao Biền's shadow falls. */
+export const commonOpen = (s: GameState): boolean => s.regions[REGIONS[0].id].done.includes('shrine0');
+export const divineOpen = (s: GameState): boolean => !!s.flags.final;
+function call(s: GameState, n: number, one: (r: Rng) => Roll): Pull[] {
   return useRng(s, 'summon', (r) => {
-    const o = rollMany(s.summon, n, r); Object.assign(s.summon, o.st); bump(s, 'pulls', n);
-    const out = o.pulls.map((p) => ({ ...p, ...addHero(s, p.id) }));
-    s.summon.history = [...o.pulls.map((p) => ({ ...p, at: s.day })).reverse(), ...s.summon.history].slice(0, 200);
+    const rolls = Array.from({ length: n }, () => one(r)), out = rolls.map((p) => ({ ...p, ...addHero(s, p.id) }));
+    s.summon.total += n; bump(s, 'pulls', n); s.flags.called = true;
+    s.summon.history = [...rolls.map((p) => ({ ...p, at: s.day })).reverse(), ...s.summon.history].slice(0, 200);
     autoTeam(s); return out;
   });
 }
-export function commonSummon(s: GameState): Pull | null { if (!pay(s, { coins: ECO.summon.commonCost })) return null; const id = useRng(s, 'summon', (r) => r.pick(HEROES.filter((h) => h.rarity === 'N')).id); const p = { id, r: 'N' as Rarity, ...addHero(s, id) }; autoTeam(s); return p; }
+export function summonCommon(s: GameState, n: number): Pull[] | null {
+  if (!commonOpen(s) || !pay(s, { calls: n })) return null;
+  return call(s, n, (r) => { const { pity, ...p } = rollCommon(s.summon.common, r); s.summon.common = pity; return p; });
+}
+export function summonDivine(s: GameState, n: number): Pull[] | null {
+  if (!divineOpen(s) || !pay(s, { tokens: n })) return null;
+  return call(s, n, (r) => { const { st, ...p } = rollDivine(s.summon.divine, r); s.summon.divine = st; return p; });
+}
+/** Gọi Thường calls still for sale this month. */
+export const callsLeft = (s: GameState): number => ECO.summon.common.buyPerMonth - (s.month.bought.call ?? 0);
+/** Buys one Gọi Thường with coins. Returns why not, or null when done. */
+export function buyCall(s: GameState): string | null {
+  if (callsLeft(s) <= 0) return `Đã mua đủ ${ECO.summon.common.buyPerMonth} lượt tháng này`;
+  if (!pay(s, { coins: ECO.summon.common.coins })) return 'Thiếu Đồng Tiền';
+  s.month.bought.call = (s.month.bought.call ?? 0) + 1; give(s, { calls: 1 }); return null;
+}
+/** Turns Linh Ngọc into one Vé Thần. Returns why not, or null when done. */
+export function exchangeTicket(s: GameState): string | null { if (!pay(s, { ngoc: ECO.summon.divine.ngoc })) return 'Thiếu Linh Ngọc'; give(s, { tokens: 1 }); return null; }
 function autoTeam(s: GameState): void { for (const id of Object.keys(s.heroes)) if (s.team.length < 5 && !s.team.includes(id)) s.team.push(id); }
 
 // ---------- world ----------
@@ -224,7 +239,8 @@ export function passDays(s: GameState, d: number): Give | undefined {
   const before = Math.floor((s.day - 1) / 30); s.day += d; bump(s, 'days', d);
   const after = Math.floor((s.day - 1) / 30); if (after === before) return undefined;
   const tiles = Object.values(s.regions).reduce((a, r) => a + r.restored.split('1').length - 1, 0);
-  const g = { coins: Math.round(tiles * ECO.month.coinsPerTile * mod(s, 'coins') * (after - before)) };
+  const g: Give = { coins: Math.round(tiles * ECO.month.coinsPerTile * mod(s, 'coins') * (after - before)) };
+  if (commonOpen(s) && heirRealm(s) < ECO.summon.common.monthlyUntil) g.calls = ECO.summon.common.monthly * (after - before);
   give(s, g); s.month = { n: after, bought: {}, stats: {}, claimed: [] }; spawnRoam(s, 2); return g;
 }
 export function spawnRoam(s: GameState, n: number): void {
@@ -309,11 +325,11 @@ export function win(s: GameState, f: FightCtx): Reward {
   const q = mapOf(s).sites.find((z) => z.id === f.id);
   switch (f.kind) {
     case 'prologue': s.flags.prologue = true; add({ coins: 600 }); break;
-    case 'shrine': if (q && once(f.id)) { paint(s, 'restored', q.x, q.y, 4); paint(s, 'seen', q.x, q.y, 5); add({ ngoc: 80, merit: 25, [reg.material]: 4 }); drops++; } break;
+    case 'shrine': if (q && once(f.id)) { paint(s, 'restored', q.x, q.y, 4); paint(s, 'seen', q.x, q.y, 5); add({ ngoc: 80, merit: 25, [reg.material]: 4 }); if (f.id === 'shrine0' && s.region === REGIONS[0].id) add({ calls: ECO.summon.common.gift }); drops++; } break;
     case 'den': if (q && once(f.id)) { paint(s, 'restored', q.x, q.y, 2.6); paint(s, 'seen', q.x, q.y, 4); add({ ngoc: 60, merit: 18, [reg.material]: 5, tinh_thach: 3 }); drops++; } break;
     case 'landmark': if (q && once(f.id)) { paint(s, 'restored', q.x, q.y, 4); paint(s, 'seen', q.x, q.y, 5); add({ ngoc: 120, merit: 35, [reg.material]: 6, tinh_thach: 5 }); drops++; } break;
     case 'nail': if (once(f.id)) { R.nail = true; R.restored = '1'.repeat(R.restored.length); R.seen = R.restored; R.roam = []; s.stats.nails = (s.stats.nails ?? 0) + 1; add({ ngoc: 400, tokens: 2, merit: 70, [reg.material]: 14, tinh_thach: 15 }); drops += 2; } break;
-    case 'final': if (!s.flags.final) { s.flags.final = true; s.stats.nails = (s.stats.nails ?? 0) + 1; add({ ngoc: 800, tokens: 5, tinh_thach: 60 }); drops += 3; } break;
+    case 'final': if (!s.flags.final) { s.flags.final = true; s.stats.nails = (s.stats.nails ?? 0) + 1; add({ ngoc: 800, tokens: ECO.summon.divine.gift, tinh_thach: 60 }); drops += 3; } break;
     case 'roam': R.roam = R.roam.filter((z) => String(z.id) !== f.id); add({ merit: 4, [reg.material]: 1, ngoc: 8 }); break;
     case 'trial': if (heirRealm(s) === f.realm! - 1) { s.heir.step++; s.flags[`trait${f.realm}`] = true; gainMerit(s, 0); } break;
     case 'dungeon': { const [id, n] = f.id.split(':'), fl = Number(n), first = fl > s.dungeons[id]; if (first) { s.dungeons[id] = fl; add({ ngoc: 30 }); } if (id === 'forge') drops += 1 + (fl >= 6 ? 1 : 0); if (id === 'awaken') add({ [reg.material]: 3 + Math.floor(fl / 3) }); if (id === 'gold') add({ coins: 900 + fl * 320 }); bump(s, 'dungeons'); break; }
@@ -358,11 +374,11 @@ export function retreat(s: GameState, days = CULTIVATION.retreatDays): { report?
 /** The one thing the player should do next. Always has an answer. */
 export function objective(s: GameState): { text: string; site?: string } {
   const R = s.regions[s.region], d = regionDef(s.region), names: Record<string, string> = { shrine: 'Khôi phục miếu', landmark: 'Giải cứu thắng cảnh' };
-  if (!s.flags.freeTen && R.done.includes('shrine0')) return { text: 'Tới đài trống gọi anh linh (10 lượt miễn phí)', site: 'altar' };
+  if (!s.flags.called && commonOpen(s) && s.bag.calls > 0) return { text: `Tới đài trống gọi anh linh (tặng ${s.bag.calls} lượt)`, site: 'altar' };
   if (!R.nail) { const q = mapOf(s).sites.filter((z) => required(s).includes(z.id) && !R.done.includes(z.id)).sort((a, b) => progressAt(mapOf(s), a.x, a.y) - progressAt(mapOf(s), b.x, b.y))[0]; if (q) return { text: names[q.type], site: q.id }; return { text: `Nhổ đinh long mạch: ${enemyDef(d.boss).name}`, site: 'nail' }; }
   if (!R.decree && DECREES[s.region]) return { text: 'Ban sắc phong cho vùng này', site: 'nail' };
   if (nextTrial(s) && s.regions[nextTrial(s)!.after]?.nail) return { text: trialBlock(s) ? `Tu luyện tới ${REALMS[heirRealm(s)].name} tầng ${FLOORS} để đột phá` : `Đột phá ${REALMS[heirRealm(s) + 1].name} (mục Long Hoàng)` };
   const next = REGIONS.find((r) => !s.regions[r.id]?.nail);
   if (next) return { text: `Lên đường tới ${next.name}` };
-  return { text: s.flags.final ? 'Đất nước đã có màu. Leo Tháp Cổ Loa, hoàn thành Danh Lục.' : 'Tới Đại La, đối mặt bóng Cao Biền' };
+  return { text: s.flags.final ? 'Đất nước đã có màu. Hoàn thành Danh Lục.' : 'Tới Đại La, đối mặt bóng Cao Biền' };
 }

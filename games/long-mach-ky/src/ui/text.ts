@@ -21,7 +21,7 @@ function one(f: Effect): string {
   switch (f.t) {
     case 'dmg': t = `gây ${pc(f.m)} công${(f.hits ?? 1) > 1 ? ` × ${f.hits} lần` : ''}${f.pierce ? `, xuyên ${pc(f.pierce)} giáp` : ''}${f.vsMark ? `, ×${f.vsMark} lên mục tiêu bị Điểm Mệnh` : ''}${f.vsTag ? `, ×${f.vsTag.x} lên yêu quái` : ''}${to}`; break;
     case 'heal': t = `hồi máu ${pc(f.m)} ${f.of === 'atk' ? 'công' : 'máu tối đa'}${f.to ? ` cho ${TO[f.to]}` : ''}`; break; case 'shield': t = `tạo khiên ${pc(f.m)} máu${f.to ? ` cho ${TO[f.to]}` : ''}`; break;
-    case 'status': t = `${f.ch < 1 ? `${pc(f.ch)} ` : ''}gây ${STATUS[f.s].n} ${f.turns} lượt${to}`; break; case 'gauge': t = `${f.v > 0 ? 'đẩy' : 'kéo lùi'} thanh lượt ${pc(Math.abs(f.v))}${f.to ? ` của ${TO[f.to]}` : ''}`; break;
+    case 'status': t = `${f.ch < 1 ? `${pc(f.ch)} ` : ''}gây ${STATUS[f.s].n} ${f.turns} lượt${to}`; break; case 'gauge': t = `${(f.ch ?? 1) < 1 ? `${pc(f.ch!)} ` : ''}${f.v > 0 ? 'đẩy' : 'kéo lùi'} thanh lượt ${pc(Math.abs(f.v))}${f.to ? ` của ${TO[f.to]}` : ''}`; break;
     case 'fire': t = `${f.v > 0 ? 'nhận' : 'mất'} ${Math.abs(f.v)} Linh Hỏa`; break; case 'cleanse': t = `xóa ${f.n} hiệu ứng xấu`; break; case 'revive': t = `hồi sinh với ${pc(f.hp)} máu`; break;
     case 'stack': t = f.v > 0 ? `tích ${f.v} ${f.k} (tối đa ${f.max})` : `tiêu ${f.k}`; break; case 'toggle': t = `đổi trạng thái ${f.k}`; break; case 'copyStatus': t = 'lây một hiệu ứng xấu của mục tiêu sang địch khác'; break; case 'swallow': t = `nuốt mục tiêu ${f.turns} lượt`; break; case 'nail': t = 'khóa một ô Linh Hỏa'; break; case 'seed': t = `gieo ${f.n} hạt đậu`; break;
   }

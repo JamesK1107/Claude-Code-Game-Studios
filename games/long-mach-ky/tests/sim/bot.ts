@@ -23,8 +23,8 @@ export function playCampaign(o: BotOpts): { s: G.GameState; log: BotLog } {
   const prep = (): void => {
     for (const g of TASKS) G.claim(s, 'task', g.id); for (const g of ACHIEVEMENTS) G.claim(s, 'ach', g.id);
     const t = G.pendingTrait(s); if (t) G.pickTrait(s, TRAITS.filter((q) => q.tier === t)[0].id);
-    if (!o.noSummon) while (s.flags.shrineOnce && G.summonCost(s, 1)) G.summon(s, 1);
-    for (const id of Object.keys(s.shards)) while (G.redeemShards(s, id));
+    if (!o.noSummon && G.commonOpen(s)) while (s.bag.coins > 3000 && !G.buyCall(s));
+    while (s.bag.calls > 0 && G.summonCommon(s, 1));
     const val = (id: string): number => { const h = s.heroes[id], d = heroDef(id); return { N: 1, R: 2, SR: 3, SSR: 4 }[d.rarity] + h.step * 0.14; };
     const heal = (id: string): boolean => /Hồi/.test(heroDef(id).role), tank = (id: string): boolean => /đòn|Khiêu/.test(heroDef(id).role);
     const all = Object.keys(s.heroes).sort((a, b) => val(b) - val(a));
@@ -55,7 +55,6 @@ export function playCampaign(o: BotOpts): { s: G.GameState; log: BotLog } {
       if (q.type === 'event') { const e = EVENTS.find((z) => z.id === q.ref)!; const c = e.choices.findIndex((z) => G.canPay(s, z.need)); const f = G.eventFight(s, e.id, c); if (!f || fight(f)) G.resolveEvent(s, e.id, c); }
       else if (q.type === 'npc') { G.talk(s, q.ref!); G.helpNpc(s, NPCS.find((n) => n.id === q.ref)!.id); }
       else if (!must(() => G.siteFight(s, q))) return { s, log };
-      if (q.id === 'shrine0') { if (!s.flags.freeTen) G.summon(s, 10); s.flags.shrineOnce = true; }
     }
     s.regions[reg.id].decree = DECREES[reg.id][1].id;
     if (G.nextTrial(s)?.after === reg.id) {

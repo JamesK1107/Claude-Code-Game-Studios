@@ -6,7 +6,7 @@ import { HEROES } from '../../src/core/content';
 /** Fingerprint of whole boss fights. Moving boss rules into data must not change a single hit. */
 function play(boss: string, n: number): string {
   const s = G.newGame(n); for (const h of HEROES) G.addHero(s, h.id);
-  s.team = [0, 5, 10, 15, 20].map((i) => HEROES[(i + n) % 24].id); for (const id of s.team) { s.heroes[id].step = 20; s.heroes[id].awaken = n % 2 ? 0 : 2; }
+  s.team = [0, 5, 10, 15, 20].map((i) => HEROES[(i + n) % HEROES.length].id); for (const id of s.team) { s.heroes[id].step = 20; s.heroes[id].awaken = n % 2 ? 0 : 2; }
   const b = new Battle(G.setupFight(s, { kind: 'nail', id: 'nail', region: 'phong_chau', title: boss, level: 14 + n, waves: [[boss]] })); b.start(); const out: unknown[] = [];
   const eat = (): void => { for (const e of b.drain()) out.push(e.e === 'wave' ? e.units.map((u) => [u.uid, u.name, u.hp, u.slot]) : e.e === 'spawn' ? [e.unit.uid, e.unit.name, e.unit.hp, e.unit.stats.atk, e.unit.slot, e.unit.scale] : e); };
   eat(); while (!b.over) { const u = b.advance(); eat(); if (!u) break; b.act(b.choose(u)); eat(); }

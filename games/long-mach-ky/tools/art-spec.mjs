@@ -7,7 +7,7 @@ const SITES = ['village', 'market', 'shrine', 'altar', 'dungeon', 'den', 'nail',
 export const PROPS = ['tree_a', 'tree_b', 'bush', 'rock_a', 'rock_b', 'grass', 'flower', 'lantern', 'boat', 'sign'];
 const STATUS = ['stun', 'sleep', 'silence', 'taunt', 'slow', 'haste', 'burn', 'poison', 'defbreak', 'defup', 'atkup', 'atkdown', 'mark', 'regen', 'immunity', 'hidden', 'counter', 'stake'];
 const UI = ['panel_main', 'panel_dark', 'button_primary', 'button_secondary', 'frame_n', 'frame_r', 'frame_sr', 'frame_ssr', ...STATUS.map((s) => `status_${s}`),
-  'coins', 'ngoc', 'tokens', 'tinh_thach', 'linh_moc', 'linh_thuy', 'linh_hai', 'merit', 'drum', 'fire_on', 'fire_off', 'logo', 'roam_marker', 'node_frame'];
+  'coins', 'ngoc', 'tokens', 'calls', 'tinh_thach', 'linh_moc', 'linh_thuy', 'linh_hai', 'merit', 'drum', 'fire_on', 'fire_off', 'logo', 'roam_marker', 'node_frame'];
 const STORY = ['prologue_land', 'prologue_storehouse', 'nail_phong_chau', 'ancestors', 'nail_long_bien', 'nail_hai_mon', 'dai_la_fall', 'ending'];
 // kind: contract size, ground line, target size in the game, alpha
 export const KIND = {
@@ -23,7 +23,7 @@ export const KIND = {
   ui: { out: 512, alpha: true }, app: { w: 1024, h: 1024, out: 512, alpha: false },
 };
 export function spec() {
-  const heroes = read('heroes'), enemies = read('enemies'), bosses = read('bosses'), regions = read('regions').map((r) => r.id), weapons = read('weapons'), npcs = read('npcs'), genders = read('heir').genders;
+  const heroes = read('heroes').filter((h) => (h.chapter ?? 1) <= read('economy').chapter), enemies = read('enemies'), bosses = read('bosses'), regions = read('regions').map((r) => r.id), weapons = read('weapons'), npcs = read('npcs'), genders = read('heir').genders;
   const slice = new Set(['thach_sanh', 'cao_lo', 'mai_an_tiem', 'nghe_da', 'ma_troi', 'thanh_giong', 'ma_cay', 'ho_tinh_rung', 'binh_dau', 'moc_tinh', 'phong_chau']);
   const out = [];
   const add = (key, kind, name, id, extra = {}) => out.push({ key, kind, name, m: ['thach_sanh', 'moc_tinh'].includes(id) || (id === 'phong_chau' && key.startsWith('battle_bg')) ? 'A1' : slice.has(id) ? 'A2' : 'A3', ...extra });

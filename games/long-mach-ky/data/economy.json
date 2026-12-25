@@ -1,5 +1,6 @@
-{"start":{"coins":2000,"ngoc":0,"tokens":0},
-"summon":{"cost":100,"rates":{"R":0.79,"SR":0.18,"SSR":0.03},"pity":60,"featuredShare":0.5,"commonCost":800,"dupShards":{"N":3,"R":5,"SR":10,"SSR":20},"shardsToOwn":50},
+{"start":{"coins":2000,"ngoc":0,"tokens":0,"calls":0},
+"chapter":1,
+"summon":{"common":{"rates":{"N":0.65,"R":0.35},"pity":5,"coins":800,"buyPerMonth":5,"monthly":1,"monthlyUntil":2,"gift":3},"divine":{"rates":{"SR":0.97,"SSR":0.03},"pity":60,"featuredShare":0.5,"ngoc":100,"gift":10},"dupShards":{"N":3,"R":5,"SR":10,"SSR":20}},
 "xp":{"base":40,"growth":1.11,"rarity":{"N":1,"R":1,"SR":0.9,"SSR":0.8}},
 "strength":{"low":0.3,"high":1,"steps":39,"stars":[[20,2.5],[25,3.2],[30,4.2],[35,5.2],[72,6]]},
 "levelCost":{"base":85,"growth":1.135},
@@ -10,7 +11,6 @@
 "month":{"coinsPerTile":3},
 "shop":[
  {"id":"tinh_thach","name":"Tinh Thạch ×5","give":{"tinh_thach":5},"coins":2500,"perMonth":3},
- {"id":"phu_trong","name":"Phù Trống ×1","give":{"tokens":1},"coins":6000,"perMonth":2},
  {"id":"linh_moc","name":"Linh Mộc ×5","give":{"linh_moc":5},"coins":1500,"perMonth":3},
  {"id":"linh_thuy","name":"Linh Thủy ×5","give":{"linh_thuy":5},"coins":2200,"perMonth":3,"region":"long_bien"},
  {"id":"linh_hai","name":"Linh Hải ×5","give":{"linh_hai":5},"coins":3000,"perMonth":3,"region":"hai_mon"}]}
