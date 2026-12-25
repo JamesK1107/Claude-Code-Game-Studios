@@ -11,3 +11,7 @@ test('đột phá: chọn một tướng, đếm lượt trụ, thắng thì ch�
   await page.getByRole('button', { name: 'Tiếp tục' }).click({ timeout: 60000 }); await page.getByText('Trống Đầy').waitFor(); await expect(page.getByText('Chân Đất')).toBeVisible();
   await page.waitForTimeout(1500); await expect(page.getByText('Chọn một thiên phú, không đổi lại được')).toHaveCount(1); await page.screenshot({ path: 'test-results/shots/s03-trait.png' }); expect(bad).toEqual([]);
 });
+test('Long Hoàng nâng vũ khí của mình', async ({ page }) => {
+  const bad = await open(page); await page.evaluate(async () => { const G = await import('/src/core/game.ts' as string), W = await import('/src/ui/world.ts' as string), a = (window as any).__lmk.app, s = G.newGame(5); a.s = s; a.slot = '3'; s.bag.tinh_thach = 9; s.heir.wp = 1; W.showHeir(); });
+  await page.getByRole('tab', { name: 'Vũ khí' }).click(); await page.getByRole('button', { name: 'Nâng cấp' }).click(); await expect(page.locator('.weapon b').first()).toHaveText('Chổi của Mão +2'); await page.screenshot({ path: 'test-results/shots/s11-heir.png' }); expect(bad).toEqual([]);
+});

@@ -1,13 +1,13 @@
 import { Rng } from '../rng';
 import { TRAITS, type Trait } from '../config';
 import { HEIR, enemyDef } from '../content';
-import type { Effect, Motion, Passive, RootsDef, SealEffectKind, SkillDef, Stats, StatusId, TargetKind, Trigger } from '../types';
+import type { Effect, Motion, Passive, RootsDef, WeaponKind, SkillDef, Stats, StatusId, TargetKind, Trigger } from '../types';
 
 export type Side = 'ally' | 'enemy';
 export interface Status { id: StatusId; turns: number; src: number; v: number }
 export interface UnitSetup {
   ref: string; name: string; art: string; level: number; stats: Stats; skills: SkillDef[]; skillLv?: number[];
-  passives?: Passive[]; seals?: Partial<Record<SealEffectKind, number>>; tags?: string[]; motion: Motion; color: string; glyph: string;
+  passives?: Passive[]; weapon?: Partial<Record<WeaponKind | 'undyingHp', number>>; tags?: string[]; motion: Motion; color: string; glyph: string;
   /** Folder of the cut-in portrait when it differs from `art`. */ face?: string; /** Glow in the hero's color behind the figure. */ aura?: boolean;
   boss?: boolean; heir?: boolean; scale?: number; roots?: RootsDef;
 }
@@ -94,7 +94,7 @@ export class Battle {
     if (this.wave === 1) this.fireEvent(0);
   }
   private onStart(u: Unit): void {
-    const s = u.seals ?? {};
+    const s = u.weapon ?? {};
     if (s.startGauge) this.gauge(u, s.startGauge);
     if (s.startShield) this.shield(u, u.stats.hp * s.startShield);
     this.trigger(u, 'battleStart');
@@ -145,7 +145,7 @@ export class Battle {
     if (this.checkEnd()) return false;
     if (u.dead) { this.checkEnd(); return false; }
     if (this.st(u, 'regen')) this.heal(u, u.stats.hp * 0.07);
-    if (u.seals?.fireOnTurn && this.rng.chance(u.seals.fireOnTurn)) this.gainFire(1);
+    if (u.weapon?.fireOnTurn && this.rng.chance(u.weapon.fireOnTurn)) this.gainFire(1);
     this.trigger(u, 'turnStart');
     if (u.dead || this.checkEnd()) return false;
     if (u.side === 'ally') this.ringPip();
@@ -234,7 +234,7 @@ export class Battle {
       if (this.over) break;
       if (!v.dead) {
         this.trigger(v, 'hit', u);
-        const p = this.st(v, 'counter') ? 1 : v.seals?.counter ?? 0;
+        const p = this.st(v, 'counter') ? 1 : v.weapon?.counter ?? 0;
         if (p && !u.dead && !v.dead && !this.st(v, 'stun') && !this.st(v, 'sleep') && this.rng.chance(p)) this.counter(v, u);
       }
       for (const a of this.fighters(v.side)) if (a !== v && !u.dead && !this.st(a, 'stun') && !this.st(a, 'sleep')) this.trigger(a, 'allyHit', u);
@@ -304,17 +304,17 @@ export class Battle {
     if (sd) m *= 1 + sd.v * (u.stacks[sd.k] ?? 0);
     if (this.st(v, 'mark')) m *= 1.2 * (f.vsMark ?? 1);
     if (f.vsTag && v.tags?.includes(f.vsTag.tag)) m *= f.vsTag.x;
-    if (u.seals?.vsHealthy && v.hp / v.stats.hp > 0.7) m *= 1 + u.seals.vsHealthy;
+    if (u.weapon?.vsHealthy && v.hp / v.stats.hp > 0.7) m *= 1 + u.weapon.vsHealthy;
     if (u.role === 'illusion') m *= 0.08;
     if (v.roots && this.units.some((x) => x.role === 'root' && !x.dead)) m *= v.roots.guard;
-    const pierce = Math.min(0.9, (f.pierce ?? 0) + (u.seals?.pierce ?? 0));
+    const pierce = Math.min(0.9, (f.pierce ?? 0) + (u.weapon?.pierce ?? 0));
     const def = this.def(v) * (1 - pierce);
     const crit = this.rng.chance(clamp01(u.stats.crit));
     const dmg = this.atk(u) * m * (300 / (300 + def)) * (crit ? u.stats.critDmg : 1) * this.rng.range(0.97, 1.03);
     this.hurt(v, dmg, u.uid, 'hit', crit);
     if (v.dead) return;
-    if (u.seals?.burnOnHit && this.rng.chance(u.seals.burnOnHit)) this.afflict(u, v, 'burn', 1, 2);
-    if (u.seals?.slowOnHit && this.rng.chance(u.seals.slowOnHit)) this.afflict(u, v, 'slow', 1, 1);
+    if (u.weapon?.burnOnHit && this.rng.chance(u.weapon.burnOnHit)) this.afflict(u, v, 'burn', 1, 2);
+    if (u.weapon?.slowOnHit && this.rng.chance(u.weapon.slowOnHit)) this.afflict(u, v, 'slow', 1, 1);
   }
   private hurt(v: Unit, raw: number, src: number, kind: Extract<BattleEvent, { e: 'dmg' }>['kind'], crit = false): void {
     if (v.dead || v.gone) return;
@@ -324,7 +324,7 @@ export class Battle {
     const absorbed = Math.min(v.shield, n);
     v.shield -= absorbed;
     let hp = v.hp - (n - absorbed);
-    if (hp <= 0 && v.seals?.undying && !v.undyingUsed) { hp = 1; v.undyingUsed = true; this.emit({ e: 'note', uid: v.uid, text: 'Cây Đa che chở!' }); }
+    if (hp <= 0 && v.weapon?.undying && !v.undyingUsed) { hp = Math.max(1, Math.round(v.stats.hp * (v.weapon.undyingHp ?? 0))); v.undyingUsed = true; this.emit({ e: 'note', uid: v.uid, text: 'Cây Đa che chở!' }); }
     v.hp = Math.max(0, hp);
     this.emit({ e: 'dmg', uid: v.uid, src, v: n, crit, shield: v.shield, hp: v.hp, kind });
     if (kind === 'hit' && this.st(v, 'sleep')) this.unstatus(v, 'sleep');
@@ -339,7 +339,7 @@ export class Battle {
     const r = Math.min(v.stats.hp - v.hp, Math.round(n));
     v.hp += r;
     this.emit({ e: 'heal', uid: v.uid, v: r, hp: v.hp });
-    if (by?.seals?.healCleanse && this.rng.chance(by.seals.healCleanse)) { const b = v.statuses.find((s) => isBad(s.id)); if (b) this.unstatus(v, b.id); }
+    if (by?.weapon?.healCleanse && this.rng.chance(by.weapon.healCleanse)) { const b = v.statuses.find((s) => isBad(s.id)); if (b) this.unstatus(v, b.id); }
   }
   private shield(v: Unit, n: number): void { if (v.dead) return; v.shield = Math.min(v.stats.hp * 0.5, v.shield + Math.round(n)); this.emit({ e: 'shield', uid: v.uid, v: v.shield }); }
   private gauge(v: Unit, d: number): void { if (v.dead) return; v.gauge = clamp01(v.gauge + d); this.emit({ e: 'gauge', uid: v.uid, v: d }); }

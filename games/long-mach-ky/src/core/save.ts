@@ -12,6 +12,13 @@ const FIRST = 2;
 const MIGRATIONS: Record<number, (s: Record<string, unknown>) => void> = {
   // S04: awakening has three tiers and sets the skill levels.
   2: (s) => { for (const h of Object.values(s.heroes as Record<string, Record<string, unknown>>)) { h.awaken = h.awake ? 2 : 0; delete h.awake; delete h.sk; } },
+  // S11: every seal becomes 3 Tinh Thạch, and heroes hold their own weapon.
+  3: (s) => {
+    const x = s as { seals?: unknown[]; nextSeal?: number; bag: Record<string, number>; heroes: Record<string, Record<string, unknown>>; heir: Record<string, unknown>; dungeons: Record<string, number> };
+    x.bag.tinh_thach = (x.bag.tinh_thach ?? 0) + (x.seals?.length ?? 0) * 3; delete x.seals; delete x.nextSeal;
+    for (const h of Object.values(x.heroes)) { h.wp = 0; delete h.seals; } x.heir.wp = 0;
+    x.dungeons.forge = x.dungeons.seal ?? 0; delete x.dungeons.seal;
+  },
 };
 export function unpack(f: unknown): GameState {
   const x = f as SaveFile;

@@ -17,7 +17,7 @@ export interface RegionDef {
   id: string; name: string; size: number; level: [number, number]; boss: string; material: string; enemies: string[]; realm: number;
   terrain: Record<'forest' | 'hill' | 'river' | 'mountain', number>; palette: Record<string, string>; sites: { shrine: number; den: number; event: number };
 }
-export interface Decree { id: string; name: string; good: string; bad: string; coins?: number; xp?: number; merit?: number; price?: number; roam?: number; river?: number; seal?: number; rest?: number }
+export interface Decree { id: string; name: string; good: string; bad: string; coins?: number; xp?: number; merit?: number; price?: number; roam?: number; river?: number; stone?: number; rest?: number }
 export interface Trait { id: string; tier: number; name: string; text: string; startFire?: number; fallFire?: number; mountain?: number }
 export interface RealmDef { id: string; name: string }
 /** `floors` per realm, `lead` realms a hero may be ahead of the heir, `heirSteps` hero steps one heir step is worth, `merit` needed to leave each heir step. */
@@ -33,7 +33,8 @@ export const ECO = economy as unknown as {
   summon: { cost: number; rates: Record<'R' | 'SR' | 'SSR', number>; pity: number; featuredShare: number; commonCost: number; dupShards: Record<Rarity, number>; shardsToOwn: number };
   levelCost: { base: number; growth: number }; xp: { base: number; growth: number; rarity: Record<Rarity, number> };
   strength: { low: number; high: number; steps: number; stars: [number, number][] }; /** `bonus` and `skillLv` are indexed by tier, `cost` by the tier being left. */ awaken: { bonus: number[]; skillLv: number[]; cost: { mats: Give; relics: number }[] };
-  battle: { coinsBase: number; coinsPerLevel: number; xpBase: number; xpPerLevel: number; sealChance: number };
+  battle: { coinsBase: number; coinsPerLevel: number; xpBase: number; xpPerLevel: number; stoneChance: number };
+  /** Each level adds `perLevel` of health, attack and defence. The effect opens at level `open`. `cost` is indexed by the level being left. `stones`: Tinh Thạch in one drop. */ weapon: { perLevel: number; open: number; stones: number; cost: Give[] };
   enemy: { hp: number; atk: number; late: number };
   month: { coinsPerTile: number }; shop: ShopItem[];
 };
@@ -51,5 +52,5 @@ export const STORY = story as unknown as Record<string, Panel[]>;
 export const regionDef = (id: string): RegionDef => { const r = REGIONS.find((x) => x.id === id); if (!r) throw new Error(`Không có vùng ${id}`); return r; };
 export const MATERIALS: Record<string, { name: string; glyph: string }> = {
   coins: { name: 'Đồng Tiền', glyph: '🪙' }, ngoc: { name: 'Linh Ngọc', glyph: '💎' }, tokens: { name: 'Phù Trống', glyph: '🥁' }, tinh_thach: { name: 'Tinh Thạch', glyph: '✨' },
-  linh_moc: { name: 'Linh Mộc', glyph: '🌿' }, linh_thuy: { name: 'Linh Thủy', glyph: '💧' }, linh_hai: { name: 'Linh Hải', glyph: '🐚' }, merit: { name: 'Tu vi Long Hoàng', glyph: '☀️' }, seal: { name: 'Linh Ấn', glyph: '🔖' },
+  linh_moc: { name: 'Linh Mộc', glyph: '🌿' }, linh_thuy: { name: 'Linh Thủy', glyph: '💧' }, linh_hai: { name: 'Linh Hải', glyph: '🐚' }, merit: { name: 'Tu vi Long Hoàng', glyph: '☀️' },
 };

@@ -5,7 +5,7 @@ import { HEROES, heroDef } from '../../src/core/content';
 import { Rng } from '../../src/core/rng';
 import { findPath } from '../../src/core/world';
 
-export interface BotOpts { seed: number; random?: boolean; noSummon?: boolean; unlucky?: boolean; seals?: boolean }
+export interface BotOpts { seed: number; random?: boolean; noSummon?: boolean; unlucky?: boolean; weapons?: boolean }
 export interface BotLog { fights: number; losses: number; grinds: number; turns: number; done: boolean; day: number; pulls: number; ssr: number; perRegion: Record<string, { fights: number; losses: number; lv: number; pulls: number }>; stuck?: string }
 /** Plays the whole campaign with the same rules the player has. */
 export function playCampaign(o: BotOpts): { s: G.GameState; log: BotLog } {
@@ -31,7 +31,8 @@ export function playCampaign(o: BotOpts): { s: G.GameState; log: BotLog } {
     const team: string[] = []; const add = (id?: string): void => { if (id && !team.includes(id) && team.length < 5) team.push(id); };
     add(all.find(heal)); add(all.find(tank)); all.filter((id) => !heal(id)).forEach(add); all.forEach(add); s.team = team;
     for (let i = 0; i < 60; i++) { const id = [...s.team].sort((a, b) => s.heroes[a].step - s.heroes[b].step)[0]; if (s.bag.coins < 1500 || G.levelUp(s, id)) break; }
-    for (const id of s.team) { G.awaken(s, id); if (o.seals !== false) { G.autoEquip(s, id); for (const u of s.heroes[id].seals) { const x = s.seals.find((q) => q.uid === u); while (x && x.lv < 6 && s.bag.coins > 6000) if (G.upgradeSeal(s, x.uid)) break; } } }
+    for (const id of s.team) { G.awaken(s, id); }
+    if (o.weapons !== false) for (let i = 0; i < 40 && s.bag.coins > 4000; i++) { const id = ['heir', ...s.team].sort((a, b) => G.weaponLevel(s, a) - G.weaponLevel(s, b))[0]; if (G.upgradeWeapon(s, id)) break; }
   };
   const walk = (id: string): boolean => {
     for (let k = 0; k < 400; k++) {
@@ -43,7 +44,7 @@ export function playCampaign(o: BotOpts): { s: G.GameState; log: BotLog } {
     }
     return false;
   };
-  const grind = (): void => { log.grinds++; let best = 1; for (const k of ['gold', 'seal', 'awaken']) { let f = Math.min(10, s.dungeons[k] + 1); while (f > 0 && !fight(G.dungeonFight(k, f))) f--; best = Math.max(best, f); } };
+  const grind = (): void => { log.grinds++; let best = 1; for (const k of ['gold', 'forge', 'awaken']) { let f = Math.min(10, s.dungeons[k] + 1); while (f > 0 && !fight(G.dungeonFight(k, f))) f--; best = Math.max(best, f); } };
   const must = (f: () => G.FightCtx): boolean => { for (let i = 0; i < 14; i++) { if (fight(f())) return true; grind(); } log.stuck = f().title; return false; };
   if (!must(() => G.PROLOGUE)) return { s, log };
   for (const reg of REGIONS) {

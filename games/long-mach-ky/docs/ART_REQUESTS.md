@@ -2,7 +2,7 @@
 
 File này do `npm run art:list` tạo ra. Cột "Đã có" đếm ảnh thật trong `assets/art/`. Đừng sửa bảng bằng tay; ghi chú yêu cầu vẽ lại để ở cuối file `docs/ART_REWORK.md`.
 
-Tổng: 542 ảnh, cộng 69 ảnh không bắt buộc (đợt "Thêm").
+Tổng: 547 ảnh, cộng 69 ảnh không bắt buộc (đợt "Thêm").
 
 | Đợt | Thư mục trong assets/art/ | Nội dung | File | Kích thước | Đã có |
 |---|---|---|---|---|---|
@@ -10,6 +10,7 @@ Tổng: 542 ảnh, cộng 69 ảnh không bắt buộc (đợt "Thêm").
 | A1 | `icons/skills/thach_sanh_*` | Thạch Sanh | thach_sanh_1, thach_sanh_2, thach_sanh_3 | 128×128 | 0/3 |
 | A1 | `bosses/moc_tinh/*` | Mộc Tinh | idle, ready, attack, cast, hit, down, portrait | 1536×1536; 1024×1536 | 0/7 |
 | A1 | `battle_bg/phong_chau/*` | Nền xa | far, mid, near | 2560×1080 | 0/3 |
+| A1 | `icons/weapons/*` | Rìu Gốc Đa | thach_sanh | 128×128 | 0/1 |
 | A2 | `heroes/thanh_giong/*` | Thánh Gióng | idle, ready, attack, cast, hit, down, portrait, icon | 1024×1024; 1024×1536; 256×256 | 0/8 |
 | A2 | `icons/skills/thanh_giong_*` | Thánh Gióng | thanh_giong_1, thanh_giong_2, thanh_giong_3 | 128×128 | 0/3 |
 | A2 | `heroes/cao_lo/*` | Cao Lỗ | idle, ready, attack, cast, hit, down, portrait, icon | 1024×1024; 1024×1536; 256×256 | 0/8 |
@@ -28,7 +29,7 @@ Tổng: 542 ảnh, cộng 69 ảnh không bắt buộc (đợt "Thêm").
 | A2 | `map/phong_chau/sites/*` | Địa điểm | village, market, shrine, altar, dungeon, den, nail, landmark | 512×512 | 0/8 |
 | A2 | `map/phong_chau/props/*` | Cảnh vật | tree_a, tree_b, bush, rock_a, rock_b, grass, flower, lantern, boat, sign | 256×256 | 0/10 |
 | A2 | `icons/skills/heir_*` | Chiêu Hoàng tự | heir_1, heir_2, heir_3, heir_4, heir_5, heir_6 | 128×128 | 0/6 |
-| A2 | `icons/seals/*` | Trống Đồng | trong_dong, tre_nga, mai_rua | 128×128 | 0/3 |
+| A2 | `icons/weapons/*` | Roi Sắt | thanh_giong, mai_an_tiem, nghe_da, ma_troi, heir_1, heir_2 | 128×128 | 0/6 |
 | A2 | `ui/*` | Giao diện | panel_main, panel_dark, button_primary, button_secondary, frame_n, frame_r, frame_sr, frame_ssr, status_stun, status_sleep, status_silence, status_taunt, status_slow, status_haste, status_burn, status_poison, status_defbreak, status_defup, status_atkup, status_atkdown, status_mark, status_regen, status_immunity, status_hidden, status_counter, status_stake, coins, ngoc, tokens, tinh_thach, linh_moc, linh_thuy, linh_hai, merit, drum, fire_on, fire_off, logo, roam_marker, node_frame | bội số của 4; 128×128 | 0/40 |
 | A2 | `key/*` | Tranh bìa | title, summon_scene | 2560×1080 | 0/2 |
 | A3 | `heroes/son_tinh/*` | Sơn Tinh | idle, ready, attack, cast, hit, down, portrait, icon | 1024×1024; 1024×1536; 256×256 | 0/8 |
@@ -88,7 +89,7 @@ Tổng: 542 ảnh, cộng 69 ảnh không bắt buộc (đợt "Thêm").
 | A3 | `map/hai_mon/terrain/*` | Đất | plain, road, forest, hill, river, mountain | 512×512 | 0/6 |
 | A3 | `map/hai_mon/sites/*` | Địa điểm | village, market, shrine, altar, dungeon, den, nail, landmark | 512×512 | 0/8 |
 | A3 | `map/hai_mon/props/*` | Cảnh vật | tree_a, tree_b, bush, rock_a, rock_b, grass, flower, lantern, boat, sign | 256×256 | 0/10 |
-| A3 | `icons/seals/*` | Lạc Vũ | chim_lac_set, no_than, hoa_sen, lua_thieng, suong_dem, coc_go, cay_da | 128×128 | 0/7 |
+| A3 | `icons/weapons/*` | Gậy Thần Tản Viên | son_tinh, thuy_tinh, chu_dong_tu, chu_cuoi, tam, truong_chi, coc_tia, chim_lac | 128×128 | 0/8 |
 | A4 | `heroes/thanh_giong_awakened/*` | Thiên Vương | idle, ready, attack, cast, hit, down, portrait, icon | 1024×1024; 1024×1536; 256×256 | 0/8 |
 | A4 | `heroes/son_tinh_awakened/*` | Tản Viên Sơn Thánh | idle, ready, attack, cast, hit, down, portrait, icon | 1024×1024; 1024×1536; 256×256 | 0/8 |
 | A4 | `heroes/thuy_tinh_awakened/*` | Thủy Triều Vương | idle, ready, attack, cast, hit, down, portrait, icon | 1024×1024; 1024×1536; 256×256 | 0/8 |

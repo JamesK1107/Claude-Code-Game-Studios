@@ -1,0 +1,17 @@
+{
+"thanh_giong": {"name": "Roi Sắt", "kind": "burnOnHit", "v5": 0.2, "v10": 0.35},
+"son_tinh": {"name": "Gậy Thần Tản Viên", "kind": "startShield", "v5": 0.1, "v10": 0.15},
+"thuy_tinh": {"name": "Đinh Ba Nước Bạc", "kind": "slowOnHit", "v5": 0.2, "v10": 0.35},
+"thach_sanh": {"name": "Rìu Gốc Đa", "kind": "pierce", "v5": 0.15, "v10": 0.3},
+"chu_dong_tu": {"name": "Gậy và Nón Phép", "kind": "healCleanse", "v5": 0.25, "v10": 0.4},
+"tien_dung": {"name": "Dải Lụa Bến Sông", "kind": "startGauge", "v5": 0.15, "v10": 0.25},
+"mai_an_tiem": {"name": "Quả Dưa Đỏ", "kind": "healCleanse", "v5": 0.25, "v10": 0.4},
+"chu_cuoi": {"name": "Lá Đa Thần", "kind": "undying", "v5": 1, "v10": 1, "hp10": 0.15},
+"tam": {"name": "Quả Thị", "kind": "vsHealthy", "v5": 0.2, "v10": 0.35},
+"truong_chi": {"name": "Mái Chèo", "kind": "slowOnHit", "v5": 0.2, "v10": 0.35},
+"coc_tia": {"name": "Hàm Răng Nghiến", "kind": "fireOnTurn", "v5": 0.2, "v10": 0.35},
+"nghe_da": {"name": "Móng Đá Đình Làng", "kind": "counter", "v5": 0.15, "v10": 0.3},
+"ma_troi": {"name": "Đốm Lửa Đồng", "kind": "burnOnHit", "v5": 0.2, "v10": 0.35},
+"chim_lac": {"name": "Lông Vũ Mặt Trống", "kind": "startGauge", "v5": 0.15, "v10": 0.25},
+"heir": {"name": "Chổi của Mão", "after": {"flag": "mao", "name": "Dùi Trống Đồng"}, "kind": "fireOnTurn", "v5": 0.2, "v10": 0.35}
+}

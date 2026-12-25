@@ -12,10 +12,9 @@ describe('gọi tướng', () => {
   test('một triệu lượt khớp tỉ lệ công bố', () => { const r = new Rng(3); let st: G.SummonState = { pity: 0, guaranteed: false, total: 0, featured: 'thanh_giong' }, ssr = 0, f = 0; const N = 1e6; for (let i = 0; i < N; i++) { const o = G.rollOne(st, r); st = o.st; if (o.r === 'SSR') { ssr++; if (o.id === 'thanh_giong') f++; } } expect(N / ssr).toBeGreaterThan(27.4); expect(N / ssr).toBeLessThan(28.5); expect(f / ssr).toBeCloseTo(2 / 3, 2); }, 20000);
   test('trừ đúng tiền, thiếu thì không quay', () => { const s = G.newGame(1); s.flags.freeTen = true; s.bag.ngoc = 150; s.bag.tokens = 1; expect(G.summon(s, 10)).toBeNull(); expect(s.bag.ngoc).toBe(150); G.summon(s, 1); expect(s.bag.tokens).toBe(0); expect(s.bag.ngoc).toBe(150); G.summon(s, 1); expect(s.bag.ngoc).toBe(50); });
 });
-describe('nuôi tướng và Linh Ấn', () => {
-  test('nâng gì cũng làm lực chiến tăng', () => { const s = rich(); s.heir.step = 10; for (const h of HEROES) G.addHero(s, h.id); for (const h of HEROES) { const x = s.heroes[h.id], p = (): number => G.power(G.heroStats(s, x)); let a = p(); G.levelUp(s, h.id); expect(p(), h.id).toBeGreaterThan(a); for (const t of [1, 2, 3] as const) { a = p(); x.awaken = t; expect(p()).toBeGreaterThan(a); } } });
-  test('gắn nhanh không làm yếu đi, ấn không bị hai tướng đeo', () => { const s = rich(); for (const h of HEROES.slice(0, 8)) G.addHero(s, h.id); for (let i = 0; i < 80; i++) G.makeSeal(s); for (const id of Object.keys(s.heroes)) { const b = G.power(G.heroStats(s, s.heroes[id])); G.autoEquip(s, id); expect(G.power(G.heroStats(s, s.heroes[id]))).toBeGreaterThanOrEqual(b); } const w = Object.values(s.heroes).flatMap((h) => h.seals).filter(Boolean); expect(new Set(w).size).toBe(w.length); const before = s.seals.length; G.salvage(s, s.seals.map((x) => x.uid)); expect(s.seals.length).toBe(w.length); expect(before).toBeGreaterThan(w.length); });
-  test('cường hóa tới +15 rồi dừng', () => { const s = rich(), x = G.makeSeal(s); let n = 0; while (!G.upgradeSeal(s, x.uid)) n++; expect(n).toBe(15); expect(x.subs).toHaveLength(4); });
+describe('nuôi tướng', () => {
+  test('nâng gì cũng làm lực chiến tăng', () => { const s = rich(); s.heir.step = 10; for (const h of HEROES) G.addHero(s, h.id); for (const h of HEROES) { const x = s.heroes[h.id], p = (): number => G.power(G.heroStats(s, x)); let a = p(); G.levelUp(s, h.id); expect(p(), h.id).toBeGreaterThan(a); a = p(); G.upgradeWeapon(s, h.id); expect(p(), h.id).toBeGreaterThan(a); for (const t of [1, 2, 3] as const) { a = p(); x.awaken = t; expect(p()).toBeGreaterThan(a); } } });
+
 });
 describe('thế giới', () => {
   test('cùng seed cho cùng bản đồ', () => expect(generate('phong_chau', 5, [], [])).toEqual(generate('phong_chau', 5, [], [])));

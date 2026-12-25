@@ -23,8 +23,8 @@ export const KIND = {
   ui: { out: 512, alpha: true }, app: { w: 1024, h: 1024, out: 512, alpha: false },
 };
 export function spec() {
-  const heroes = read('heroes'), enemies = read('enemies'), bosses = read('bosses'), regions = read('regions').map((r) => r.id), seals = read('seals').sets, npcs = read('npcs'), genders = read('heir').genders;
-  const slice = new Set(['thach_sanh', 'cao_lo', 'mai_an_tiem', 'nghe_da', 'ma_troi', 'thanh_giong', 'ma_cay', 'ho_tinh_rung', 'binh_dau', 'moc_tinh', 'phong_chau', 'trong_dong', 'tre_nga', 'mai_rua']);
+  const heroes = read('heroes'), enemies = read('enemies'), bosses = read('bosses'), regions = read('regions').map((r) => r.id), weapons = read('weapons'), npcs = read('npcs'), genders = read('heir').genders;
+  const slice = new Set(['thach_sanh', 'cao_lo', 'mai_an_tiem', 'nghe_da', 'ma_troi', 'thanh_giong', 'ma_cay', 'ho_tinh_rung', 'binh_dau', 'moc_tinh', 'phong_chau']);
   const out = [];
   const add = (key, kind, name, id, extra = {}) => out.push({ key, kind, name, m: ['thach_sanh', 'moc_tinh'].includes(id) || (id === 'phong_chau' && key.startsWith('battle_bg')) ? 'A1' : slice.has(id) ? 'A2' : 'A3', ...extra });
   for (const h of heroes) {
@@ -40,7 +40,7 @@ export function spec() {
   for (const r of [...regions, 'dai_la']) { add(`battle_bg/${r}/far`, 'bg', 'Nền xa', r); add(`battle_bg/${r}/mid`, 'bgAlpha', 'Nền giữa', r); add(`battle_bg/${r}/near`, 'bgAlpha', 'Nền gần', r); }
   for (const r of regions) { for (const t of TERRAIN) add(`map/${r}/terrain/${t}`, 'terrain', 'Đất', r); for (const t of SITES) add(`map/${r}/sites/${t}`, 'site', 'Địa điểm', r); for (const t of PROPS) add(`map/${r}/props/${t}`, 'prop', 'Cảnh vật', r); }
   for (let i = 1; i <= 6; i++) add(`icons/skills/heir_${i}`, 'small', 'Chiêu Hoàng tự', 'heir', { m: 'A2' });
-  for (const x of seals) add(`icons/seals/${x.id}`, 'small', x.name, x.id);
+  for (const [id, w] of Object.entries(weapons)) { if (w.after) { add(`icons/weapons/${id}_1`, 'small', w.name, id, { m: 'A2' }); add(`icons/weapons/${id}_2`, 'small', w.after.name, id, { m: 'A2' }); } else if (heroes.some((h) => h.id === id)) add(`icons/weapons/${id}`, 'small', w.name, id); }
   for (const u of UI) add(`ui/${u}`, /^(panel|button|logo|drum)/.test(u) ? 'ui' : 'small', 'Giao diện', 'ui', { m: 'A2' });
   for (const x of STORY) add(`story/${x}`, 'bg', 'Tranh truyện', x, { m: 'A4' });
   add('key/title', 'bg', 'Tranh bìa', 'key', { m: 'A2' }); add('key/summon_scene', 'bg', 'Cảnh triệu hồi', 'key', { m: 'A2' }); add('key/app_icon', 'app', 'Biểu tượng app', 'key', { m: 'A4' });

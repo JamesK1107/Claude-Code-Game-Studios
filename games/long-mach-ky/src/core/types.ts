@@ -44,5 +44,6 @@ export interface EnemyDef {
 }
 /** A boss that grows two guards. While one stands, hits on the boss are multiplied by `guard`. Every `every` turns it winds up skill `charge`, which breaking the marked guard cancels. */
 export interface RootsDef { minion: string; name: string; hp: number; atk: number; scale: number; guard: number; every: number; regrow: number; charge: string }
-export type SealEffectKind = 'fireOnTurn' | 'startGauge' | 'vsHealthy' | 'startShield' | 'pierce' | 'healCleanse' | 'burnOnHit' | 'slowOnHit' | 'counter' | 'undying';
-export type SealStat = 'atk' | 'hp' | 'def' | 'atkp' | 'hpp' | 'defp' | 'spd' | 'crit' | 'critDmg' | 'hit' | 'res';
+export type WeaponKind = 'fireOnTurn' | 'startGauge' | 'vsHealthy' | 'startShield' | 'pierce' | 'healCleanse' | 'burnOnHit' | 'slowOnHit' | 'counter' | 'undying';
+/** A hero's own weapon. The effect opens at `v5` and grows to `v10` at the last level. `hp10`: health kept by `undying` at the last level. `after`: new name once a story flag is set. */
+export interface WeaponDef { name: string; kind: WeaponKind; v5: number; v10: number; hp10?: number; after?: { flag: string; name: string } }

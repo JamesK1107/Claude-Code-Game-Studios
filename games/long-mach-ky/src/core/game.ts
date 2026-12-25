@@ -1,22 +1,21 @@
 import { Rng, hashSeed } from './rng';
-import { HEIR, HEROES, SEALS, enemyDef, heroDef, sealSet } from './content';
+import { HEIR, HEROES, WEAPONS, enemyDef, heroDef } from './content';
 import { ACHIEVEMENTS, CULTIVATION, DECREES, ECO, EVENTS, NPCS, REALMS, REGIONS, TASKS, TRAITS, TRIALS, regionDef, type Decree, type Fight, type Give, type Goal } from './config';
 import { FLOORS, heroCap, realmOf, stepOf } from './realm';
 import { findPath, generate, tileCost, type Site, type Travel, type WorldMap } from './world';
 import type { BattleSetup, UnitSetup } from './battle/battle';
-import type { Rarity, SealEffectKind, SealStat, Stats } from './types';
+import type { Rarity, Stats } from './types';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 export type AwakenTier = 0 | 1 | 2 | 3;
 const TOP: AwakenTier = 3;
-export interface Seal { uid: number; set: string; slot: number; lv: number; main: SealStat; subs: { s: SealStat; v: number }[]; lock?: boolean }
-export interface Hero { id: string; step: number; xp: number; awaken: AwakenTier; seals: (number | null)[] }
+export interface Hero { id: string; step: number; xp: number; awaken: AwakenTier; /** Weapon level, 0 to 10. */ wp: number }
 export interface Roam { x: number; y: number; lead: string; id: number }
 export interface RegionState { seed: number; seen: string; restored: string; done: string[]; decree?: string; nail: boolean; roam: Roam[]; x: number; y: number }
 export interface GameState {
   version: number; seed: number; name: string; gender: 'male' | 'female'; day: number; bag: Give; shards: Give;
-  heroes: Record<string, Hero>; seals: Seal[]; nextSeal: number; team: string[];
-  heir: { step: number; xp: number; skills: string[]; traits: string[] };
+  heroes: Record<string, Hero>; team: string[];
+  heir: { step: number; xp: number; wp: number; skills: string[]; traits: string[] };
   summon: { pity: number; guaranteed: boolean; total: number; featured: string; history: { id: string; r: Rarity; at: number }[] };
   region: string; regions: Record<string, RegionState>; npcs: Record<string, { rel: number; asked: number }>;
   flags: Record<string, boolean>; dungeons: Record<string, number>; tower: number; stats: Give; month: { n: number; bought: Give; stats: Give; claimed: string[] };
@@ -24,13 +23,13 @@ export interface GameState {
 }
 export type FightKind = 'prologue' | 'shrine' | 'den' | 'nail' | 'roam' | 'event' | 'trial' | 'dungeon' | 'tower' | 'landmark' | 'final';
 export interface FightCtx { kind: FightKind; id: string; title: string; level: number; waves: string[][]; region: string; hint?: string; choice?: number; realm?: number; rule?: string; /** Heroes the player picks for this fight only, and who they are. */ picks?: number; team?: string[]; survive?: number }
-export interface Reward { give: Give; xp: number; seals: Seal[]; ups: { id: string; from: number; to: number }[] }
+export interface Reward { give: Give; xp: number; ups: { id: string; from: number; to: number }[] }
 
 export function newGame(seed: number, name = 'Lạc An', gender = HEIR.genders[0]): GameState {
   const s: GameState = {
     version: SAVE_VERSION, seed, name, gender: HEIR.genders.includes(gender) ? gender : HEIR.genders[0], day: 1, bag: { ...ECO.start, tinh_thach: 0, linh_moc: 0, linh_thuy: 0, linh_hai: 0 }, shards: {},
-    heroes: {}, seals: [], nextSeal: 1, team: [], heir: { step: 1, xp: 0, skills: ['1', '2'], traits: [] },
-    summon: { pity: 0, guaranteed: false, total: 0, featured: 'thanh_giong', history: [] }, region: 'phong_chau', regions: {}, npcs: {}, flags: {}, dungeons: { seal: 0, awaken: 0, gold: 0 }, tower: 0,
+    heroes: {}, team: [], heir: { step: 1, xp: 0, wp: 0, skills: ['1', '2'], traits: [] },
+    summon: { pity: 0, guaranteed: false, total: 0, featured: 'thanh_giong', history: [] }, region: 'phong_chau', regions: {}, npcs: {}, flags: {}, dungeons: { forge: 0, awaken: 0, gold: 0 }, tower: 0,
     stats: {}, month: { n: 0, bought: {}, stats: {}, claimed: [] }, achieved: [],
     rng: { battle: hashSeed(seed, 'b'), map: hashSeed(seed, 'm'), event: hashSeed(seed, 'e'), summon: hashSeed(seed, 's') }, playMs: 0,
   };
@@ -41,14 +40,12 @@ export function newGame(seed: number, name = 'Lạc An', gender = HEIR.genders[0
 }
 export function useRng<T>(s: GameState, k: keyof GameState['rng'], f: (r: Rng) => T): T { const r = new Rng(s.rng[k]); const v = f(r); s.rng[k] = r.state; return v; }
 export function bump(s: GameState, k: string, n = 1): void { s.stats[k] = (s.stats[k] ?? 0) + n; s.month.stats[k] = (s.month.stats[k] ?? 0) + n; }
-export function give(s: GameState, g: Give, seals: Seal[] = []): Seal[] {
+export function give(s: GameState, g: Give): void {
   for (const [k, n] of Object.entries(g)) {
     if (k.startsWith('shard:')) addShards(s, k.slice(6), n);
-    else if (k === 'seal') for (let i = 0; i < n; i++) seals.push(makeSeal(s));
     else if (k === 'merit') gainMerit(s, n);
     else s.bag[k] = Math.max(0, (s.bag[k] ?? 0) + n);
   }
-  return seals;
 }
 /**
  * Merit is the heir's cultivation. A gain can climb several floors, a loss only eats what is stored on this floor.
@@ -70,7 +67,7 @@ export function pay(s: GameState, c: Give): boolean { if (!canPay(s, c)) return 
 
 // ---------- decrees and traits ----------
 export function decrees(s: GameState): Decree[] { return Object.entries(s.regions).flatMap(([id, r]) => DECREES[id]?.filter((d) => d.id === r.decree) ?? []); }
-export function mod(s: GameState, k: 'coins' | 'xp' | 'merit' | 'price' | 'roam' | 'seal'): number { return decrees(s).reduce((a, d) => a * (d[k] ?? 1), 1); }
+export function mod(s: GameState, k: 'coins' | 'xp' | 'merit' | 'price' | 'roam' | 'stone'): number { return decrees(s).reduce((a, d) => a * (d[k] ?? 1), 1); }
 export const hasTrait = (s: GameState, id: string): boolean => s.heir.traits.includes(id);
 export function travel(s: GameState): Travel { return { mountain: TRAITS.find((t) => t.mountain && hasTrait(s, t.id))?.mountain, river: decrees(s).find((d) => d.river)?.river }; }
 export const price = (s: GameState, n: number): number => Math.round(n * mod(s, 'price'));
@@ -78,7 +75,7 @@ export const price = (s: GameState, n: number): number => Math.round(n * mod(s, 
 // ---------- heroes ----------
 export function addHero(s: GameState, id: string): { fresh: boolean; note: string } {
   const d = heroDef(id), have = s.heroes[id];
-  if (!have) { s.heroes[id] = { id, step: 1, xp: 0, awaken: 0, seals: [null, null, null, null, null, null] }; s.stats.heroes = Object.keys(s.heroes).length; return { fresh: true, note: 'Tướng mới' }; }
+  if (!have) { s.heroes[id] = { id, step: 1, xp: 0, awaken: 0, wp: 0 }; s.stats.heroes = Object.keys(s.heroes).length; return { fresh: true, note: 'Tướng mới' }; }
   const n = ECO.summon.dupShards[d.rarity]; addShards(s, id, n); return { fresh: false, note: `+${n} Di vật` };
 }
 export function addShards(s: GameState, id: string, n: number): void { s.shards[id] = (s.shards[id] ?? 0) + n; }
@@ -117,60 +114,40 @@ export const lookOf = (s: GameState, id: string): string => (s.heroes[id]?.awake
 const starFor = (step: number): number => (ECO.strength.stars.find(([to]) => step <= to) ?? ECO.strength.stars[ECO.strength.stars.length - 1])[1];
 /** Share of the base stats a unit has at a step. */
 export const growth = (step: number): number => { const g = ECO.strength; return (g.low + ((g.high - g.low) * (step - 1)) / g.steps) * (0.8 + 0.05 * (starFor(step) - 2)); };
-export function sealMain(x: Seal): number { const r = SEALS.slots[x.slot - 1].main[x.main]!; return r[0] + ((r[1] - r[0]) * x.lv) / SEALS.maxLevel; }
-export function sealBonus(s: GameState, h: Hero): { add: Partial<Record<SealStat, number>>; sets: { id: string; n: number }[]; four: Partial<Record<SealEffectKind, number>> } {
-  const add: Partial<Record<SealStat, number>> = {}, count: Record<string, number> = {}, four: Partial<Record<SealEffectKind, number>> = {};
-  const plus = (k: SealStat, v: number): void => { add[k] = (add[k] ?? 0) + v; };
-  for (const uid of h.seals) { const x = s.seals.find((q) => q.uid === uid); if (!x) continue; plus(x.main, sealMain(x)); x.subs.forEach((q) => plus(q.s, q.v)); count[x.set] = (count[x.set] ?? 0) + 1; }
-  for (const [id, n] of Object.entries(count)) { const d = sealSet(id); if (n >= 2) plus(d.two.stat, d.two.v); if (n >= 4) four[d.four.kind] = d.four.v; }
-  return { add, four, sets: Object.entries(count).map(([id, n]) => ({ id, n })) };
-}
-export function heroStats(s: GameState, h: Hero): Stats {
-  const d = heroDef(h.id), g = growth(h.step) * (1 + ECO.awaken.bonus[h.awaken]) * (d.young?.mult[h.awaken] ?? 1), a = sealBonus(s, h).add, w = h.awaken >= 1 ? d.awaken.stats ?? {} : {};
+export function heroStats(_s: Pick<GameState, 'heroes'>, h: Hero): Stats {
+  const d = heroDef(h.id), g = growth(h.step) * (1 + ECO.awaken.bonus[h.awaken]) * (d.young?.mult[h.awaken] ?? 1) * weaponMult(h.wp), w = h.awaken >= 1 ? d.awaken.stats ?? {} : {};
   return {
-    hp: Math.round(d.stats.hp * g * (1 + (a.hpp ?? 0) + (w.hp ?? 0)) + (a.hp ?? 0)),
-    atk: Math.round(d.stats.atk * g * (1 + (a.atkp ?? 0) + (w.atk ?? 0)) + (a.atk ?? 0)), def: Math.round(d.stats.def * g * (1 + (a.defp ?? 0) + (w.def ?? 0)) + (a.def ?? 0)),
-    spd: Math.round(d.stats.spd + (a.spd ?? 0) + (w.spd ?? 0)), crit: d.stats.crit + (a.crit ?? 0) + (w.crit ?? 0), critDmg: 1.5 + (a.critDmg ?? 0), hit: (a.hit ?? 0) + (w.hit ?? 0), res: (a.res ?? 0) + (w.res ?? 0),
+    hp: Math.round(d.stats.hp * g * (1 + (w.hp ?? 0))), atk: Math.round(d.stats.atk * g * (1 + (w.atk ?? 0))), def: Math.round(d.stats.def * g * (1 + (w.def ?? 0))),
+    spd: Math.round(d.stats.spd + (w.spd ?? 0)), crit: d.stats.crit + (w.crit ?? 0), critDmg: 1.5, hit: w.hit ?? 0, res: w.res ?? 0,
   };
 }
 export function power(st: Stats): number { return Math.round(st.atk * 2.2 * (1 + Math.min(1, st.crit) * (st.critDmg - 1)) + st.hp * 0.32 + st.def * 3 + st.spd * 12); }
 export const teamPower = (s: GameState, team = s.team): number => team.reduce((a, id) => a + power(heroStats(s, s.heroes[id])), 0);
 
-// ---------- seals ----------
-export function makeSeal(s: GameState, set?: string): Seal {
-  return useRng(s, 'event', (r) => {
-    const slot = 1 + r.int(6), main = r.pick(Object.keys(SEALS.slots[slot - 1].main) as SealStat[]), pool = (Object.keys(SEALS.subs) as SealStat[]).filter((k) => k !== main);
-    const n = 2 + r.int(3), subs = r.shuffle([...pool]).slice(0, n).map((k) => ({ s: k, v: r.range(...SEALS.subs[k]) }));
-    const x: Seal = { uid: s.nextSeal++, set: set ?? r.pick(SEALS.sets).id, slot, lv: 0, main, subs }; s.seals.push(x); return x;
-  });
+// ---------- weapons ----------
+export const WEAPON_MAX = ECO.weapon.cost.length;
+/** What a weapon level multiplies health, attack and defence by. */
+const weaponMult = (lv: number): number => 1 + ECO.weapon.perLevel * lv;
+/** Weapon level of a hero, or of the player for `heir`. */
+export const weaponLevel = (s: GameState, id: string): number => (id === 'heir' ? s.heir.wp : s.heroes[id].wp);
+const renamed = (s: GameState, id: string): boolean => !!WEAPONS[id]?.after && !!s.flags[WEAPONS[id].after!.flag];
+/** Name of the weapon. The heir's changes once the story reaches it. */
+export const weaponName = (s: GameState, id: string): string => (renamed(s, id) ? WEAPONS[id].after!.name : WEAPONS[id]?.name ?? '');
+export const weaponIcon = (s: GameState, id: string): string => `icons/weapons/${WEAPONS[id]?.after ? `${id}_${renamed(s, id) ? 2 : 1}` : id}`;
+/** Effect a weapon has at a level, in the form the battle reads. Empty before it opens. */
+export function weaponEffect(id: string, lv: number): NonNullable<UnitSetup['weapon']> {
+  const w = WEAPONS[id]; if (!w || lv < ECO.weapon.open) return {};
+  const top = lv >= WEAPON_MAX; return { [w.kind]: top ? w.v10 : w.v5, ...(top && w.hp10 ? { undyingHp: w.hp10 } : {}) };
 }
-export const sealCost = (x: Seal): number => SEALS.upgradeCost[x.lv];
-export function upgradeSeal(s: GameState, uid: number): string | null {
-  const x = s.seals.find((q) => q.uid === uid)!;
-  if (x.lv >= SEALS.maxLevel) return 'Đã tối đa';
-  if (!pay(s, { coins: sealCost(x) })) return 'Thiếu Đồng Tiền';
-  x.lv++; bump(s, 'sealUps');
-  if (x.lv % 3 === 0) useRng(s, 'event', (r) => {
-    if (x.subs.length < 4) { const pool = (Object.keys(SEALS.subs) as SealStat[]).filter((k) => k !== x.main && !x.subs.some((q) => q.s === k)); const k = r.pick(pool); x.subs.push({ s: k, v: r.range(...SEALS.subs[k]) }); }
-    else { const q = r.pick(x.subs); q.v += r.range(...SEALS.subs[q.s]); }
-  });
-  if (x.lv === 15) s.stats.seal15 = (s.stats.seal15 ?? 0) + 1;
-  return null;
+/** Raises a weapon one level. Returns why not, or null when done. */
+export function upgradeWeapon(s: GameState, id: string): string | null {
+  const o = id === 'heir' ? s.heir : s.heroes[id];
+  if (o.wp >= WEAPON_MAX) return 'Vũ khí đã ở cấp cao nhất';
+  const c = ECO.weapon.cost[o.wp];
+  if ((s.bag.tinh_thach ?? 0) < c.tinh_thach) return 'Thiếu Tinh Thạch';
+  if (!pay(s, c)) return 'Thiếu Đồng Tiền';
+  o.wp++; bump(s, 'weaponUps'); if (o.wp === WEAPON_MAX) bump(s, 'weapon10'); return null;
 }
-export const sealOwner = (s: GameState, uid: number): Hero | undefined => Object.values(s.heroes).find((h) => h.seals.includes(uid));
-export function equip(s: GameState, id: string, uid: number): void { const x = s.seals.find((q) => q.uid === uid)!; const o = sealOwner(s, uid); if (o) o.seals[x.slot - 1] = null; s.heroes[id].seals[x.slot - 1] = uid; }
-export function unequip(s: GameState, id: string, slot: number): void { s.heroes[id].seals[slot - 1] = null; }
-/** Fills empty or weaker slots from seals nobody wears. */
-export function autoEquip(s: GameState, id: string): number {
-  const h = s.heroes[id]; let n = 0;
-  for (let slot = 1; slot <= 6; slot++) {
-    let best = h.seals[slot - 1], bp = power(heroStats(s, h));
-    for (const x of s.seals) if (x.slot === slot && (!sealOwner(s, x.uid) || x.uid === h.seals[slot - 1])) { const old = h.seals[slot - 1]; h.seals[slot - 1] = x.uid; const p = power(heroStats(s, h)); if (p > bp) { bp = p; best = x.uid; } h.seals[slot - 1] = old; }
-    if (best !== h.seals[slot - 1]) { h.seals[slot - 1] = best; n++; }
-  }
-  return n;
-}
-export function salvage(s: GameState, uids: number[]): number { let c = 0; for (const u of uids) { const x = s.seals.find((q) => q.uid === u); if (!x || x.lock || sealOwner(s, u)) continue; c += 250 + SEALS.upgradeCost.slice(0, x.lv).reduce((a, b) => a + b, 0) * 0.6; s.seals = s.seals.filter((q) => q !== x); } s.bag.coins += Math.round(c); return Math.round(c); }
 
 // ---------- summoning ----------
 export interface Pull { id: string; r: Rarity; fresh: boolean; note: string }
@@ -281,7 +258,7 @@ export function roamFight(s: GameState, q: Roam): FightCtx { const lv = Math.max
 export const PROLOGUE: FightCtx = { kind: 'prologue', id: 'prologue', region: 'phong_chau', title: 'Kho cũ Phong Châu', level: 1, waves: [['ma_cay']] };
 export const FINAL: FightCtx = { kind: 'final', id: 'cao_bien', region: 'dai_la', title: 'Bóng Cao Biền', level: 35, waves: [['cao_bien']], hint: enemyDef('cao_bien').hint };
 export const DUNGEONS: { id: string; name: string; text: string; glyph: string }[] = [
-  { id: 'seal', name: 'Động Khắc Ấn', text: 'Rơi Linh Ấn', glyph: '🔖' }, { id: 'awaken', name: 'Vườn Linh Khí', text: 'Rơi nguyên liệu thức tỉnh', glyph: '🌿' }, { id: 'gold', name: 'Kho Đồng Cổ', text: 'Rơi Đồng Tiền và Tinh Thạch', glyph: '🪙' }];
+  { id: 'forge', name: 'Lò Rèn Cổ', text: 'Rơi Tinh Thạch để nâng vũ khí', glyph: '🔨' }, { id: 'awaken', name: 'Vườn Linh Khí', text: 'Rơi nguyên liệu thức tỉnh', glyph: '🌿' }, { id: 'gold', name: 'Kho Đồng Cổ', text: 'Rơi Đồng Tiền', glyph: '🪙' }];
 export function dungeonFight(id: string, floor: number): FightCtx { const r = REGIONS[Math.min(2, Math.floor((floor - 1) / 3.4))], e = r.enemies, k = DUNGEONS.findIndex((d) => d.id === id); return { kind: 'dungeon', id: `${id}:${floor}`, region: r.id, title: `${DUNGEONS[k].name}, tầng ${floor}`, level: Math.round(3 + floor * 3.4), waves: [[e[k], e[k + 1], e[k]], [e[3], e[k], e[3]]] }; }
 export const towerRule = (f: number): { id: string; text: string } => [{ id: 'none', text: 'Không có luật riêng' }, { id: 'swift', text: 'Địch +25 Tốc' }, { id: 'tough', text: 'Địch +50% giáp' }, { id: 'fury', text: 'Địch +25% công, −20% máu' }][f % 4];
 export function towerFight(f: number): FightCtx { const r = REGIONS[Math.min(2, Math.floor((f - 1) / 10))], e = r.enemies, boss = f % 10 === 0; return { kind: 'tower', id: String(f), region: boss && f === 30 ? 'dai_la' : r.id, title: `Tháp Cổ Loa, tầng ${f}`, level: Math.round(2 + f * 1.25), waves: boss ? [[r.boss]] : [[e[f % 4], e[(f + 1) % 4], e[(f + 2) % 4]], [e[(f + 3) % 4], e[f % 4], e[(f + 3) % 4]]], rule: towerRule(f).id, hint: boss ? enemyDef(r.boss).hint : towerRule(f).text }; }
@@ -306,11 +283,11 @@ export function enemySetup(ref: string, lv: number, rule?: string): UnitSetup {
 export function heroSetup(s: GameState, id: string): UnitSetup {
   const h = s.heroes[id], d = heroDef(id), aw = h.awaken >= 2 ? d.awaken : undefined, top = h.awaken === TOP, lv = ECO.awaken.skillLv[h.awaken];
   const skills = d.skills.map((k) => (top && k.id === d.awaken.ultimate?.id ? d.awaken.ultimate : aw?.skill?.[k.id] ? { ...k, effects: [...(k.effects ?? []), ...aw.skill[k.id]] } : k));
-  return { ref: id, name: nameOf(s, id), art: `heroes/${d.awaken.art === 'full' ? lookOf(s, id) : id}`, face: `heroes/${lookOf(s, id)}`, aura: top && d.awaken.art === 'portrait', level: h.step, stats: heroStats(s, h), skills, skillLv: skills.map(() => lv), passives: aw?.passive, seals: sealBonus(s, h).four, tags: [], motion: top ? d.motion : d.young?.motion ?? d.motion, color: d.color, glyph: d.glyph, scale: 1 };
+  return { ref: id, name: nameOf(s, id), art: `heroes/${d.awaken.art === 'full' ? lookOf(s, id) : id}`, face: `heroes/${lookOf(s, id)}`, aura: top && d.awaken.art === 'portrait', level: h.step, stats: heroStats(s, h), skills, skillLv: skills.map(() => lv), passives: aw?.passive, weapon: weaponEffect(id, h.wp), tags: [], motion: top ? d.motion : d.young?.motion ?? d.motion, color: d.color, glyph: d.glyph, scale: 1 };
 }
 export function heirSetup(s: GameState): UnitSetup {
-  const lv = s.heir.step * CULTIVATION.heirSteps, g = growth(lv), b = HEIR.stats;
-  return { ref: 'heir', name: s.name, art: `heir/${s.gender}`, level: s.heir.step, heir: true, motion: 'light', color: '#5A67D8', glyph: '🥁', tags: [], scale: 0.9, skills: [HEIR.basic, ...s.heir.skills.map((k) => HEIR.skills.find((q) => q.id === k)!)],
+  const lv = s.heir.step * CULTIVATION.heirSteps, g = growth(lv) * weaponMult(s.heir.wp), b = HEIR.stats;
+  return { ref: 'heir', name: s.name, art: `heir/${s.gender}`, level: s.heir.step, heir: true, weapon: weaponEffect('heir', s.heir.wp), motion: 'light', color: '#5A67D8', glyph: '🥁', tags: [], scale: 0.9, skills: [HEIR.basic, ...s.heir.skills.map((k) => HEIR.skills.find((q) => q.id === k)!)],
     stats: { hp: Math.round(b.hp * g), atk: Math.round(b.atk * g), def: Math.round(b.def * g), spd: b.spd + heirRealm(s) * 3, crit: b.crit, critDmg: 1.5, hit: 0.1 * heirRealm(s), res: 0 } };
 }
 export function setupFight(s: GameState, f: FightCtx): BattleSetup { const seed = useRng(s, 'battle', (r) => r.int(2 ** 31)); return { seed, traits: s.heir.traits, rule: f.rule, survive: f.survive, allies: [...(f.team ?? s.team).map((id) => heroSetup(s, id)), heirSetup(s)], waves: f.waves.map((w) => w.map((e) => enemySetup(e, f.level, f.rule))) }; }
@@ -325,29 +302,29 @@ export function gainXp(s: GameState, xp: number, team = s.team): Reward['ups'] {
 export function win(s: GameState, f: FightCtx): Reward {
   const b = ECO.battle, big = f.kind === 'nail' || f.kind === 'final' ? 3 : f.kind === 'landmark' || f.kind === 'trial' ? 1.6 : 1;
   const g: Give = { coins: Math.round((b.coinsBase + b.coinsPerLevel * f.level) * big) };
-  let sealN = useRng(s, 'event', (r) => (r.chance(b.sealChance * mod(s, 'seal')) ? 1 : 0));
+  let drops = useRng(s, 'event', (r) => (r.chance(b.stoneChance * mod(s, 'stone')) ? 1 : 0));
   const R = s.regions[s.region], reg = REGIONS.find((r) => r.id === f.region) ?? REGIONS[2];
   const once = (id: string): boolean => { if (R.done.includes(id)) return false; R.done.push(id); return true; };
   const add = (o: Give): void => { for (const [k, v] of Object.entries(o)) g[k] = (g[k] ?? 0) + v; };
   const q = mapOf(s).sites.find((z) => z.id === f.id);
   switch (f.kind) {
     case 'prologue': s.flags.prologue = true; add({ coins: 600 }); break;
-    case 'shrine': if (q && once(f.id)) { paint(s, 'restored', q.x, q.y, 4); paint(s, 'seen', q.x, q.y, 5); add({ ngoc: 80, merit: 25, [reg.material]: 4 }); sealN++; } break;
-    case 'den': if (q && once(f.id)) { paint(s, 'restored', q.x, q.y, 2.6); paint(s, 'seen', q.x, q.y, 4); add({ ngoc: 60, merit: 18, [reg.material]: 5, tinh_thach: 3 }); sealN++; } break;
-    case 'landmark': if (q && once(f.id)) { paint(s, 'restored', q.x, q.y, 4); paint(s, 'seen', q.x, q.y, 5); add({ ngoc: 120, merit: 35, [reg.material]: 6, tinh_thach: 5 }); sealN++; } break;
-    case 'nail': if (once(f.id)) { R.nail = true; R.restored = '1'.repeat(R.restored.length); R.seen = R.restored; R.roam = []; s.stats.nails = (s.stats.nails ?? 0) + 1; add({ ngoc: 400, tokens: 2, merit: 70, [reg.material]: 14, tinh_thach: 15 }); sealN += 2; } break;
-    case 'final': if (!s.flags.final) { s.flags.final = true; s.stats.nails = (s.stats.nails ?? 0) + 1; add({ ngoc: 800, tokens: 5, tinh_thach: 60 }); sealN += 3; } break;
+    case 'shrine': if (q && once(f.id)) { paint(s, 'restored', q.x, q.y, 4); paint(s, 'seen', q.x, q.y, 5); add({ ngoc: 80, merit: 25, [reg.material]: 4 }); drops++; } break;
+    case 'den': if (q && once(f.id)) { paint(s, 'restored', q.x, q.y, 2.6); paint(s, 'seen', q.x, q.y, 4); add({ ngoc: 60, merit: 18, [reg.material]: 5, tinh_thach: 3 }); drops++; } break;
+    case 'landmark': if (q && once(f.id)) { paint(s, 'restored', q.x, q.y, 4); paint(s, 'seen', q.x, q.y, 5); add({ ngoc: 120, merit: 35, [reg.material]: 6, tinh_thach: 5 }); drops++; } break;
+    case 'nail': if (once(f.id)) { R.nail = true; R.restored = '1'.repeat(R.restored.length); R.seen = R.restored; R.roam = []; s.stats.nails = (s.stats.nails ?? 0) + 1; add({ ngoc: 400, tokens: 2, merit: 70, [reg.material]: 14, tinh_thach: 15 }); drops += 2; } break;
+    case 'final': if (!s.flags.final) { s.flags.final = true; s.stats.nails = (s.stats.nails ?? 0) + 1; add({ ngoc: 800, tokens: 5, tinh_thach: 60 }); drops += 3; } break;
     case 'roam': R.roam = R.roam.filter((z) => String(z.id) !== f.id); add({ merit: 4, [reg.material]: 1, ngoc: 8 }); break;
     case 'trial': if (heirRealm(s) === f.realm! - 1) { s.heir.step++; s.flags[`trait${f.realm}`] = true; gainMerit(s, 0); } break;
-    case 'dungeon': { const [id, n] = f.id.split(':'), fl = Number(n), first = fl > s.dungeons[id]; if (first) { s.dungeons[id] = fl; add({ ngoc: 30 }); } if (id === 'seal') sealN += 1 + (fl >= 6 ? 1 : 0); if (id === 'awaken') add({ [reg.material]: 3 + Math.floor(fl / 3) }); if (id === 'gold') add({ coins: 900 + fl * 320, tinh_thach: 2 + Math.floor(fl / 2) }); bump(s, 'dungeons'); break; }
+    case 'dungeon': { const [id, n] = f.id.split(':'), fl = Number(n), first = fl > s.dungeons[id]; if (first) { s.dungeons[id] = fl; add({ ngoc: 30 }); } if (id === 'forge') drops += 1 + (fl >= 6 ? 1 : 0); if (id === 'awaken') add({ [reg.material]: 3 + Math.floor(fl / 3) }); if (id === 'gold') add({ coins: 900 + fl * 320 }); bump(s, 'dungeons'); break; }
     case 'tower': if (Number(f.id) === s.tower + 1) { s.tower++; s.stats.tower = s.tower; add({ ngoc: s.tower % 10 === 0 ? 150 : 40, tinh_thach: 4 }); } break;
     case 'event': break;
   }
-  const seals: Seal[] = []; for (let i = 0; i < sealN; i++) seals.push(makeSeal(s));
+  if (drops) add({ tinh_thach: drops * ECO.weapon.stones });
   if (g.merit) { g.merit = gainMerit(s, g.merit); if (!g.merit) delete g.merit; } give(s, { ...g, merit: 0 });
   const xp = Math.round((b.xpBase + b.xpPerLevel * f.level) * big * mod(s, 'xp') * (f.kind === 'prologue' ? 2 : 1)), ups = gainXp(s, xp, f.team);
   bump(s, 'wins');
-  return { give: g, xp, seals, ups };
+  return { give: g, xp, ups };
 }
 /** Losing costs a little time and nothing else. A failed breakthrough costs nothing at all. */
 export function lose(s: GameState, f: FightCtx): void { bump(s, 'losses'); if (f.kind === 'prologue' || f.kind === 'trial') return; passDays(s, 1); if (f.kind === 'roam') { const R = s.regions[s.region]; R.roam = R.roam.filter((q) => String(q.id) !== f.id); } }
@@ -358,19 +335,20 @@ export const pendingTrait = (s: GameState): number => TRIALS.find((t) => s.flags
 // ---------- events, NPCs, shop, goals ----------
 export function eventDef(id: string): (typeof EVENTS)[number] { return EVENTS.find((e) => e.id === id)!; }
 export function eventFight(s: GameState, id: string, choice: number): FightCtx | null { const f: Fight | undefined = eventDef(id).choices[choice].fight; return f ? { kind: 'event', id, choice, region: s.region, title: eventDef(id).title, level: f.level, waves: f.waves } : null; }
-export function resolveEvent(s: GameState, id: string, choice: number): { give: Give; seals: Seal[]; result: string; report?: Give } | null {
+export function resolveEvent(s: GameState, id: string, choice: number): { give: Give; result: string; report?: Give } | null {
   const c = eventDef(id).choices[choice], R = s.regions[s.region], key = `event_${id}`;
   if (R.done.includes(key) || !canPay(s, c.need) || (c.cost && !pay(s, c.cost))) return null;
-  R.done.push(key); const report = c.days ? passDays(s, c.days) : undefined, seals = give(s, c.give); bump(s, 'events');
+  R.done.push(key); const report = c.days ? passDays(s, c.days) : undefined; give(s, c.give); bump(s, 'events');
   const q = mapOf(s).sites.find((z) => z.id === key); if (q) paint(s, 'restored', q.x, q.y, 1);
-  return { give: c.give, seals, result: c.result, report };
+  return { give: c.give, result: c.result, report };
 }
 export function relation(s: GameState, id: string): number { return s.npcs[id]?.rel ?? 0; }
 export const FRIEND = 60;
 export function changeRel(s: GameState, id: string, d: number): number { const n = (s.npcs[id] ??= { rel: 0, asked: -1 }), was = n.rel >= FRIEND; n.rel = Math.max(-100, Math.min(100, n.rel + d)); if (!was && n.rel >= FRIEND) s.stats.friends = (s.stats.friends ?? 0) + 1; return n.rel; }
 export function talk(s: GameState, id: string): number { const n = (s.npcs[id] ??= { rel: 0, asked: -1 }); if (s.flags[`talk_${id}_${s.month.n}`]) return 0; s.flags[`talk_${id}_${s.month.n}`] = true; void n; changeRel(s, id, 10); return 10; }
 export function helpNpc(s: GameState, id: string): Give | null { const d = NPCS.find((q) => q.id === id)!, n = (s.npcs[id] ??= { rel: 0, asked: -1 }); if (n.asked === s.month.n || !pay(s, { [d.request.mat]: d.request.n })) return null; n.asked = s.month.n; give(s, d.request.give); changeRel(s, id, 25); return d.request.give; }
-export function buy(s: GameState, id: string): Seal[] | string { const it = ECO.shop.find((q) => q.id === id)!; if ((s.month.bought[id] ?? 0) >= it.perMonth) return 'Hết hàng tháng này'; if (!pay(s, { coins: price(s, it.coins) })) return 'Thiếu Đồng Tiền'; s.month.bought[id] = (s.month.bought[id] ?? 0) + 1; return give(s, it.give); }
+/** Buys one item. Returns why not, or null when done. */
+export function buy(s: GameState, id: string): string | null { const it = ECO.shop.find((q) => q.id === id)!; if ((s.month.bought[id] ?? 0) >= it.perMonth) return 'Hết hàng tháng này'; if (!pay(s, { coins: price(s, it.coins) })) return 'Thiếu Đồng Tiền'; s.month.bought[id] = (s.month.bought[id] ?? 0) + 1; give(s, it.give); return null; }
 export const taskReady = (s: GameState, g: Goal): boolean => !s.month.claimed.includes(g.id) && (s.month.stats[g.stat] ?? 0) >= g.n;
 export const achReady = (s: GameState, g: Goal): boolean => !s.achieved.includes(g.id) && (s.stats[g.stat] ?? 0) >= g.n;
 export function claim(s: GameState, kind: 'task' | 'ach', id: string): Give | null { const g = (kind === 'task' ? TASKS : ACHIEVEMENTS).find((q) => q.id === id)!; if (!(kind === 'task' ? taskReady : achReady)(s, g)) return null; (kind === 'task' ? s.month.claimed : s.achieved).push(id); give(s, g.give); return g.give; }
