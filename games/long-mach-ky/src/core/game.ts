@@ -416,7 +416,7 @@ export function retreat(s: GameState, days = CULTIVATION.retreatDays): { report?
 /** The one thing the player should do next. Always has an answer. */
 export function objective(s: GameState): { text: string; site?: string; region?: string } {
   const R = s.regions[s.region], d = regionDef(s.region), names: Record<string, string> = { shrine: 'Khôi phục miếu', landmark: 'Giải cứu thắng cảnh' };
-  if (!s.flags.called && commonOpen(s) && s.bag.calls > 0) return { text: `Tới đài trống gọi anh linh (tặng ${s.bag.calls} lượt)`, site: 'altar' };
+  if (commonOpen(s) && (!s.flags.story_c6 || (!s.flags.called && s.bag.calls > 0))) return { text: `Tới đài trống gọi anh linh${s.bag.calls > 0 ? ` (tặng ${s.bag.calls} lượt)` : ''}`, site: 'altar' };
   const next = REGIONS.find((r) => !s.regions[r.id]?.nail);
   // The map is open, but the suggestion keeps the chapter's order.
   if (!R.nail && next && next.id !== s.region) return { text: `Nên tới ${next.name} trước`, region: next.id };

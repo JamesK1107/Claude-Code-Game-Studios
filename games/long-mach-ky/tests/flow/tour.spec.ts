@@ -4,7 +4,7 @@ import { battle, open, skipStory } from './driver';
 async function mid(page: Page, o: { region?: number; step?: number; wp?: number; lv?: number } = {}): Promise<string[]> {
   const bad = await open(page); await page.evaluate(async (o) => {
     const G = await import('/src/core/game.ts' as string), T = await import('/src/ui/world.ts' as string), A = (window as any).__lmk.app; const s = G.newGame(4242); A.s = s; A.slot = '3';
-    s.flags.prologue = true; for (const k of ['prologue', 'after_first', 'phong_chau_shrine', 'phong_chau_boss', 'long_bien_shrine', 'long_bien_boss', 'hai_mon_shrine', 'hai_mon_boss', 'dai_la_boss']) s.flags[`story_${k}`] = true; s.bag.coins = 90000; s.bag.ngoc = 3000; s.bag.tokens = 5; Object.assign(s.bag, { tinh_thach: 90, linh_moc: 50, linh_thuy: 50, linh_hai: 50 });
+    s.flags.prologue = true; for (let i = 1; i <= 21; i++) s.flags[`story_c${i}`] = true; s.bag.coins = 90000; s.bag.ngoc = 3000; s.bag.tokens = 5; Object.assign(s.bag, { tinh_thach: 90, linh_moc: 50, linh_thuy: 50, linh_hai: 50 });
     for (const id of ['thanh_giong', 'chu_dong_tu', 'tam', 'nghe_da', 'mai_an_tiem', 'tien_dung']) G.addHero(s, id); s.heir.step = o.step ?? 10; const ids = ['thach_sanh', ...Object.keys(s.heroes).filter((x) => x !== 'thach_sanh')]; s.team = ids.slice(0, 5); for (const id of ids) { s.heroes[id].step = o.lv ?? 24; } for (const id of ids) s.heroes[id].wp = o.wp ?? 5; s.bag.tinh_thach = 200;
     const R = ['phong_chau', 'long_bien', 'hai_mon'].slice(0, (o.region ?? 0) + 1); for (const r of R) { G.enterRegion(s, r); if (r !== R[R.length - 1]) { s.regions[r].nail = true; s.regions[r].decree = 'x'; } } T.showWorld();
   }, o); await page.locator('.world').waitFor(); return bad;

@@ -2,7 +2,7 @@ import { CAST, NPCS, STORY, TALKS, type Cond, type Panel, type Scene, type Talk 
 import { ENEMIES, ALL_HEROES } from './content';
 import { addHero, autoTeam, type FightCtx, type GameState } from './game';
 
-type State = Pick<GameState, 'heroes' | 'flags' | 'choices'>;
+type State = Pick<GameState, 'heroes' | 'flags' | 'choices' | 'regions'>;
 export const seen = (s: Pick<GameState, 'flags'>, id: string): boolean => !!s.flags[`story_${id}`];
 /** Whether a panel shows. Choices made in the running scene count before they are saved. */
 export function holds(c: Cond | undefined, s: State, picks: Record<string, string> = {}): boolean {
@@ -11,6 +11,7 @@ export function holds(c: Cond | undefined, s: State, picks: Record<string, strin
   if (c.noHero && s.heroes[c.noHero]) return false;
   if (c.flag && !s.flags[c.flag]) return false;
   if (c.noFlag && s.flags[c.noFlag]) return false;
+  if (c.noNail && s.regions[c.noNail]?.nail) return false;
   return !c.choice || (picks[c.choice[0]] ?? s.choices[c.choice[0]]) === c.choice[1];
 }
 /** Walks through one scene. It changes nothing in the save; `finish` does that once at the end. */
@@ -31,6 +32,21 @@ export class StoryRun {
   /** Jumps to the next choice, or to the end when none is left. */
   skip(): Panel | null { for (let p = this.next(); p; p = this.next()) if (p.choice) return p; return null; }
 }
+/** Scenes before the opening fight. */
+export const OPENING = ['c1', 'c2', 'c3'];
+const shrine = (r: string) => (s: State): boolean => !!s.regions[r]?.done.some((id) => id.startsWith('shrine'));
+const nail = (r: string) => (s: State): boolean => !!s.regions[r]?.nail;
+/** What each later scene waits for, in the order they play. Scenes hang on places, not on each other, since the map is open. */
+const AFTER: [string, (s: State) => boolean][] = [
+  ['c4', (s) => !!s.flags.prologue], ['c5', (s) => !!s.regions.phong_chau?.done.includes('shrine0')], ['c8', nail('phong_chau')], ['c9', nail('phong_chau')],
+  ['c11', shrine('long_bien')], ['c13', nail('long_bien')], ['c14', shrine('hai_mon')], ['c16', nail('hai_mon')], ['c19', (s) => !!s.flags.final], ['c20', (s) => !!s.flags.final], ['c21', (s) => !!s.flags.final]];
+/** Scenes the player has earned but not finished. Read from the save, so a reload in the middle of one loses nothing. */
+export const due = (s: State): string[] => AFTER.filter(([id, ok]) => !seen(s, id) && ok(s)).map(([id]) => id);
+const BOSS: Record<string, string[]> = { phong_chau: ['c6', 'c7'], long_bien: ['c10', 'c11', 'c12'], hai_mon: ['c14', 'c15'], dai_la: ['c17'] };
+/** Scenes to play right before a boss: whatever was missed in its region, then the meeting itself. */
+export const beforeBoss = (s: State, region: string): string[] => (BOSS[region] ?? []).filter((id) => !seen(s, id));
+/** Scene of the first visit to a place, or null. */
+export const onVisit = (s: State, region: string, type: string): string | null => { const id = type === 'altar' ? 'c6' : type === 'market' && region === 'long_bien' ? 'c10' : null; return id && !seen(s, id) ? id : null; };
 /** Marks a scene as seen, keeps its choices and gives its heroes, all together so one save holds everything. */
 export function finish(s: GameState, id: string, picks: Record<string, string> = {}): void {
   if (seen(s, id)) return;

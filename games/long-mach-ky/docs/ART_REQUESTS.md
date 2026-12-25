@@ -2,7 +2,7 @@
 
 File này do `npm run art:list` tạo ra. Cột "Đã có" đếm ảnh thật trong `assets/art/`. Đừng sửa bảng bằng tay; ghi chú yêu cầu vẽ lại để ở cuối file `docs/ART_REWORK.md`.
 
-Tổng: 440 ảnh, cộng 56 ảnh không bắt buộc (đợt "Thêm").
+Tổng: 447 ảnh, cộng 64 ảnh không bắt buộc (đợt "Thêm").
 
 | Đợt | Thư mục trong assets/art/ | Nội dung | File | Kích thước | Đã có |
 |---|---|---|---|---|---|
@@ -67,7 +67,7 @@ Tổng: 440 ảnh, cộng 56 ảnh không bắt buộc (đợt "Thêm").
 | A3 | `map/long_bien/sites/*` | Địa điểm | village, market, shrine, altar, dungeon, den, nail, landmark | 512×512 | 0/8 |
 | A3 | `map/long_bien/props/*` | Cảnh vật | tree_a, tree_b, bush, rock_a, rock_b, grass, flower, lantern, boat, sign | 256×256 | 0/10 |
 | A3 | `map/hai_mon/terrain/*` | Đất | plain, road, forest, hill, river, mountain | 512×512 | 0/6 |
-| A3 | `map/hai_mon/sites/*` | Địa điểm | village, market, shrine, altar, dungeon, den, nail, landmark | 512×512 | 0/8 |
+| A3 | `map/hai_mon/sites/*` | Địa điểm | village, market, shrine, altar, dungeon, den, nail, landmark, village_dike, village_wharf, village_both | 512×512 | 0/11 |
 | A3 | `map/hai_mon/props/*` | Cảnh vật | tree_a, tree_b, bush, rock_a, rock_b, grass, flower, lantern, boat, sign | 256×256 | 0/10 |
 | A3 | `icons/weapons/*` | Gậy Thần Tản Viên | son_tinh, thuy_tinh, chu_dong_tu, tien_dung, chu_cuoi, tam, truong_chi, coc_tia, chim_lac | 128×128 | 0/9 |
 | A4 | `heroes/thanh_giong_awakened/*` | Thiên Vương | idle, ready, attack, cast, hit, down, portrait, icon | 1024×1024; 1024×1536; 256×256 | 0/8 |
@@ -84,13 +84,21 @@ Tổng: 440 ảnh, cộng 56 ảnh không bắt buộc (đợt "Thêm").
 | A4 | `heroes/nghe_da_awakened/*` | Nghê Giữ Đền | portrait | 1024×1536 | 0/1 |
 | A4 | `heroes/ma_troi_awakened/*` | Đèn Đồng Vắng | portrait | 1024×1536 | 0/1 |
 | A4 | `heroes/chim_lac_awakened/*` | Lạc Điểu | portrait | 1024×1536 | 0/1 |
-| A4 | `story/*` | Tranh truyện | prologue_land, prologue_storehouse, nail_phong_chau, ancestors, nail_long_bien, nail_hai_mon, dai_la_fall, ending | 2560×1080 | 0/8 |
+| A4 | `story/*` | Tranh truyện | museum, prologue_storehouse, forest_shrine, nail_phong_chau, ancestors, market_long_bien, lake, nail_long_bien, hai_mon_shore, nail_hai_mon, dai_la_fall, ending | 2560×1080 | 0/12 |
 | A4 | `key/*` | Biểu tượng app | app_icon | 1024×1024 | 0/1 |
 | Thêm | `heir/female/*` | Hoàng tự nữ | idle, ready, attack, cast, hit, down, portrait, icon, map_front, map_back | 1024×1024; 1024×1536; 256×256; 512×512 | 0/10 |
 | Thêm | `heroes/<mã>/card` | Thẻ có nền | card | 1024×1536 | 0/14 |
 | Thêm | `heroes/<mã>_awakened/card` | Thẻ có nền | card | 1024×1536 | 0/14 |
 | Thêm | `heir/male/card` | Thẻ có nền | card | 1024×1536 | 0/1 |
 | Thêm | `bosses/<mã>/card` | Thẻ có nền | card | 1024×1536 | 0/4 |
+| Thêm | `cast/mao/*` | Mão (chỉ có trong truyện) | portrait | 1024×1536 | 0/1 |
+| Thêm | `cast/huong_dan_vien/*` | Hướng dẫn viên (chỉ có trong truyện) | portrait | 1024×1536 | 0/1 |
+| Thêm | `cast/nguoi_ban_ca/*` | Người bán cá (chỉ có trong truyện) | portrait | 1024×1536 | 0/1 |
+| Thêm | `cast/me_co_sen/*` | Mẹ Cô Sen (chỉ có trong truyện) | portrait | 1024×1536 | 0/1 |
+| Thêm | `cast/ba_chai/*` | Bà chài (chỉ có trong truyện) | portrait | 1024×1536 | 0/1 |
+| Thêm | `cast/lac_long_quan/*` | Lạc Long Quân (chỉ có trong truyện) | portrait | 1024×1536 | 0/1 |
+| Thêm | `cast/au_co/*` | Âu Cơ (chỉ có trong truyện) | portrait | 1024×1536 | 0/1 |
+| Thêm | `cast/dan_lang/*` | Dân làng (chỉ có trong truyện) | portrait | 1024×1536 | 0/1 |
 | Thêm | `npcs/ba_then/*` | Bà Then | portrait | 1024×1536 | 0/1 |
 | Thêm | `npcs/ly_dong/*` | Lý Đông | portrait | 1024×1536 | 0/1 |
 | Thêm | `npcs/co_sen/*` | Cô Sen | portrait | 1024×1536 | 0/1 |

@@ -8,7 +8,8 @@ import { stage } from '../presentation/stage';
 import { SLOTS, askPersist, exportText, importText, load, persistent, remove, settings, type Settings, type SlotLoad } from '../platform/storage';
 import { app, applySettings, confirmBox, dialog, flush, mount, toast, touch } from './app';
 import { btn, h, pic, type Kid } from './dom';
-import { fight } from './flow';
+import { OPENING } from '../core/story';
+import { fight, playDue } from './flow';
 import { playStory } from './story';
 import { showWorld } from './world';
 import { drumEl } from './summon';
@@ -32,13 +33,13 @@ function brokenCard(k: string, r: Extract<SlotLoad, { kind: 'broken' | 'unreadab
 }
 /** Downloads saved records as they are; a single one keeps the normal save format, so it can be imported again. */
 function download(files: unknown[], name: string): void { const u = URL.createObjectURL(new Blob([JSON.stringify(files.length === 1 ? files[0] : files)], { type: 'application/json' })); h('a', { href: u, download: name }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
-function start(slot: string, s: G.GameState): void { app.slot = slot; app.s = s; if (!s.flags.prologue) void prologue(); else showWorld(); }
+function start(slot: string, s: G.GameState): void { app.slot = slot; app.s = s; if (!s.flags.prologue) void prologue(); else { showWorld(); void playDue(); } }
 async function create(slot: string): Promise<void> {
   let g = HEIR.genders[0]; const name = h('input', { type: 'text', maxlength: '14', value: G.HEIR_NAME, 'aria-label': 'Tên Hoàng tử', autocomplete: 'off' });
   const ok = await dialog<boolean>('Người con út', (c) => { const pick = h('div', { class: 'cards2' }, HEIR.genders.map((x) => h('button', { class: `card choice ${x === g ? 'on' : ''}`, click: (e: MouseEvent) => { g = x; pick.querySelectorAll('.card').forEach((q) => q.classList.toggle('on', q === e.currentTarget)); } }, pic(`heir/${x}/icon`, 'ava'), h('b', {}, x === 'male' ? 'Hoàng tử' : 'Công chúa')))); return [HEIR.genders.length > 1 && pick, h('label', { class: 'field' }, 'Tên', name), h('div', { class: 'row end' }, btn('Bắt đầu', () => c(true), 'big'))]; });
   if (!ok) return; app.slot = slot; app.s = G.newGame((Math.random() * 2 ** 31) | 0, name.value.trim().slice(0, 14) || G.HEIR_NAME, g); await flush(); await prologue();
 }
-async function prologue(): Promise<void> { mount('dark', null); await playStory('prologue'); await fight(G.PROLOGUE, { tutorial: true }); await playStory('after_first'); touch(); showWorld(); }
+async function prologue(): Promise<void> { mount('dark', null); for (const id of OPENING) await playStory(id); await fight(G.PROLOGUE, { tutorial: true }); await playDue(); touch(); showWorld(); }
 
 function importFile(slot: string): Promise<boolean> { return new Promise((done) => { const i = h('input', { type: 'file', accept: '.json,application/json' }); i.addEventListener('change', async () => { try { const s = importText(await i.files![0].text()); const old = [app.slot, app.s] as const; app.slot = slot; app.s = s; const r = await flush(); [app.slot, app.s] = old; if (r === 'ok') toast('Đã nhập save'); done(true); } catch (e) { toast((e as Error).message); done(false); } }); i.addEventListener('cancel', () => done(false)); i.click(); }); }
 export async function showSettings(): Promise<void> {

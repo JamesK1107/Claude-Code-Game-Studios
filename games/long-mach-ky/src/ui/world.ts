@@ -12,6 +12,8 @@ import { btn, costs, gives, h, icon, matIcon, num, pic, put, type Kid } from './
 import { fight, traitDialog } from './flow';
 import { showCodex, showHeroes, weaponPanel } from './heroes';
 import { showSummon } from './summon';
+import { onVisit } from '../core/story';
+import { playStory } from './story';
 import { showSettings } from './title';
 import { skillText } from './text';
 
@@ -71,6 +73,7 @@ export function showWorld(o: { bloom?: string } = {}): void {
   // ---------- places ----------
   const refresh = (from?: Site): void => { if (gone) return; scene.sync(false, from); scene.syncRoam(); drawPins(); hud(); touch(); };
   const enter = async (q: Site): Promise<void> => {
+    const scene0 = onVisit(s, s.region, q.type); if (scene0) await playStory(scene0);
     const done = G.siteDone(s, q.id);
     if (q.type === 'shrine' || q.type === 'landmark' || q.type === 'den') { if (!done) { await fight(G.siteFight(s, q)); return; } if (q.type === 'shrine') await restDialog(); else await sweepDialog(q); }
     else if (q.type === 'nail') { if (done) { if (!R.decree) await decreeDialog(s.region); else await sweepDialog(q); } else if (!G.nailReady(s)) { const l = G.required(s).filter((id) => !R.done.includes(id)).length; await dialog('Đinh long mạch', () => [h('p', {}, `Chiếc đinh còn được ghim chặt. Khôi phục thêm ${l} nơi (miếu, thắng cảnh) trong vùng rồi quay lại.`)]); } else { await fight(G.siteFight(s, q)); return; } }
@@ -123,7 +126,7 @@ async function npcDialog(id: string): Promise<void> {
 export function showHeir(): void {
   const s = app.s, at = s.heir.step, trial = G.nextTrial(s), block = G.trialBlock(s), need = G.meritNeed(at), full = at >= CULTIVATION.heirMax;
   const skills = h('div', { class: 'col' }), draw = (): void => skills.replaceChildren(...HEIR.skills.map((k) => { const on = s.heir.skills.includes(k.id); return h('button', { class: `box skill pickable ${on ? 'on' : ''}`, 'aria-pressed': String(on), click: () => { if (on) { if (s.heir.skills.length <= 1) return; s.heir.skills = s.heir.skills.filter((q) => q !== k.id); } else s.heir.skills = [...s.heir.skills, k.id].slice(-2); touch(); draw(); } }, icon(`icons/skills/heir_${k.id}`, '🥁', 'ski'), h('div', {}, h('b', {}, k.name), h('span', { class: 'tag' }, k.cost ? `${k.cost} Linh Hỏa` : 'Miễn phí'), h('p', {}, skillText(k)))); })); draw();
-  mount('page hero', null, header('Long Hoàng'), h('div', { class: 'herowrap' }, h('div', { class: 'herofig', style: '--c:#5A67D8' }, pic(`heir/${s.gender}/card`, 'big'), h('div', { class: 'figcap' }, h('b', {}, s.name), h('small', {}, stepName(at)))), tabs([
+  mount('page hero', null, header('Long Hoàng'), h('div', { class: 'herowrap' }, h('div', { class: 'herofig', style: '--c:#5A67D8' }, pic(`heir/${s.gender}/card`, 'big'), h('div', { class: 'figcap' }, h('b', {}, s.name), s.flags.long_hoang && h('span', { class: 'tag' }, 'Long Hoàng'), h('small', {}, stepName(at)))), tabs([
     { id: 'r', name: 'Tu vi', body: (): Kid => [h('ol', { class: 'realms' }, REALMS.map((r, i) => h('li', { class: i < realmOf(at) ? 'past' : i === realmOf(at) ? 'now' : '' }, r.name))),
       h('div', { class: 'box' }, h('b', {}, stepName(at)), h('div', { class: 'track' }, h('i', { class: 'hp gold', style: `transform:scaleX(${full ? 1 : need ? s.heir.xp / need : 1})` })), h('p', { class: 'muted' }, full ? 'Đã tới trần của chương này.' : need ? `${s.heir.xp}/${need} tu vi để lên tầng.` : `Đủ ${FLOORS} tầng. Cần đột phá để đi tiếp.${s.heir.xp ? ` Đang tích sẵn ${s.heir.xp} tu vi.` : ''}`), h('p', {}, `Trần tu vi của tướng lúc này: ${stepName(G.stepCap(s))}.`)),
       trial && h('div', { class: 'box' }, h('b', {}, `Đột phá ${REALMS[trial.to].name}: ${trial.name}`), h('p', {}, 'Trần tu vi của tướng tăng thêm một cảnh giới, và được chọn một thiên phú.'), h('p', { class: 'muted' }, `${trial.rule} Địch ${stepName(trial.level)}. Thua không mất gì.`), btn('Vào thử thách', () => { if (block) toast(block); else void fight(G.trialFight(s)!); }, block ? 'off' : 'pulse')), h('p', { class: 'muted' }, 'Tu vi có được khi thắng trận, hồi sinh đất, gặp kỳ ngộ và bế quan.')] },

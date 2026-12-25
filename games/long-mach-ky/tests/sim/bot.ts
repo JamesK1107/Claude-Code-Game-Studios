@@ -2,6 +2,7 @@ import { Battle } from '../../src/core/battle/battle';
 import * as G from '../../src/core/game';
 import { ACHIEVEMENTS, DECREES, EVENTS, NPCS, REGIONS, TASKS, TRAITS } from '../../src/core/config';
 import { HEROES, heroDef } from '../../src/core/content';
+import { OPENING, beforeBoss, due, finish } from '../../src/core/story';
 import { Rng } from '../../src/core/rng';
 import { findPath } from '../../src/core/world';
 
@@ -47,13 +48,16 @@ export function playCampaign(o: BotOpts): { s: G.GameState; log: BotLog } {
   /** Between fights: sweeps the stages of this region, most wanted relics first. */
   const sweeps = (n: number): void => { const l = G.mapOf(s).sites.filter((q) => G.canSweep(s, q.id)); if (!l.length) return; const want = (id: string): number => G.stageHeroes(s, id).filter((h) => s.team.includes(h)).length; const best = l.sort((a, b) => want(b.id) - want(a.id))[0]; for (let i = 0; i < n; i++) { G.sweep(s, best.id); log.sweeps++; } };
   const grind = (): void => { log.grinds++; sweeps(5); let best = 1; for (const k of ['gold', 'forge', 'awaken']) { let f = Math.min(10, s.dungeons[k] + 1); while (f > 0 && !fight(G.dungeonFight(k, f))) f--; best = Math.max(best, f); } };
+  /** Story heroes join when their scenes play. */
+  const story = (more: string[] = []): void => { for (const id of [...more, ...due(s)]) finish(s, id); };
   const must = (f: () => G.FightCtx): boolean => { for (let i = 0; i < 14; i++) { if (fight(f())) return true; grind(); } log.stuck = f().title; return false; };
-  if (!must(() => G.PROLOGUE)) return { s, log };
+  story(OPENING); if (!must(() => G.PROLOGUE)) return { s, log };
   for (const reg of REGIONS) {
     G.enterRegion(s, reg.id);
     const m = G.mapOf(s), order = m.sites.filter((q) => ['shrine', 'den', 'landmark', 'event', 'npc'].includes(q.type)).sort((a, b) => (a.id === 'shrine0' ? -1 : b.id === 'shrine0' ? 1 : G.progressAt(m, a.x, a.y) - G.progressAt(m, b.x, b.y)));
     for (const q of [...order, m.sites.find((z) => z.id === 'nail')!]) {
       if (!walk(q.id)) { log.stuck = `đường tới ${q.id}`; return { s, log }; }
+      story(q.type === 'nail' ? beforeBoss(s, reg.id) : s.flags.story_c5 ? ['c6'] : []);
       if (q.type === 'event') { const e = EVENTS.find((z) => z.id === q.ref)!; const c = e.choices.findIndex((z) => G.canPay(s, z.need)); const f = G.eventFight(s, e.id, c); if (!f || fight(f)) G.resolveEvent(s, e.id, c); }
       else if (q.type === 'npc') { G.talk(s, q.ref!); G.helpNpc(s, NPCS.find((n) => n.id === q.ref)!.id); }
       else if (!must(() => G.siteFight(s, q))) return { s, log };
@@ -65,6 +69,6 @@ export function playCampaign(o: BotOpts): { s: G.GameState; log: BotLog } {
       if (!must(() => G.trialFight(s)!)) return { s, log };
     }
   }
-  log.done = must(() => G.FINAL); log.day = s.day; log.pulls = s.stats.pulls ?? 0; log.ssr = Object.keys(s.heroes).filter((id) => HEROES.find((h) => h.id === id)!.rarity === 'SSR').length;
+  story(beforeBoss(s, 'dai_la')); log.done = must(() => G.FINAL); log.day = s.day; log.pulls = s.stats.pulls ?? 0; log.ssr = Object.keys(s.heroes).filter((id) => HEROES.find((h) => h.id === id)!.rarity === 'SSR').length;
   return { s, log };
 }

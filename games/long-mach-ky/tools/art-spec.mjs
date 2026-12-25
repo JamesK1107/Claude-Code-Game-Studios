@@ -8,7 +8,7 @@ export const PROPS = ['tree_a', 'tree_b', 'bush', 'rock_a', 'rock_b', 'grass', '
 const STATUS = ['stun', 'sleep', 'silence', 'taunt', 'slow', 'haste', 'burn', 'poison', 'defbreak', 'defup', 'atkup', 'atkdown', 'mark', 'regen', 'immunity', 'hidden', 'counter', 'stake'];
 const UI = ['panel_main', 'panel_dark', 'button_primary', 'button_secondary', 'frame_n', 'frame_r', 'frame_sr', 'frame_ssr', ...STATUS.map((s) => `status_${s}`),
   'coins', 'ngoc', 'tokens', 'calls', 'tinh_thach', 'linh_moc', 'linh_thuy', 'linh_hai', 'merit', 'drum', 'fire_on', 'fire_off', 'logo', 'roam_marker', 'node_frame'];
-const STORY = ['prologue_land', 'prologue_storehouse', 'nail_phong_chau', 'ancestors', 'nail_long_bien', 'nail_hai_mon', 'dai_la_fall', 'ending'];
+const STORY = ['museum', 'prologue_storehouse', 'forest_shrine', 'nail_phong_chau', 'ancestors', 'market_long_bien', 'lake', 'nail_long_bien', 'hai_mon_shore', 'nail_hai_mon', 'dai_la_fall', 'ending'];
 // kind: contract size, ground line, target size in the game, alpha
 export const KIND = {
   pose: { w: 1024, h: 1024, ground: 960, out: 512, alpha: true, char: true },
@@ -40,6 +40,8 @@ export function spec() {
   for (const b of bosses) { for (const p of POSES) add(`bosses/${b.id}/${p}`, 'boss', b.name, b.id, { facing: 'left' }); add(`bosses/${b.id}/portrait`, 'portrait', b.name, b.id); }
   for (const r of [...regions, 'dai_la']) { add(`battle_bg/${r}/far`, 'bg', 'Nền xa', r); add(`battle_bg/${r}/mid`, 'bgAlpha', 'Nền giữa', r); add(`battle_bg/${r}/near`, 'bgAlpha', 'Nền gần', r); }
   for (const r of regions) { for (const t of TERRAIN) add(`map/${r}/terrain/${t}`, 'terrain', 'Đất', r); for (const t of SITES) add(`map/${r}/sites/${t}`, 'site', 'Địa điểm', r); for (const t of PROPS) add(`map/${r}/props/${t}`, 'prop', 'Cảnh vật', r); }
+  // The fishing village after the choice of scene 14.
+  for (const v of ['dike', 'wharf', 'both']) add(`map/hai_mon/sites/village_${v}`, 'site', { dike: 'Làng chài có đê đá', wharf: 'Làng chài có bến cá', both: 'Làng chài có cả đê và bến' }[v], 'hai_mon');
   for (let i = 1; i <= 6; i++) add(`icons/skills/heir_${i}`, 'small', 'Chiêu Hoàng tự', 'heir', { m: 'A2' });
   for (const [id, w] of Object.entries(weapons)) { if (w.after) { add(`icons/weapons/${id}_1`, 'small', w.name, id, { m: 'A2' }); add(`icons/weapons/${id}_2`, 'small', w.after.name, id, { m: 'A2' }); } else if (heroes.some((h) => h.id === id)) add(`icons/weapons/${id}`, 'small', w.name, id); }
   for (const u of UI) add(`ui/${u}`, /^(panel|button|logo|drum)/.test(u) ? 'ui' : 'small', 'Giao diện', 'ui', { m: 'A2' });

@@ -32,7 +32,8 @@ const MIGRATIONS: Record<number, (s: Record<string, unknown>) => void> = {
   // S06: misses in a row, per swept stage.
   5: (s) => { s.sweeps = {}; },
   // S14: story choices are kept.
-  6: (s) => { s.choices = {}; },
+  // S08 replaced every scene: only the opening counts as seen, the rest plays again where it belongs and gives its heroes.
+  6: (s) => { s.choices = {}; const f = s.flags as Record<string, boolean>; for (const k of Object.keys(f)) if (k.startsWith('story_')) delete f[k]; if (f.prologue) for (const k of ['c1', 'c2', 'c3', 'c4']) f[`story_${k}`] = true; },
 };
 export function unpack(f: unknown): GameState {
   const x = f as SaveFile;

@@ -31,7 +31,7 @@ export interface Cultivation { floors: number; lead: number; heirSteps: number; 
 /** A breakthrough into realm `to`, open once region `after` is freed. The heir brings `allies` heroes and wins by lasting `survive` ally turns. */
 export interface Trial extends Fight { to: number; after: string; boss: string; allies: number; survive: number; name: string; rule: string }
 /** When a panel shows. Every condition given must hold. */
-export interface Cond { hero?: string; noHero?: string; flag?: string; noFlag?: string; choice?: [string, string] }
+export interface Cond { hero?: string; noHero?: string; flag?: string; noFlag?: string; /** Region whose nail is still in. */ noNail?: string; choice?: [string, string] }
 export interface ChoiceOption { id: string; text: string; then: Panel[] }
 /** One story frame. `**bold**` and `*(direction)*` work in `text` and `caption`; `{heir}` is the player's name and `{HEIR}` the same in capitals. */
 export interface Panel { bg?: string; caption?: string; shot?: 'wide' | 'close' | 'tilt'; grey?: number; who?: string; name?: string; text?: string; sfx?: string; when?: Cond; /** Quiet frame: soft music, no shaking, no big drawn sounds. */ hush?: boolean; choice?: { id: string; options: ChoiceOption[] } }
@@ -40,7 +40,7 @@ export interface Scene { bg?: string; hush?: boolean; heroes?: string[]; flags?:
 /** Someone who only lives in the story. `alias` shows until flag `until` is set. */
 export interface CastDef { id: string; name: string; alias?: string; until?: string; glyph: string; color: string }
 /** A line spoken during a fight. `by`: whose ultimate sets it off. */
-export interface Talk { on: 'start' | 'half' | 'charge' | 'ult' | 'win'; by?: string; who: string; text: string }
+export interface Talk { on: 'start' | 'half' | 'charge' | 'ult' | 'win'; by?: string; who: string; name?: string; text: string }
 export interface Goal { id: string; text: string; stat: string; n: number; give: Give; hidden?: boolean }
 export interface ShopItem { id: string; name: string; give: Give; coins: number; perMonth: number; region?: string }
 

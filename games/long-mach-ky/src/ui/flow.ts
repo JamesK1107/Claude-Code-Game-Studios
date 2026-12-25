@@ -3,6 +3,7 @@ import { ECO, TRAITS } from '../core/config';
 import { stepShort } from '../core/realm';
 import { audio } from '../presentation/audio';
 import { heroDef } from '../core/content';
+import { beforeBoss, due } from '../core/story';
 import { app, dialog, flush, touch } from './app';
 import { btn, gives, h, pic } from './dom';
 import { prepare } from './heroes';
@@ -10,10 +11,9 @@ import { playBattle } from './battle';
 import { playStory } from './story';
 import { decreeDialog, showWorld } from './world';
 
-const STORY_BEFORE: Partial<Record<G.FightKind, (f: G.FightCtx) => string>> = { nail: (f) => `${f.region}_boss`, final: () => 'dai_la_boss' };
 /** Prepares a fight, plays it, gives the rewards and goes back to the map. */
 export async function fight(f: G.FightCtx, o: { tutorial?: boolean; prep?: boolean; back?: () => void } = {}): Promise<boolean> {
-  const s = app.s, before = STORY_BEFORE[f.kind]?.(f); if (before) await playStory(before);
+  const s = app.s, before = f.kind === 'nail' ? f.region : f.kind === 'final' ? 'dai_la' : ''; for (const id of before ? beforeBoss(s, before) : []) await playStory(id);
   if (o.prep !== false && !o.tutorial) { if (!(await prepare(f))) return false; }
   await flush(); const won = await playBattle(f, o); let again = false;
   if (won) { const r = G.win(s, f); touch(); await results(f, r); }
@@ -23,9 +23,16 @@ export async function fight(f: G.FightCtx, o: { tutorial?: boolean; prep?: boole
   if (o.back) o.back(); else showWorld(won && ['shrine', 'den', 'landmark', 'nail'].includes(f.kind) ? { bloom: f.id } : {});
   if (won) await afterWin(f); return won;
 }
+let playing = false;
+/** Plays every scene the save still owes, in order. A choice can change the land, so the map is drawn again after one. */
+export async function playDue(): Promise<void> {
+  if (playing) return; playing = true; const s = app.s, was = JSON.stringify(s.choices);
+  try { for (let l = due(s); l.length; l = due(s)) await playStory(l[0]); } finally { playing = false; }
+  if (JSON.stringify(s.choices) !== was && document.querySelector('.world')) showWorld();
+}
 async function afterWin(f: G.FightCtx): Promise<void> {
   const s = app.s; if (f.id === 'shrine0' || f.kind === 'nail') await new Promise((r) => setTimeout(r, s && f.kind === 'nail' ? 2600 : 1700));
-  if (f.kind === 'shrine' && f.id === 'shrine0') await playStory(`${f.region}_shrine`); if (f.kind === 'nail') { await playStory(`${f.region}_end`); await decreeDialog(f.region); } if (f.kind === 'final') await playStory('dai_la_end');
+  await playDue(); if (f.kind === 'nail') await decreeDialog(f.region);
   const t = G.pendingTrait(s); if (t) await traitDialog(t);
 }
 let choosingTrait = false;

@@ -17,7 +17,7 @@ for (const e of ENEMIES) info.set(e.id, e);
 for (const n of NPCS) info.set(n.id, { color: '#8B7355', glyph: n.glyph, name: n.name });
 for (const c of CAST) info.set(c.id, c);
 info.set('male', { color: '#5A67D8', glyph: '🥁', name: 'Hoàng tự' }); info.set('female', { color: '#B794F4', glyph: '🥁', name: 'Hoàng tự' });
-const SITE_GLYPH: Record<string, string> = { village: '🏘️', market: '🏮', shrine: '🛖', altar: '🥁', dungeon: '🕳️', den: '💀', nail: '📍', landmark: '🏞️' };
+const SITE_GLYPH: Record<string, string> = { village: '🏘️', market: '🏮', shrine: '🛖', altar: '🥁', dungeon: '🕳️', den: '💀', nail: '📍', landmark: '🏞️', village_dike: '🧱', village_wharf: '⚓', village_both: '⛩️' };
 const PROP_GLYPH: Record<string, string> = { tree_a: '🌳', tree_b: '🌴', bush: '🌿', rock_a: '🪨', rock_b: '🪨', grass: '🌱', flower: '🌸', lantern: '🏮', boat: '🛶', sign: '🪧' };
 
 export function shade(hex: string, f: number): string { const c = new THREE.Color(hex); if (f > 0) c.lerp(new THREE.Color('#fff'), f); else c.lerp(new THREE.Color('#1B1A26'), -f); return `#${c.getHexString()}`; }
@@ -73,8 +73,8 @@ function placeholder(key: string): { cv: HTMLCanvasElement; px: number; py: numb
     else { const S = p[0] === 'bosses' ? 512 : 384, c = ctx(S, S); drawFigure(c, S, id, last, p[0] === 'bosses'); py = 0.9375; }
   } else if (p[0] === 'battle_bg') drawBackdrop(ctx(960, 405), 960, 405, p[1], last);
   else if (p[0] === 'map' && p[2] === 'terrain') drawTerrain(ctx(128, 128), 128, p[1], last);
-  else if (p[0] === 'map') { const c = ctx(160, 160), site = p[2] === 'sites'; if (site) { c.fillStyle = 'rgba(250,246,236,.95)'; c.strokeStyle = '#1B1A26'; c.lineWidth = 4; c.beginPath(); c.ellipse(80, 138, 54, 14, 0, 0, 7); c.fill(); c.stroke(); } drawGlyph(c, 160, 160, (site ? SITE_GLYPH : PROP_GLYPH)[last] ?? '❔', site ? 96 : 104, site ? 132 : 134); py = site ? 0.9 : 0.94; }
-  else if (key === 'key/title' || key === 'key/summon_scene' || p[0] === 'story') { const c = ctx(960, 405), R = ({ prologue_storehouse: 'dai_la', nail_long_bien: 'long_bien', nail_hai_mon: 'hai_mon', ancestors: 'hai_mon', dai_la_fall: 'dai_la', summon_scene: 'dai_la' } as Record<string, string>)[last] ?? 'phong_chau'; for (const l of ['far', 'mid']) drawBackdrop(c, 960, 405, R, l); if (last === 'summon_scene' || last === 'prologue_storehouse') { c.fillStyle = 'rgba(27,20,46,.72)'; c.fillRect(0, 0, W, H); drawDrum(c, 480, 210, 130); } }
+  else if (p[0] === 'map') { const c = ctx(160, 160), site = p[2] === 'sites'; if (site) { c.fillStyle = 'rgba(250,246,236,.95)'; c.strokeStyle = '#1B1A26'; c.lineWidth = 4; c.beginPath(); c.ellipse(80, 138, 54, 14, 0, 0, 7); c.fill(); c.stroke(); } if (last.startsWith('village_')) drawGlyph(c, 160, 160, SITE_GLYPH.village, 60, 78); drawGlyph(c, 160, 160, (site ? SITE_GLYPH : PROP_GLYPH)[last] ?? '❔', last.startsWith('village_') ? 60 : site ? 96 : 104, site ? 132 : 134); py = site ? 0.9 : 0.94; }
+  else if (key === 'key/title' || key === 'key/summon_scene' || p[0] === 'story') { const c = ctx(960, 405), R = ({ prologue_storehouse: 'dai_la', museum: 'dai_la', nail_long_bien: 'long_bien', market_long_bien: 'long_bien', lake: 'long_bien', nail_hai_mon: 'hai_mon', hai_mon_shore: 'hai_mon', ancestors: 'hai_mon', dai_la_fall: 'dai_la', summon_scene: 'dai_la' } as Record<string, string>)[last] ?? 'phong_chau'; for (const l of ['far', 'mid']) drawBackdrop(c, 960, 405, R, l); if (last === 'summon_scene' || last === 'prologue_storehouse') { c.fillStyle = 'rgba(27,20,46,.72)'; c.fillRect(0, 0, W, H); drawDrum(c, 480, 210, 130); } }
   else { const c = ctx(96, 96); drawGlyph(c, 96, 96, '❔', 60, 70); }
   return { cv, px, py };
 }
@@ -97,6 +97,7 @@ export function fallbacks(key: string): string[] {
   if (last === 'map_back') out.push(`${dir}/map_front`); if (last.startsWith('map_')) out.push(`${dir}/idle`);
   if (dir.endsWith('_awakened')) out.push(...fallbacks(key.replace('_awakened', '')));
   if (p[0] === 'heir' && p[1] === 'female') out.push(...fallbacks(key.replace('/female/', '/male/')));
+  if (last.startsWith('village_')) out.push(`${dir}/village`);
   if (p[0] === 'story') out.push('key/title');
   return out;
 }
