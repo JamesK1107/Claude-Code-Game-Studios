@@ -2,6 +2,8 @@
 
 Game thẻ tướng theo lượt, 2.5D, chạy trên web. TypeScript, Vite, Three.js.
 
+**Sen đọc [docs/SEN.md](docs/SEN.md) trước:** phiếu việc và cách làm.
+
 ## Chạy game
 
 Cần Node 22.12 trở lên.

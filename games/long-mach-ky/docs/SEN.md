@@ -1,0 +1,282 @@
+# PHIẾU VIỆC CỦA SEN
+
+Boss giao ngày 2026-12-25. Nhánh gốc: `lmk/chapter-1`.
+Kéo về là làm từ **S00**, theo thứ tự, mỗi lần một phiếu.
+
+## Ai làm gì
+
+| Người | Việc |
+|---|---|
+| **Chủ dự án** | Ra ý tưởng, chơi thử, có tiếng nói cuối cùng |
+| **Boss** (Claude của chủ dự án) | Chốt thiết kế, luật chơi, con số mục tiêu; viết truyện, chữ; làm art; duyệt code của sen |
+| **Sen** | Code, test, công cụ, sửa lỗi, đưa dữ liệu Boss đã chốt vào `data/*.json` |
+
+**Sen không làm:** vẽ hoặc chọn ảnh, viết hay sửa lời thoại, tự đổi luật chơi, tự thêm tính năng.
+Thiếu ảnh thì dùng hình tạm có sẵn. Thiếu quyết định thì hỏi Boss theo mẫu ở cuối file.
+
+## Bắt đầu
+
+`<remote>` là tên remote trỏ tới repo của chủ dự án, xem bằng `git remote -v`.
+
+1. Còn phần nào chưa push thì commit vào nhánh riêng `sen/dang-do` rồi push, báo Boss.
+2. Lấy nhánh gốc:
+
+```bash
+git fetch <remote>
+git switch -c lmk/chapter-1 --track <remote>/lmk/chapter-1
+```
+
+3. Trong `games/long-mach-ky`:
+
+```bash
+npm ci
+npm test
+npm run dev
+```
+
+4. Đọc [DIRECTION.md](DIRECTION.md) trước khi code. Tài liệu 01 và 02 khác chỗ nào thì theo DIRECTION. Phiếu này khác DIRECTION thì **hỏi Boss**.
+
+## Cách làm mỗi phiếu
+
+1. Tạo nhánh từ `lmk/chapter-1` mới nhất: `sen/s01-tu-vi`, `sen/s02-ra-tran`...
+2. Viết test trước cho luật chơi. Sửa lỗi thì phải thấy test rớt trước khi sửa.
+3. Mở PR vào `lmk/chapter-1`. Boss duyệt xong mới gộp, rồi mới sang phiếu sau.
+
+**PR phải có**
+- `npm run typecheck`, `npm test` và `npm run test:flow` đều đạt. Cái nào rớt thì ghi rõ, không tắt test.
+- Ảnh chụp mỗi màn hình bị đổi, lưu ở `production/qa/evidence/`.
+- Vài dòng: đã làm gì, chưa làm gì, chỗ nào thấy nghi.
+
+**Luật code**
+- Luật chơi ở `src/core/`, không dính giao diện. Con số nằm trong `data/*.json`, không viết cứng trong code.
+- Trận đấu cùng seed và cùng lệnh phải ra cùng kết quả.
+- Đổi cấu trúc save thì tăng `SAVE_VERSION`. Từ S01 trở đi, mỗi lần tăng phải có bước nâng cấp trong `src/core/save.ts`.
+- Không push thẳng vào `lmk/chapter-1` hay `main`, không force push, không xoá `lmk/demo`.
+
+---
+
+## Bảng phiếu
+
+| Phiếu | Việc | Cần xong trước |
+|---|---|---|
+| S00 | Dọn lỗi đã thấy khi đọc code | |
+| S01 | Tu vi thay cho cấp và sao | S00 |
+| S02 | Long Hoàng ra trận | S01 |
+| S03 | Trận đột phá và 3 thiên phú | S02 |
+| S04 | Thức tỉnh 3 bậc | S01 |
+| S05 | Kho 14 tướng, hai loại gacha | S04 |
+| S06 | Di vật, quét ải, rương | S05 |
+| S07 | Bản đồ mở, cảnh báo quái mạnh | S01 |
+| S08 | Đưa truyện mới vào game | S05 |
+| S09 | Cao Biền xoá tên | S02, S08 |
+| S10 | Cân bằng cả Chương 1 | tất cả |
+
+---
+
+## S00. Dọn lỗi
+
+Boss tìm thấy khi đọc code, **chưa tái hiện**. Sen kiểm tra từng cái: đúng thì sửa, không đúng thì ghi lý do.
+
+- [ ] `tests/unit/art.test.ts`: trên Windows báo EPERM khi xoá thư mục tạm. Thử `maxRetries` cho `rmSync` và `sharp.cache(false)`. Boss sẽ chạy lại trên Windows.
+- [ ] `src/ui/summon.ts`: `touchNow` chỉ hẹn lưu sau 500 ms, tải lại trang ngay sau khi quay có thể quay lại từ đầu. Phải lưu xong rồi mới mở kết quả.
+- [ ] `src/scenes/worldScene.ts`, `face()`: đổi ảnh trước và sau nhưng khung hình vẫn của ảnh cũ. Hai ảnh khác tỉ lệ sẽ bị méo.
+- [ ] `src/scenes/worldScene.ts`, `syncRoam()`: cảnh đã đóng mà ảnh mới tải xong thì ảnh không được giải phóng.
+- [ ] `tools/art.mjs`: hệ số cỡ `k` chỉ áp dụng cho loại `pose` và `boss`. Kiểm tra ảnh trên bản đồ có bị lệch cỡ không.
+- [ ] `npm run build` không chạy `art:check`. Thêm vào, chỉ chặn khi có lỗi mức `error`.
+- [ ] `src/core/battle/battle.ts`: `moc_tinh` viết cứng 3 chỗ. Chuyển thành thuộc tính trong `data/bosses.json`, kết quả trận không được đổi.
+
+**Xong khi:** mỗi mục có kết luận; mục đã sửa có test hoặc ảnh.
+
+## S01. Tu vi
+
+**Luật**
+- 8 cảnh giới × 9 tầng, thay cho cấp và 5 bậc cũ trong `data/realms.json`. Lưu một số `step`: 1 là Khai Tâm tầng 1, 10 là Dẫn Khí tầng 1, 72 là Vạn Xuân tầng 9.
+- **Tướng và quái:** `step` dùng thẳng thay cho cấp cũ. Quái cấp 17 trong dữ liệu là Dẫn Khí tầng 8. Giữ nguyên con số cấp trong `regions.json`.
+- **Long Hoàng:** mỗi tầng mạnh bằng 2 tầng của tướng, vì cả Chương 1 chỉ đi từ step 1 tới 18.
+- **Trần của tướng:** cảnh giới Long Hoàng + 2, tối đa tầng 9. Long Hoàng ở Khai Tâm thì tướng tối đa step 27, ở Dẫn Khí thì 36.
+- **Trần của Chương 1:** Long Hoàng tối đa Dẫn Khí tầng 9. Đặt trong dữ liệu để chương sau mở ra.
+- **Công đức (`merit`) đổi thành tu vi của Long Hoàng.** Không còn dùng để trả phí. Nguồn: thắng trận, hồi sinh đất, kỳ ngộ, và bế quan (nghỉ 3 ngày).
+- Tướng lên tầng bằng kinh nghiệm và Đồng Tiền như cũ. SSR cần ít hơn R 20% kinh nghiệm, SR ít hơn 10%, N bằng R.
+- **Bỏ sao:** xoá `star`, `starUp`, `starCost`, giới hạn cấp theo sao. Công thức `growth` dùng `starFor(step)` cho cả hai phe, để cân bằng gần như cũ.
+
+**Save**
+- `SAVE_VERSION` lên 2. Save bản demo (version 1) **không nâng cấp**: giữ nguyên trong ô, hiện "Hành trình của bản demo", chỉ cho tải file gốc và xoá. Dùng tiếp cơ chế ô hỏng trong `readSlot`, không được ghi đè.
+
+**File chính:** `core/game.ts`, `core/config.ts`, `core/save.ts`, `data/realms.json`, `data/economy.json`, `ui/heroes.ts`, `ui/world.ts`.
+
+**Xong khi**
+- Test: đổi `step` sang tên và ngược lại; trần của tướng khi Long Hoàng ở hai cảnh giới; save version 1 không bị ghi đè.
+- Mọi màn hình ghi "Dẫn Khí tầng 3", không còn chữ "cấp" của tướng hay sao.
+- `npm run sim` vẫn đi hết chiến dịch.
+
+## S02. Long Hoàng ra trận
+
+- Đội là Long Hoàng và tối đa 5 tướng. Long Hoàng luôn có mặt.
+- Long Hoàng có máu thật, bị nhắm mục tiêu, dính hiệu ứng và ngã được. Bỏ máu 9999. Máu khoảng bằng một tướng SR cùng sức.
+- **Long Hoàng ngã:** mỗi vạch Linh Hỏa cần gấp đôi số lượt, cho tới khi được hồi sinh. Các chiêu trống không dùng được. Không thua ngay.
+- Thua khi cả đội ngã, tính cả Long Hoàng, hoặc quá 100 lượt.
+- `goi_hon` không tự hồi sinh Long Hoàng. Chử Đồng Tử hồi sinh được.
+- Tự động đánh phải biết hồi sinh Long Hoàng khi có thể.
+
+**File chính:** `core/battle/battle.ts` (tìm `heir`), `core/game.ts` (`heirSetup`), `data/heir.json`, `ui/battle.ts`. Cập nhật `docs/BATTLE_RULES.md`.
+
+**Xong khi:** có test cho lúc ngã, lúc hồi sinh, tốc độ Linh Hỏa trước và sau, điều kiện thua. Ảnh chụp trận có thanh máu Long Hoàng và lúc "Mất tiếng trống".
+
+## S03. Trận đột phá
+
+- Chương 1 có 1 lần: **Khai Tâm lên Dẫn Khí**. Điều kiện: Long Hoàng tầng 9 **và** đã hạ Mộc Tinh. Không tốn gì.
+- **Luật "Hai người là đủ":** chỉ Long Hoàng và 1 tướng người chơi chọn. Trụ được **8 lượt phe ta** là thắng, hạ hết địch cũng thắng.
+- Thua không mất gì, không mất ngày.
+- Thắng thì chọn 1 trong 3, không đổi lại được:
+  - **Trống Đầy:** vào trận với 6 Linh Hỏa.
+  - **Người Nhớ Tên:** đồng đội ngã thì nhận 1 Linh Hỏa.
+  - **Chân Đất:** đi được qua núi cao. Thay cho hiệu ứng cũ.
+- Gỡ các thiên phú cũ khác khỏi game. Sáu lần đột phá sau **chưa làm**.
+
+**File chính:** `core/game.ts` (`trialFight`, `trialBlock`, `pickTrait`, `lose`), `core/world.ts` (`tileCost`), `data/realms.json`.
+
+**Xong khi:** có test cho điều kiện mở, thắng nhờ trụ đủ lượt, thua không mất ngày, từng thiên phú.
+
+## S04. Thức tỉnh 3 bậc
+
+| Bậc | Được gì |
+|---|---|
+| 1 | Thêm chỉ số: dùng `awaken.stats` hiện có |
+| 2 | Biến đổi chiêu: dùng `awaken.skill` và `awaken.passive` hiện có |
+| 3 | Đổi hình, đổi tên thành `awaken.name`, tuyệt kỹ mới |
+
+- `awake: boolean` đổi thành `awaken: 0 | 1 | 2 | 3`. Không cần điều kiện nào ngoài vật phẩm.
+- Cấp chiêu đi theo bậc: bậc 0, 1, 2, 3 là chiêu cấp 1, 2, 3, 5. Bản trùng không còn tăng cấp chiêu.
+- Giá để trong `economy.json`, bắt đầu từ:
+
+| Bậc | Nguyên liệu vùng | Di vật của tướng đó |
+|---|---|---|
+| 1 | 10 | 0 |
+| 2 | 20 | 10 |
+| 3 | 35 | 30 |
+
+- "Di vật" chính là `shards` đang có, đổi tên hiển thị thành "Di vật <tên tướng>".
+- **Thạch Sanh:** lên bậc 3 thì độ hiếm hiển thị thành SSR. Tướng khác không đổi.
+- **Thánh Gióng:** bậc 0, 1, 2 là cậu bé ba tuổi, `motion` là `light`, chỉ số nhân 0,75, 0,85, 0,95. Bậc 3 nhân 1, cưỡi ngựa. Ảnh dùng `heroes/thanh_giong` cho cậu bé và `heroes/thanh_giong_awakened` cho bậc 3.
+- Tuyệt kỹ bậc 3 của từng tướng: Boss gửi sau. Trước mắt cho chiêu 3 mạnh thêm 25%, để chỗ trong dữ liệu cho chiêu riêng.
+
+**Xong khi:** test từng bậc, giá, Thạch Sanh lên SSR, sức Thánh Gióng bậc 0 lệch không quá 10% so với trung bình tướng R cùng tầng.
+
+## S05. Kho 14 tướng và gacha
+
+**Kho Chương 1:** `thanh_giong`, `son_tinh`, `thuy_tinh`, `thach_sanh`, `chu_dong_tu`, `tien_dung` (mới), `mai_an_tiem`, `chu_cuoi`, `tam`, `truong_chi`, `coc_tia`, `nghe_da`, `ma_troi`, `chim_lac`.
+
+- 10 tướng còn lại giữ trong dữ liệu, thêm trường `chapter`. Chưa tới chương thì không hiện ở đâu cả.
+- Thưởng di vật trong `events.json` cho tướng chưa mở (`my_chau`) đổi thành nguyên liệu vùng cùng giá trị. `son_tinh`, `thuy_tinh` giữ được.
+- Bỏ đổi 50 mảnh lấy tướng (`redeemShards`), vì nó cho phép lấy Sơn Tinh mà không cần quay.
+
+**Tiên Dung** (SR, hỗ trợ, `motion: light`, màu `#F6AD55`, biểu tượng 👑)
+- Chỉ số gốc: máu 10800, công 2300, giáp 430, tốc 114, bạo kích 0,05.
+- Chiêu 1 **Dải Lụa**, 0 Linh Hỏa: 0,75 sát thương, 25% đẩy lùi 15% thanh lượt.
+- Chiêu 2 **Thuyền Rồng**, 2 Linh Hỏa: khiên cả đội bằng 14% máu của Tiên Dung.
+- Chiêu 3 **Chọn Người Bến Sông**, 3 Linh Hỏa: một đồng đội được đẩy 50% thanh lượt và xoá 1 hiệu ứng xấu.
+- Thức tỉnh **Tiên Dung Dạ Trạch**: bậc 1 máu +10%; bậc 2 chiêu 2 xoá thêm 1 hiệu ứng xấu.
+- Tích và lời thoại Boss gửi sau, sen để chữ tạm.
+
+**Hai loại gacha**
+
+| | Gọi Thường | Gọi Thần |
+|---|---|---|
+| Ra | N 65%, R 35% | SR 97%, SSR 3% |
+| Bảo hiểm | 5 lượt chắc có R | 60 lượt chắc có SSR |
+| Lượt | Mỗi tháng tặng 1, dừng khi Long Hoàng đạt Thông Mạch. Mua thêm bằng Đồng Tiền, tối đa 5 lượt mỗi tháng | Vé Thần: nhiệm vụ, nhổ đinh; hoặc gom 100 Linh Ngọc đổi 1 vé |
+| Mở | Sau miếu đầu tiên, tặng sẵn 3 lượt | Hạ Cao Biền xong, tặng 10 vé |
+
+- Gọi Thần giữ cách chọn trước SSR: trúng SSR thì 50% là người đó, trượt thì lần sau chắc chắn.
+- `tokens` cũ đổi thành Vé Thần. Vé và Linh Ngọc vẫn gom được trong Chương 1, màn hình Gọi Thần hiện khoá kèm lý do.
+- Trùng tướng thì đổi thành di vật của chính tướng đó: N 3, R 5, SR 10, SSR 20.
+- Màn hình tỉ lệ phải hiện đúng số đang dùng.
+- Ẩn Tháp Cổ Loa và ba thành tựu `tower*`, **không xoá code**.
+
+**Test phải sửa:** `data.test.ts` đang khoá cứng 24 tướng và 551 ảnh. Đổi sang kiểm tra danh sách 14 tướng Chương 1. Chạy `npm run art:list` để danh sách ảnh tự cập nhật; nội dung art để Boss lo.
+
+**Xong khi:** test tỉ lệ, hai loại bảo hiểm, khoá và mở, trùng tướng, không bao giờ ra tướng ngoài kho.
+
+## S06. Di vật, quét ải, rương
+
+- Thắng một ải lần đầu thì mở **Quét**: nhận thưởng ngay, không đánh lại, tốn 1 ngày trong game.
+- Mỗi ải rơi di vật của 2 hoặc 3 tướng cố định trong kho Chương 1. Tổng các ải phủ đủ 14 tướng. Danh sách để trong dữ liệu.
+- Bắt đầu với 20% mỗi lần quét, bảo hiểm: 6 lần liền không ra thì lần 7 chắc chắn. Hiện rõ tỉ lệ và số lần còn lại.
+- **Rương Văn Lang:** mua bằng Đồng Tiền, ra nguyên liệu vùng hoặc di vật ngẫu nhiên. Hiện tỉ lệ. Tách hẳn khỏi quay tướng.
+- Không giới hạn số lần quét, chỉ tốn ngày.
+
+**Xong khi:** test bảo hiểm, tỉ lệ, chỉ quét được ải đã thắng, mọi tướng đều có chỗ kiếm di vật.
+
+## S07. Bản đồ mở
+
+- Vào được cả 3 vùng ngay từ đầu, bỏ khoá theo cảnh giới (`regionOpen`). Đại La vẫn cần nhổ đủ 3 đinh.
+- Bấm vào quái hoặc ải: hiện cảnh giới của nó. Mạnh hơn trung bình đội từ 6 tầng thì cảnh báo, rồi vẫn cho vào.
+- Thắng quái mạnh hơn 6 tầng trở lên: thưởng nhân 2. Thua thì về miếu gần nhất đã hồi sinh, mất 1 ngày như cũ.
+- Gợi ý "việc tiếp theo" vẫn dẫn theo thứ tự Phong Châu, Long Biên, Hải Môn, Đại La.
+
+**Xong khi:** test vào vùng 3 ngay từ đầu, cảnh báo, thưởng nhân đôi, chỗ xuất hiện sau khi thua.
+
+## S08. Truyện Chương 1
+
+- Chép [STORY_CHAPTER_1.md](STORY_CHAPTER_1.md) vào `data/story.json`. **Giữ nguyên từng chữ.** Câu nào dài quá khung thì tách khung, không cắt câu.
+- Thêm vào hệ truyện:
+  - **Lựa chọn:** cảnh 8, 13, 14. Lưu lựa chọn, hiện đoạn thoại tương ứng. Cảnh 14 Boss gửi thoại sau.
+  - Thoại chen giữa trận: đầu trận, trùm còn nửa máu, tuyệt kỹ, thắng trận.
+  - `{heir}` là tên người chơi đặt. Trong truyện, nhân vật chính tên An.
+- **Nhận tướng qua truyện:** Thạch Sanh ở cảnh 3, Thánh Gióng ở cảnh 6, Chử Đồng Tử và Tiên Dung ở cảnh 11.
+- Sơn Tinh, Thủy Tinh, Mai An Tiêm là khách trong truyện, không vào đội.
+- Vùng mở tự do nên cảnh truyện phải gắn với nơi xảy ra và chịu được việc đi sai thứ tự. Gặp chỗ vô lý thì hỏi Boss.
+- Hạ Cao Biền xong thì danh hiệu thành **Long Hoàng**.
+
+**Xong khi:** `test:flow` đi từ cảnh 1 tới "Hết Chương 1"; bỏ qua truyện vẫn nhận đủ tướng; ảnh chụp mỗi cảnh.
+
+## S09. Cao Biền xoá tên
+
+- Còn 50% máu, Cao Biền xoá lần lượt từng tướng khỏi trận. Trận dừng để người chơi trả lời.
+- Mỗi tướng một câu hỏi 3 đáp án về tích của họ. Đúng: quay lại với máu cũ. Sai: vắng mặt 2 lượt phe ta rồi được trả lời lại.
+- Sau đó Cao Biền xoá tên Long Hoàng. Không có câu hỏi: cả đội gọi "AN!", đủ 8 Linh Hỏa.
+- Chỉ xảy ra một lần mỗi trận. Chế độ tự động **dừng lại chờ người chơi**, riêng máy mô phỏng thì chọn đúng.
+- Câu trả lời là một lệnh của trận, để cùng seed và cùng lệnh vẫn ra cùng kết quả.
+- Câu hỏi để trong `data/tales.json`. Boss gửi nội dung, sen làm trước bằng câu tạm.
+
+**Xong khi:** test trả lời đúng, sai, trả lời lại, đội chỉ còn Long Hoàng, chơi lại cùng seed.
+
+## S10. Cân bằng Chương 1
+
+Chỉ chỉnh số trong `data/`. Dùng `npm run sim`, cập nhật máy chơi cho luật mới. Mục tiêu:
+
+| Điều cần đạt | Mục tiêu |
+|---|---|
+| Long Hoàng chạm Khai Tâm tầng 9 | Khoảng lúc gặp Mộc Tinh |
+| Long Hoàng chạm Dẫn Khí tầng 9 | Trước khi vào Đại La |
+| Trận thường, để tự động | Thắng ít nhất 95% |
+| Trùm, đánh lần đầu, để tự động | Thắng 30 tới 50% |
+| Cao Biền | Không cần quay Gọi Thần vẫn thắng được |
+| Một tướng lên bậc 3 | Kịp trong Chương 1 nếu chịu quét |
+
+Trong PR ghi bảng số trước và sau. Không đạt mục tiêu nào thì báo, đừng đổi luật để ép cho đạt.
+
+---
+
+## Boss còn nợ sen
+
+Chưa có thì sen làm bằng nội dung tạm, không phải chờ.
+
+| Thứ | Cho phiếu |
+|---|---|
+| Tuyệt kỹ bậc 3 của 14 tướng | S04 |
+| Tích và lời thoại Tiên Dung | S05 |
+| Thoại cho 3 lựa chọn ở cảnh 14 | S08 |
+| Câu hỏi về tích các tướng | S09 |
+| Art thật | Không chặn phiếu nào |
+
+## Hỏi Boss
+
+Ghi trong PR hoặc nhắn chủ dự án chuyển cho Boss:
+
+> **Phiếu:** S0x
+> **Vướng:** một câu
+> **Cách 1 / Cách 2:** mỗi cách một câu
+> **Sen nghiêng về:** cách nào, vì sao
+
+Trong lúc chờ, làm phần khác của cùng phiếu.

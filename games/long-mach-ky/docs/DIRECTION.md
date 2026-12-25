@@ -191,21 +191,25 @@ Hai loại tách riêng:
 - Chơi trên máy tính.
 - Webtoon, dùng lại art cũ trong `archive/dai-viet-trieu-than/asset/` ở gốc repo (có trên máy chủ dự án).
 
-## Claude đề xuất, chưa được xác nhận riêng
+## Boss đã chốt ngày 2026-12-25
+
+Chủ dự án đổi ý mục nào thì sửa mục đó.
 
 - Lượt quay tặng hằng tháng dừng khi Long Hoàng đạt Thông Mạch.
 - Đội gồm Long Hoàng và 5 tướng.
 - Gọi Thường mua thêm lượt được bằng Đồng Tiền như demo, vì mỗi tháng 1 lượt có thể quá ít để đủ đội.
 - 10 lượt miễn phí của demo dời sang Gọi Thần, tặng khi hạ Cao Biền.
+- Save của bản demo không chuyển sang luật mới, nhưng được giữ nguyên và tải về được.
 - Trận Cao Biền có cơ chế trùm xoá tướng, người chơi chọn đúng tích để gọi về.
 - Thua trận đột phá thì không mất gì, chuẩn bị lại rồi thử tiếp.
 - Lần đột phá của Chương 1 đặt sau trận Mộc Tinh, để dùng thiên phú được gần hết chương.
 
 ## Thứ tự làm Chương 1
 
-Claude làm tiếp cả code lẫn art từ nhánh `lmk/demo`.
+Boss (Claude) lo thiết kế, truyện, art và duyệt code. Sen (nhân viên A) lo code, làm trên nhánh `lmk/chapter-1`.
+Việc chi tiết của sen: [SEN.md](SEN.md).
 
-1. Sửa lỗi có thể mất save.
+1. Sửa lỗi có thể mất save. **Đã xong.**
 2. Tu vi, trận đột phá và thiên phú, thức tỉnh 3 bậc, Long Hoàng ra trận, cân bằng lại.
 3. Kho 14 tướng, hai loại gacha, rương vật phẩm theo thời kỳ.
 4. Đưa truyện mới vào `data/story.json`.
