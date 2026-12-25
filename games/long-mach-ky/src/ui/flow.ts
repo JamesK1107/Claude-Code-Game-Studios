@@ -4,6 +4,8 @@ import { stepShort } from '../core/realm';
 import { audio } from '../presentation/audio';
 import { heroDef } from '../core/content';
 import { beforeBoss, due } from '../core/story';
+import { chapterOver } from '../core/guide';
+import { chapterEnd } from './chapter';
 import { app, dialog, flush, touch } from './app';
 import { btn, gives, h, pic } from './dom';
 import { prepare } from './heroes';
@@ -17,7 +19,7 @@ export async function fight(f: G.FightCtx, o: { tutorial?: boolean; prep?: boole
   if (o.prep !== false && !o.tutorial) { if (!(await prepare(f))) return false; }
   await flush(); const won = await playBattle(f, o); let again = false;
   if (won) { const r = G.win(s, f); touch(); await results(f, r); }
-  else { G.lose(s, f); touch(); again = !!(await dialog<boolean>('Thất bại', (c) => [h('p', {}, f.kind === 'prologue' ? 'Thử lại nhé. Trống vẫn còn kêu.' : f.kind === 'trial' ? 'Đột phá chưa thành. Không mất gì cả, chuẩn bị rồi thử lại.' : ['dungeon', 'final'].includes(f.kind) ? 'Cả đội rút về nghỉ, mất 1 ngày. Không mất gì khác.' : 'Cả đội rút về miếu gần nhất đã hồi sinh, mất 1 ngày. Không mất gì khác.'), f.hint && h('p', { class: 'note' }, f.hint), h('ul', { class: 'tips' }, h('li', {}, 'Nâng tầng và nâng vũ khí cho tướng ở mục Tướng.'), h('li', {}, 'Mang theo một tướng hồi máu và một tướng chịu đòn.'), h('li', {}, 'Thí luyện cho thêm tiền, Tinh Thạch và nguyên liệu.')), h('div', { class: 'row end' }, f.kind !== 'prologue' && btn('Về bản đồ', () => c(false), 'ghost'), f.kind !== 'roam' && btn('Đánh lại', () => c(true)))], { lock: true })); }
+  else { G.lose(s, f); touch(); again = !!(await dialog<boolean>('Thất bại', (c) => [h('p', {}, f.kind === 'prologue' ? 'Thử lại nhé. Trống vẫn còn kêu.' : f.kind === 'trial' ? 'Đột phá chưa thành. Không mất gì cả, chuẩn bị rồi thử lại.' : ['dungeon', 'final'].includes(f.kind) ? 'Cả đội rút về nghỉ, mất 1 ngày. Không mất gì khác.' : 'Cả đội rút về miếu gần nhất đã hồi sinh, mất 1 ngày. Không mất gì khác.'), f.hint && h('p', { class: 'note' }, f.hint), h('ul', { class: 'tips' }, h('li', {}, 'Nâng Tu vi, Thức tỉnh và Vũ khí cho tướng ở mục Tướng.'), h('li', {}, 'Mang theo một tướng hồi máu và một tướng chịu đòn, giữ cho người gõ trống còn đứng.'), h('li', {}, 'Quét lại ải đã thắng và vào Thí Luyện để kiếm tiền, Tinh Thạch, nguyên liệu và di vật.')), h('div', { class: 'row end' }, f.kind !== 'prologue' && btn('Về bản đồ', () => c(false), 'ghost'), f.kind !== 'roam' && btn('Đánh lại', () => c(true)))], { lock: true })); }
   if (again) return fight(f, o);
   if (won && f.kind === 'prologue') return true;
   if (o.back) o.back(); else showWorld(won && ['shrine', 'den', 'landmark', 'nail'].includes(f.kind) ? { bloom: f.id } : {});
@@ -28,7 +30,8 @@ let playing = false;
 export async function playDue(): Promise<void> {
   if (playing) return; playing = true; const s = app.s, was = JSON.stringify(s.choices);
   try { for (let l = due(s); l.length; l = due(s)) await playStory(l[0]); } finally { playing = false; }
-  if (JSON.stringify(s.choices) !== was && document.querySelector('.world')) showWorld();
+  const over = chapterOver(s); if (over) await chapterEnd();
+  if ((over || JSON.stringify(s.choices) !== was) && document.querySelector('.world')) showWorld();
 }
 async function afterWin(f: G.FightCtx): Promise<void> {
   const s = app.s; if (f.id === 'shrine0' || f.kind === 'nail') await new Promise((r) => setTimeout(r, s && f.kind === 'nail' ? 2600 : 1700));

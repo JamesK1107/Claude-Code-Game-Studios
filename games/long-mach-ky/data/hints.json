@@ -1,0 +1,15 @@
+{"hints":[
+{"id":"drum","text":"Người gõ trống mà ngã thì Linh Hỏa hồi chậm hẳn. Nhớ giữ người đó."},
+{"id":"cap","text":"Tướng đã chạm trần. Long Hoàng lên cảnh giới mới thì cả đội mới đi tiếp được."},
+{"id":"trial","text":"Long Hoàng đột phá được rồi. Chọn một tướng đi cùng và trụ 8 lượt."},
+{"id":"weapon","text":"Vũ khí nâng được rồi. Lên +5 thì mở hiệu ứng riêng."},
+{"id":"awaken","text":"Đủ di vật để thức tỉnh. Mỗi bậc là một phần ký ức trở về."},
+{"id":"sweep","text":"Ải đã thắng thì quét được: nhận thưởng ngay, tốn 1 ngày."}],
+"from":{
+"xp":"thắng trận, hoặc trả Đồng Tiền để lên ngay",
+"coins":"thắng trận, quét ải, mục Thí Luyện",
+"tinh_thach":"hang quái, quét ải, mục Thí Luyện, chợ",
+"linh_moc":"trận và quét ải ở Rừng Phong Châu, chợ, Rương Văn Lang",
+"linh_thuy":"trận và quét ải ở Đầm Long Biên, chợ, Rương Văn Lang",
+"linh_hai":"trận và quét ải ở Hải Môn, chợ, Rương Văn Lang",
+"relic":"gọi trùng tướng này, Rương Văn Lang"}}

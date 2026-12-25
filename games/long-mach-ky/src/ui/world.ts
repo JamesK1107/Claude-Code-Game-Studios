@@ -14,6 +14,7 @@ import { showCodex, showHeroes, weaponPanel } from './heroes';
 import { showSummon } from './summon';
 import { onVisit } from '../core/story';
 import { playStory } from './story';
+import { mapTip } from './tip';
 import { showSettings } from './title';
 import { skillText } from './text';
 
@@ -61,7 +62,7 @@ export function showWorld(o: { bloom?: string } = {}): void {
       const r = G.step(s, c.x, c.y); audio.fx('step'); scene.sync(); scene.syncRoam(); drawPins(); await scene.walk(c.x, c.y); if (gone) return; hud();
       if (r.report) monthly(r.report); if (r.fight) { walking = false; el.classList.remove('walking'); touch(); toast('Đụng quái!'); await fight(G.roamFight(s, r.fight)); return; } if (stop) break;
     }
-    walking = false; el.classList.remove('walking'); touch(); hud(); const q = G.siteAt(s, R.x, R.y); if (q && !stop && !(q.type === 'event' && G.siteDone(s, q.id))) await enter(q);
+    walking = false; el.classList.remove('walking'); touch(); hud(); tips(); const q = G.siteAt(s, R.x, R.y); if (q && !stop && !(q.type === 'event' && G.siteDone(s, q.id))) await enter(q);
   };
   // ---------- pointer: tap, drag, pinch ----------
   const pts = new Map<number, { x: number; y: number }>(); let moved = 0, pinch = 0;
@@ -71,7 +72,7 @@ export function showWorld(o: { bloom?: string } = {}): void {
   world.addEventListener('wheel', (e) => { e.preventDefault(); scene.zoom = Math.max(0.6, Math.min(1.7, scene.zoom * (1 + Math.sign(e.deltaY) * 0.08))); }, { passive: false });
   const keys = (e: KeyboardEvent): void => { if (gone) { window.removeEventListener('keydown', keys); return; } if (dialogsOpen() || document.querySelector('.story,.reveal') || walking) return; const d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] }[e.key]; if (d) { e.preventDefault(); const p = G.route(s, R.x + d[0], R.y + d[1]); if (p && p.path.length === 1) { path = p.path; void walk(); } } }; window.addEventListener('keydown', keys);
   // ---------- places ----------
-  const refresh = (from?: Site): void => { if (gone) return; scene.sync(false, from); scene.syncRoam(); drawPins(); hud(); touch(); };
+  const refresh = (from?: Site): void => { if (gone) return; scene.sync(false, from); scene.syncRoam(); drawPins(); hud(); tips(); touch(); };
   const enter = async (q: Site): Promise<void> => {
     const scene0 = onVisit(s, s.region, q.type); if (scene0) await playStory(scene0);
     const done = G.siteDone(s, q.id);
@@ -101,6 +102,7 @@ export function showWorld(o: { bloom?: string } = {}): void {
   // ---------- start ----------
   hud(); drawPins(); stage.show(scene); (window as unknown as { __world?: WorldScene }).__world = scene;
   if (o.bloom) { const q = m.sites.find((z) => z.id === o.bloom); if (q) { const full = R.restored, seen = R.seen; if (q.type === 'nail') R.restored = full.split('').map((c, i) => (Math.hypot((i % m.size) - q.x, ((i / m.size) | 0) - q.y) < 0 ? c : '0')).join(''); else R.restored = full.split('').map((c, i) => (Math.hypot((i % m.size) - q.x, ((i / m.size) | 0) - q.y) < (q.type === 'den' ? 2.9 : 4.3) ? '0' : c)).join(''); scene.sync(true); R.restored = full; R.seen = seen; void scene.load().then(() => { if (!gone) { audio.fx('bloom'); scene.sync(false, q); } }); return; } }
+  const tips = (): void => { if (!gone) mapTip(el); }; tips();
   void scene.load().then(() => { if (!gone && G.pendingTrait(s)) void traitDialog(G.pendingTrait(s)).then(hud); });
 }
 /** Realm of a foe, with a warning when it is far above the team. */
@@ -108,7 +110,7 @@ export const foeText = (s: G.GameState, f: G.FightCtx): string => `Địch ${ste
 async function openObjective(): Promise<void> { const s = app.s, R = s.regions[s.region]; if (R.nail && !R.decree && DECREES[s.region]) { await decreeDialog(s.region); showWorld(); } else if (G.nextTrial(s) && s.regions[G.nextTrial(s)!.after]?.nail) showHeir(); else await regions(); }
 export async function decreeDialog(id: string): Promise<void> { const s = app.s; if (s.regions[id].decree || !DECREES[id]) return; const d = await dialog<string>(`Sắc phong cho ${regionDef(id).name}`, (c) => h('div', { class: 'cards3' }, DECREES[id].map((x) => h('button', { class: 'card choice', click: () => c(x.id) }, h('b', {}, x.name), h('p', { class: 'ok' }, x.good), h('p', { class: 'bad' }, x.bad)))), { lock: true, cls: 'wide' }); if (d) { s.regions[id].decree = d; touch(); toast('Đã ban sắc phong.'); } }
 async function regions(): Promise<void> {
-  const s = app.s; const r = await dialog<string>('Vùng đất', (c) => h('div', { class: 'cards3' }, REGIONS.map((x) => { const st = s.regions[x.id]; return h('button', { class: `card choice ${x.id === s.region ? 'on' : ''}`, style: `--c:${x.palette.forest}`, click: () => c(x.id) }, h('b', {}, x.name), h('p', {}, `${stepName(x.level[0])} tới ${stepName(x.level[1])}`), h('p', { class: 'muted' }, st ? (st.nail ? 'Đã thông long mạch' : `Đã có màu ${Math.round(((st.restored.split('1').length - 1) / st.restored.length) * 100)}%`) : 'Chưa đặt chân tới'), G.dangerous(s, { kind: 'roam', id: '', title: '', region: x.id, level: x.level[0], waves: [] }) && h('p', { class: 'bad' }, '⚠️ Quái ở đây mạnh hơn đội rất nhiều')); }), h('button', { class: `card choice ${G.finalOpen(s) ? '' : 'off'}`, style: '--c:#4C3F6E', click: () => { if (G.finalOpen(s)) c('dai_la'); else toast('Cần nhổ đủ 3 đinh: Phong Châu, Long Biên, Hải Môn'); } }, h('b', {}, 'Thành Đại La'), h('p', {}, `Bóng Cao Biền, ${stepName(G.FINAL.level)}`), h('p', { class: 'muted' }, s.flags.final ? 'Đã thắng' : 'Trận cuối'))), { cls: 'wide' });
+  const s = app.s; const r = await dialog<string>('Vùng đất', (c) => h('div', { class: 'cards3' }, REGIONS.map((x) => { const st = s.regions[x.id]; return h('button', { class: `card choice ${x.id === s.region ? 'on' : ''}`, style: `--c:${x.palette.forest}`, click: () => c(x.id) }, h('b', {}, x.name), h('p', {}, `${stepName(x.level[0])} tới ${stepName(x.level[1])}`), h('p', { class: 'muted' }, st ? (st.nail ? 'Đã thông long mạch' : `Đã có màu ${Math.round(((st.restored.split('1').length - 1) / st.restored.length) * 100)}%`) : 'Chưa đặt chân tới'), G.dangerous(s, { kind: 'roam', id: '', title: '', region: x.id, level: x.level[0], waves: [] }) && h('p', { class: 'bad' }, '⚠️ Quái ở đây mạnh hơn đội rất nhiều')); }), h('button', { class: `card choice ${G.finalOpen(s) ? '' : 'off'}`, style: '--c:#4C3F6E', click: () => { if (G.finalOpen(s)) c('dai_la'); else toast(s.chapterDone ? 'Cánh cổng chưa mở. Chờ Chương 2.' : 'Cần nhổ đủ 3 đinh: Phong Châu, Long Biên, Hải Môn'); } }, h('b', {}, 'Thành Đại La'), h('p', {}, s.chapterDone ? 'Cánh cổng chưa mở' : `Bóng Cao Biền, ${stepName(G.FINAL.level)}`), h('p', { class: 'muted' }, s.chapterDone ? 'Chương 2' : 'Trận cuối'))), { cls: 'wide' });
   if (r === 'dai_la') await fight(G.FINAL); else if (r && r !== s.region) { G.enterRegion(s, r); touch(); showWorld(); }
 }
 async function shop(): Promise<void> { const s = app.s; await dialog('Chợ', () => { const box = h('div', { class: 'grid shop' }), draw = (): void => box.replaceChildren(...ECO.shop.filter((x) => !x.region || s.regions[x.region]).map((x) => { const left = x.perMonth - (s.month.bought[x.id] ?? 0); return h('div', { class: 'card' }, h('div', { class: 'ski' }, matIcon(Object.keys(x.give)[0])), h('b', {}, x.name), h('small', { class: 'muted' }, `Còn ${left} trong tháng`), costs({ coins: G.price(s, x.coins) }, s.bag), btn('Mua', () => { const r = G.buy(s, x.id); if (r) toast(r); else { audio.fx('coin'); touch(); draw(); } }, left ? '' : 'off')); })); draw(); return [box, chestPanel()]; }, { cls: 'wide' }); }

@@ -12,6 +12,7 @@ import { app, dialog, dialogsOpen, mount } from './app';
 import { btn, h, icon, pic } from './dom';
 import { askScene, finish, nameScene } from '../core/story';
 import { playScene } from './story';
+import { tip } from './tip';
 import { BattleTalk } from './talk';
 import { STATUS, kindText, skillText } from './text';
 
@@ -131,6 +132,7 @@ export async function playBattle(f: G.FightCtx, o: { tutorial?: boolean } = {}):
   // ---------- loop ----------
   audio.play(f.waves.some((w) => w.some((x) => ['moc_tinh', 'ho_tinh', 'ngu_tinh', 'cao_bien'].includes(x))) ? 'boss' : 'battle'); stage.show(scene); (window as unknown as { __battle?: Battle }).__battle = b;
   await scene.load(); if (!quit) { for (const u of b.units) addBar(structuredClone(u)); void Promise.all(b.units.map((u) => scene.add(structuredClone(u)))); drawFire(b.fire, 0, b.cap); b.start(); await play(b.drain()); drawOrder(); lines.cue('start'); }
+  if (f.kind !== 'prologue') tip(root, 'drum');
   if (o.tutorial) { hint.textContent = 'Chọn chiêu ở góc phải rồi chạm vào kẻ địch. Chiêu mạnh tốn Linh Hỏa 🔥.'; hint.hidden = false; }
   while (!b.over && !quit) {
     const u = b.advance(); await play(b.drain()); if (b.asking && !quit) { await recall(); continue; } if (!u || quit || b.over) { if (!u) continue; break; }

@@ -34,6 +34,8 @@ const MIGRATIONS: Record<number, (s: Record<string, unknown>) => void> = {
   // S14: story choices are kept.
   // S08 replaced every scene: only the opening counts as seen, the rest plays again where it belongs and gives its heroes.
   6: (s) => { s.choices = {}; const f = s.flags as Record<string, boolean>; for (const k of Object.keys(f)) if (k.startsWith('story_')) delete f[k]; if (f.prologue) for (const k of ['c1', 'c2', 'c3', 'c4']) f[`story_${k}`] = true; },
+  // S15: a save that already beat Cao Biền was given its tickets then, so its chapter counts as closed.
+  7: (s) => { s.chapterDone = (s.flags as Record<string, boolean>).final ? 1 : 0; },
 };
 export function unpack(f: unknown): GameState {
   const x = f as SaveFile;

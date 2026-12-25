@@ -48,6 +48,7 @@ export interface Goal { id: string; text: string; stat: string; n: number; give:
 export interface ShopItem { id: string; name: string; give: Give; coins: number; perMonth: number; region?: string }
 
 export const ECO = economy as unknown as {
+  /** Chapter this build plays. */ chapter: number;
   start: { coins: number; ngoc: number; tokens: number; calls: number };
   summon: {
     /** Gọi Thường: `coins` buys a call, `monthly` free calls a month until the heir reaches realm `monthlyUntil`, `gift` calls when it opens. */
