@@ -5,7 +5,11 @@ import events from '../../data/events.json';
 import npcs from '../../data/npcs.json';
 import goals from '../../data/goals.json';
 import story from '../../data/story.json';
+import stages from '../../data/stages.json';
 import type { Rarity } from './types';
+
+/** Heroes whose relics a won stage can drop, by `region:site`. */
+export const STAGES = stages as Record<string, string[]>;
 
 export type Give = Record<string, number>;
 export interface Fight { level: number; waves: string[][] }
@@ -37,6 +41,10 @@ export const ECO = economy as unknown as {
     divine: { rates: Record<'SR' | 'SSR', number>; pity: number; featuredShare: number; ngoc: number; gift: number };
     dupShards: Record<Rarity, number>;
   };
+  /** Sweeping a won stage: `chance` of `relics` relics, certain on try `pity` after misses, plus `materials` of the region, for `days`. */
+  sweep: { chance: number; pity: number; relics: number; materials: number; days: number };
+  /** Rương Văn Lang. Each opening gives one of `loot`, picked by share `p`. */
+  chest: { coins: number; loot: { kind: 'material' | 'relic'; n: number; p: number }[] };
   levelCost: { base: number; growth: number }; xp: { base: number; growth: number; rarity: Record<Rarity, number> };
   strength: { low: number; high: number; steps: number; stars: [number, number][] }; /** `bonus` and `skillLv` are indexed by tier, `cost` by the tier being left. */ awaken: { bonus: number[]; skillLv: number[]; cost: { mats: Give; relics: number }[] };
   battle: { coinsBase: number; coinsPerLevel: number; xpBase: number; xpPerLevel: number; stoneChance: number };

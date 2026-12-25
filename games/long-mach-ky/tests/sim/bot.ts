@@ -6,10 +6,10 @@ import { Rng } from '../../src/core/rng';
 import { findPath } from '../../src/core/world';
 
 export interface BotOpts { seed: number; random?: boolean; noSummon?: boolean; unlucky?: boolean; weapons?: boolean }
-export interface BotLog { fights: number; losses: number; grinds: number; turns: number; done: boolean; day: number; pulls: number; ssr: number; perRegion: Record<string, { fights: number; losses: number; lv: number; pulls: number }>; stuck?: string }
+export interface BotLog { fights: number; losses: number; grinds: number; sweeps: number; turns: number; done: boolean; day: number; pulls: number; ssr: number; perRegion: Record<string, { fights: number; losses: number; lv: number; pulls: number }>; stuck?: string }
 /** Plays the whole campaign with the same rules the player has. */
 export function playCampaign(o: BotOpts): { s: G.GameState; log: BotLog } {
-  const s = G.newGame(o.seed), log: BotLog = { fights: 0, losses: 0, grinds: 0, turns: 0, done: false, day: 0, pulls: 0, ssr: 0, perRegion: {} }, r = new Rng(o.seed ^ 77);
+  const s = G.newGame(o.seed), log: BotLog = { fights: 0, losses: 0, grinds: 0, sweeps: 0, turns: 0, done: false, day: 0, pulls: 0, ssr: 0, perRegion: {} }, r = new Rng(o.seed ^ 77);
   const fight = (f: G.FightCtx): boolean => {
     prep();
     if (f.picks) f.team = s.team.slice().sort((a, b) => s.heroes[b].step - s.heroes[a].step || G.power(G.heroStats(s, s.heroes[b])) - G.power(G.heroStats(s, s.heroes[a]))).slice(0, f.picks);
@@ -44,7 +44,9 @@ export function playCampaign(o: BotOpts): { s: G.GameState; log: BotLog } {
     }
     return false;
   };
-  const grind = (): void => { log.grinds++; let best = 1; for (const k of ['gold', 'forge', 'awaken']) { let f = Math.min(10, s.dungeons[k] + 1); while (f > 0 && !fight(G.dungeonFight(k, f))) f--; best = Math.max(best, f); } };
+  /** Between fights: sweeps the stages of this region, most wanted relics first. */
+  const sweeps = (n: number): void => { const l = G.mapOf(s).sites.filter((q) => G.canSweep(s, q.id)); if (!l.length) return; const want = (id: string): number => G.stageHeroes(s, id).filter((h) => s.team.includes(h)).length; const best = l.sort((a, b) => want(b.id) - want(a.id))[0]; for (let i = 0; i < n; i++) { G.sweep(s, best.id); log.sweeps++; } };
+  const grind = (): void => { log.grinds++; sweeps(5); let best = 1; for (const k of ['gold', 'forge', 'awaken']) { let f = Math.min(10, s.dungeons[k] + 1); while (f > 0 && !fight(G.dungeonFight(k, f))) f--; best = Math.max(best, f); } };
   const must = (f: () => G.FightCtx): boolean => { for (let i = 0; i < 14; i++) { if (fight(f())) return true; grind(); } log.stuck = f().title; return false; };
   if (!must(() => G.PROLOGUE)) return { s, log };
   for (const reg of REGIONS) {

@@ -1,12 +1,12 @@
 import { Rng, hashSeed } from './rng';
 import { HEIR, HEROES, WEAPONS, enemyDef, heroDef } from './content';
-import { ACHIEVEMENTS, CULTIVATION, DECREES, ECO, EVENTS, NPCS, REALMS, REGIONS, TASKS, TRAITS, TRIALS, regionDef, type Decree, type Fight, type Give, type Goal } from './config';
+import { ACHIEVEMENTS, CULTIVATION, DECREES, ECO, EVENTS, NPCS, REALMS, REGIONS, STAGES, TASKS, TRAITS, TRIALS, regionDef, type Decree, type Fight, type Give, type Goal } from './config';
 import { FLOORS, heroCap, realmOf, stepOf } from './realm';
 import { findPath, generate, tileCost, type Site, type Travel, type WorldMap } from './world';
 import type { BattleSetup, UnitSetup } from './battle/battle';
 import type { Rarity, Stats } from './types';
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 export type AwakenTier = 0 | 1 | 2 | 3;
 const TOP: AwakenTier = 3;
 export interface Hero { id: string; step: number; xp: number; awaken: AwakenTier; /** Weapon level, 0 to 10. */ wp: number }
@@ -18,6 +18,7 @@ export interface GameState {
   heir: { step: number; xp: number; wp: number; skills: string[]; traits: string[] };
   /** `common`: calls since the last R. */ summon: { common: number; divine: DivineState; total: number; history: { id: string; r: Rarity; at: number }[] };
   region: string; regions: Record<string, RegionState>; npcs: Record<string, { rel: number; asked: number }>;
+  /** Sweeps in a row without a relic, by `region:site`. */ sweeps: Record<string, number>;
   flags: Record<string, boolean>; dungeons: Record<string, number>; tower: number; stats: Give; month: { n: number; bought: Give; stats: Give; claimed: string[] };
   achieved: string[]; rng: { battle: number; map: number; event: number; summon: number }; playMs: number;
 }
@@ -29,7 +30,7 @@ export function newGame(seed: number, name = 'Lạc An', gender = HEIR.genders[0
   const s: GameState = {
     version: SAVE_VERSION, seed, name, gender: HEIR.genders.includes(gender) ? gender : HEIR.genders[0], day: 1, bag: { ...ECO.start, tinh_thach: 0, linh_moc: 0, linh_thuy: 0, linh_hai: 0 }, shards: {},
     heroes: {}, team: [], heir: { step: 1, xp: 0, wp: 0, skills: ['1', '2'], traits: [] },
-    summon: { common: 0, divine: { pity: 0, guaranteed: false, featured: 'thanh_giong' }, total: 0, history: [] }, region: 'phong_chau', regions: {}, npcs: {}, flags: {}, dungeons: { forge: 0, awaken: 0, gold: 0 }, tower: 0,
+    summon: { common: 0, divine: { pity: 0, guaranteed: false, featured: 'thanh_giong' }, total: 0, history: [] }, region: 'phong_chau', regions: {}, npcs: {}, sweeps: {}, flags: {}, dungeons: { forge: 0, awaken: 0, gold: 0 }, tower: 0,
     stats: {}, month: { n: 0, bought: {}, stats: {}, claimed: [] }, achieved: [],
     rng: { battle: hashSeed(seed, 'b'), map: hashSeed(seed, 'm'), event: hashSeed(seed, 'e'), summon: hashSeed(seed, 's') }, playMs: 0,
   };
@@ -342,6 +343,33 @@ export function win(s: GameState, f: FightCtx): Reward {
   bump(s, 'wins');
   return { give: g, xp, ups };
 }
+// ---------- sweeping ----------
+/** Pure rule for one relic roll. `dry` counts sweeps of this stage since the last relic. */
+export const rollRelic = (dry: number, r: Rng): boolean => r.next() < ECO.sweep.chance || dry + 1 >= ECO.sweep.pity;
+const stageOf = (s: GameState, site: string): string => `${s.region}:${site}`;
+/** Heroes whose relics this stage drops, empty when the site is not a stage. */
+export const stageHeroes = (s: GameState, site: string): string[] => STAGES[stageOf(s, site)] ?? [];
+export const canSweep = (s: GameState, site: string): boolean => stageHeroes(s, site).length > 0 && siteDone(s, site);
+/** Sweeps until a relic is certain, counting the next one. */
+export const sweepLeft = (s: GameState, site: string): number => ECO.sweep.pity - (s.sweeps[stageOf(s, site)] ?? 0);
+/** Takes the rewards of a won stage again without fighting. Costs a day. Null when the stage is not won yet. */
+export function sweep(s: GameState, site: string): (Reward & { report?: Give }) | null {
+  if (!canSweep(s, site)) return null;
+  const c = ECO.sweep, k = stageOf(s, site), q = mapOf(s).sites.find((z) => z.id === site)!, r = win(s, siteFight(s, q));
+  const more: Give = { [regionDef(s.region).material]: c.materials };
+  const id = useRng(s, 'event', (z) => (rollRelic(s.sweeps[k] ?? 0, z) ? z.pick(STAGES[k]) : null));
+  s.sweeps[k] = id ? 0 : (s.sweeps[k] ?? 0) + 1; if (id) more[`shard:${id}`] = c.relics;
+  give(s, more); bump(s, 'sweeps'); const report = passDays(s, c.days);
+  return { ...r, give: { ...r.give, ...more }, report };
+}
+export const chestPrice = (s: GameState): number => price(s, ECO.chest.coins);
+/** Opens one Rương Văn Lang. Null when coins run short. */
+export function openChest(s: GameState): Give | null {
+  if (!pay(s, { coins: chestPrice(s) })) return null;
+  const g = useRng(s, 'event', (r): Give => { let x = r.next(); const it = ECO.chest.loot.find((l) => (x -= l.p) < 0) ?? ECO.chest.loot[0]; return { [it.kind === 'relic' ? `shard:${r.pick(HEROES).id}` : r.pick(REGIONS).material]: it.n }; });
+  give(s, g); bump(s, 'chests'); return g;
+}
+
 /** Losing costs a little time and nothing else. A failed breakthrough costs nothing at all. */
 export function lose(s: GameState, f: FightCtx): void { bump(s, 'losses'); if (f.kind === 'prologue' || f.kind === 'trial') return; passDays(s, 1); if (f.kind === 'roam') { const R = s.regions[s.region]; R.roam = R.roam.filter((q) => String(q.id) !== f.id); } }
 /** Takes the talent of the breakthrough just won. It is final. */

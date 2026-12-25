@@ -8,6 +8,8 @@
 "weapon":{"perLevel":0.04,"open":5,"stones":3,"cost":[{"tinh_thach":2,"coins":300},{"tinh_thach":3,"coins":500},{"tinh_thach":4,"coins":800},{"tinh_thach":5,"coins":1200},{"tinh_thach":7,"coins":1700},{"tinh_thach":9,"coins":2300},{"tinh_thach":12,"coins":3000},{"tinh_thach":15,"coins":3800},{"tinh_thach":18,"coins":4700},{"tinh_thach":25,"coins":6000}]},
 "battle":{"coinsBase":220,"coinsPerLevel":38,"xpBase":25,"xpPerLevel":7,"stoneChance":0.35},
 "enemy":{"hp":1.25,"atk":1.25,"late":0.033},
+"sweep":{"chance":0.2,"pity":7,"relics":3,"materials":2,"days":1},
+"chest":{"coins":1500,"loot":[{"kind":"material","n":4,"p":0.7},{"kind":"relic","n":2,"p":0.3}]},
 "month":{"coinsPerTile":3},
 "shop":[
  {"id":"tinh_thach","name":"Tinh Thạch ×5","give":{"tinh_thach":5},"coins":2500,"perMonth":3},

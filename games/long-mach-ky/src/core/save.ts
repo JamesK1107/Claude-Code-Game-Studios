@@ -29,6 +29,8 @@ const MIGRATIONS: Record<number, (s: Record<string, unknown>) => void> = {
     for (const id of Object.keys(x.heroes)) if (!known.has(id)) delete x.heroes[id];
     x.team = x.team.filter((id) => known.has(id)); if (!x.team.length) x.team = Object.keys(x.heroes).slice(0, 1);
   },
+  // S06: misses in a row, per swept stage.
+  5: (s) => { s.sweeps = {}; },
 };
 export function unpack(f: unknown): GameState {
   const x = f as SaveFile;
