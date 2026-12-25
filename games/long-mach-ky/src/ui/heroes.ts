@@ -24,9 +24,15 @@ export function teamPicker(changed: () => void): HTMLElement {
   const draw = (): void => { box.replaceChildren(h('div', { class: 'slots' }, ...Array.from({ length: 5 }, (_, i) => { const id = s.team[i]; return id ? heroCard(id, { click: () => { if (s.team.length > 1) { s.team.splice(i, 1); draw(); changed(); touch(); } else toast('Đội cần ít nhất một tướng'); } }) : h('div', { class: 'hcard empty' }, '+'); })), h('p', { class: 'muted' }, 'Chạm tướng bên dưới để thêm, chạm ô trong đội để bỏ ra. Hai ô đầu đứng hàng trước.'), h('div', { class: 'grid small' }, owned().filter((id) => !s.team.includes(id)).map((id) => heroCard(id, { click: () => { if (s.team.length < 5) { s.team.push(id); draw(); changed(); touch(); } else toast('Đội đã đủ năm người'); } })))); };
   draw(); return box;
 }
+/** Picks the few heroes a special fight allows. The normal team stays as it is. */
+function soloPicker(f: G.FightCtx, changed: () => void): HTMLElement {
+  const n = f.picks!, grid = h('div', { class: 'grid small' }); f.team = [app.s.team[0]];
+  const draw = (): void => { grid.replaceChildren(...owned().map((id) => heroCard(id, { on: f.team!.includes(id), badge: f.team!.includes(id) ? '⚔️' : null, click: () => { f.team = [...f.team!.filter((x) => x !== id), id].slice(-n); draw(); changed(); } }))); }; draw();
+  return h('div', { class: 'teampick' }, h('p', { class: 'muted' }, n === 1 ? 'Chọn một tướng đi cùng Long Hoàng.' : `Chọn ${n} tướng đi cùng Long Hoàng.`), grid);
+}
 export async function prepare(f: G.FightCtx): Promise<boolean> {
-  return !!(await dialog<boolean>(f.title, (c) => { const pw = h('b', {}), upd = (): void => { pw.textContent = num(G.teamPower(app.s)); }; upd(); const ids = [...new Set(f.waves.flat())];
-    return [h('div', { class: 'prep' }, h('div', {}, h('p', {}, `Địch: ${stepName(f.level)}`, f.waves.length > 1 && `, ${f.waves.length} đợt`), h('div', { class: 'foes' }, ids.map((id) => h('span', { class: 'foe' }, pic(`${enemyDef(id).boss ? 'bosses' : 'enemies'}/${id}/idle`, 'crop'), enemyDef(id).name)))), h('p', {}, 'Lực chiến đội: ', pw)), f.hint && h('p', { class: 'note' }, f.hint), teamPicker(upd), h('div', { class: 'row end sticky' }, btn('Để sau', () => c(false), 'ghost'), btn('Vào trận', () => c(true), 'big'))]; }, { cls: 'wide' }));
+  return !!(await dialog<boolean>(f.title, (c) => { const pw = h('b', {}), upd = (): void => { pw.textContent = num(G.teamPower(app.s, f.team)); }; const pick = f.picks ? soloPicker(f, upd) : teamPicker(upd); upd(); const ids = [...new Set(f.waves.flat())];
+    return [h('div', { class: 'prep' }, h('div', {}, h('p', {}, `Địch: ${stepName(f.level)}`, f.waves.length > 1 && `, ${f.waves.length} đợt`), h('div', { class: 'foes' }, ids.map((id) => h('span', { class: 'foe' }, pic(`${enemyDef(id).boss ? 'bosses' : 'enemies'}/${id}/idle`, 'crop'), enemyDef(id).name)))), h('p', {}, 'Lực chiến đội: ', pw)), f.hint && h('p', { class: 'note' }, f.hint), pick, h('div', { class: 'row end sticky' }, btn('Để sau', () => c(false), 'ghost'), btn('Vào trận', () => c(true), 'big'))]; }, { cls: 'wide' }));
 }
 
 // ---------- list and detail ----------

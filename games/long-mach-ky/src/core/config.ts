@@ -18,12 +18,12 @@ export interface RegionDef {
   terrain: Record<'forest' | 'hill' | 'river' | 'mountain', number>; palette: Record<string, string>; sites: { shrine: number; den: number; event: number };
 }
 export interface Decree { id: string; name: string; good: string; bad: string; coins?: number; xp?: number; merit?: number; price?: number; roam?: number; river?: number; seal?: number; rest?: number }
-export interface Trait { id: string; tier: number; name: string; text: string }
+export interface Trait { id: string; tier: number; name: string; text: string; startFire?: number; fallFire?: number; mountain?: number }
 export interface RealmDef { id: string; name: string }
 /** `floors` per realm, `lead` realms a hero may be ahead of the heir, `heirSteps` hero steps one heir step is worth, `merit` needed to leave each heir step. */
 export interface Cultivation { floors: number; lead: number; heirSteps: number; heirMax: number; retreatDays: number; retreatMerit: number; merit: number[] }
-/** A breakthrough into realm `to`, open once region `after` is freed. */
-export interface Trial extends Fight { to: number; after: string; boss: string; rule: string }
+/** A breakthrough into realm `to`, open once region `after` is freed. The heir brings `allies` heroes and wins by lasting `survive` ally turns. */
+export interface Trial extends Fight { to: number; after: string; boss: string; allies: number; survive: number; name: string; rule: string }
 export interface Panel { bg?: string; caption?: string; shot: 'wide' | 'close' | 'tilt'; grey?: number; who?: string; name?: string; text?: string; sfx?: string }
 export interface Goal { id: string; text: string; stat: string; n: number; give: Give }
 export interface ShopItem { id: string; name: string; give: Give; coins: number; perMonth: number; region?: string }

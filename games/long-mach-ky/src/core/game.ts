@@ -1,6 +1,6 @@
 import { Rng, hashSeed } from './rng';
 import { HEIR, HEROES, SEALS, enemyDef, heroDef, sealSet } from './content';
-import { ACHIEVEMENTS, CULTIVATION, DECREES, ECO, EVENTS, NPCS, REALMS, REGIONS, TASKS, TRIALS, regionDef, type Decree, type Fight, type Give, type Goal } from './config';
+import { ACHIEVEMENTS, CULTIVATION, DECREES, ECO, EVENTS, NPCS, REALMS, REGIONS, TASKS, TRAITS, TRIALS, regionDef, type Decree, type Fight, type Give, type Goal } from './config';
 import { FLOORS, heroCap, realmOf, stepOf } from './realm';
 import { findPath, generate, tileCost, type Site, type Travel, type WorldMap } from './world';
 import type { BattleSetup, UnitSetup } from './battle/battle';
@@ -21,7 +21,7 @@ export interface GameState {
   achieved: string[]; rng: { battle: number; map: number; event: number; summon: number }; playMs: number;
 }
 export type FightKind = 'prologue' | 'shrine' | 'den' | 'nail' | 'roam' | 'event' | 'trial' | 'dungeon' | 'tower' | 'landmark' | 'final';
-export interface FightCtx { kind: FightKind; id: string; title: string; level: number; waves: string[][]; region: string; hint?: string; choice?: number; realm?: number; rule?: string }
+export interface FightCtx { kind: FightKind; id: string; title: string; level: number; waves: string[][]; region: string; hint?: string; choice?: number; realm?: number; rule?: string; /** Heroes the player picks for this fight only, and who they are. */ picks?: number; team?: string[]; survive?: number }
 export interface Reward { give: Give; xp: number; seals: Seal[]; ups: { id: string; from: number; to: number }[] }
 
 export function newGame(seed: number, name = 'Lạc An', gender = HEIR.genders[0]): GameState {
@@ -70,8 +70,8 @@ export function pay(s: GameState, c: Give): boolean { if (!canPay(s, c)) return 
 export function decrees(s: GameState): Decree[] { return Object.entries(s.regions).flatMap(([id, r]) => DECREES[id]?.filter((d) => d.id === r.decree) ?? []); }
 export function mod(s: GameState, k: 'coins' | 'xp' | 'merit' | 'price' | 'roam' | 'seal'): number { return decrees(s).reduce((a, d) => a * (d[k] ?? 1), 1); }
 export const hasTrait = (s: GameState, id: string): boolean => s.heir.traits.includes(id);
-export function travel(s: GameState): Travel { return { chanDat: hasTrait(s, 'chan_dat'), river: decrees(s).find((d) => d.river)?.river }; }
-export const price = (s: GameState, n: number): number => Math.round(n * mod(s, 'price') * (hasTrait(s, 'tay_buon') ? 0.8 : 1));
+export function travel(s: GameState): Travel { return { mountain: TRAITS.find((t) => t.mountain && hasTrait(s, t.id))?.mountain, river: decrees(s).find((d) => d.river)?.river }; }
+export const price = (s: GameState, n: number): number => Math.round(n * mod(s, 'price'));
 
 // ---------- heroes ----------
 export function addHero(s: GameState, id: string): { fresh: boolean; note: string } {
@@ -118,13 +118,13 @@ export function sealBonus(s: GameState, h: Hero): { add: Partial<Record<SealStat
 export function heroStats(s: GameState, h: Hero): Stats {
   const d = heroDef(h.id), g = growth(h.step) * (h.awake ? 1.08 : 1), a = sealBonus(s, h).add, w = h.awake ? d.awaken.stats ?? {} : {};
   return {
-    hp: Math.round(d.stats.hp * g * (1 + (a.hpp ?? 0) + (w.hp ?? 0) + (hasTrait(s, 'ben_bi') ? 0.12 : 0)) + (a.hp ?? 0)),
+    hp: Math.round(d.stats.hp * g * (1 + (a.hpp ?? 0) + (w.hp ?? 0)) + (a.hp ?? 0)),
     atk: Math.round(d.stats.atk * g * (1 + (a.atkp ?? 0) + (w.atk ?? 0)) + (a.atk ?? 0)), def: Math.round(d.stats.def * g * (1 + (a.defp ?? 0) + (w.def ?? 0)) + (a.def ?? 0)),
-    spd: Math.round(d.stats.spd + (a.spd ?? 0) + (w.spd ?? 0) + (hasTrait(s, 'nhanh_nhay') ? 6 : 0)), crit: d.stats.crit + (a.crit ?? 0) + (w.crit ?? 0), critDmg: 1.5 + (a.critDmg ?? 0), hit: (a.hit ?? 0) + (w.hit ?? 0), res: (a.res ?? 0) + (w.res ?? 0),
+    spd: Math.round(d.stats.spd + (a.spd ?? 0) + (w.spd ?? 0)), crit: d.stats.crit + (a.crit ?? 0) + (w.crit ?? 0), critDmg: 1.5 + (a.critDmg ?? 0), hit: (a.hit ?? 0) + (w.hit ?? 0), res: (a.res ?? 0) + (w.res ?? 0),
   };
 }
 export function power(st: Stats): number { return Math.round(st.atk * 2.2 * (1 + Math.min(1, st.crit) * (st.critDmg - 1)) + st.hp * 0.32 + st.def * 3 + st.spd * 12); }
-export const teamPower = (s: GameState): number => s.team.reduce((a, id) => a + power(heroStats(s, s.heroes[id])), 0);
+export const teamPower = (s: GameState, team = s.team): number => team.reduce((a, id) => a + power(heroStats(s, s.heroes[id])), 0);
 
 // ---------- seals ----------
 export function makeSeal(s: GameState, set?: string): Seal {
@@ -212,7 +212,7 @@ export function enterRegion(s: GameState, id: string): void {
     const m = mapOf(s, id); s.regions[id].x = m.start.x; s.regions[id].y = m.start.y; reveal(s); spawnRoam(s, 4);
   }
 }
-export function reveal(s: GameState, r = 2 + (hasTrait(s, 'mat_sang') ? 2 : 0)): void { paint(s, 'seen', s.regions[s.region].x, s.regions[s.region].y, r); }
+export function reveal(s: GameState, r = 2): void { paint(s, 'seen', s.regions[s.region].x, s.regions[s.region].y, r); }
 /** Flags live in strings of 0 and 1: compact in the save and quick to read. */
 export function paint(s: GameState, k: 'seen' | 'restored', x: number, y: number, r: number): void {
   const R = s.regions[s.region], n = regionDef(s.region).size, a = R[k].split('');
@@ -277,7 +277,7 @@ export const towerRule = (f: number): { id: string; text: string } => [{ id: 'no
 export function towerFight(f: number): FightCtx { const r = REGIONS[Math.min(2, Math.floor((f - 1) / 10))], e = r.enemies, boss = f % 10 === 0; return { kind: 'tower', id: String(f), region: boss && f === 30 ? 'dai_la' : r.id, title: `Tháp Cổ Loa, tầng ${f}`, level: Math.round(2 + f * 1.25), waves: boss ? [[r.boss]] : [[e[f % 4], e[(f + 1) % 4], e[(f + 2) % 4]], [e[(f + 3) % 4], e[f % 4], e[(f + 3) % 4]]], rule: towerRule(f).id, hint: boss ? enemyDef(r.boss).hint : towerRule(f).text }; }
 /** The breakthrough waiting for this heir, if the chapter has one. */
 export const nextTrial = (s: GameState): (typeof TRIALS)[number] | undefined => TRIALS.find((t) => t.to === heirRealm(s) + 1);
-export function trialFight(s: GameState): FightCtx | null { const t = nextTrial(s); return t ? { kind: 'trial', id: REALMS[t.to].id, region: t.after, title: `Đột phá ${REALMS[t.to].name}`, level: t.level, waves: t.waves, hint: t.rule, realm: t.to } : null; }
+export function trialFight(s: GameState): FightCtx | null { const t = nextTrial(s); return t ? { kind: 'trial', id: REALMS[t.to].id, region: t.after, title: `Đột phá ${REALMS[t.to].name}: ${t.name}`, level: t.level, waves: t.waves, hint: t.rule, realm: t.to, survive: t.survive, picks: t.allies } : null; }
 /** Why the breakthrough is closed, or null when it is open. */
 export function trialBlock(s: GameState): string | null {
   const t = nextTrial(s); if (!t) return 'Chương này đã hết đột phá';
@@ -303,12 +303,12 @@ export function heirSetup(s: GameState): UnitSetup {
   return { ref: 'heir', name: s.name, art: `heir/${s.gender}`, level: s.heir.step, heir: true, motion: 'light', color: '#5A67D8', glyph: '🥁', tags: [], scale: 0.9, skills: [HEIR.basic, ...s.heir.skills.map((k) => HEIR.skills.find((q) => q.id === k)!)],
     stats: { hp: Math.round(b.hp * g), atk: Math.round(b.atk * g), def: Math.round(b.def * g), spd: b.spd + heirRealm(s) * 3, crit: b.crit, critDmg: 1.5, hit: 0.1 * heirRealm(s), res: 0 } };
 }
-export function setupFight(s: GameState, f: FightCtx): BattleSetup { const seed = useRng(s, 'battle', (r) => r.int(2 ** 31)); return { seed, traits: s.heir.traits, rule: f.rule, allies: [...s.team.map((id) => heroSetup(s, id)), heirSetup(s)], waves: f.waves.map((w) => w.map((e) => enemySetup(e, f.level, f.rule))) }; }
+export function setupFight(s: GameState, f: FightCtx): BattleSetup { const seed = useRng(s, 'battle', (r) => r.int(2 ** 31)); return { seed, traits: s.heir.traits, rule: f.rule, survive: f.survive, allies: [...(f.team ?? s.team).map((id) => heroSetup(s, id)), heirSetup(s)], waves: f.waves.map((w) => w.map((e) => enemySetup(e, f.level, f.rule))) }; }
 
-export function gainXp(s: GameState, xp: number): Reward['ups'] {
+export function gainXp(s: GameState, xp: number, team = s.team): Reward['ups'] {
   const ups: Reward['ups'] = [];
   const cap = stepCap(s);
-  for (const id of s.team) { const h = s.heroes[id], from = h.step; h.xp += xp; while (h.step < cap && h.xp >= xpNeed(id, h.step)) { h.xp -= xpNeed(id, h.step); h.step++; } if (h.step >= cap) h.xp = 0; if (h.step > from) ups.push({ id, from, to: h.step }); }
+  for (const id of team) { const h = s.heroes[id], from = h.step; h.xp += xp; while (h.step < cap && h.xp >= xpNeed(id, h.step)) { h.xp -= xpNeed(id, h.step); h.step++; } if (h.step >= cap) h.xp = 0; if (h.step > from) ups.push({ id, from, to: h.step }); }
   return ups;
 }
 /** Applies everything a victory gives. Call once per won fight. */
@@ -335,14 +335,15 @@ export function win(s: GameState, f: FightCtx): Reward {
   }
   const seals: Seal[] = []; for (let i = 0; i < sealN; i++) seals.push(makeSeal(s));
   if (g.merit) { g.merit = gainMerit(s, g.merit); if (!g.merit) delete g.merit; } give(s, { ...g, merit: 0 });
-  const xp = Math.round((b.xpBase + b.xpPerLevel * f.level) * big * mod(s, 'xp') * (f.kind === 'prologue' ? 2 : 1)), ups = gainXp(s, xp);
+  const xp = Math.round((b.xpBase + b.xpPerLevel * f.level) * big * mod(s, 'xp') * (f.kind === 'prologue' ? 2 : 1)), ups = gainXp(s, xp, f.team);
   bump(s, 'wins');
   return { give: g, xp, seals, ups };
 }
-/** Losing costs a little time and nothing else. */
-export function lose(s: GameState, f: FightCtx): void { bump(s, 'losses'); if (f.kind === 'prologue') return; passDays(s, 1); if (f.kind === 'roam') { const R = s.regions[s.region]; R.roam = R.roam.filter((q) => String(q.id) !== f.id); } }
-export function pickTrait(s: GameState, id: string): void { s.heir.traits.push(id); s.flags[`trait${s.heir.traits.length}`] = false; }
-export const pendingTrait = (s: GameState): number => [1, 2, 3].find((t) => s.flags[`trait${t}`]) ?? 0;
+/** Losing costs a little time and nothing else. A failed breakthrough costs nothing at all. */
+export function lose(s: GameState, f: FightCtx): void { bump(s, 'losses'); if (f.kind === 'prologue' || f.kind === 'trial') return; passDays(s, 1); if (f.kind === 'roam') { const R = s.regions[s.region]; R.roam = R.roam.filter((q) => String(q.id) !== f.id); } }
+/** Takes the talent of the breakthrough just won. It is final. */
+export function pickTrait(s: GameState, id: string): void { const t = pendingTrait(s); if (!t) return; s.heir.traits.push(id); s.flags[`trait${t}`] = false; }
+export const pendingTrait = (s: GameState): number => TRIALS.find((t) => s.flags[`trait${t.to}`])?.to ?? 0;
 
 // ---------- events, NPCs, shop, goals ----------
 export function eventDef(id: string): (typeof EVENTS)[number] { return EVENTS.find((e) => e.id === id)!; }

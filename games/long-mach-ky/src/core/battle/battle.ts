@@ -1,4 +1,5 @@
 import { Rng } from '../rng';
+import { TRAITS, type Trait } from '../config';
 import { HEIR, enemyDef } from '../content';
 import type { Effect, Motion, Passive, RootsDef, SealEffectKind, SkillDef, Stats, StatusId, TargetKind, Trigger } from '../types';
 
@@ -16,7 +17,7 @@ export interface Unit extends UnitSetup {
   /** Boss state */
   role?: 'root' | 'illusion' | 'seed'; charging?: string; core?: boolean; swallowed?: { by: number; need: number; turns: number }; hatch?: number;
 }
-export interface BattleSetup { allies: UnitSetup[]; waves: UnitSetup[][]; seed: number; traits?: string[]; rule?: string }
+export interface BattleSetup { allies: UnitSetup[]; waves: UnitSetup[][]; seed: number; traits?: string[]; rule?: string; /** Lasting this many ally turns wins the fight. */ survive?: number }
 export interface Command { skill: string; target: number }
 export type BattleEvent =
   | { e: 'wave'; n: number; total: number; units: Unit[] }
@@ -62,10 +63,10 @@ export class Battle {
   constructor(public setup: BattleSetup) {
     this.rng = new Rng(setup.seed);
     setup.allies.forEach((u, i) => this.add(u, 'ally', i));
-    if (this.has('som_ra_quan')) this.units.forEach((u) => { u.gauge = 0.15; });
-    if (this.has('trong_day')) this.fire = 6;
+    this.fire = this.trait('startFire') || this.fire;
   }
-  private has(trait: string): boolean { return this.setup.traits?.includes(trait) ?? false; }
+  /** Sum of one number over the heir's traits. */
+  private trait(k: 'startFire' | 'fallFire'): number { return TRAITS.filter((t: Trait) => this.setup.traits?.includes(t.id)).reduce((a, t) => a + (t[k] ?? 0), 0); }
   drain(): BattleEvent[] { const o = this.out; this.out = []; return o; }
   private emit(ev: BattleEvent): void { this.out.push(ev); }
   unit(uid: number): Unit { const u = this.units.find((x) => x.uid === uid); if (!u) throw new Error(`Không có đơn vị ${uid}`); return u; }
@@ -156,7 +157,7 @@ export class Battle {
     if (!u.dead) this.trigger(u, 'turnEnd');
     for (const k of Object.keys(u.cds)) if (u.cds[k] > 0) u.cds[k]--;
     for (const s of [...u.statuses]) if (--s.turns <= 0) this.unstatus(u, s.id);
-    this.checkEnd();
+    if (!this.checkEnd() && u.side === 'ally' && this.setup.survive && this.playerTurns >= this.setup.survive) this.finish(true);
   }
 
   // ---------- fire ----------
@@ -303,7 +304,6 @@ export class Battle {
     if (this.st(v, 'mark')) m *= 1.2 * (f.vsMark ?? 1);
     if (f.vsTag && v.tags?.includes(f.vsTag.tag)) m *= f.vsTag.x;
     if (u.seals?.vsHealthy && v.hp / v.stats.hp > 0.7) m *= 1 + u.seals.vsHealthy;
-    if (u.side === 'ally' && this.has('tran_yeu') && v.boss) m *= 1.12;
     if (u.role === 'illusion') m *= 0.08;
     if (v.roots && this.units.some((x) => x.role === 'root' && !x.dead)) m *= v.roots.guard;
     const pierce = Math.min(0.9, (f.pierce ?? 0) + (u.seals?.pierce ?? 0));
@@ -377,7 +377,7 @@ export class Battle {
     for (const s of this.units) if (s.swallowed?.by === v.uid) this.release(s);
     this.trigger(v, 'death');
     if (!v.dead) return;
-    if (v.side === 'ally' && !v.heir && this.has('nho_ten')) this.gainFire(1);
+    if (v.side === 'ally' && !v.heir && this.trait('fallFire')) this.gainFire(this.trait('fallFire'));
     if (v.role === 'root') this.rootDown(v);
     if (v.boss) for (const m of this.units) if (m.side === 'enemy' && !m.dead && m.role) { m.dead = true; m.hp = 0; this.emit({ e: 'death', uid: m.uid }); }
   }

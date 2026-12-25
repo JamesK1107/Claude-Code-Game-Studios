@@ -18,7 +18,7 @@ export const skillGlyph = (s: SkillDef, g: string): string => (!s.effects ? '�
 /** Runs one battle on screen. The rules already happened in Battle; this only shows its events and asks for commands. */
 export async function playBattle(f: G.FightCtx, o: { tutorial?: boolean } = {}): Promise<boolean> {
   const s = app.s, b = new Battle(G.setupFight(s, f)), scene = new BattleScene(f.region === 'dai_la' || G.regionOpen(s, f.region) ? f.region : s.region);
-  const bars = new Map<number, Bar>(), orig = new Map<number, { art: string; name: string; scale?: number }>(); let auto = settings.auto && !o.tutorial, focus: number | undefined, quit = false, pick: ((c: { skill: string; target: number } | null) => void) | null = null, boss: number | null = null, choosing: { u: Unit; skill: SkillDef } | null = null, turnOf: number | null = null;
+  const bars = new Map<number, Bar>(), orig = new Map<number, { art: string; name: string; scale?: number }>(); let auto = settings.auto && !o.tutorial, focus: number | undefined, quit = false, pick: ((c: { skill: string; target: number } | null) => void) | null = null, boss: number | null = null, choosing: { u: Unit; skill: SkillDef } | null = null, lasted = 0, turnOf: number | null = null;
   const heirId = b.units.find((u) => u.heir)?.uid;
   const W = (): number => root.clientWidth, H = (): number => root.clientHeight;
   // ---------- layout ----------
@@ -72,7 +72,7 @@ export async function playBattle(f: G.FightCtx, o: { tutorial?: boolean } = {}):
       case 'spawn': orig.set(e.unit.uid, { art: e.unit.art, name: e.unit.name }); addBar(e.unit); if (e.unit.role === 'illusion') { bars.get(e.unit.uid)!.v.masked = true; draw(e.unit.uid); } await scene.add(e.unit); slots(); break;
       case 'morph': { const U = scene.units.get(e.uid); if (v && U) { v.name = e.name; v.art = e.art; if (e.name.endsWith('?')) { v.masked = true; U.unit.scale = 1; } const real = b.units.find((x) => x.uid === e.uid); if (real && !e.name.endsWith('?')) { U.unit.scale = real.scale; v.max = real.stats.hp; v.hp = real.hp; } await U.morph(e.art); scene.buff(e.uid, '#ffffff'); draw(e.uid); slots(); } break; }
       case 'swallow': await scene.vanish(e.uid, true, e.by); break; case 'release': await scene.vanish(e.uid, false); break;
-      case 'turn': turnOf = e.uid; scene.turnRing(e.uid); drawOrder(); if (o.tutorial) break; await stage.wait(0.1); break;
+      case 'turn': turnOf = e.uid; if (f.survive) { if (bars.get(e.uid)?.el.classList.contains('ally')) lasted++; wave.textContent = `Trụ ${Math.min(lasted, f.survive)}/${f.survive} lượt`; } scene.turnRing(e.uid); drawOrder(); if (o.tutorial) break; await stage.wait(0.1); break;
       default: break;
     }
   };
