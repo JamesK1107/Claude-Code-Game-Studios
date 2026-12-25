@@ -18,7 +18,7 @@ export const skillGlyph = (s: SkillDef, g: string): string => (!s.effects ? 'ðŸŒ
 
 /** Runs one battle on screen. The rules already happened in Battle; this only shows its events and asks for commands. */
 export async function playBattle(f: G.FightCtx, o: { tutorial?: boolean } = {}): Promise<boolean> {
-  const s = app.s, b = new Battle(G.setupFight(s, f)), scene = new BattleScene(f.region === 'dai_la' || G.regionOpen(s, f.region) ? f.region : s.region);
+  const s = app.s, b = new Battle(G.setupFight(s, f)), scene = new BattleScene(f.region);
   const bars = new Map<number, Bar>(), orig = new Map<number, { art: string; name: string; scale?: number }>(); let auto = settings.auto && !o.tutorial, focus: number | undefined, quit = false, pick: ((c: { skill: string; target: number } | null) => void) | null = null, boss: number | null = null, choosing: { u: Unit; skill: SkillDef } | null = null, lasted = 0, turnOf: number | null = null;
   const heirId = b.units.find((u) => u.heir)?.uid;
   const W = (): number => root.clientWidth, H = (): number => root.clientHeight;

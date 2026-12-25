@@ -24,7 +24,7 @@ export interface GameState {
 }
 export type FightKind = 'prologue' | 'shrine' | 'den' | 'nail' | 'roam' | 'event' | 'trial' | 'dungeon' | 'tower' | 'landmark' | 'final';
 export interface FightCtx { kind: FightKind; id: string; title: string; level: number; waves: string[][]; region: string; hint?: string; choice?: number; realm?: number; rule?: string; /** Heroes the player picks for this fight only, and who they are. */ picks?: number; team?: string[]; survive?: number }
-export interface Reward { give: Give; xp: number; ups: { id: string; from: number; to: number }[] }
+export interface Reward { give: Give; xp: number; ups: { id: string; from: number; to: number }[]; /** The foe was far above the team, so the reward was doubled. */ double: boolean }
 
 export function newGame(seed: number, name = 'Lạc An', gender = HEIR.genders[0]): GameState {
   const s: GameState = {
@@ -205,8 +205,8 @@ export function mapOf(s: GameState, id = s.region): WorldMap {
   if (!m) { m = generate(id, s.regions[id].seed, NPCS.filter((n) => n.region === id).map((n) => n.id), EVENTS.filter((e) => e.region === id).map((e) => e.id).slice(0, regionDef(id).sites.event)); mapCache.clear(); mapCache.set(k, m); }
   return m;
 }
-export const regionOpen = (s: GameState, id: string): boolean => { const i = REGIONS.findIndex((r) => r.id === id); return heirRealm(s) >= REGIONS[i].realm && (i === 0 || !!s.regions[REGIONS[i - 1].id]?.nail); };
-export const finalOpen = (s: GameState): boolean => heirRealm(s) >= 1 && !!s.regions.hai_mon?.nail;
+/** Đại La opens once every nail is out, in any order. */
+export const finalOpen = (s: GameState): boolean => REGIONS.every((r) => !!s.regions[r.id]?.nail);
 export function enterRegion(s: GameState, id: string): void {
   s.region = id;
   if (!s.regions[id]) {
@@ -315,9 +315,14 @@ export function gainXp(s: GameState, xp: number, team = s.team): Reward['ups'] {
   for (const id of team) { const h = s.heroes[id], from = h.step; h.xp += xp; while (h.step < cap && h.xp >= xpNeed(id, h.step)) { h.xp -= xpNeed(id, h.step); h.step++; } if (h.step >= cap) h.xp = 0; if (h.step > from) ups.push({ id, from, to: h.step }); }
   return ups;
 }
+const MAP_FIGHTS: FightKind[] = ['roam', 'event', 'den', 'shrine', 'landmark', 'nail'];
+/** Average step of the team, what a foe is measured against. */
+export const teamStep = (s: GameState, team = s.team): number => team.reduce((a, id) => a + s.heroes[id].step, 0) / Math.max(1, team.length);
+/** True when a foe on the map is far above the team. The player may still go in, for a bigger reward. */
+export const dangerous = (s: GameState, f: FightCtx): boolean => MAP_FIGHTS.includes(f.kind) && f.level - teamStep(s, f.team) >= ECO.battle.danger.gap;
 /** Applies everything a victory gives. Call once per won fight. */
-export function win(s: GameState, f: FightCtx): Reward {
-  const b = ECO.battle, big = f.kind === 'nail' || f.kind === 'final' ? 3 : f.kind === 'landmark' || f.kind === 'trial' ? 1.6 : 1;
+export function win(s: GameState, f: FightCtx, swept = false): Reward {
+  const b = ECO.battle, double = !swept && dangerous(s, f), times = double ? b.danger.reward : 1, big = f.kind === 'nail' || f.kind === 'final' ? 3 : f.kind === 'landmark' || f.kind === 'trial' ? 1.6 : 1;
   const g: Give = { coins: Math.round((b.coinsBase + b.coinsPerLevel * f.level) * big) };
   let drops = useRng(s, 'event', (r) => (r.chance(b.stoneChance * mod(s, 'stone')) ? 1 : 0));
   const R = s.regions[s.region], reg = REGIONS.find((r) => r.id === f.region) ?? REGIONS[2];
@@ -338,10 +343,12 @@ export function win(s: GameState, f: FightCtx): Reward {
     case 'event': break;
   }
   if (drops) add({ tinh_thach: drops * ECO.weapon.stones });
+  // Calls and tickets are counted gifts, so they stay as they are.
+  if (double) for (const k of Object.keys(g)) if (k !== 'calls' && k !== 'tokens') g[k] *= times;
   if (g.merit) { g.merit = gainMerit(s, g.merit); if (!g.merit) delete g.merit; } give(s, { ...g, merit: 0 });
-  const xp = Math.round((b.xpBase + b.xpPerLevel * f.level) * big * mod(s, 'xp') * (f.kind === 'prologue' ? 2 : 1)), ups = gainXp(s, xp, f.team);
+  const xp = Math.round((b.xpBase + b.xpPerLevel * f.level) * big * mod(s, 'xp') * (f.kind === 'prologue' ? 2 : 1)) * times, ups = gainXp(s, xp, f.team);
   bump(s, 'wins');
-  return { give: g, xp, ups };
+  return { give: g, xp, ups, double };
 }
 // ---------- sweeping ----------
 /** Pure rule for one relic roll. `dry` counts sweeps of this stage since the last relic. */
@@ -355,7 +362,7 @@ export const sweepLeft = (s: GameState, site: string): number => ECO.sweep.pity 
 /** Takes the rewards of a won stage again without fighting. Costs a day. Null when the stage is not won yet. */
 export function sweep(s: GameState, site: string): (Reward & { report?: Give }) | null {
   if (!canSweep(s, site)) return null;
-  const c = ECO.sweep, k = stageOf(s, site), q = mapOf(s).sites.find((z) => z.id === site)!, r = win(s, siteFight(s, q));
+  const c = ECO.sweep, k = stageOf(s, site), q = mapOf(s).sites.find((z) => z.id === site)!, r = win(s, siteFight(s, q), true);
   const more: Give = { [regionDef(s.region).material]: c.materials };
   const id = useRng(s, 'event', (z) => (rollRelic(s.sweeps[k] ?? 0, z) ? z.pick(STAGES[k]) : null));
   s.sweeps[k] = id ? 0 : (s.sweeps[k] ?? 0) + 1; if (id) more[`shard:${id}`] = c.relics;
@@ -370,8 +377,12 @@ export function openChest(s: GameState): Give | null {
   give(s, g); bump(s, 'chests'); return g;
 }
 
-/** Losing costs a little time and nothing else. A failed breakthrough costs nothing at all. */
-export function lose(s: GameState, f: FightCtx): void { bump(s, 'losses'); if (f.kind === 'prologue' || f.kind === 'trial') return; passDays(s, 1); if (f.kind === 'roam') { const R = s.regions[s.region]; R.roam = R.roam.filter((q) => String(q.id) !== f.id); } }
+/** Losing costs a day. On the map the team wakes at the nearest restored shrine, or where it first came in. A failed breakthrough costs nothing at all. */
+export function lose(s: GameState, f: FightCtx): void { bump(s, 'losses'); if (f.kind === 'prologue' || f.kind === 'trial') return; passDays(s, 1); if (MAP_FIGHTS.includes(f.kind)) retreatToShrine(s); if (f.kind === 'roam') { const R = s.regions[s.region]; R.roam = R.roam.filter((q) => String(q.id) !== f.id); } }
+function retreatToShrine(s: GameState): void {
+  const R = s.regions[s.region], m = mapOf(s), to = m.sites.filter((q) => q.type === 'shrine' && R.done.includes(q.id)).sort((a, b) => Math.hypot(a.x - R.x, a.y - R.y) - Math.hypot(b.x - R.x, b.y - R.y))[0] ?? m.start;
+  R.x = to.x; R.y = to.y; R.roam = R.roam.filter((q) => q.x !== to.x || q.y !== to.y); reveal(s);
+}
 /** Takes the talent of the breakthrough just won. It is final. */
 export function pickTrait(s: GameState, id: string): void { const t = pendingTrait(s); if (!t) return; s.heir.traits.push(id); s.flags[`trait${t}`] = false; }
 export const pendingTrait = (s: GameState): number => TRIALS.find((t) => s.flags[`trait${t.to}`])?.to ?? 0;
@@ -400,13 +411,15 @@ export function claim(s: GameState, kind: 'task' | 'ach', id: string): Give | nu
 export function retreat(s: GameState, days = CULTIVATION.retreatDays): { report?: Give; merit: number } { const report = passDays(s, days), merit = gainMerit(s, Math.floor(days / CULTIVATION.retreatDays) * CULTIVATION.retreatMerit); return { report, merit }; }
 
 /** The one thing the player should do next. Always has an answer. */
-export function objective(s: GameState): { text: string; site?: string } {
+export function objective(s: GameState): { text: string; site?: string; region?: string } {
   const R = s.regions[s.region], d = regionDef(s.region), names: Record<string, string> = { shrine: 'Khôi phục miếu', landmark: 'Giải cứu thắng cảnh' };
   if (!s.flags.called && commonOpen(s) && s.bag.calls > 0) return { text: `Tới đài trống gọi anh linh (tặng ${s.bag.calls} lượt)`, site: 'altar' };
+  const next = REGIONS.find((r) => !s.regions[r.id]?.nail);
+  // The map is open, but the suggestion keeps the chapter's order.
+  if (!R.nail && next && next.id !== s.region) return { text: `Nên tới ${next.name} trước`, region: next.id };
   if (!R.nail) { const q = mapOf(s).sites.filter((z) => required(s).includes(z.id) && !R.done.includes(z.id)).sort((a, b) => progressAt(mapOf(s), a.x, a.y) - progressAt(mapOf(s), b.x, b.y))[0]; if (q) return { text: names[q.type], site: q.id }; return { text: `Nhổ đinh long mạch: ${enemyDef(d.boss).name}`, site: 'nail' }; }
   if (!R.decree && DECREES[s.region]) return { text: 'Ban sắc phong cho vùng này', site: 'nail' };
   if (nextTrial(s) && s.regions[nextTrial(s)!.after]?.nail) return { text: trialBlock(s) ? `Tu luyện tới ${REALMS[heirRealm(s)].name} tầng ${FLOORS} để đột phá` : `Đột phá ${REALMS[heirRealm(s) + 1].name} (mục Long Hoàng)` };
-  const next = REGIONS.find((r) => !s.regions[r.id]?.nail);
-  if (next) return { text: `Lên đường tới ${next.name}` };
+  if (next) return { text: `Lên đường tới ${next.name}`, region: next.id };
   return { text: s.flags.final ? 'Đất nước đã có màu. Hoàn thành Danh Lục.' : 'Tới Đại La, đối mặt bóng Cao Biền' };
 }

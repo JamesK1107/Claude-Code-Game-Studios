@@ -47,7 +47,7 @@ export const ECO = economy as unknown as {
   chest: { coins: number; loot: { kind: 'material' | 'relic'; n: number; p: number }[] };
   levelCost: { base: number; growth: number }; xp: { base: number; growth: number; rarity: Record<Rarity, number> };
   strength: { low: number; high: number; steps: number; stars: [number, number][] }; /** `bonus` and `skillLv` are indexed by tier, `cost` by the tier being left. */ awaken: { bonus: number[]; skillLv: number[]; cost: { mats: Give; relics: number }[] };
-  battle: { coinsBase: number; coinsPerLevel: number; xpBase: number; xpPerLevel: number; stoneChance: number };
+  battle: { coinsBase: number; coinsPerLevel: number; xpBase: number; xpPerLevel: number; stoneChance: number; /** A map fight `gap` or more steps above the team is dangerous and pays `reward` times. */ danger: { gap: number; reward: number } };
   /** Each level adds `perLevel` of health, attack and defence. The effect opens at level `open`. `cost` is indexed by the level being left. `stones`: Tinh Thạch in one drop. */ weapon: { perLevel: number; open: number; stones: number; cost: Give[] };
   enemy: { hp: number; atk: number; late: number };
   month: { coinsPerTile: number }; shop: ShopItem[];
