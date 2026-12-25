@@ -57,6 +57,8 @@ npm run dev
 
 ## Bảng phiếu
 
+Làm theo thứ tự trong bảng, từ trên xuống.
+
 | Phiếu | Việc | Cần xong trước |
 |---|---|---|
 | S00 | Dọn lỗi đã thấy khi đọc code | |
@@ -64,7 +66,8 @@ npm run dev
 | S02 | Long Hoàng ra trận | S01 |
 | S03 | Trận đột phá và 3 thiên phú | S02 |
 | S04 | Thức tỉnh 3 bậc | S01 |
-| S05 | Kho 14 tướng, hai loại gacha | S04 |
+| **S11** | Vũ khí thay Linh Ấn. **Làm ngay sau S04** | S04, S02 |
+| S05 | Kho 14 tướng, hai loại gacha | S11 |
 | S06 | Di vật, quét ải, rương | S05 |
 | S07 | Bản đồ mở, cảnh báo quái mạnh | S01 |
 | S08 | Đưa truyện mới vào game | S05 |
@@ -141,10 +144,12 @@ Boss tìm thấy khi đọc code, **chưa tái hiện**. Sen kiểm tra từng c
 
 | Bậc | Được gì |
 |---|---|
-| 1 | Thêm chỉ số: dùng `awaken.stats` hiện có |
-| 2 | Biến đổi chiêu: dùng `awaken.skill` và `awaken.passive` hiện có |
-| 3 | Đổi hình, đổi tên thành `awaken.name`, tuyệt kỹ mới |
+| 1 | **+10%** máu, công, giáp; thêm chỉ số riêng trong `awaken.stats` hiện có |
+| 2 | **+20%** máu, công, giáp; biến đổi chiêu: dùng `awaken.skill` và `awaken.passive` hiện có |
+| 3 | **+40%** máu, công, giáp; đổi hình theo `awaken.art`, đổi tên thành `awaken.name`, tuyệt kỹ mới thay chiêu 3 |
 
+- Mức +10, +20, +40 là **tổng ở bậc đó, không cộng dồn**, và không tính cho Tốc. Thay cho hệ số 1,08 đang có trong `heroStats`. Để trong `economy.json`.
+- Thức tỉnh và vũ khí (S11) nhân với nhau: bậc 3 và vũ khí +10 là 1,4 × 1,4.
 - `awake: boolean` đổi thành `awaken: 0 | 1 | 2 | 3`. Không cần điều kiện nào ngoài vật phẩm.
 - Cấp chiêu đi theo bậc: bậc 0, 1, 2, 3 là chiêu cấp 1, 2, 3, 5. Bản trùng không còn tăng cấp chiêu.
 - Giá để trong `economy.json`, bắt đầu từ:
@@ -158,9 +163,78 @@ Boss tìm thấy khi đọc code, **chưa tái hiện**. Sen kiểm tra từng c
 - "Di vật" chính là `shards` đang có, đổi tên hiển thị thành "Di vật <tên tướng>".
 - **Thạch Sanh:** lên bậc 3 thì độ hiếm hiển thị thành SSR. Tướng khác không đổi.
 - **Thánh Gióng:** bậc 0, 1, 2 là cậu bé ba tuổi, `motion` là `light`, chỉ số nhân 0,75, 0,85, 0,95. Bậc 3 nhân 1, cưỡi ngựa. Ảnh dùng `heroes/thanh_giong` cho cậu bé và `heroes/thanh_giong_awakened` cho bậc 3.
-- Tuyệt kỹ bậc 3 của từng tướng: Boss gửi sau. Trước mắt cho chiêu 3 mạnh thêm 25%, để chỗ trong dữ liệu cho chiêu riêng.
+- **Tuyệt kỹ bậc 3 của 14 tướng và cách chia art:** đã duyệt, dữ liệu nhập sẵn trong [ULTIMATES_CHAPTER_1.md](ULTIMATES_CHAPTER_1.md). Tiên Dung chưa có trong game thì nhập ở S05.
 
-**Xong khi:** test từng bậc, giá, Thạch Sanh lên SSR, sức Thánh Gióng bậc 0 lệch không quá 10% so với trung bình tướng R cùng tầng.
+**Xong khi:** test từng bậc, giá, tuyệt kỹ mới thay chiêu 3 mà không cộng dồn hiệu ứng bậc 2 của chiêu 3, Thạch Sanh lên SSR, sức Thánh Gióng bậc 0 lệch không quá 10% so với trung bình tướng R cùng tầng.
+
+## S11. Vũ khí thay Linh Ấn
+
+Làm **sau S04, trước S05**. Bỏ hẳn Linh Ấn. Mỗi tướng có một vũ khí riêng, có sẵn từ lúc về đội, không tháo, không đổi, không có kho đồ.
+
+**Luật**
+- Nâng từ +0 tới +10. Mỗi cấp thêm 4% máu, công, giáp gốc, tối đa +40%. Không cộng Tốc.
+- +5 mở hiệu ứng riêng, +10 hiệu ứng mạnh lên.
+- Giá mỗi cấp, để trong dữ liệu:
+
+| Lên | +1 | +2 | +3 | +4 | +5 | +6 | +7 | +8 | +9 | +10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Tinh Thạch | 2 | 3 | 4 | 5 | 7 | 9 | 12 | 15 | 18 | 25 |
+| Đồng Tiền | 300 | 500 | 800 | 1200 | 1700 | 2300 | 3000 | 3800 | 4700 | 6000 |
+
+| Tướng | Vũ khí | Ở +5 | Ở +10 | Mã |
+|---|---|---|---|---|
+| Thánh Gióng | Roi Sắt | Đòn đánh có 20% gây Thiêu đốt | 35% | `burnOnHit` |
+| Sơn Tinh | Gậy Thần Tản Viên | Vào trận với khiên bằng 10% máu | 15% | `startShield` |
+| Thủy Tinh | Đinh Ba Nước Bạc * | Đòn đánh có 20% làm Chậm | 35% | `slowOnHit` |
+| Thạch Sanh | Rìu Gốc Đa | Bỏ qua 15% giáp | 30% | `pierce` |
+| Chử Đồng Tử | Gậy và Nón Phép | Khi hồi máu, 25% xoá 1 hiệu ứng xấu | 40% | `healCleanse` |
+| Tiên Dung | Dải Lụa Bến Sông * | Vào trận với +15% thanh lượt | 25% | `startGauge` |
+| Mai An Tiêm | Quả Dưa Đỏ | Khi hồi máu, 25% xoá 1 hiệu ứng xấu | 40% | `healCleanse` |
+| Chú Cuội | Lá Đa Thần | Một lần mỗi trận, sống sót với 1 máu | Sống sót với 15% máu thay vì 1 máu | `undying` |
+| Tấm | Quả Thị | +20% sát thương lên địch còn trên 70% máu | 35% | `vsHealthy` |
+| Trương Chi | Mái Chèo | Đòn đánh có 20% làm Chậm | 35% | `slowOnHit` |
+| Cóc Tía | Hàm Răng Nghiến | Tới lượt, 20% nhận 1 Linh Hỏa | 35% | `fireOnTurn` |
+| Nghê Đá | Móng Đá Đình Làng * | 15% phản đòn khi bị đánh | 30% | `counter` |
+| Ma Trơi | Đốm Lửa Đồng * | Đòn đánh có 20% gây Thiêu đốt | 35% | `burnOnHit` |
+| Chim Lạc | Lông Vũ Mặt Trống * | Vào trận với +15% thanh lượt | 25% | `startGauge` |
+
+\* Boss tự nghĩ, trong tích không có.
+
+**Long Hoàng:** cầm **Chổi của Mão**. Sau cảnh 20 đổi thành **Dùi Trống Đồng**, giữ nguyên cấp. Cả hai cùng hiệu ứng `fireOnTurn`: 20% ở +5, 35% ở +10.
+
+Dữ liệu cho file mới `data/weapons.json`:
+
+```json
+{
+"thanh_giong": {"name": "Roi Sắt", "kind": "burnOnHit", "v5": 0.2, "v10": 0.35},
+"son_tinh": {"name": "Gậy Thần Tản Viên", "kind": "startShield", "v5": 0.1, "v10": 0.15},
+"thuy_tinh": {"name": "Đinh Ba Nước Bạc", "kind": "slowOnHit", "v5": 0.2, "v10": 0.35},
+"thach_sanh": {"name": "Rìu Gốc Đa", "kind": "pierce", "v5": 0.15, "v10": 0.3},
+"chu_dong_tu": {"name": "Gậy và Nón Phép", "kind": "healCleanse", "v5": 0.25, "v10": 0.4},
+"tien_dung": {"name": "Dải Lụa Bến Sông", "kind": "startGauge", "v5": 0.15, "v10": 0.25},
+"mai_an_tiem": {"name": "Quả Dưa Đỏ", "kind": "healCleanse", "v5": 0.25, "v10": 0.4},
+"chu_cuoi": {"name": "Lá Đa Thần", "kind": "undying", "v5": 1, "v10": 1},
+"tam": {"name": "Quả Thị", "kind": "vsHealthy", "v5": 0.2, "v10": 0.35},
+"truong_chi": {"name": "Mái Chèo", "kind": "slowOnHit", "v5": 0.2, "v10": 0.35},
+"coc_tia": {"name": "Hàm Răng Nghiến", "kind": "fireOnTurn", "v5": 0.2, "v10": 0.35},
+"nghe_da": {"name": "Móng Đá Đình Làng", "kind": "counter", "v5": 0.15, "v10": 0.3},
+"ma_troi": {"name": "Đốm Lửa Đồng", "kind": "burnOnHit", "v5": 0.2, "v10": 0.35},
+"chim_lac": {"name": "Lông Vũ Mặt Trống", "kind": "startGauge", "v5": 0.15, "v10": 0.25},
+"heir": {"name": "Chổi của Mão", "after": {"flag": "mao", "name": "Dùi Trống Đồng"}, "kind": "fireOnTurn", "v5": 0.2, "v10": 0.35}
+}
+```
+
+**Phần phải gỡ hoặc đổi**
+- Gỡ màn hình Linh Ấn, đeo nhanh, phân rã, `seals.json`, `s.seals`, `hero.seals`. Hiệu ứng trong lõi trận đấu giữ lại, đổi tên `seals` của đơn vị thành `weapon`.
+- `undying` ở +10 cần sửa nhỏ: sống sót với 15% máu.
+- Mỗi Linh Ấn được thưởng đổi thành 3 Tinh Thạch: thắng trận, miếu, hang, thắng cảnh, đinh, `events.json`.
+- Bỏ Hộp Linh Ấn khỏi chợ. Động Khắc Ấn thành **Lò Rèn Cổ**, rơi Tinh Thạch. Kho Đồng Cổ chỉ còn rơi Đồng Tiền.
+- Sắc phong tăng tỉ lệ Linh Ấn (`realms.json`) đổi thành tăng cùng tỉ lệ cho Tinh Thạch.
+- `goals.json`: việc nâng ấn thành nâng vũ khí, thành tựu ấn +15 thành vũ khí +10, thưởng ấn thành Tinh Thạch.
+- Danh sách ảnh: thay `icons/seals/*` bằng `icons/weapons/<mã tướng>`, `icons/weapons/heir_1` và `heir_2`. Boss vẽ.
+- Tăng `SAVE_VERSION`, viết bước nâng cấp: xoá ấn, đổi mỗi ấn đang có thành 3 Tinh Thạch.
+
+**Xong khi:** test chỉ số từng cấp, hiệu ứng ở +4, +5, +10, đổi vũ khí của Long Hoàng, nâng cấp save; không còn chữ "Linh Ấn" trong game; `npm run sim` vẫn chạy hết. Địch có thể tạm quá mạnh vì mất Linh Ấn: ghi lại trong PR, cân ở S10.
 
 ## S05. Kho 14 tướng và gacha
 
@@ -175,7 +249,7 @@ Boss tìm thấy khi đọc code, **chưa tái hiện**. Sen kiểm tra từng c
 - Chiêu 1 **Dải Lụa**, 0 Linh Hỏa: 0,75 sát thương, 25% đẩy lùi 15% thanh lượt.
 - Chiêu 2 **Thuyền Rồng**, 2 Linh Hỏa: khiên cả đội bằng 14% máu của Tiên Dung.
 - Chiêu 3 **Chọn Người Bến Sông**, 3 Linh Hỏa: một đồng đội được đẩy 50% thanh lượt và xoá 1 hiệu ứng xấu.
-- Thức tỉnh **Tiên Dung Dạ Trạch**: bậc 1 máu +10%; bậc 2 chiêu 2 xoá thêm 1 hiệu ứng xấu.
+- Thức tỉnh **Tiên Dung Dạ Trạch**: bậc 1 máu +10%; bậc 2 chiêu 2 xoá thêm 1 hiệu ứng xấu; bậc 3 xem ULTIMATES_CHAPTER_1.md.
 - Tích và lời thoại Boss gửi sau, sen để chữ tạm.
 
 **Hai loại gacha**
@@ -227,6 +301,7 @@ Boss tìm thấy khi đọc code, **chưa tái hiện**. Sen kiểm tra từng c
 - Sơn Tinh, Thủy Tinh, Mai An Tiêm là khách trong truyện, không vào đội.
 - Vùng mở tự do nên cảnh truyện phải gắn với nơi xảy ra và chịu được việc đi sai thứ tự. Gặp chỗ vô lý thì hỏi Boss.
 - Hạ Cao Biền xong thì danh hiệu thành **Long Hoàng**.
+- Hết cảnh 20 thì bật cờ `mao`: Chổi của Mão đổi thành Dùi Trống Đồng.
 
 **Xong khi:** `test:flow` đi từ cảnh 1 tới "Hết Chương 1"; bỏ qua truyện vẫn nhận đủ tướng; ảnh chụp mỗi cảnh.
 
@@ -253,6 +328,7 @@ Chỉ chỉnh số trong `data/`. Dùng `npm run sim`, cập nhật máy chơi c
 | Trùm, đánh lần đầu, để tự động | Thắng 30 tới 50% |
 | Cao Biền | Không cần quay Gọi Thần vẫn thắng được |
 | Một tướng lên bậc 3 | Kịp trong Chương 1 nếu chịu quét |
+| Vũ khí của đội chính | Khoảng +5 khi gặp Ngư Tinh, một hoặc hai món +10 trước Cao Biền |
 
 Trong PR ghi bảng số trước và sau. Không đạt mục tiêu nào thì báo, đừng đổi luật để ép cho đạt.
 
@@ -264,7 +340,6 @@ Chưa có thì sen làm bằng nội dung tạm, không phải chờ.
 
 | Thứ | Cho phiếu |
 |---|---|
-| Tuyệt kỹ bậc 3 của 14 tướng | S04 |
 | Tích và lời thoại Tiên Dung | S05 |
 | Thoại cho 3 lựa chọn ở cảnh 14 | S08 |
 | Câu hỏi về tích các tướng | S09 |

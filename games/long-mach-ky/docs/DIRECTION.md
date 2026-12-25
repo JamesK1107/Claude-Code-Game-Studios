@@ -158,8 +158,18 @@ Hai loại tách riêng:
 
 ## Nâng tướng
 
-- Bỏ sao. Còn: tu vi, thức tỉnh, Linh Ấn.
-- **Thức tỉnh 3 bậc:** bậc 1 thêm chỉ số, bậc 2 biến đổi chiêu, bậc 3 có hình mới và tuyệt kỹ mới.
+- Bỏ sao và bỏ Linh Ấn. Mỗi tướng còn 3 nhánh nâng cấp:
+
+| Nhánh | Nâng bằng | Cho gì |
+|---|---|---|
+| **Tu vi** | Đánh trận, Đồng Tiền | Sức chính, khoảng 3,75 lần từ Khai Tâm tầng 1 tới Tụ Linh tầng 9 |
+| **Thức tỉnh** | Di vật, nguyên liệu vùng | +10%, +20%, +40% máu, công, giáp theo bậc (tổng, không cộng dồn) và tuyệt kỹ mới |
+| **Vũ khí** | Tinh Thạch, Đồng Tiền | Tối đa +40% máu, công, giáp và hiệu ứng riêng |
+
+- **Vũ khí:** mỗi tướng một món riêng đúng tích, có sẵn, không tháo, không đổi. Nâng tới +10, mở hiệu ứng ở +5, mạnh lên ở +10. Danh sách ở phiếu S11 trong [SEN.md](SEN.md).
+- An đầu game cầm Chổi của Mão. Trả chổi ở cảnh 20 thì nhận Dùi Trống Đồng, giữ nguyên cấp.
+- **Thức tỉnh 3 bậc:** bậc 1 thêm chỉ số, bậc 2 biến đổi chiêu, bậc 3 có hình mới và tuyệt kỹ mới ([danh sách Chương 1](ULTIMATES_CHAPTER_1.md)).
+- Hình bậc 3: 3 SSR và Thạch Sanh có bộ vẽ mới đầy đủ. 10 tướng còn lại có chân dung mới, trong trận dùng hình cũ kèm hào quang.
 - Chiêu mạnh lên theo bậc thức tỉnh.
 - Bản trùng đổi thành nguyên liệu thức tỉnh của chính tướng đó.
 
@@ -210,7 +220,7 @@ Boss (Claude) lo thiết kế, truyện, art và duyệt code. Sen (nhân viên 
 Việc chi tiết của sen: [SEN.md](SEN.md).
 
 1. Sửa lỗi có thể mất save. **Đã xong.**
-2. Tu vi, trận đột phá và thiên phú, thức tỉnh 3 bậc, Long Hoàng ra trận, cân bằng lại.
+2. Tu vi, trận đột phá và thiên phú, thức tỉnh 3 bậc, vũ khí thay Linh Ấn, Long Hoàng ra trận, cân bằng lại.
 3. Kho 14 tướng, hai loại gacha, rương vật phẩm theo thời kỳ.
 4. Đưa truyện mới vào `data/story.json`.
 5. Gắn art thật.
