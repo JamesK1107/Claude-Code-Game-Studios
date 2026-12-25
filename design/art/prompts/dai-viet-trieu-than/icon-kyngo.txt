@@ -1,0 +1,11 @@
+Map icon for a turn-based game set in Vietnamese history and mythology: a chance encounter event. One square image (1024 x 1024) with a fully TRANSPARENT background.
+
+The reference image is for ART STYLE ONLY (linework, cel shading, colour saturation, glow effects). Do not copy its person, armour, sword, dragon or background.
+
+STYLE: modern webtoon game icon: thick clean dark outline, cel shading with two shadow steps, saturated colour, one soft glow.
+
+SUBJECT: an old golden bronze-bound wooden chest half open with warm light and a few sparks rising. One compact object, centred, filling about 80 percent of the canvas, seen slightly from above.
+
+READABILITY: it is shown at about 70 pixels wide, so use very few large shapes, a strong silhouette and no fine detail.
+
+AVOID: any text, letters, frame, tile, ground plane, drop shadow on a backdrop, people. Chinese, Japanese or European architecture or objects, modern items.

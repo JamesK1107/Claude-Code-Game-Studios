@@ -1,0 +1,11 @@
+Game background painting for a turn-based card game set in Vietnamese history and mythology: boss battle backdrop, the serpent cave. One finished landscape illustration (1536 x 1024), fully opaque, painted edge to edge. It will be cropped to 16:9, so keep everything important away from the top and bottom 80 pixels.
+
+The reference image is for ART STYLE ONLY (linework, cel shading, colour saturation, glow effects). Do not copy its person, armour, sword, dragon or background.
+
+STYLE: modern Korean-style webtoon background art: clean linework, cel shading, saturated but calm colour, soft atmosphere.
+
+SCENE: A huge dark cave lair with stalactites, a ruined ancient shrine, a dim red glow from a chasm at the back.
+
+LAYOUT: Eye-level side view. Flat open ground across the lower two thirds where rows of character cards will be placed; detail and contrast stay low there and in the centre. Landmarks only near the top and the far left and right edges.
+
+AVOID: any text, letters, watermark, frame or UI, any person or creature. Chinese, Japanese or European architecture, modern items.

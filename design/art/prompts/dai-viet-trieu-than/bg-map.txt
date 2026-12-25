@@ -1,0 +1,11 @@
+Game background painting for a turn-based card game set in Vietnamese history and mythology: the chapter world map. One finished landscape illustration (1536 x 1024), fully opaque, painted edge to edge. It will be cropped to 16:9, so keep everything important away from the top and bottom 80 pixels.
+
+The reference image is for ART STYLE ONLY (linework, cel shading, colour saturation, glow effects). Do not copy its person, armour, sword, dragon or background.
+
+STYLE: modern Korean-style webtoon background art: clean linework, cel shading, saturated but calm colour, soft atmosphere.
+
+SCENE: A hand-painted top-down map of northern Vietnam in ancient times, read from left to right: first third green rice fields, river and villages with the earthen spiral citadel at the far left; middle third dense bamboo and banyan forest; last third dark rocky mountains with a cave at the far right.
+
+LAYOUT: Flat top-down view, low contrast and slightly muted, no roads and no grid, because a 10 by 5 grid of tiles and icons is drawn over it. Lighten the whole image like old paper.
+
+AVOID: any text, letters, watermark, frame or UI, any person or creature. Chinese, Japanese or European architecture, modern items.
