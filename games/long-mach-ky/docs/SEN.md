@@ -72,8 +72,10 @@ Làm theo thứ tự trong bảng, từ trên xuống.
 | **S13** | Hiệu ứng vẽ tay | S05, S12 |
 | S06 | Di vật, quét ải, rương | S05 |
 | S07 | Bản đồ mở, cảnh báo quái mạnh | S01 |
-| S08 | Đưa truyện mới vào game | S05 |
+| **S14** | Khung truyện: lựa chọn, điều kiện, thoại trong trận | S05 |
+| S08 | Đưa truyện mới vào game | S14, S07, S11 |
 | S09 | Cao Biền xoá tên | S02, S08 |
+| **S15** | Kết chương, hướng dẫn luật mới, dọn chữ cũ | S06, S08, S09 |
 | S10 | Cân bằng cả Chương 1 | tất cả |
 
 ---
@@ -145,6 +147,8 @@ Làm **ngay sau S00**. Boss đang chờ phiếu này để gắn ảnh. **Boss g
 - **Trần của tướng:** cảnh giới Long Hoàng + 2, tối đa tầng 9. Long Hoàng ở Khai Tâm thì tướng tối đa step 27, ở Dẫn Khí thì 36.
 - **Trần của Chương 1:** Long Hoàng tối đa Dẫn Khí tầng 9. Đặt trong dữ liệu để chương sau mở ra.
 - **Công đức (`merit`) đổi thành tu vi của Long Hoàng.** Không còn dùng để trả phí. Nguồn: thắng trận, hồi sinh đất, kỳ ngộ, và bế quan (nghỉ 3 ngày).
+- Kỳ ngộ có lựa chọn trừ `merit`: chỉ trừ phần tu vi đang tích trong tầng hiện tại, không bao giờ tụt tầng.
+- Nhiệm vụ "Nâng cấp tướng 5 lần" đổi thành "Nâng tầng tu vi cho tướng 5 lần".
 - Tướng lên tầng bằng kinh nghiệm và Đồng Tiền như cũ. SSR cần ít hơn R 20% kinh nghiệm, SR ít hơn 10%, N bằng R.
 - **Bỏ sao:** xoá `star`, `starUp`, `starCost`, giới hạn cấp theo sao. Công thức `growth` dùng `starFor(step)` cho cả hai phe, để cân bằng gần như cũ.
 
@@ -319,6 +323,7 @@ Dữ liệu cho file mới `data/weapons.json`:
 - Trùng tướng thì đổi thành di vật của chính tướng đó: N 3, R 5, SR 10, SSR 20.
 - Màn hình tỉ lệ phải hiện đúng số đang dùng.
 - Ẩn Tháp Cổ Loa và ba thành tựu `tower*`, **không xoá code**.
+- Thành tựu số tướng 8, 16, 24 đổi thành **8, 11, 14**.
 
 **Test phải sửa:** `data.test.ts` đang khoá cứng 24 tướng và 551 ảnh. Đổi sang kiểm tra danh sách 14 tướng Chương 1. Chạy `npm run art:list` để danh sách ảnh tự cập nhật; nội dung art để Boss lo.
 
@@ -367,31 +372,113 @@ Làm **sau S05**. Boss có 7 hình hiệu ứng trắng viền đen, game tô m�
 
 **Xong khi:** test vào vùng 3 ngay từ đầu, cảnh báo, thưởng nhân đôi, chỗ xuất hiện sau khi thua.
 
+## S14. Khung truyện
+
+Phần máy chạy truyện, làm **trước S08**. `src/ui/story.ts` hiện chỉ chạy khung nối tiếp, chưa đủ cho kịch bản mới.
+
+**Khung truyện cần thêm**
+
+| Thứ | Cách chạy |
+|---|---|
+| Lựa chọn | 2 hoặc 3 nút, mỗi nút một nhánh, xong nhánh thì về mạch chung. Lưu vào save |
+| Điều kiện | Khung chỉ hiện khi đã có hoặc chưa có một tướng, một cờ, một lựa chọn |
+| Chữ trong kịch bản | `**đậm**` hiện đậm. `*(chỉ dẫn)*` hiện nghiêng, nhỏ, trước câu thoại |
+| Khung lắng | Cờ `hush`: nhạc nhỏ hẳn, không rung, không chữ tiếng động to. Dùng ở cảnh 18 và 20 |
+| Thoại trong trận | Bong bóng nhỏ cạnh người nói, tự tắt sau khoảng 2 giây theo tốc độ trận, không dừng trận. Gắn với: đầu trận, trùm còn nửa máu, tuyệt kỹ, thắng |
+
+- **Người chỉ có trong truyện:** thêm `data/cast.json`, ảnh ở `cast/<mã>/portrait`, không bắt buộc phải có. Danh sách: `mao`, `huong_dan_vien`, `nguoi_ban_ca`, `me_co_sen`, `ba_chai`, `lac_long_quan`, `au_co`, `dan_lang`. Giọng nói không rõ mặt thì không hiện ảnh. Những người này không xuất hiện trên bản đồ.
+- `mao` hiện tên "Lính gác" cho tới lúc An gọi tên ở cảnh 20.
+- Hai Thạch Sanh ở cảnh 12 dùng chung ảnh `thach_sanh`.
+- Tên người chơi mặc định đổi từ "Lạc An" thành **"An"**. Chỗ hô "AN!" thì viết hoa tên người chơi.
+
+**Không được mất đồ vì truyện**
+- Đang có `flags.story_*` bật từ lúc cảnh **bắt đầu**. Đổi thành: xem hết hoặc bỏ qua thì mới đánh dấu và trao tướng, cùng một lần lưu. Tải lại trang giữa cảnh thì xem lại cảnh đó từ đầu.
+- **Bỏ qua** dừng ở lựa chọn kế tiếp, vì lựa chọn đổi làng chài. Chọn xong thì bỏ qua tiếp được.
+
+**Công cụ cho Boss:** `?story` khi `npm run dev` hiện danh sách cảnh, bấm là xem ngay, chọn được có hay chưa có Thánh Gióng. Không đụng vào save. Không có trong bản build.
+
+**Xong khi:** test nhánh, điều kiện, bỏ qua dừng ở lựa chọn, tải lại giữa cảnh không mất tướng; ảnh chụp một cảnh có lựa chọn và một trận có thoại.
+
 ## S08. Truyện Chương 1
 
-- Chép [STORY_CHAPTER_1.md](STORY_CHAPTER_1.md) vào `data/story.json`. **Giữ nguyên từng chữ.** Câu nào dài quá khung thì tách khung, không cắt câu.
-- Thêm vào hệ truyện:
-  - **Lựa chọn:** cảnh 8, 13, 14. Lưu lựa chọn, hiện đoạn thoại tương ứng. Cảnh 14 có 3 nhánh, làng chài hiện khác nhau theo lựa chọn, dùng hình tạm. Tên ảnh: `map/hai_mon/sites/village_dike`, `village_wharf`, `village_both`, thêm vào danh sách ảnh. Chưa có Thánh Gióng thì Thạch Sanh nói câu thay thế ghi trong truyện.
-  - Thoại chen giữa trận: đầu trận, trùm còn nửa máu, tuyệt kỹ, thắng trận.
-  - `{heir}` là tên người chơi đặt. Trong truyện, nhân vật chính tên An.
-- **Nhận tướng qua truyện:** Thạch Sanh ở cảnh 3, Thánh Gióng ở cảnh 6, Chử Đồng Tử và Tiên Dung ở cảnh 11.
-- Sơn Tinh, Thủy Tinh, Mai An Tiêm là khách trong truyện, không vào đội.
-- Vùng mở tự do nên cảnh truyện phải gắn với nơi xảy ra và chịu được việc đi sai thứ tự. Gặp chỗ vô lý thì hỏi Boss.
-- Hạ Cao Biền xong thì danh hiệu thành **Long Hoàng**.
-- Hết cảnh 20 thì bật cờ `mao`: Chổi của Mão đổi thành Dùi Trống Đồng.
+- Chép [STORY_CHAPTER_1.md](STORY_CHAPTER_1.md) vào `data/story.json`, thay toàn bộ truyện cũ. **Giữ nguyên từng chữ.** Câu nào dài quá khung thì tách khung, không cắt câu.
+- Trong kịch bản, nhân vật chính tên An. Đưa vào dữ liệu thì thay bằng `{heir}`.
 
-**Xong khi:** `test:flow` đi từ cảnh 1 tới "Hết Chương 1"; bỏ qua truyện vẫn nhận đủ tướng; ảnh chụp mỗi cảnh.
+**Cảnh nào ở đâu.** Người chơi đi tự do nên mỗi cảnh gắn với nơi chốn, không gắn với thứ tự:
+
+| Cảnh | Khi nào | Ảnh nền | Trao gì |
+|---|---|---|---|
+| 1 | Bắt đầu game | `story/museum` | |
+| 2, 3, trận 1, 4 | Ngay sau cảnh 1 | `story/prologue_storehouse` | Thạch Sanh |
+| 5 | Hồi sinh miếu đầu của Phong Châu | `story/forest_shrine` | Mở Gọi Thường |
+| 6 | Lần đầu tới đài trống ở bất cứ vùng nào | `key/summon_scene` | Thánh Gióng |
+| 7 | Trước trận Mộc Tinh | `battle_bg/phong_chau/far` | |
+| 8 | Nhổ đinh Phong Châu | `story/nail_phong_chau` | |
+| 9 | Ngay sau cảnh 8 | `story/ancestors` | |
+| 10 | Lần đầu vào chợ Long Biên | `story/market_long_bien` | |
+| 11 | Hồi sinh miếu đầu của Long Biên | `story/lake` | Chử Đồng Tử, Tiên Dung |
+| 12 | Trước trận Hồ Tinh | `battle_bg/long_bien/far` | |
+| 13 | Nhổ đinh Long Biên | `story/nail_long_bien`, rồi `story/market_long_bien` | |
+| 14 | Hồi sinh miếu đầu của Hải Môn | `story/hai_mon_shore` | |
+| 15 | Trước trận Ngư Tinh | `battle_bg/hai_mon/far` | |
+| 16 | Nhổ đinh Hải Môn | `story/nail_hai_mon` | |
+| 17 | Trước trận Cao Biền | `battle_bg/dai_la/far` | |
+| 18 | Trong trận Cao Biền, xem S09 | | |
+| 19 | Thắng Cao Biền | `story/dai_la_fall` | |
+| 20 | Ngay sau cảnh 19 | `story/prologue_storehouse` | Cờ `mao`: Chổi của Mão thành Dùi Trống Đồng |
+| 21 | Ngay sau cảnh 20 | `story/ending` | Danh hiệu **Long Hoàng** |
+
+**Đi sai thứ tự**
+- Tới trận trùm mà chưa xem cảnh trước đó của vùng (6 với Mộc Tinh, 10 và 11 với Hồ Tinh, 14 với Ngư Tinh) thì phát bù ngay trước cảnh gặp trùm. Nhờ vậy vào Đại La chắc chắn đã có đủ 4 tướng truyện.
+- Cảnh 6 phát bù thì vẫn trao Thánh Gióng.
+- Cảnh 9: đã nhổ đinh Long Biên thì bỏ câu cuối của Âu Cơ ("Trên đinh có ấn của Cao Biền...").
+- Gặp chỗ vô lý khác thì hỏi Boss.
+
+**Lựa chọn**
+- Cảnh 8: dựng nhà thì làng có nhà mới, trả rừng thì rừng quanh đó dày thêm. Cảnh 13: tha hoặc đuổi cáo con. Hai lựa chọn này chỉ đổi thoại và cảnh vật, không đổi sức mạnh.
+- Cảnh 14 có 3 nhánh, làng chài hiện khác nhau. Tên ảnh: `map/hai_mon/sites/village_dike`, `village_wharf`, `village_both`. Chưa có Thánh Gióng thì Thạch Sanh nói câu thay thế ghi trong truyện.
+
+- Sơn Tinh, Thủy Tinh, Mai An Tiêm là khách trong truyện, không vào đội.
+- Danh sách ảnh truyện trong `tools/art-spec.mjs` thay bằng các ảnh nền ở bảng trên. Chưa có ảnh thì dùng hình tạm.
+
+**Xong khi:** `test:flow` đi từ cảnh 1 tới "Hết Chương 1"; một test vào Hải Môn trước tiên vẫn không vỡ truyện; bỏ qua truyện vẫn nhận đủ tướng; ảnh chụp mỗi cảnh.
 
 ## S09. Cao Biền xoá tên
 
 - Còn 50% máu, Cao Biền xoá lần lượt từng tướng khỏi trận. Trận dừng để người chơi trả lời.
 - Mỗi tướng một câu hỏi 3 đáp án về tích của họ. Đúng: quay lại với máu cũ. Sai: vắng mặt 2 lượt phe ta rồi được trả lời lại.
-- Sau đó Cao Biền xoá tên Long Hoàng. Không có câu hỏi: cả đội gọi "AN!", đủ 8 Linh Hỏa.
+- **Khớp với cảnh 18:** trả lời đúng Thạch Sanh, Thánh Gióng, Chử Đồng Tử hoặc Tiên Dung thì An nói câu của người đó trong cảnh 18, rồi TÙNG!, rồi câu của tướng. Tướng khác chỉ có TÙNG! và câu của tướng.
+- Sau đó Cao Biền xoá tên Long Hoàng, chạy thoại cảnh 18 từ "Vậy còn tên ngươi?". Không có câu hỏi: cả đội gọi "AN!", đủ 8 Linh Hỏa.
 - Chỉ xảy ra một lần mỗi trận. Chế độ tự động **dừng lại chờ người chơi**, riêng máy mô phỏng thì chọn đúng.
 - Câu trả lời là một lệnh của trận, để cùng seed và cùng lệnh vẫn ra cùng kết quả.
 - Câu hỏi để trong `data/tales.json`, dữ liệu nhập sẵn trong [TALES_CHAPTER_1.md](TALES_CHAPTER_1.md).
 
 **Xong khi:** test trả lời đúng, sai, trả lời lại, đội chỉ còn Long Hoàng, chơi lại cùng seed.
+
+## S15. Kết chương và hướng dẫn
+
+**Hết Chương 1** (sau cảnh 21)
+- Màn "HẾT CHƯƠNG 1": số ngày đã đi, số tướng đã gọi về, số đất đã hồi sinh, các lựa chọn đã làm. Có nút "Đi tiếp".
+- Trao 10 Vé Thần và mở Gọi Thần ở đây, dời từ chỗ S05 đang trao lúc hạ Cao Biền. Chỉ trao một lần, tải lại trang không được trao thêm.
+- Đi tiếp thì về bản đồ chơi tự do: quét ải, nâng tướng, quay Gọi Thần. Đại La hiện "Cánh cổng chưa mở" cho Chương 2.
+- Lưu `chapterDone: 1` để chương sau dùng.
+
+**Hướng dẫn cho luật mới.** Mỗi câu hiện một lần, đúng lúc, tắt được, không chặn thao tác. Lưu là đã xem:
+
+| Lúc nào | Câu |
+|---|---|
+| Trận đầu có Long Hoàng, sau trận mở đầu | "Người gõ trống mà ngã thì Linh Hỏa hồi chậm hẳn. Nhớ giữ người đó." |
+| Tướng chạm trần tu vi | "Tướng đã chạm trần. Long Hoàng lên cảnh giới mới thì cả đội mới đi tiếp được." |
+| Đủ điều kiện đột phá | "Long Hoàng đột phá được rồi. Chọn một tướng đi cùng và trụ 8 lượt." |
+| Đủ nguyên liệu nâng vũ khí lần đầu | "Vũ khí nâng được rồi. Lên +5 thì mở hiệu ứng riêng." |
+| Đủ nguyên liệu thức tỉnh lần đầu | "Đủ di vật để thức tỉnh. Mỗi bậc là một phần ký ức trở về." |
+| Mở Quét lần đầu | "Ải đã thắng thì quét được: nhận thưởng ngay, tốn 1 ngày." |
+
+**Màn hình tướng:** chỉ còn 3 mục nâng cấp là Tu vi, Thức tỉnh, Vũ khí. Mỗi mục ghi đang ở đâu, lên nữa được gì, còn thiếu gì và kiếm ở đâu.
+
+**Dọn chữ cũ:** lời khuyên lúc thua trong `ui/flow.ts`, trợ giúp, nhiệm vụ và thành tựu không còn nhắc sao, Linh Ấn, tháp hay 24 tướng. Cập nhật `STATUS.md` và `BATTLE_RULES.md`.
+
+**Xong khi:** test quà hết chương chỉ trao một lần, mỗi hướng dẫn chỉ hiện một lần; `test:flow` chơi tiếp được sau khi hết chương; ảnh chụp màn hết chương và màn hình tướng.
 
 ## S10. Cân bằng Chương 1
 
@@ -417,7 +504,8 @@ Chỉ còn **art thật**, không chặn phiếu nào. Chưa có ảnh thì dùn
 
 | Nội dung | Ở đâu | Cho phiếu |
 |---|---|---|
-| Truyện, cả 3 lựa chọn cảnh 14 | [STORY_CHAPTER_1.md](STORY_CHAPTER_1.md) | S08 |
+| Truyện, cả 3 lựa chọn cảnh 14 | [STORY_CHAPTER_1.md](STORY_CHAPTER_1.md) | S14, S08 |
+| Câu hướng dẫn luật mới | Phiếu S15 ở trên | S15 |
 | Tuyệt kỹ bậc 3 | [ULTIMATES_CHAPTER_1.md](ULTIMATES_CHAPTER_1.md) | S04, S05 |
 | Tích và lời thoại Tiên Dung | Phiếu S05 ở trên | S05 |
 | 14 câu hỏi về tích | [TALES_CHAPTER_1.md](TALES_CHAPTER_1.md) | S09 |
