@@ -18,3 +18,13 @@ export async function battle(page: Page, manual = true): Promise<string> {
   }
   throw new Error('Trận quá lâu');
 }
+/** Takes the Cao Biền fight to the moment he wipes the names, answers every question with `pick`, then leaves him one blow from the end. */
+export async function names(page: Page, pick: (n: number, right: number) => number = (_, r) => r): Promise<number> {
+  await page.locator('.ord').first().waitFor(); await page.evaluate(() => { const b = (window as any).__battle, k = b.units.find((u: any) => u.boss); k.stats.hp *= 1000; k.stats.atk = 1; k.hp = Math.ceil(k.stats.hp / 2) + 1; }); let n = 0;
+  for (const end = Date.now() + 45_000; Date.now() < end; ) {
+    if (await page.evaluate(() => (window as any).__lmk.app.s.flags.story_c18)) { await page.evaluate(() => { (window as any).__battle.units.find((u: any) => u.boss).hp = 1; }); return n; }
+    if (await page.locator('.storypick').count()) { const r = await page.evaluate(() => (window as any).__battle.asking.right); await page.locator('.storypick .choice').nth(pick(n++, r)).click(); } else if (await page.locator('.story .skip').count()) await page.locator('.story .skip').click({ timeout: 1000 }).catch(() => undefined);
+    await page.waitForTimeout(150);
+  }
+  throw new Error('Chưa gọi lại đủ tên');
+}

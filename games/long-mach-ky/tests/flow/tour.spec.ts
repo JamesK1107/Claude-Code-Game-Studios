@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { battle, open, skipStory } from './driver';
+import { battle, names, open, skipStory } from './driver';
 /** Builds a mid-game save through the real rules, then walks through every screen. */
 async function mid(page: Page, o: { region?: number; step?: number; wp?: number; lv?: number } = {}): Promise<string[]> {
   const bad = await open(page); await page.evaluate(async (o) => {
@@ -24,6 +24,6 @@ for (const [i, id] of ['phong_chau', 'long_bien', 'hai_mon', 'dai_la'].entries()
   const bad = await mid(page, { region: Math.min(2, i), step: 18, lv: 36 });
   await page.evaluate(async (i) => { const G = await import('/src/core/game.ts' as string), F = await import('/src/ui/flow.ts' as string), s = (window as any).__lmk.app.s; const f = i === 3 ? G.FINAL : G.siteFight(s, G.mapOf(s).sites.find((q: any) => q.id === 'nail')); void F.fight(f, { prep: false }); }, i);
   await page.locator('.ord').first().waitFor(); await page.waitForTimeout(1500); await shot(page, `4${i}-boss-a`); let n = 0; const t = setInterval(() => { void shot(page, `4${i}-boss-${n++ % 4}`).catch(() => undefined); }, 1300);
-  const r = await battle(page, i === 0); clearInterval(t); expect(['Chiến thắng', 'Thất bại']).toContain(r); console.log(id, r); if (r === 'Chiến thắng') { await page.getByRole('button', { name: 'Tiếp tục' }).click(); if (i < 3) { await page.locator('.world').waitFor(); await page.waitForTimeout(2200); await shot(page, `4${i}-bloom`); await skipStory(page); await page.locator('.dialog .choice').first().waitFor(); await shot(page, `4${i}-decree`); await page.locator('.dialog .choice').first().click(); } }
+  if (i === 3) { await names(page); } const r = await battle(page, i === 0); clearInterval(t); expect(['Chiến thắng', 'Thất bại']).toContain(r); console.log(id, r); if (r === 'Chiến thắng') { await page.getByRole('button', { name: 'Tiếp tục' }).click(); if (i < 3) { await page.locator('.world').waitFor(); await page.waitForTimeout(2200); await shot(page, `4${i}-bloom`); await skipStory(page); await page.locator('.dialog .choice').first().waitFor(); await shot(page, `4${i}-decree`); await page.locator('.dialog .choice').first().click(); } }
   expect(bad).toEqual([]);
 });

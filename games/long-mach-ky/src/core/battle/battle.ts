@@ -1,7 +1,7 @@
 import { Rng } from '../rng';
-import { TRAITS, type Trait } from '../config';
+import { TALES, TRAITS, type Trait } from '../config';
 import { HEIR, enemyDef } from '../content';
-import type { Effect, Motion, Passive, RootsDef, WeaponKind, SkillDef, Stats, StatusId, TargetKind, Trigger } from '../types';
+import type { EraseDef, Effect, Motion, Passive, RootsDef, WeaponKind, SkillDef, Stats, StatusId, TargetKind, Trigger } from '../types';
 
 export type Side = 'ally' | 'enemy';
 export interface Status { id: StatusId; turns: number; src: number; v: number }
@@ -9,17 +9,22 @@ export interface UnitSetup {
   ref: string; name: string; art: string; level: number; stats: Stats; skills: SkillDef[]; skillLv?: number[];
   passives?: Passive[]; weapon?: Partial<Record<WeaponKind | 'undyingHp', number>>; tags?: string[]; motion: Motion; color: string; glyph: string;
   /** Folder of the cut-in portrait when it differs from `art`. */ face?: string; /** Glow in the hero's color behind the figure. */ aura?: boolean;
-  boss?: boolean; heir?: boolean; scale?: number; roots?: RootsDef;
+  boss?: boolean; heir?: boolean; scale?: number; roots?: RootsDef; erase?: EraseDef;
 }
 export interface Unit extends UnitSetup {
   uid: number; side: Side; slot: number; hp: number; shield: number; gauge: number; dead: boolean; gone: boolean;
   statuses: Status[]; stacks: Record<string, number>; cds: Record<string, number>; uses: Record<string, number>;
   fired: Record<string, boolean>; delayed: number[]; ccTaken: number; undyingUsed: boolean;
   /** Boss state */
+  /** Name wiped away: off the field, and asked about again once the ally turn count reaches this. */ erased?: number;
   role?: 'root' | 'illusion' | 'seed'; charging?: string; core?: boolean; swallowed?: { by: number; need: number; turns: number }; hatch?: number;
 }
 export interface BattleSetup { allies: UnitSetup[]; waves: UnitSetup[][]; seed: number; traits?: string[]; rule?: string; /** Lasting this many ally turns wins the fight. */ survive?: number }
 export interface Command { skill: string; target: number }
+/** Which of the three answers the player picked. A move of the fight like any other, so it is part of a replay. */
+export interface Answer { answer: number }
+/** The question the fight is waiting on. */
+export interface Asking { uid: number; ref: string; options: string[]; right: number; again: boolean }
 export type BattleEvent =
   | { e: 'wave'; n: number; total: number; units: Unit[] }
   | { e: 'spawn'; unit: Unit }
@@ -41,6 +46,9 @@ export type BattleEvent =
   | { e: 'morph'; uid: number; art: string; name: string }
   | { e: 'swallow'; uid: number; by: number }
   | { e: 'release'; uid: number }
+  | { e: 'erase'; uid: number }
+  | { e: 'recall'; uid: number }
+  | { e: 'named'; uid: number }
   | { e: 'end'; win: boolean };
 
 export const FIRE_CAP = 8;
@@ -58,7 +66,9 @@ const clamp01 = (n: number): number => Math.max(0, Math.min(1, n));
 export class Battle {
   units: Unit[] = []; fire = 4; ring = 0; /** Turns saved up for the next pip while the drum is silent. */ beat = 0; fills = 0; cap = FIRE_CAP; nails = 0;
   wave = 0; playerTurns = 0; turns = 0; over: null | 'win' | 'lose' = null;
-  current: Unit | null = null; log: Command[] = [];
+  current: Unit | null = null; log: (Command | Answer)[] = [];
+  /** Set while a wiped name waits for an answer; `advance` stays put until `answer` is called. */ asking: Asking | null = null;
+  private wiping: { queue: Unit[]; away: number; named: boolean } | null = null; private orders = new Map<number, string[]>();
   private out: BattleEvent[] = []; private rng: Rng; private uid = 1; private depth = 0;
 
   constructor(public setup: BattleSetup) {
@@ -77,7 +87,7 @@ export class Battle {
     return u;
   }
   /** Living units that are on the field. */
-  living(side: Side): Unit[] { return this.units.filter((u) => u.side === side && !u.dead && !u.gone && !u.swallowed); }
+  living(side: Side): Unit[] { return this.units.filter((u) => u.side === side && !u.dead && !u.gone && !u.swallowed && u.erased === undefined); }
   fighters(side: Side): Unit[] { return this.living(side); }
   /** True while the drummer is down: the ring fills more slowly until someone revives them. */
   get muted(): boolean { return this.units.some((u) => u.heir && u.dead); }
@@ -105,11 +115,11 @@ export class Battle {
   atk(u: Unit): number { let v = u.stats.atk; if (this.st(u, 'atkup')) v *= 1.3; if (this.st(u, 'atkdown')) v *= 0.7; return v; }
   def(u: Unit): number { let v = u.stats.def; if (this.st(u, 'defup')) v *= 1.5; if (this.st(u, 'defbreak')) v *= 0.55; return v; }
 
-  /** Moves time to the next unit that can act. Returns it when it waits for a command, or null when the battle is over. */
+  /** Moves time to the next unit that can act. Returns it when it waits for a command, or null when the battle is over or a name is asked for (`asking`). */
   advance(): Unit | null {
-    if (this.over) return null;
+    if (this.over || this.names()) return null;
     for (let guard = 0; guard < 500; guard++) {
-      const pool = this.units.filter((u) => !u.dead && !u.gone && !u.swallowed);
+      const pool = this.units.filter((u) => !u.dead && !u.gone && !u.swallowed && u.erased === undefined);
       let best: Unit | null = null, bt = Infinity;
       for (const u of pool) {
         const t = Math.max(0, 1 - u.gauge) / this.spd(u);
@@ -402,7 +412,7 @@ export class Battle {
   }
   private checkEnd(): boolean {
     if (this.over) return true;
-    if (this.fighters('ally').length === 0) { this.finish(false); return true; }
+    if (this.fighters('ally').length === 0 && !this.units.some((u) => u.erased !== undefined)) { this.finish(false); return true; }
     if (this.units.every((u) => u.side !== 'enemy' || u.dead || u.gone)) {
       if (this.wave < this.setup.waves.length) { this.units = this.units.filter((u) => u.side === 'ally'); this.nextWave(); return false; }
       this.finish(true);
@@ -459,6 +469,7 @@ export class Battle {
     return this.checkEnd();
   }
   private bossHurt(b: Unit): void {
+    if (b.erase && !this.wiping && b.hp / b.stats.hp <= b.erase.at) this.wiping = { queue: this.fighters('ally').filter((u) => !u.heir && TALES.heroes[u.ref]), away: b.erase.away, named: false };
     if (b.ref !== 'ho_tinh') return;
     const n = b.stacks.split ?? 0, f = b.hp / b.stats.hp;
     if ((n === 0 && f < 0.7) || (n === 1 && f < 0.35)) {
@@ -500,6 +511,32 @@ export class Battle {
     this.emit({ e: 'note', uid: s.uid, text: ripe ? 'Đậu chín, binh mạnh!' : 'Tỉnh non, chân run lẩy bẩy.' });
   }
 
+  // ---------- wiped names ----------
+  /** Takes the next step of the wiping, between two turns. Returns true while a question waits. */
+  private names(): boolean {
+    if (this.asking) return true;
+    const w = this.wiping; if (!w || w.named) return false;
+    for (let u = w.queue.shift(); u; u = w.queue.shift()) if (!u.dead) { u.erased = Infinity; this.emit({ e: 'erase', uid: u.uid }); this.ask(u, false); return true; }
+    const lost = this.units.filter((u) => u.erased !== undefined);
+    // With nobody left standing there are no turns to wait for, so the question comes back at once.
+    const next = this.fighters('ally').length ? lost.find((u) => u.erased! <= this.playerTurns) : lost[0]; if (next) { this.ask(next, true); return true; }
+    if (lost.length) return false;
+    // Last he wipes the player's own name. The team calls it back, and the drum is whole again.
+    w.named = true; this.nails = 0; this.cap = FIRE_CAP; this.emit({ e: 'named', uid: this.units.find((u) => u.heir)?.uid ?? 0 }); this.gainFire(FIRE_CAP);
+    return false;
+  }
+  private ask(u: Unit, again: boolean): void {
+    const t = TALES.heroes[u.ref]; let l = this.orders.get(u.uid); if (!l) this.orders.set(u.uid, (l = this.rng.shuffle([t.right, ...t.wrong])));
+    this.asking = { uid: u.uid, ref: u.ref, options: l, right: l.indexOf(t.right), again };
+  }
+  /** Answers the waiting question. Right: the hero is back as they were. Wrong: they stay away for a while. */
+  answer(i: number): boolean {
+    const a = this.asking; if (!a || !a.options[i]) throw new Error('Không có câu hỏi nào');
+    const u = this.unit(a.uid), ok = i === a.right; this.asking = null; this.log.push({ answer: i });
+    if (ok) { u.erased = undefined; this.emit({ e: 'recall', uid: u.uid }); } else u.erased = this.playerTurns + this.wiping!.away;
+    return ok;
+  }
+
   // ---------- AI, used by enemies and by auto-battle ----------
   choose(u: Unit, focus?: number): Command {
     const usable = u.skills.filter((s) => s.effects && !this.blocked(u, s));
@@ -533,6 +570,6 @@ export class Battle {
       : kind === 'allies' || kind === 'self' || kind === 'dead_ally' ? this.targets(u, best)[0] : pickFoe();
     return { skill: best.id, target: t.uid };
   }
-  /** Plays the rest of the battle without input. */
-  autoRun(): 'win' | 'lose' { if (!this.units.some((u) => u.side === 'enemy') && !this.wave) this.start(); while (!this.over) { const u = this.advance(); if (u) this.act(this.choose(u)); } return this.over; }
+  /** Plays the rest of the battle without input, remembering every name. */
+  autoRun(): 'win' | 'lose' { if (!this.units.some((u) => u.side === 'enemy') && !this.wave) this.start(); while (!this.over) { const u = this.advance(); if (u) this.act(this.choose(u)); else if (this.asking) this.answer(this.asking.right); } return this.over; }
 }

@@ -5,6 +5,7 @@ import events from '../../data/events.json';
 import npcs from '../../data/npcs.json';
 import goals from '../../data/goals.json';
 import cast from '../../data/cast.json';
+import tales from '../../data/tales.json';
 import talks from '../../data/talks.json';
 import story from '../../data/story.json';
 import stages from '../../data/stages.json';
@@ -34,11 +35,13 @@ export interface Trial extends Fight { to: number; after: string; boss: string; 
 export interface Cond { hero?: string; noHero?: string; flag?: string; noFlag?: string; /** Region whose nail is still in. */ noNail?: string; choice?: [string, string] }
 export interface ChoiceOption { id: string; text: string; then: Panel[] }
 /** One story frame. `**bold**` and `*(direction)*` work in `text` and `caption`; `{heir}` is the player's name and `{HEIR}` the same in capitals. */
-export interface Panel { bg?: string; caption?: string; shot?: 'wide' | 'close' | 'tilt'; grey?: number; who?: string; name?: string; text?: string; sfx?: string; when?: Cond; /** Quiet frame: soft music, no shaking, no big drawn sounds. */ hush?: boolean; choice?: { id: string; options: ChoiceOption[] } }
+export interface Panel { bg?: string; caption?: string; shot?: 'wide' | 'close' | 'tilt'; grey?: number; who?: string; name?: string; text?: string; sfx?: string; when?: Cond; /** Quiet frame: soft music, no shaking, no big drawn sounds. */ hush?: boolean; choice?: { id: string; options: ChoiceOption[] }; /** Which moment of the last fight this frame belongs to: `open`, a hero, or `self`. */ part?: string }
 /** A scene, and what watching or skipping it to the end gives. */
 export interface Scene { bg?: string; hush?: boolean; heroes?: string[]; flags?: string[]; panels: Panel[] }
 /** Someone who only lives in the story. `alias` shows until flag `until` is set. */
 export interface CastDef { id: string; name: string; alias?: string; until?: string; glyph: string; color: string }
+/** What a hero must be remembered for. Animals and stone have a `caption` where others have a line `back`. */
+export interface Tale { ask: string; right: string; wrong: string[]; back?: string; caption?: string }
 /** A line spoken during a fight. `by`: whose ultimate sets it off. */
 export interface Talk { on: 'start' | 'half' | 'charge' | 'ult' | 'win'; by?: string; who: string; name?: string; text: string }
 export interface Goal { id: string; text: string; stat: string; n: number; give: Give; hidden?: boolean }
@@ -75,6 +78,7 @@ export const NPCS = npcs as unknown as NpcDef[];
 export const TASKS = goals.tasks as unknown as Goal[];
 export const ACHIEVEMENTS = (goals.achievements as unknown as Goal[]).filter((g) => !g.hidden);
 export const STORY = story as unknown as Record<string, Scene>;
+export const TALES = tales as unknown as { common: { right_sfx: string; wrong: { who: string; text: string }; retry: { who: string; text: string } }; heroes: Record<string, Tale> };
 export const CAST = cast as unknown as CastDef[];
 /** Lines in fights, by `prologue`, region id or `dai_la`. */
 export const TALKS = talks as unknown as Record<string, Talk[]>;

@@ -3,11 +3,11 @@
 exports[`trùm > cao_bien: diễn biến trận giữ nguyên với cùng seed 1`] = `
 [
   "lose:122:0d1913e239",
-  "win:68:86cb803f74",
-  "lose:118:53fbd6fc24",
-  "win:72:4d624b10a2",
+  "win:63:e5dc48fc43",
+  "lose:118:24ed17f3e3",
+  "win:78:41e2998da9",
   "lose:140:e0e34e2e2b",
-  "lose:122:b3472932c0",
+  "lose:121:ed04190250",
 ]
 `;
 

@@ -1,4 +1,4 @@
-import { CAST, NPCS, STORY, TALKS, type Cond, type Panel, type Scene, type Talk } from './config';
+import { CAST, NPCS, STORY, TALES, TALKS, type Cond, type Panel, type Scene, type Talk } from './config';
 import { ENEMIES, ALL_HEROES } from './content';
 import { addHero, autoTeam, type FightCtx, type GameState } from './game';
 
@@ -69,5 +69,13 @@ export const fill = (t: string, name: string): string => t.replaceAll('{heir}', 
 export function rich(t: string): { text: string; kind: 'plain' | 'bold' | 'aside' }[] {
   return t.split(/(\*\*.+?\*\*|\*\(.+?\)\*)/).filter(Boolean).map((x) => (x.startsWith('**') ? { text: x.slice(2, -2), kind: 'bold' } : x.startsWith('*(') ? { text: x.slice(2, -2), kind: 'aside' } : { text: x, kind: 'plain' }));
 }
+/** The short scene that asks for one wiped name: what Cao Biền says, three answers, and what each brings. The pick is called `name`. */
+export function askScene(a: { ref: string; options: string[]; right: number; again: boolean }, first: boolean): Scene {
+  const all = STORY.c18, t = TALES.heroes[a.ref], part = (k: string): Panel[] => all.panels.filter((p) => p.part === k), own = part(a.ref).filter((p) => p.text), { common } = TALES;
+  const ok: Panel[] = [...own, { sfx: common.right_sfx }, t.back ? { who: a.ref, text: t.back } : { caption: t.caption }], bad: Panel[] = [{ ...common.wrong, name: 'Cao Biền' }];
+  return { bg: all.bg, hush: true, panels: [...(first ? part('open') : []), ...(a.again ? [common.retry] : []), { who: 'cao_bien', name: 'Cao Biền', text: t.ask, choice: { id: 'name', options: a.options.map((text, i) => ({ id: String(i), text, then: i === a.right ? ok : bad })) } }] };
+}
+/** The end of scene 18: the player's own name is wiped, and the team calls it back. */
+export const nameScene = (): Scene => ({ ...STORY.c18, panels: STORY.c18.panels.filter((p) => p.part === 'self') });
 /** Lines this fight can have, or none. */
 export const talksOf = (f: Pick<FightCtx, 'kind' | 'region'>): Talk[] => TALKS[f.kind === 'prologue' ? 'prologue' : f.kind === 'nail' ? f.region : f.kind === 'final' ? 'dai_la' : ''] ?? [];

@@ -46,9 +46,11 @@ export interface HeroDef {
 }
 export interface EnemyDef {
   id: string; name: string; region: string; tags: string[]; boss?: boolean; motion: Motion; color: string; glyph: string;
-  stats: BaseStats; skills: SkillDef[]; hint?: string; roots?: RootsDef;
+  stats: BaseStats; skills: SkillDef[]; hint?: string; roots?: RootsDef; erase?: EraseDef;
 }
 /** A boss that grows two guards. While one stands, hits on the boss are multiplied by `guard`. Every `every` turns it winds up skill `charge`, which breaking the marked guard cancels. */
+/** Boss that wipes names away once, at `at` of its health. A hero answered wrongly stays away for `away` ally turns. */
+export interface EraseDef { at: number; away: number }
 export interface RootsDef { minion: string; name: string; hp: number; atk: number; scale: number; guard: number; every: number; regrow: number; charge: string }
 export type WeaponKind = 'fireOnTurn' | 'startGauge' | 'vsHealthy' | 'startShield' | 'pierce' | 'healCleanse' | 'burnOnHit' | 'slowOnHit' | 'counter' | 'undying';
 /** A hero's own weapon. The effect opens at `v5` and grows to `v10` at the last level. `hp10`: health kept by `undying` at the last level. `after`: new name once a story flag is set. */

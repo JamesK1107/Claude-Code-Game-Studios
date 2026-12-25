@@ -297,7 +297,7 @@ export const TUNE = ECO.enemy;
 export function enemySetup(ref: string, lv: number, rule?: string): UnitSetup {
   const d = enemyDef(ref), g = growth(lv) * 1.02, early = lv < 8 ? 0.62 + lv * 0.045 : 1, late = 1 + Math.max(0, lv - 8) * TUNE.late;
   const r = { spd: rule === 'swift' ? 25 : 0, def: rule === 'tough' ? 1.5 : 1, atk: rule === 'fury' ? 1.25 : 1, hp: rule === 'fury' ? 0.8 : 1 };
-  return { ref, name: d.name, art: `${d.boss ? 'bosses' : 'enemies'}/${ref}`, level: lv, motion: d.motion, color: d.color, glyph: d.glyph, tags: d.tags, boss: d.boss, roots: d.roots, skills: d.skills, scale: d.boss ? 1.65 : 0.92,
+  return { ref, name: d.name, art: `${d.boss ? 'bosses' : 'enemies'}/${ref}`, level: lv, motion: d.motion, color: d.color, glyph: d.glyph, tags: d.tags, boss: d.boss, roots: d.roots, erase: d.erase, skills: d.skills, scale: d.boss ? 1.65 : 0.92,
     stats: { hp: Math.round(d.stats.hp * g * early * late * r.hp * TUNE.hp), atk: Math.round(d.stats.atk * g * early * late * r.atk * TUNE.atk), def: Math.round(d.stats.def * g * r.def), spd: d.stats.spd + r.spd, crit: d.stats.crit, critDmg: 1.5, hit: Math.max(0, lv - 10) * 0.01, res: Math.max(0, lv - 10) * 0.008 } };
 }
 export function heroSetup(s: GameState, id: string): UnitSetup {

@@ -18,7 +18,7 @@
  {"id":"1","name":"Quẫy Đuôi","cost":0,"target":"enemy","anim":"melee","effects":[{"t":"dmg","m":1.05}]},
  {"id":"2","name":"Sóng Thần","cost":0,"cd":3,"target":"enemies","anim":"smash","sfx":"ẦM ẦM!","effects":[{"t":"dmg","m":0.85},{"t":"gauge","v":-0.12}]},
  {"id":"3","name":"Nuốt Chửng","cost":0,"cd":5,"target":"enemy","anim":"smash","sfx":"ỰC!","effects":[{"t":"swallow","m":0.1,"turns":3}]}]},
-{"id":"cao_bien","name":"Bóng Cao Biền","region":"dai_la","tags":["nguoi"],"boss":true,"motion":"floating","color":"#553C9A","glyph":"🪧","stats":{"hp":78000,"atk":2900,"def":420,"spd":114,"crit":0.08},
+{"id":"cao_bien","name":"Bóng Cao Biền","region":"dai_la","tags":["nguoi"],"boss":true,"motion":"floating","color":"#553C9A","erase":{"at":0.5,"away":2},"glyph":"🪧","stats":{"hp":78000,"atk":2900,"def":420,"spd":114,"crit":0.08},
  "hint":"Đinh trấn khóa ô Linh Hỏa của trống. Hạt đậu đang ủ sẽ thành binh rất mạnh; đánh sớm thì chúng tỉnh non và yếu hẳn.",
  "skills":[
  {"id":"1","name":"Bùa Trấn","cost":0,"target":"enemy","anim":"ranged","effects":[{"t":"dmg","m":1.0}]},

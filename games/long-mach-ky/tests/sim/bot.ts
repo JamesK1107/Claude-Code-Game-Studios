@@ -15,7 +15,7 @@ export function playCampaign(o: BotOpts): { s: G.GameState; log: BotLog } {
     prep();
     if (f.picks) f.team = s.team.slice().sort((a, b) => s.heroes[b].step - s.heroes[a].step || G.power(G.heroStats(s, s.heroes[b])) - G.power(G.heroStats(s, s.heroes[a]))).slice(0, f.picks);
     const b = new Battle(G.setupFight(s, f)); b.start();
-    while (!b.over) { const u = b.advance(); if (!u) break; if (o.random && u.side === 'ally') { const k = r.pick(u.skills.filter((q) => q.effects && !b.blocked(u, q))); b.act({ skill: k.id, target: r.pick(b.targets(u, k)).uid }); } else b.act(b.choose(u)); }
+    while (!b.over) { const u = b.advance(); if (!u) { if (b.asking) { b.answer(b.asking.right); continue; } break; } if (o.random && u.side === 'ally') { const k = r.pick(u.skills.filter((q) => q.effects && !b.blocked(u, q))); b.act({ skill: k.id, target: r.pick(b.targets(u, k)).uid }); } else b.act(b.choose(u)); }
     log.fights++; log.turns += b.turns; const p = (log.perRegion[f.region] ??= { fights: 0, losses: 0, lv: 0, pulls: 0 }); p.fights++;
     p.lv = Math.max(...s.team.map((id) => s.heroes[id].step)); p.pulls = s.stats.pulls ?? 0;
     if (b.over === 'win') { G.win(s, f); return true; }

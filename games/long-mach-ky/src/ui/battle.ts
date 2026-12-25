@@ -10,6 +10,8 @@ import { BattleScene } from '../scenes/battleScene';
 import { saveSettings, settings } from '../platform/storage';
 import { app, dialog, dialogsOpen, mount } from './app';
 import { btn, h, icon, pic } from './dom';
+import { askScene, finish, nameScene } from '../core/story';
+import { playScene } from './story';
 import { BattleTalk } from './talk';
 import { STATUS, kindText, skillText } from './text';
 
@@ -49,7 +51,7 @@ export async function playBattle(f: G.FightCtx, o: { tutorial?: boolean } = {}):
   const lines = new BattleTalk(f, field, scene, (who) => b.units.find((u) => (who === 'heir' ? u.heir : u.ref === who)));
   // ---------- turn order and fire ----------
   const drawOrder = (): void => {
-    const sim = b.units.filter((u) => !u.dead && !u.gone && !u.swallowed).map((u) => ({ u, g: u.gauge, sp: b.spd(u) })), out: Unit[] = turnOf !== null && b.current ? [b.current] : [];
+    const sim = b.units.filter((u) => !u.dead && !u.gone && !u.swallowed && u.erased === undefined).map((u) => ({ u, g: u.gauge, sp: b.spd(u) })), out: Unit[] = turnOf !== null && b.current ? [b.current] : [];
     for (let i = out.length; i < 9 && sim.length; i++) { const n = sim.reduce((a, c) => ((1 - c.g) / c.sp < (1 - a.g) / a.sp ? c : a)), t = Math.max(0, 1 - n.g) / n.sp; sim.forEach((q) => { q.g += q.sp * t; }); n.g = 0; out.push(n.u); }
     order.replaceChildren(...out.map((u, i) => h('span', { class: `ord ${u.side} ${i === 0 && turnOf !== null ? 'now' : ''}`, title: u.name }, pic(`${bars.get(u.uid)?.v.art ?? u.art}/${/^enemies/.test(u.art) ? 'idle' : /^bosses/.test(u.art) ? 'portrait' : 'icon'}`, 'crop'), art.has('ui/node_frame') && h('img', { src: art.url('ui/node_frame'), class: 'nf', alt: '' }))));
   };
@@ -77,7 +79,9 @@ export async function playBattle(f: G.FightCtx, o: { tutorial?: boolean } = {}):
       case 'note': if (e.charge) lines.cue('charge'); say(e.text); float(e.uid, e.text.length < 14 ? e.text : '!', 'note'); await stage.wait(0.55); break;
       case 'spawn': orig.set(e.unit.uid, { art: e.unit.art, name: e.unit.name }); addBar(e.unit); if (e.unit.role === 'illusion') { bars.get(e.unit.uid)!.v.masked = true; draw(e.unit.uid); } await scene.add(e.unit); slots(); break;
       case 'morph': { const U = scene.units.get(e.uid); if (v && U) { v.name = e.name; v.art = e.art; if (e.name.endsWith('?')) { v.masked = true; U.unit.scale = 1; } const real = b.units.find((x) => x.uid === e.uid); if (real && !e.name.endsWith('?')) { U.unit.scale = real.scale; v.max = real.stats.hp; v.hp = real.hp; } await U.morph(e.art); scene.buff(e.uid, '#ffffff'); draw(e.uid); slots(); } break; }
-      case 'swallow': await scene.vanish(e.uid, true, e.by); break; case 'release': await scene.vanish(e.uid, false); break;
+      case 'swallow': await scene.vanish(e.uid, true, e.by); break; case 'release': case 'recall': await scene.vanish(e.uid, false); if (e.e === 'recall') scene.buff(e.uid, '#F2B33D'); drawOrder(); break;
+      case 'erase': audio.fx('debuff'); await scene.vanish(e.uid, true); drawOrder(); break;
+      case 'named': await playScene(nameScene(), 'c18', () => { if (f.kind === 'final') finish(s, 'c18'); }); audio.fx('bloom'); break;
       case 'turn': turnOf = e.uid; if (f.survive) { if (bars.get(e.uid)?.el.classList.contains('ally')) lasted++; wave.textContent = `Trụ ${Math.min(lasted, f.survive)}/${f.survive} lượt`; } scene.turnRing(e.uid); drawOrder(); if (o.tutorial) break; await stage.wait(0.1); break;
       default: break;
     }
@@ -121,12 +125,15 @@ export async function playBattle(f: G.FightCtx, o: { tutorial?: boolean } = {}):
   const keys = (e: KeyboardEvent): void => { if (dialogsOpen() || !choosing || !pick) return; const n = Number(e.key); if (n >= 1 && n <= choosing.u.skills.length) (skills.children[n - 1] as HTMLElement).click(); else if ((e.key === 'Enter' || e.key === ' ') && !(e.target as HTMLElement).closest?.('button')) { e.preventDefault(); pick({ skill: choosing.skill.id, target: b.targets(choosing.u, choosing.skill)[0].uid }); } };
   window.addEventListener('keydown', keys);
 
+  /** A wiped name. Even auto mode stops here: remembering is the player's part. */
+  let asked = false; const recall = async (): Promise<void> => { const p = await playScene(askScene(b.asking!, !asked), 'c18'); asked = true; if (quit) return; b.answer(Number(p.name)); await play(b.drain()); };
+
   // ---------- loop ----------
   audio.play(f.waves.some((w) => w.some((x) => ['moc_tinh', 'ho_tinh', 'ngu_tinh', 'cao_bien'].includes(x))) ? 'boss' : 'battle'); stage.show(scene); (window as unknown as { __battle?: Battle }).__battle = b;
   await scene.load(); if (!quit) { for (const u of b.units) addBar(structuredClone(u)); void Promise.all(b.units.map((u) => scene.add(structuredClone(u)))); drawFire(b.fire, 0, b.cap); b.start(); await play(b.drain()); drawOrder(); lines.cue('start'); }
   if (o.tutorial) { hint.textContent = 'Chọn chiêu ở góc phải rồi chạm vào kẻ địch. Chiêu mạnh tốn Linh Hỏa 🔥.'; hint.hidden = false; }
   while (!b.over && !quit) {
-    const u = b.advance(); await play(b.drain()); if (!u || quit || b.over) { if (!u) continue; break; }
+    const u = b.advance(); await play(b.drain()); if (b.asking && !quit) { await recall(); continue; } if (!u || quit || b.over) { if (!u) continue; break; }
     let c: { skill: string; target: number } | null = null; if (u.side === 'ally' && !auto) { c = await command(u); if (quit) break; if (o.tutorial) hint.hidden = true; }
     c ??= b.choose(u, u.side === 'ally' ? focus : undefined); b.act(c); turnOf = null; await play(b.drain()); drawOrder();
     if (focus !== undefined && !b.units.some((x) => x.uid === focus && !x.dead)) focus = undefined;
