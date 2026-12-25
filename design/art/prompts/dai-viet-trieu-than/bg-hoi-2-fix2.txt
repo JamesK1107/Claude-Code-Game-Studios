@@ -1,0 +1,7 @@
+Edit the reference picture, a webtoon-style background of an old Vietnamese fishing village, landscape 1536 x 1024. Change ONLY the foliage of the bamboo clump in the upper left corner. Everything else stays exactly as it is: houses, basket boats, nets, water, pale green ground, reeds, camera, outlines, colours.
+
+The present foliage is wrong: its leaves spread from one point like the fingers of a hand. Remove every such hand-shaped or star-shaped cluster.
+
+Replace it with true bamboo foliage: long thin arching side twigs that bend downward under their weight; along each twig the leaves are attached one after another at different points, alternating left and right, like a feather or a fern, never several from the same point. Each leaf is a single narrow blade, about eight times longer than wide, straight, with a sharp tip, and hangs down at a slant. Leaves overlap into soft drooping plumes. Keep the jointed green culms.
+
+No people, no animals, no text, no watermark, no frame.

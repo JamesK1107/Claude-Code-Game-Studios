@@ -1,0 +1,9 @@
+Edit the reference picture. It is an approved illustration that is being separated into layers for a gentle parallax animation. Output 1024 x 1536, the same canvas as the reference. Everything that stays must keep EXACTLY its position, size, angle, colours, line work and lighting, so that the layer can be laid back over the reference and match.
+
+KEEP: only the scenery: the purple and orange stormy sunset sky, the setting sun, the mountain with mist, the rice fields, and the bamboo groves at the bottom corners.
+
+REMOVE completely: the man, his cape, the bamboo clump in his hand, the iron horse, all flames and embers, every golden chain and chain fragment.
+
+PAINT IN the areas they covered as a natural continuation of the same sky, clouds, mountains and fields, with no ghost outline, no smear and no empty patch. Fully opaque, painted edge to edge.
+
+AVOID: any person or animal, text, watermark, frame.

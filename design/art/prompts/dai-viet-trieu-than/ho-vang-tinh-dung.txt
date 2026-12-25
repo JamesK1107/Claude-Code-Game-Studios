@@ -1,0 +1,11 @@
+One full-body enemy cut-out for a 2D turn-based battle. 1536 x 1024, landscape.
+
+The reference is the APPROVED design of this enemy. Draw the SAME one: same face or head, colours, markings, costume and details, same webtoon line work, crisp cel shading and saturated colour. A huge demon tiger, orange with black stripes, white ruff, yellow eyes, long fangs and claws.
+
+POSE: crouched on four legs ready to spring, shoulders high, one front paw lifted with claws out, roaring, tail curved up behind. A thin violet edge of demonic aura may cling to the back fur only. Body and face three-quarters to the viewer's LEFT.
+
+FRAMING: the whole figure inside the picture with a clear margin on every side, resting on one invisible flat ground line near the bottom. Strong simple silhouette, head large and unobstructed, readable at small size.
+
+BACKGROUND: fully transparent, a real alpha channel. If transparency is impossible, one flat pure magenta #FF00FF everywhere. Never a painted checkerboard. No ground, no rocks, no water, no cast shadow, no scenery, no loose glow or particles away from the body.
+
+AVOID: text, letters, seal stamp, watermark, frame; a changed design; extra limbs, extra heads; any part cropped by the picture edge.

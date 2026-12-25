@@ -1,0 +1,10 @@
+One 2D battle effect: HEALING. 1024 x 1024.
+
+Rising blessing: one open lotus flower at the bottom centre seen slightly from above, and from it soft ribbons of light curl upward in a loose spiral with about ten lotus petals and ten round dew drops floating up, getting smaller toward the top. Airy, with much empty transparent space in the middle so a character behind it stays visible. Clear margin, nothing cropped.
+
+COLOUR: pure white, pale grey and mid grey only, no hue at all, because the game tints it per hero. Dark charcoal only for thin outlines.
+STYLE: Vietnamese webtoon game effect, crisp cel-shaded shapes with clean hard edges and a few bold inner lines, matching the line work of reference 1. Use reference 1 ONLY for line quality; no person, no weapon and no scenery from it.
+
+BACKGROUND: fully transparent, a real alpha channel. No dark backing, no glow box, no ground.
+
+AVOID: text, letters, numbers, seal stamp, watermark, frame, people, hands, Chinese or Japanese motifs, photo-real smoke.

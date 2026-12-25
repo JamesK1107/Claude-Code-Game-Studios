@@ -1,0 +1,11 @@
+One full-body enemy cut-out for a 2D turn-based battle. 1024 x 1536, vertical.
+
+The reference is the APPROVED design of this enemy. Draw the SAME one: same face or head, colours, markings, costume and details, same webtoon line work, crisp cel shading and saturated colour. A giant olive-green horned python with a red crest, pale banded belly, no limbs.
+
+POSE: charging its deadliest attack: neck pulled far back and swollen like a drawn bow, throat and upper belly bulging and glowing orange-red from inside, jaws stretched open to the limit with a white-hot core of light in the mouth, crest fully raised, eyes blazing, coils squeezed tight. A few dark wind ribbons curl into the mouth, touching the head. Clearly different in outline from a calm snake with a closed mouth. Body and face three-quarters to the viewer's LEFT.
+
+FRAMING: the whole figure inside the picture with a clear margin on every side, resting on one invisible flat ground line near the bottom. Strong simple silhouette, head large and unobstructed, readable at small size.
+
+BACKGROUND: fully transparent, a real alpha channel. If transparency is impossible, one flat pure magenta #FF00FF everywhere. Never a painted checkerboard. No ground, no rocks, no water, no cast shadow, no scenery, no loose glow or particles away from the body.
+
+AVOID: text, letters, seal stamp, watermark, frame; a changed design; extra limbs, extra heads; any part cropped by the picture edge.

@@ -9,3 +9,641 @@
 #   date: 2026-01-31
 #   ships: true               # false for a file only the build uses
 #   placeholder: true         # until it is replaced; leave the line out otherwise
+- path: assets/tran-hung-dao.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/heroes/tran-hung-dao.png; resized to 512x768 WebP with Pillow"
+  date: 2026-12-25
+  ships: true
+- path: assets/tien-dung.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/heroes/tien-dung.png; resized to 512x768 WebP with Pillow"
+  date: 2026-12-25
+  ships: true
+- path: assets/thanh-giong.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/heroes/thanh-giong.png; resized to 512x768 WebP with Pillow"
+  date: 2026-12-25
+  ships: true
+- path: assets/thanh-giong-sealed.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/heroes/thanh-giong-sealed.png; resized to 512x768 WebP with Pillow"
+  date: 2026-12-25
+  ships: true
+- path: assets/lac-quan.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/heroes/lac-quan.png; resized to 512x768 WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/ba-trieu.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/heroes/ba-trieu.png; resized to 512x768 WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/nghe.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/heroes/nghe.png; resized to 512x768 WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/than-kim-quy.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/heroes/than-kim-quy.png; resized to 512x768 WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/da-tuong.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/heroes/da-tuong.png; resized to 512x768 WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/coc-tia.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/heroes/coc-tia.png; resized to 512x768 WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/thanh-giong_danh_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/thanh-giong/thanh-giong_danh_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/thanh-giong_di_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/thanh-giong/thanh-giong_di_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/thanh-giong_di_01.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/thanh-giong/thanh-giong_di_01.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/thanh-giong_di_02.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/thanh-giong/thanh-giong_di_02.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/thanh-giong_di_03.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/thanh-giong/thanh-giong_di_03.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/thanh-giong_dung_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/thanh-giong/thanh-giong_dung_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/thanh-giong_guc_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/thanh-giong/thanh-giong_guc_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/thanh-giong_lua_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/thanh-giong/thanh-giong_lua_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/thanh-giong_lua_01.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/thanh-giong/thanh-giong_lua_01.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/thanh-giong_lua_02.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/thanh-giong/thanh-giong_lua_02.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/thanh-giong_lua_03.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/thanh-giong/thanh-giong_lua_03.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/thanh-giong_trieu-hoi_nen.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/thanh-giong/thanh-giong_trieu-hoi_nen.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/thanh-giong_trieu-hoi_ngua.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/thanh-giong/thanh-giong_trieu-hoi_ngua.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/thanh-giong_trieu-hoi_nguoi.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/thanh-giong/thanh-giong_trieu-hoi_nguoi.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/thanh-giong_trung-don_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/thanh-giong/thanh-giong_trung-don_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/chan-tinh.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/monsters/chan-tinh.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/ho-tinh.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/monsters/ho-tinh.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/ly-thong.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/monsters/ly-thong.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/ho-vang-tinh.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/monsters/ho-vang-tinh.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/ngu-tinh.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/monsters/ngu-tinh.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/moc-tinh.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/monsters/moc-tinh.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/tam-ma.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/monsters/tam-ma.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/chan-tinh_dung_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/monsters/chan-tinh_dung_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/chan-tinh_gong_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/monsters/chan-tinh_gong_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/bg-chuong-1.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/backgrounds/bg-chuong-1.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/fx/fx-chem.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/fx/fx-chem.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/fx/fx-khien.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/fx/fx-khien.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/fx/fx-hoi-mau.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/fx/fx-hoi-mau.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/fx/fx-tuyet-van-kiep.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/fx/fx-tuyet-van-kiep.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/chan-tinh_dung_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/monsters/chan-tinh_dung_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/chan-tinh_gong_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/monsters/chan-tinh_gong_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/ho-tinh_dung_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/monsters/ho-tinh_dung_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/ho-vang-tinh_dung_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/monsters/ho-vang-tinh_dung_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/ly-thong_dung_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/monsters/ly-thong_dung_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/moc-tinh_dung_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/monsters/moc-tinh_dung_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/ngu-tinh_dung_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/monsters/ngu-tinh_dung_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/tam-ma_dung_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/monsters/tam-ma_dung_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/fx/fx-dam.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/fx/fx-dam.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/fx/fx-ban.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/fx/fx-ban.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/fx/fx-va.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/fx/fx-va.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/fx/fx-lua.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/fx/fx-lua.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/bg-hoi-1.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/backgrounds/bg-hoi-1.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/tien-dung_dung_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/tien-dung/tien-dung_dung_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/tien-dung_danh_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/tien-dung/tien-dung_danh_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/tien-dung_trung-don_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/tien-dung/tien-dung_trung-don_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/tien-dung_guc_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/tien-dung/tien-dung_guc_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/ho-tinh_danh_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/ho-tinh/ho-tinh_danh_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/ho-tinh_trung-don_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/ho-tinh/ho-tinh_trung-don_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/lac-quan_ban_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/lac-quan/lac-quan_ban_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/bg-hoi-2.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/backgrounds/bg-hoi-2.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/lac-quan_dung_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/lac-quan/lac-quan_dung_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/lac-quan_lay-da_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/lac-quan/lac-quan_lay-da_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/lac-quan_danh_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/lac-quan/lac-quan_danh_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/lac-quan_guc_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/lac-quan/lac-quan_guc_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/lac-quan_trung-don_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/lac-quan/lac-quan_trung-don_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/tien-dung_lay-da_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/tien-dung/tien-dung_lay-da_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/ho-tinh_lay-da_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/ho-tinh/ho-tinh_lay-da_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/chan-tinh_lay-da_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/chan-tinh/chan-tinh_lay-da_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/chan-tinh_danh_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/chan-tinh/chan-tinh_danh_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/chan-tinh_trung-don_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/chan-tinh/chan-tinh_trung-don_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/nghe_dung_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/nghe/nghe_dung_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/ba-trieu_dung_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/ba-trieu/ba-trieu_dung_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/than-kim-quy_dung_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/than-kim-quy/than-kim-quy_dung_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/fx/fx-voi-trang.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/fx/fx-voi-trang.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/nghe_lay-da_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/nghe/nghe_lay-da_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/nghe_danh_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/nghe/nghe_danh_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/nghe_trung-don_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/nghe/nghe_trung-don_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/nghe_guc_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/nghe/nghe_guc_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/ba-trieu_lay-da_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/ba-trieu/ba-trieu_lay-da_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/ba-trieu_danh_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/ba-trieu/ba-trieu_danh_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/ba-trieu_trung-don_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/ba-trieu/ba-trieu_trung-don_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/ba-trieu_guc_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/ba-trieu/ba-trieu_guc_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/than-kim-quy_lay-da_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/than-kim-quy/than-kim-quy_lay-da_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/than-kim-quy_danh_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/than-kim-quy/than-kim-quy_danh_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/than-kim-quy_trung-don_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/than-kim-quy/than-kim-quy_trung-don_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/than-kim-quy_guc_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/than-kim-quy/than-kim-quy_guc_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/tran-hung-dao_dung_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/tran-hung-dao/tran-hung-dao_dung_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/da-tuong_dung_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/da-tuong/da-tuong_dung_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/coc-tia_dung_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/coc-tia/coc-tia_dung_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/tran-hung-dao_lay-da_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/tran-hung-dao/tran-hung-dao_lay-da_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/tran-hung-dao_danh_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/tran-hung-dao/tran-hung-dao_danh_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/tran-hung-dao_trung-don_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/tran-hung-dao/tran-hung-dao_trung-don_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/tran-hung-dao_guc_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/tran-hung-dao/tran-hung-dao_guc_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/da-tuong_lay-da_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/da-tuong/da-tuong_lay-da_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/da-tuong_danh_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/da-tuong/da-tuong_danh_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/da-tuong_trung-don_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/da-tuong/da-tuong_trung-don_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/da-tuong_guc_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/da-tuong/da-tuong_guc_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/thanh-giong-sealed_dung_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/thanh-giong-sealed/thanh-giong-sealed_dung_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/fx/fx-voi-xam.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/fx/fx-voi-xam.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/coc-tia_lay-da_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/coc-tia/coc-tia_lay-da_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/coc-tia_danh_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/coc-tia/coc-tia_danh_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/coc-tia_trung-don_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/coc-tia/coc-tia_trung-don_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/coc-tia_guc_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/coc-tia/coc-tia_guc_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/thanh-giong-sealed_lay-da_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/thanh-giong-sealed/thanh-giong-sealed_lay-da_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/thanh-giong-sealed_danh_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/thanh-giong-sealed/thanh-giong-sealed_danh_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/thanh-giong-sealed_trung-don_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/thanh-giong-sealed/thanh-giong-sealed_trung-don_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true
+- path: assets/anim/thanh-giong-sealed_guc_00.webp
+  origin: ai
+  tool: "Codex image_gen, from assets/dai-viet-trieu-than/anim/thanh-giong-sealed/thanh-giong-sealed_guc_00.png; resized WebP with Pillow"
+  model: gpt-6.3-astra
+  date: 2026-12-25
+  ships: true

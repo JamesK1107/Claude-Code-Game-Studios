@@ -1,0 +1,11 @@
+One full-body cut-out for a 2D turn-based battle. 1536 x 1024, landscape.
+
+The Nghe, the guardian beast of Vietnamese village gates. Reference 1 is the approved key art; reference 2, when given, is the approved standing cut-out: match its size, build and details exactly. Only the pose and expression change. Draw the SAME creature: jade-green carved-stone body with worn patches, golden curled mane and brows, golden flame curls on the legs, one golden flame-shaped tail, short snout with fangs, amber eyes; around the neck a red braided cord with FIVE round bronze jingle bells, the middle one largest and golden (its own equipment, must be clearly visible), and a red cloth collar with gold edging. A stocky, dog-like Vietnamese nghe, not a Chinese lion, not a dragon.
+
+POSE: just hit from the right. Still facing the viewer's RIGHT, it recoils to the left: head turned aside and up, one eye shut, teeth clenched in pain, front paws off the ground, hind legs bent, bells flying. No blood.
+
+FRAMING: the whole body and everything held inside the picture with a clear margin on every side; feet on one invisible flat ground line near the bottom. The face is unobstructed. Same ink outline weight, cel shading and colours as the reference.
+
+BACKGROUND: fully transparent (real alpha channel), never a painted checkerboard. No ground, no water, no cast shadow, no glow ring, no scenery, no motion blur.
+
+AVOID: text, letters, watermark, frame lines; a different face or costume; Chinese, Japanese or Korean features; extra limbs, heads or tails; any part cropped by the picture edge.

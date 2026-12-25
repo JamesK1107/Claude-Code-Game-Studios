@@ -1,0 +1,15 @@
+Edit reference 1, a full-body fox cut-out for a 2D turn-based battle. 1536 x 1024, landscape. Reference 2 is the approved design of the same fox.
+
+CHANGE ONLY THE TAILS. Reference 1 has seven tails; the fox must have EXACTLY NINE. Redraw the fan so that it reads, from left to right:
+- four tails leaning left (tails 1, 2, 3, 4)
+- one tallest tail standing straight up in the centre (tail 5)
+- four tails leaning right (tails 6, 7, 8, 9)
+4 + 1 + 4 = 9. Make each tail slimmer than in reference 1 so that all nine fit. Each tail has its own clearly separate white tip, with empty transparent space between neighbouring tips, so a player can count nine white tips at a glance. No tail is hidden behind the body, the head or another tail, and none hangs down behind the hind legs.
+
+KEEP exactly as in reference 1: the face, sly look, yellow eyes, ears, body, low stalking pose on four black legs, facing the viewer's left, colours, webtoon line work and cel shading.
+
+FRAMING: the whole fox inside the picture with a clear margin on every side; scale it down slightly if the fan needs room.
+
+BACKGROUND: fully transparent, a real alpha channel. No ground, no shadow, no loose glow or particles.
+
+AVOID: seven, eight or ten tails; extra legs; text, letters, seal stamp, watermark, frame.

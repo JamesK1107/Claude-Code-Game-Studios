@@ -1,0 +1,6 @@
+One full-body character cut-out for a 2D turn-based battle, 1024 x 1536, vertical. Reference 1 is the approved standing cut-out of Princess Tien Dung. Draw the SAME woman with the same face, headband, feathers, costume, crooked leafy staff and conical hat. Only the pose changes.
+
+POSE: the wind-up just before throwing the hat. Body three-quarters to the viewer's RIGHT, weight on the bent back leg, torso twisted to the left, the conical hat drawn far BACK to the left at shoulder height in her left hand, across her chest, the staff planted upright in her right hand behind her, eyes fixed on the target at the right, lips pressed together, sleeves and hair swinging. Flat dark green shoes.
+
+FRAMING: the whole figure and everything held inside the picture with a clear margin on every side, feet on one invisible flat ground line near the bottom, the same body proportions and outline weight as the reference. The face is unobstructed. No extra limbs or fingers.
+Real transparent background (alpha channel), never a painted checkerboard. No ground, no shadow, no scenery, no motion blur, no text, no watermark, no frame, nothing cropped by the picture edge.

@@ -1,0 +1,17 @@
+One sprite sheet of a fire effect for a 2D turn-based battle. 1536 x 1024, landscape.
+
+The reference is for STYLE and for the flame design only: the fire breathed by the iron horse. Draw only fire: no horse, no man, no scenery.
+
+LAYOUT: a grid of 2 columns and 2 rows, 4 separate drawings, each centred in its own 768 x 512 cell with an empty gap around it; nothing crosses into a neighbouring cell.
+
+SEQUENCE, a jet of fire breathed from the LEFT toward the RIGHT; in every cell the source point is at the left side at the same height:
+1. top left: a small bright burst just leaving the source.
+2. top right: a long roaring jet reaching across the cell, white-yellow core, orange body.
+3. bottom left: the widest billow, curling flame tongues at the right end, the source already thinning.
+4. bottom right: the fire breaking apart into separate orange curls and embers, no core.
+
+STYLE: webtoon fire, clean shapes, crisp cel shading, two or three hard colour steps, saturated yellow and orange with deep red edges.
+
+BACKGROUND: fully transparent (real alpha channel). If transparency is impossible, one flat pure magenta #FF00FF everywhere, with no gradient. Never a painted checkerboard. No ground, no cast shadow, no glow, no scenery.
+
+AVOID: text, letters, numbers, labels, frame lines, borders, watermark; extra limbs, extra fingers; any part cropped by the picture edge.

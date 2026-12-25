@@ -1,0 +1,11 @@
+One full-body enemy cut-out for a 2D turn-based battle. 1536 x 1024, landscape.
+
+A walking demon banyan tree: bark face with yellow eyes, hanging aerial roots, two long branch arms with wooden claws, leafy crown, two thick root legs, glowing green sap. The reference is the approved cut-out: draw exactly the SAME one, same head, colours, markings and details. Only the pose and expression change.
+
+POSE: the claw blow. The trunk leans hard to the viewer's LEFT, one long branch arm swept fully forward to the left with wooden claws open, the other arm back, mouth roaring, leaves and hanging roots swinging to the right.
+
+FRAMING: the whole figure inside the picture with a clear margin on every side; resting on one invisible flat ground line near the bottom. Head large and unobstructed, strong simple silhouette, readable at small size. Same ink outline weight, cel shading and colours as the reference.
+
+BACKGROUND: fully transparent (real alpha channel), never a painted checkerboard. No ground, no rocks, no water, no cast shadow, no scenery, no motion blur, no loose particles.
+
+AVOID: text, letters, watermark, frame; a changed design; extra limbs, extra heads or a second figure; any part cropped by the picture edge.

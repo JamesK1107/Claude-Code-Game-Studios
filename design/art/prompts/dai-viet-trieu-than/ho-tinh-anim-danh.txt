@@ -1,0 +1,11 @@
+One full-body enemy cut-out for a 2D turn-based battle. 1536 x 1024, landscape.
+
+The reference is the APPROVED standing cut-out of this enemy, a sly orange fox demon. Draw the SAME fox with only the pose and expression changed: same face, yellow eyes, white ruff, black legs, same outline weight, colours and body size, and EXACTLY NINE slim white-tipped tails in a fan: four leaning left, one in the centre, four leaning right, each separate and countable.
+
+POSE: the pounce. It springs to the viewer's LEFT, body stretched long and low, both front paws reaching forward with claws out, hind legs pushing off behind, jaws open showing fangs, eyes narrowed, the nine tails swept back to the upper right but still a readable fan.
+
+FRAMING: the whole fox inside the picture with a clear margin on every side; scale it down slightly if the tails need room. It keeps facing the viewer's LEFT.
+
+BACKGROUND: fully transparent (real alpha channel). Never a painted checkerboard. No ground, no cast shadow, no glow, no motion blur.
+
+AVOID: seven, eight or ten tails; extra legs, extra heads; text, letters, watermark, frame; any part cropped by the picture edge.

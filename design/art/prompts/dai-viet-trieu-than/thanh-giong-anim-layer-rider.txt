@@ -1,0 +1,11 @@
+Edit the reference picture. It is an approved illustration that is being separated into layers for a gentle parallax animation. Output 1024 x 1536, the same canvas as the reference. Everything that stays must keep EXACTLY its position, size, angle, colours, line work and lighting, so that the layer can be laid back over the reference and match.
+
+KEEP: only the man: head, shouting face, raised arm with the whole bamboo clump and its root ball, armour, cape, sash, seated legs, boot, and the hand closed on short reins.
+
+REMOVE completely: the horse, its flames, all chains and chain fragments, all scenery. The reins end just past his fist.
+
+PAINT IN only the small parts of his legs and cape that the horse or chains covered.
+
+BACKGROUND: fully transparent (real alpha channel). If transparency is impossible, one flat pure magenta #FF00FF everywhere, with no gradient. Never a painted checkerboard. No ground, no cast shadow, no glow, no scenery.
+
+AVOID: text, letters, numbers, labels, frame lines, borders, watermark; a different face or costume; extra limbs, extra fingers; any part cropped by the picture edge.

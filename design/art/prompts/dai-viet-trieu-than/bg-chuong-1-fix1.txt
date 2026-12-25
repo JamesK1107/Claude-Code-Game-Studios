@@ -1,0 +1,7 @@
+Edit reference 1. Output 1536 x 1024, fully opaque, same framing. Change ONLY the one thing below; every other place, river, building, tree, colour and line stays exactly as it is.
+
+CHANGE: remove the dirt road that runs along the bottom from the broken jetty at the lower left to the front gate of the spiral citadel. Replace it with plain green river bank, reeds and grass. The citadel's front gate now simply opens onto a small patch of grass.
+
+KEEP the other dirt road unchanged: from the stranded prison boat up over the small bridge to the fishing hamlet, over the second bridge into the citadel, out to the walled estate, and over the last bridge to the cave. This is the only road on the map.
+
+AVOID: text, letters, seal stamp, watermark, frame, people, animals.

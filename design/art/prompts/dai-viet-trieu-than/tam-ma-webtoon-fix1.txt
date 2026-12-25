@@ -1,0 +1,5 @@
+Edit reference 1. Output 1024 x 1536, fully opaque, same framing. Change ONLY the one thing below. Everything else stays exactly as it is: pose, face, costume, hands, props, colours, line work, lighting and background.
+
+CHANGE: only the mask. It must no longer look like a Japanese or Chinese theatre mask: remove all painted red marks, red eye outlines and the small painted lips. Make it a pale cracked shell shaped as the FACE OF THE YOUNG MAN in reference 2: his strong brows, straight nose, jaw and wry confident half-smile, turned cold and cruel. A few deep black cracks run across it with red light leaking out; the eye openings glow red. The head keeps the same place, size and angle as in reference 1. Take only the facial features from reference 2, nothing else.
+
+AVOID: text, letters, seal stamp, watermark, frame, kitsune or noh mask, opera face paint.

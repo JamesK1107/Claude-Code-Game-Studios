@@ -1,0 +1,11 @@
+One 2D battle effect: a BURST OF FLAME rising from below. 1024 x 1024.
+
+One broad flame with five curling tongues rising from the bottom centre, tallest in the middle, sharp hooked tips in the manner of flames carved on Vietnamese village-hall woodwork, brighter inner flame inside a greyer outer flame, a few loose embers above. Fills about 85 percent of the height.
+
+STYLE: exactly the same style family as reference 1: crisp cel-shaded shapes with clean hard edges, a thin dark charcoal outline and a few bold inner lines.
+
+COLOUR: pure white, pale grey and mid grey only, no hue at all, because the game tints it per hero. Dark charcoal only for thin outlines.
+
+BACKGROUND: fully transparent, a real alpha channel. No dark backing, no glow box, no ground. Clear margin all around, nothing cropped.
+
+AVOID: text, letters, numbers, seal stamp, watermark, frame, people, hands, faces, Chinese or Japanese motifs, photo-real smoke.

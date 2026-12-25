@@ -1,0 +1,13 @@
+One full-body cut-out for a 2D turn-based battle. 1536 x 1024, landscape.
+
+Coc Tia, the brave purple-red toad of the Vietnamese folk tale. Reference 1 is the approved key art, reference 2 the approved standing cut-out: draw exactly the toad of reference 2, same warty reddish-purple skin, pale throat, golden eyes, small red neck cloth. A real toad, not a man. Only the pose and expression change.
+
+HIS OWN EQUIPMENT, clearly visible and the same in every picture: the Drum of Heaven's court, a dark red barrel drum with gold studs, its round skin painted with the bronze-drum sun-star and a ring of birds; one wooden drumstick with a round head in his right forefoot. Exactly one drum and one drumstick.
+
+POSE: pushed back. Still facing the viewer's RIGHT, he slides to the left on his haunches, eyes squeezed shut, mouth clenched, one forefoot raised in front of his face, drumstick held close to his chest; the drum tilts beside him at the left. No blood, no wounds.
+
+FRAMING: the whole figure and all his things inside the picture with a clear margin on every side; resting on one invisible flat ground line near the bottom. The face is unobstructed. Same ink outline weight, cel shading and colours as reference 2.
+
+BACKGROUND: fully transparent (real alpha channel), never a painted checkerboard. No ground, no water, no cast shadow, no glow ring, no scenery, no motion blur.
+
+AVOID: text, letters, watermark, frame lines; a different face or costume; Chinese, Japanese or Korean features; extra limbs or a second figure; any part cropped by the picture edge.

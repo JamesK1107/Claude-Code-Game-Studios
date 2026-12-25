@@ -1,0 +1,6 @@
+One full-body character cut-out for a 2D turn-based battle, 1024 x 1536, vertical. Reference 1 is the standing cut-out of the hero Lac Quan. Draw the SAME man with the same face, hair, costume and the same Dong Son sword with its short horizontal bronze crossguard. Only the pose changes.
+
+POSE: the wind-up just before a sword cut. Body three-quarters to the viewer's RIGHT, weight sunk on the bent back leg, front foot light on its toe, torso twisted away to the left, the sword raised high BEHIND his head in his right hand with the blade pointing back to the upper left, left hand stretched forward to the right for balance, eyes locked on the enemy at the right, jaw set, cape swinging.
+
+FRAMING: the whole figure and everything held inside the picture with a clear margin on every side, feet on one invisible flat ground line near the bottom, the same body proportions and outline weight as the reference. The face is unobstructed. No extra limbs or fingers.
+Real transparent background (alpha channel), never a painted checkerboard. No ground, no shadow, no scenery, no motion blur, no text, no watermark, no frame, nothing cropped by the picture edge.

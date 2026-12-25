@@ -1,0 +1,10 @@
+One 2D battle effect: the ULTIMATE SKILL of the Tran dynasty commander Tran Hung Dao, recalling his victory at Van Kiep on the Luc Dau river. 1536 x 1024, landscape, travels from left to right across the enemy side.
+
+A great surging river wave charging to the RIGHT. Riding on its crest are three slender Vietnamese wooden war boats seen from the side, pointed prows, rows of plain oars, plain red pennants without any emblem, no crew visible. Above them a dense volley of about thirty flaming arrows flies to the right, all parallel, slightly downward, with long gold and red fire tails. The front of the wave at the right breaks into sharp spray and sparks; the back at the left trails off into thin streaks. Strong readable diagonal silhouette, clear margin at top and bottom.
+
+COLOUR: deep river teal wave with pale foam, dark brown boats, red pennants, gold and orange fire.
+STYLE: Vietnamese webtoon game effect, crisp cel-shaded shapes with clean hard edges and a few bold inner lines, matching the line work of reference 1. Use reference 1 ONLY for line quality; no person, no weapon and no scenery from it.
+
+BACKGROUND: fully transparent, a real alpha channel. No dark backing, no glow box, no ground.
+
+AVOID: text, letters, numbers, seal stamp, watermark, frame, people, hands, Chinese or Japanese motifs, photo-real smoke.

@@ -1,0 +1,10 @@
+One 2D battle effect: a SLASH. 1024 x 1024.
+
+One single large crescent sword arc sweeping from the upper left to the lower right, bulging toward the upper right, very sharp tapering ends, thick bright core, two thinner speed lines following inside the curve and a few small sharp flecks along the outer edge. Fills about 85% of the picture, clear margin all around, nothing cropped.
+
+COLOUR: pure white, pale grey and mid grey only, no hue at all, because the game tints it per hero. Dark charcoal only for thin outlines.
+STYLE: Vietnamese webtoon game effect, crisp cel-shaded shapes with clean hard edges and a few bold inner lines, matching the line work of reference 1. Use reference 1 ONLY for line quality; no person, no weapon and no scenery from it.
+
+BACKGROUND: fully transparent, a real alpha channel. No dark backing, no glow box, no ground.
+
+AVOID: text, letters, numbers, seal stamp, watermark, frame, people, hands, Chinese or Japanese motifs, photo-real smoke.

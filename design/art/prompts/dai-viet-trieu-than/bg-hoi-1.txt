@@ -1,0 +1,7 @@
+One game background, 1536 x 1024, landscape, fully opaque. Reference 1 is the approved overworld map: keep exactly its art style (crisp dark ink outlines, flat cel shading, warm paper tone, indigo water, vermilion accents, muted greens) and the design of the place described below, now seen from closer.
+
+PLACE: EXILE LANDING, a lonely river bank in early morning mist. A wooden prison boat with a bamboo cage lies stranded and tilted on the mud at the upper left; a broken jetty and indigo river along the top; tall reeds with pale plumes at both side edges. The middle is damp pale-brown mud and short grass. Mood: abandoned, cold.
+
+USE: hero cards and a grid of tiles are drawn on top, so the picture must stay quiet. The camera looks down at a slant. Landmarks sit only along the upper third and at the far left and right edges. The whole middle and lower area is open, nearly flat ground with little detail, soft low contrast and even light tone. The game cuts up to 13 percent off the top and the bottom, so nothing important lies there.
+
+AVOID: any text, letters, numbers, seal stamp, watermark, frame, grid, icons, roads that look like interface lines; people, animals, monsters, silhouettes; Chinese or Japanese architecture, modern items.

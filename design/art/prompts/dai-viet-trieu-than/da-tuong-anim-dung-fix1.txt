@@ -1,0 +1,3 @@
+Edit the reference image. Change ONLY the lighting and colour of the man. The orange sunset light is removed: he is lit by neutral daylight from the upper left. His skin is a natural sun-darkened Vietnamese brown, not orange, with cool brown shadow steps and small neutral highlights; the tunic is plain dark brown, the shorts dark brown, the belt and headband a faded brick red, the hook dull bronze.
+
+Keep everything else exactly the same: face, body, costume, pose, size, position, linework and cel shading. BACKGROUND: fully transparent (real alpha channel), never a painted checkerboard. 1024 x 1536, vertical. No text, no watermark, no ground, no shadow.

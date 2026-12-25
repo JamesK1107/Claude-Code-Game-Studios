@@ -1,0 +1,15 @@
+One full-body character cut-out for a 2D turn-based battle. 1536 x 1024, landscape.
+
+The reference is the APPROVED key art of this young adult woman, Princess Tien Dung. Draw the SAME woman: same face, same long black hair half tied with a dark red gold-bird headband and three red and white feathers, round bronze drum earrings, same ink outline weight, cel shading and colours.
+
+COSTUME, exactly this in every picture: white high-collar blouse with very wide sleeves edged with a green and gold geometric band; dark green bodice with a gold crane; dark red waist wrap with a gold sun; red hanging sash; long layered dark green skirt with gold geometric borders reaching her ankles; gold bracelets; flat dark green cloth shoes.
+
+PROPS, always with her: a tall crooked brown wooden staff with a curled top and a few green leaves, and one pale woven conical hat. No flying birds, no petals, no green light.
+
+POSE: defeated. She has sunk to the ground, sitting on her folded legs facing the viewer's RIGHT, body leaning on both hands, head bowed with eyes closed, face still visible from the side; the staff lies on the ground beside her and the conical hat has rolled in front of her. Modest, fully clothed. No blood, no wound.
+
+FRAMING: the whole figure from the top of the hair to the soles, and everything they hold, inside the picture with a clear margin on every side. Both feet or the lowest body part rest on one invisible flat ground line near the bottom. Natural heroic adult proportions, about seven and a half heads tall. The face is unobstructed.
+
+BACKGROUND: fully transparent (real alpha channel). If transparency is impossible, one flat pure magenta #FF00FF everywhere. Never a painted checkerboard. No ground, no cast shadow, no glow, no scenery, no motion blur.
+
+AVOID: text, letters, numbers, frame lines, watermark; a different face or costume; Chinese, Japanese or Korean dress; extra limbs, extra fingers; any part cropped by the picture edge.

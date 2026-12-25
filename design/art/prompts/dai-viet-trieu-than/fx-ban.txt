@@ -1,0 +1,11 @@
+One 2D battle effect: a SHOT that has just struck. 1024 x 1024.
+
+At the centre a sharp star-shaped impact with eight uneven points and a small round hole of light in the middle. From the left edge a straight thin tracer line with two thinner parallel speed lines runs into the centre. A few small fragments fly away to the right.
+
+STYLE: exactly the same style family as reference 1: crisp cel-shaded shapes with clean hard edges, a thin dark charcoal outline and a few bold inner lines.
+
+COLOUR: pure white, pale grey and mid grey only, no hue at all, because the game tints it per hero. Dark charcoal only for thin outlines.
+
+BACKGROUND: fully transparent, a real alpha channel. No dark backing, no glow box, no ground. Clear margin all around, nothing cropped.
+
+AVOID: text, letters, numbers, seal stamp, watermark, frame, people, hands, faces, Chinese or Japanese motifs, photo-real smoke.

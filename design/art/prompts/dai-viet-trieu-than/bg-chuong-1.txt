@@ -1,0 +1,18 @@
+A painted OVERWORLD MAP of ancient northern Vietnam for a game chapter. 1536 x 1024, landscape, fully opaque. Reference 1 sets only the line work and cel shading; do not draw its person.
+
+VIEW: high angle looking down and slightly forward, one continuous land, no panels, no split scenes. Small clear landmarks like a storybook map.
+
+CROP: the game cuts the top 8% and the bottom 8% away. Keep the strip down to 16% from the top calm (pale sky haze and far misty hills) and the strip below 82% calm (soft river bank, reeds, plain fields), because interface bars lie there.
+
+ROUTE: one wide river winds from the left edge to the right side. One pale dirt road links the five places below in order 1, 2, 3, 4, 5, always visible, with small bamboo bridges where it crosses water.
+
+FIVE PLACES, each centred at this point measured from the top left corner, clearly separate, with open fields, bamboo groves and paddies between them:
+1. x 12%, y 71%: EXILE LANDING. A lonely muddy river bank with tall reeds, a wooden prison boat with a bamboo cage stranded and tilted on the mud, broken jetty.
+2. x 30%, y 46%: FISHING HAMLET. A handful of thatched stilt houses over the water, fishing nets drying on poles, small round basket boats.
+3. x 50%, y 60%: CO LOA CITADEL, the largest place, about twice the size of any other. Three rings of earthen rampart winding inward like a snail shell, with moats between them, watch towers and tiled roofs in the centre; one corner of the outer rampart is collapsed into rubble.
+4. x 70%, y 37%: THE LY FAMILY ESTATE. A rich walled compound with dark red tiled roofs, rice paddies around it, and a small dark shrine under an old banyan at its edge.
+5. x 88%, y 58%: THE SERPENT'S CAVE. A jagged black rock mountain with a gaping cave mouth, dead trees, dull red smoke rising and a red glow inside the cave. No creature visible.
+
+COLOUR AND STYLE: Vietnamese webtoon, crisp dark ink outlines, flat cel shading, warm giấy dó paper tone over the land, indigo water and shadows, vermilion accents, muted greens. Slight darkening toward place 5.
+
+AVOID: any text, letters, labels, numbers, compass, seal stamp, watermark, frame or border; people, animals, heroes, monsters, silhouettes of figures; icons, glowing path, clouds covering the places; Chinese or Japanese architecture, pagoda towers, torii, upturned palace eaves, Great Wall, modern items.

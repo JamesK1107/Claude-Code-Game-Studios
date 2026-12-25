@@ -31,7 +31,7 @@ const W = 1280, H = 720;        // logical size; a pixel look lowers it and sets
 const PIXEL = false;            // pixel looks: whole-number scale, no smoothing
 const FONT = 'Cambria, "Noto Serif", "Times New Roman", serif';      // the brief's look picks the type
 const TITLE = 'Đại Việt Triệu Thần';
-const CONTROLS = ['Chuột: chọn lệnh và mục tiêu', 'Phím 1–4: chiêu · Enter: đánh nhanh · A: tự đánh', 'M: tắt tiếng']; // shown on the title screen
+const CONTROLS = ['Chuột: chọn lệnh và mục tiêu', 'Phím 1–4: chọn chiêu · Enter: đánh mục tiêu gợi ý · 5: đánh nhanh · A: tự đánh', 'M: tắt tiếng']; // shown on the title screen
 const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 }; // a check may inject one
 const CHEAP = params.get('render') === 'cheap'; // a headless shot or check: 3D draws cheap; players never see it
 let seed;
@@ -116,6 +116,12 @@ const HEROES = { // hp, atk, def, spd at Luyện Khí; skills[2] opens at Trúc 
   kimquy: { name: 'Thần Kim Quy', role: 'Rùa vàng hộ quốc', row: 1, hp: 400, atk: 45, def: 28, spd: 7, skills: [
     { n: 'Đập Mai', t: 'melee', p: 1 }, { n: 'Mai Vàng', t: 'shield', p: 1.3, cd: 3 },
     { n: 'Nỏ Thần', t: 'all', p: .85, cd: 3 }, { n: 'Kim Quang Hộ Thể', t: 'shield', p: 3.2, ult: true }] },
+  datuong: { name: 'Dã Tượng', role: 'Quản tượng trung nghĩa', row: 0, hp: 420, atk: 48, def: 24, spd: 9, skills: [
+    { n: 'Quật Vòi', t: 'melee', p: 1 }, { n: 'Voi Chắn Đường', t: 'guard', p: 2, cd: 3 },
+    { n: 'Voi Giẫm', t: 'row', p: 1.2, cd: 3 }, { n: 'Phá Vây', t: 'any', p: 3, ult: true }] },
+  coctia: { name: 'Cóc Tía', role: 'Cậu ông Trời', row: 1, hp: 270, atk: 46, def: 14, spd: 12, skills: [
+    { n: 'Phun Nọc', t: 'any', p: .85 }, { n: 'Nghiến Răng Gọi Mưa', t: 'weaken', cd: 3 },
+    { n: 'Mưa Rào', t: 'healall', p: 1, cd: 4 }, { n: 'Trống Kiện Trời', t: 'all', p: 1.4, ult: true }] },
   thanhgiong: { name: 'Thánh Gióng', role: 'Phong ấn: còn là đứa trẻ', row: 0, hp: 380, atk: 68, def: 18, spd: 9, skills: [
     { n: 'Đấm', t: 'melee', p: 1 }, { n: 'Vươn Vai', t: 'buffself', p: .5, cd: 3 },
     { n: 'Tre Đằng Ngà', t: 'row', p: 1.5, cd: 2 }, { n: 'Ngựa Sắt Phun Lửa', t: 'all', p: 2.3, ult: true }] },
@@ -128,7 +134,7 @@ const ENEMIES = {
   chantinh: { name: 'Chằn Tinh', row: 0, hp: 1500, atk: 62, def: 24, spd: 8, trait: 'gồng rồi nuốt cả đội', boss: true },
   lythong: { name: 'Lý Thông', row: 1, hp: 620, atk: 58, def: 18, spd: 14, trait: 'đâm lén người yếu nhất' },
 };
-const POOL = ['tranhungdao', 'batrieu', 'nghe', 'kimquy', 'thanhgiong'];
+const POOL = ['tranhungdao', 'batrieu', 'nghe', 'kimquy', 'thanhgiong', 'datuong', 'coctia'];
 const STAGES = {
   tut: { name: 'Đêm đầu ở biên ải', foes: ['holy', 'holy'], power: 'stage1_power', pts: 100, tv: 40 },
   s1: { name: 'Ải 1: Bến sông', foes: ['hotinh', 'ngutinh', 'holy'], power: 'stage2_power', pts: 150, tv: 80 },
@@ -146,14 +152,16 @@ const STORY = [
 ];
 const C = { paper: '#efe2bf', paper2: '#e3cf9d', ink: INK, red: '#8f2012', gold: '#e0a92c', indigo: '#22305f', green: '#2f5a37', white: '#fbf5e4' };
 
-let buttons = [], click = null;
+let buttons = [], click = null, mouse = { x: -1, y: -1 };
+canvas.addEventListener('pointermove', e => { const r = canvas.getBoundingClientRect(); mouse = { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; });
+const over = (x, y, w, h) => mouse.x >= x && mouse.x <= x + w && mouse.y >= y && mouse.y <= y + h;
 canvas.addEventListener('pointerdown', e => {
   const r = canvas.getBoundingClientRect();
   click = { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
 });
 
 function reset() {
-  seed = Number(params.get('seed')) || CONFIG.seed;
+  seed = Number(params.get('seed')) || (params.get('manual') === '1' ? CONFIG.seed : Date.now() % 2147483647); // mỗi ván một bản đồ khác
   state = { t: 0, score: 0, gained: '', mode: 'story', line: 0, realm: 1, points: 0, tuvi: 0, pulls: 0, summons: 0,
     owned: { lacquan: { star: 0, row: 0 }, tiendung: { star: 0, row: 1 } }, team: ['lacquan', 'tiendung'],
     cleared: {}, battle: null, reveal: null, notice: '', auto: false, won: false };
@@ -165,7 +173,7 @@ const realmCost = () => state.realm === 1 ? tune.realm2_cost : state.realm === 2
 function heroStats(id) {
   const h = HEROES[id], o = state.owned[id];
   let m = realmMult() * (1 + o.star * tune.star_bonus);
-  if (id === 'thanhgiong' && state.realm === 1) m *= .55; // phong ấn
+  if (id === 'thanhgiong' && state.realm < tune.giong_free_realm) m *= .55; // phong ấn
   return { hp: Math.round(h.hp * m), atk: Math.round(h.atk * m), def: Math.round(h.def * m), spd: h.spd };
 }
 
@@ -176,20 +184,14 @@ function startBattle(key) {
   const add = u => units.push(Object.assign(u, { rage: 0, cd: [0, 0, 0, 0], buff: 0, buffT: 0, weakT: 0, stun: 0, shield: 0, taunt: 0, turns: 0, flash: 0, lunge: 0 }));
   state.team.forEach(id => { const s = heroStats(id); add({ id, side: 0, row: state.owned[id].row, maxhp: s.hp, ...s, name: HEROES[id].name }); });
   stage.foes.forEach(id => {
-    const e = ENEMIES[id], hp = Math.round(e.hp * p * tune.enemy_hp_mult);
+    const e = ENEMIES[id], hp = Math.round(e.hp * p * tune.enemy_hp_mult * (id === 'chantinh' ? tune.boss_hp_mult : 1));
     add({ id, side: 1, row: e.row, maxhp: hp, hp, atk: Math.round(e.atk * p * tune.enemy_atk_mult), def: e.def, spd: e.spd, name: e.name });
   });
   layout(units);
   state.battle = { key, units, queue: [], actor: null, phase: 'next', timer: .4, skill: null, round: 0, pops: [], log: stage.name + ' bắt đầu!', shake: 0, warn: '' };
   state.mode = 'battle';
 }
-function layout(units) { // two columns a side, spread evenly down each
-  for (const side of [0, 1]) for (const row of [0, 1]) {
-    const col = units.filter(u => u.side === side && u.row === row);
-    const x = side === 0 ? (row === 0 ? 430 : 220) : (row === 0 ? 850 : 1060);
-    col.forEach((u, i) => { u.x = x; u.y = 318 + (i - (col.length - 1) / 2) * Math.min(172, 500 / col.length); u.h = Math.min(162, 500 / col.length - 8); });
-  }
-}
+const layout = units => CH1.tran.choDung(units); // chỗ đứng trên sân: san.js
 const alive = side => state.battle.units.filter(u => u.side === side && u.hp > 0);
 function skillsOf(u) { return HEROES[u.id].skills; }
 function usable(u, i) {
@@ -206,34 +208,151 @@ function targetsFor(u, k) { // the units a single-target skill may pick
   return k.t === 'melee' && front.length ? front : foes;
 }
 const weakest = list => list.slice().sort((a, b) => a.hp / a.maxhp - b.hp / b.maxhp)[0];
-function pop(u, str, color, size = 30) { state.battle.pops.push({ x: u.x + (rng() - .5) * 40, y: u.y - 20, str, color, size, t: 0 }); }
+function pop(u, str, color, size = 30) {
+  rng(); // trước đây dùng để lệch chữ; giữ lại để cùng seed vẫn ra cùng trận
+  state.battle.pops.push({ x: u.x, y: u.y, str, color, size, t: 0 });
+}
+/** Đặt chữ nổi ngang ngực, không che mặt và thanh máu. Chữ dài thì tách dòng. */
+function placePops(b) {
+  const fresh = b.pops.filter(q => !q.u);
+  for (const p of fresh) {
+    const u = p.u = b.units.reduce((a, q) => Math.hypot(q.x - p.x, q.y - p.y) < Math.hypot(a.x - p.x, a.y - p.y) ? q : a);
+    const parts = p.str.replace('CHÍ MẠNG ', 'CHÍ MẠNG · ').split(' · ');
+    p.str = parts.shift(); const more = parts.map(str => ({ ...p, str })); b.pops.push(...more); fresh.push(...more);
+  }
+  for (const p of fresh) { // hiệu ứng chung của từ ba người thì chỉ báo một lần ở giữa sân; số máu vẫn ở từng thẻ
+    if (p.gone || p.u.all || /^[-+]?\d/.test(p.str) || p.str === 'CHÍ MẠNG') continue;
+    const same = fresh.filter(q => !q.gone && q.str === p.str && q.u.side === p.u.side);
+    if (new Set(same.map(q => q.u)).size < 3) continue;
+    same.forEach(q => { q.gone = true; });
+    b.pops.push({ ...p, gone: false, u: { all: true, side: p.u.side }, str: (p.u.side ? 'Mọi địch: ' : 'Cả đội: ') + p.str });
+  }
+  b.pops = b.pops.filter(p => !p.gone);
+  for (const p of b.pops) if (p.u.all) p.x = -9999; // san.js ghi ở góc trên sân; fx.js vẽ lại chữ thì cũng không hiện đè
+  for (const u of b.units) {
+    const mine = b.pops.filter(p => p.u === u);
+    if (mine.length > 3) b.pops = b.pops.filter(p => !mine.slice(0, -3).includes(p)); // nhiều quá thì chỉ giữ ba chữ mới nhất
+    const la = p => !/^[-+]?\d/.test(p.str), giu = mine.slice(-3), chu = giu.filter(la), dinh = CH1.tran.dinh(u, b) - 12, tren = dinh - (chu.length - 1) * 24 >= 98; // số trên thân, chữ trên đầu nếu còn chỗ
+    giu.forEach((p, i) => {
+      ctx.font = `bold ${p.size}px ${FONT}`;
+      if (!p.fit) { p.size = Math.max(13, Math.min(p.size, 26, p.size * 124 / ctx.measureText(p.str).width)); p.fit = true; }
+      p.x = u.x; p.y = (tren ? la(p) ? dinh - chu.indexOf(p) * 24 : u.y + 6 + giu.filter(q => !la(q)).indexOf(p) * 24 : u.y + 6 + i * 24) + p.t * 30; // lúc vẽ trừ p.t * 40, nên chữ chỉ nhích lên 10 px
+    });
+  }
+}
+/** Extra damage on both sides once a battle drags on, so it always ends. */
+const longFight = () => Math.max(0, state.battle.round - tune.long_fight_round) * tune.long_fight_step;
 function damage(from, to, p) {
-  let d = from.atk * p * (1 + (from.buffT > 0 ? from.buff : 0)) * (from.weakT > 0 ? .75 : 1);
+  let d = from.atk * p * (1 + (from.buffT > 0 ? from.buff : 0)) * (from.weakT > 0 ? 1 - (from.weak || .25) : 1);
+  d *= 1 + longFight();
   if (from.side === 0) d *= 1 + vanTrieu();
   d *= 100 / (100 + to.def * 2.2) * (.92 + rng() * .16);
   const crit = rng() < .1; d = Math.max(3, Math.round(d * (crit ? 1.5 : 1)));
   const soak = Math.min(to.shield, d); to.shield -= soak;
-  to.hp = Math.max(0, to.hp - (d - soak)); to.flash = .25; to.rage = Math.min(100, to.rage + 14);
+  to.hp = Math.max(0, to.hp - (d - soak)); to.flash = .25; to.rage = Math.min(100, to.rage + SKILL_FX.rageHit);
   pop(to, soak === d ? 'Đỡ!' : (crit ? 'CHÍ MẠNG ' : '') + '-' + (d - soak), crit ? C.gold : C.white, crit ? 36 : 30);
-  if (to.hp === 0) { to.shield = 0; to.buffT = 0; to.taunt = 0; }
+  if (to.hp === 0) { to.shield = 0; to.buffT = 0; to.taunt = 0; if (to.charging) { to.charging = false; state.battle.warn = ''; } }
 }
 function heal(to, v) { v = Math.round(v); to.hp = Math.min(to.maxhp, to.hp + v); pop(to, '+' + v, '#9dff8a'); }
+// Dùng chung cho luật và cho chữ trên ô chiêu. buff, buffself, weaken bị trừ 1 ngay khi tới lượt, nên hiệu lực thật ít hơn 1 lượt.
+const SKILL_FX = { buff: 3, buffself: 4, weaken: 3, taunt: 2, rowStun: .6, selfHeal: .25, tauntShield: 2, rageAct: 25, rageHit: 14 };
+/** One line saying what a skill does, built from its data so the numbers never drift. */
+function skillText(k, u) {
+  const pc = v => Math.round(v * 100) + '%', stun = k.stun ? (k.t === 'row' ? `, ${pc(SKILL_FX.rowStun)} làm choáng` : ', làm choáng') : '';
+  // Máu hồi và khiên ghi số thật, đã cộng trang bị; chưa vào trận thì ghi theo phần trăm công
+  const gear = id => u?.id === id && CH1.gearOn?.(id), much = (p, m = 0) => { const v = Math.round(u.atk * p); return Math.round(v * (1 + m)); };
+  const cuts = u?.id === 'thanhgiong' && k.ult ? ((CH1.hao?.('thanhgiong') ?? 100) >= tune.giong_cut_hao ? '. Cắt hẳn đòn gồng' : `. Đòn gồng yếu đi ${pc(1 - tune.giong_cut_weak)}`) : '';
+  if (u) switch (k.t) {
+    case 'heal1': return `Hồi 1 đồng đội ${Math.round(u.atk * k.p * (gear('tiendung') ? 1 + tune.gear_dung_heal : 1))} máu`;
+    case 'healall': return `Hồi mỗi người trong đội ${Math.round(u.atk * k.p * (gear('tiendung') ? 1 + tune.gear_dung_heal : 1))} máu`;
+    case 'taunt': return `Hút đòn ${SKILL_FX.taunt} lượt, khiên đỡ ${much(k.p * SKILL_FX.tauntShield)} sát thương`;
+    case 'shield': return `Khiên cho cả đội, mỗi người đỡ ${much(k.p, gear('kimquy') ? tune.gear_quy_shield : 0)} sát thương`;
+    case 'guard': return `Hút đòn ${SKILL_FX.taunt} lượt, khiên ${much(k.p)} cho người yếu nhất`;
+    case 'melee': if (gear('thanhgiong')) return `Đánh 1 địch hàng trước, ${pc(k.p)} công, quét thêm 1 địch ${pc(k.p * tune.gear_giong_sweep)}`;
+  }
+  switch (k.t) {
+    case 'melee': return `Đánh 1 địch hàng trước, ${pc(k.p)} công`;
+    case 'any': return `Đánh 1 địch bất kỳ, ${pc(k.p)} công`;
+    case 'row': return `Đánh cả hàng trước, ${pc(k.p)} công${stun}`;
+    case 'all': return `Đánh mọi địch, ${pc(k.p)} công${stun}${cuts}`;
+    case 'heal1': return `Hồi máu 1 đồng đội, bằng ${pc(k.p)} công`;
+    case 'healall': return `Hồi máu cả đội, bằng ${pc(k.p)} công`;
+    case 'buff': return `Cả đội tăng ${pc(k.p)} công trong ${SKILL_FX.buff - 1} lượt`;
+    case 'buffself': return `Bản thân tăng ${pc(k.p)} công ${SKILL_FX.buffself - 1} lượt, hồi ${pc(SKILL_FX.selfHeal)} máu`;
+    case 'taunt': return `Hút đòn ${SKILL_FX.taunt} lượt, khiên bằng ${pc(k.p * SKILL_FX.tauntShield)} công`;
+    case 'shield': return `Khiên cho cả đội, bằng ${pc(k.p)} công`;
+    case 'guard': return `Hút đòn ${SKILL_FX.taunt} lượt, khiên ${pc(k.p)} công cho người yếu nhất`;
+    case 'weaken': return `Mọi địch giảm ${pc(tune.coctia_weaken)} công trong ${SKILL_FX.weaken - 1} lượt`;
+    case 'revive': return `Cứu 1 người đã gục, dậy với ${pc(k.p)} máu`;
+  }
+  return '';
+}
+/** Longer help for the skill under the mouse: what rage and realms are. */
+function skillHelp(k, i, u) {
+  if (i === 2 && state.realm < 2 || i === 3 && state.realm < 3) return `${REALMS[i]} là cảnh giới thứ ${i} của Lạc Quân. Lên cảnh giới bằng nút Độ kiếp ở bản đồ.`;
+  if (u.id === 'thanhgiong' && k.ult) return `Trùm gồng để nuốt cả đội. Gióng thân với bạn (hảo cảm ${tune.giong_cut_hao}) thì cắt hẳn, chưa thân thì đòn chỉ yếu đi ${Math.round((1 - tune.giong_cut_weak) * 100)}%. Hiện hảo cảm ${CH1.hao?.('thanhgiong') ?? 0}.`;
+  if (k.ult) return `Cần 100 nộ. Mỗi lần ra chiêu +${SKILL_FX.rageAct} nộ, mỗi lần trúng đòn +${SKILL_FX.rageHit} nộ.`;
+  if (u.id === 'batrieu' && CH1.gearOn?.('batrieu')) return `${k.n}: Giáo Voi Trắng xuyên ${Math.round(tune.gear_trieu_pierce * 100)}% thủ của địch hàng trước.`;
+  return '';
+}
+/** What a press on this skill slot does right now. */
+function pressText(k, i, u) {
+  if (i === 2 && state.realm < 2 || i === 3 && state.realm < 3) return `${k.n}: chưa mở, cần lên cảnh giới ${REALMS[i]}`;
+  if (u.cd[i]) return `${k.n}: đang hồi, còn ${u.cd[i]} lượt`;
+  if (k.ult && u.rage < 100) return `${k.n}: chưa đủ nộ (${Math.floor(u.rage)}/100)`;
+  if (!usable(u, i)) return `${k.n}: chưa có ai gục để cứu`;
+  const n = reach(u, k).length;
+  return `Bấm để ${{ melee: 'chọn một địch hàng trước mà đánh', any: 'chọn một địch bất kỳ mà đánh', row: `đánh cả hàng trước (${n} địch)`, all: n > 1 ? `đánh cả ${n} địch` : 'đánh địch cuối cùng', heal1: 'chọn một đồng đội mà hồi máu', healall: 'hồi máu cả đội', buff: 'tăng công cả đội', buffself: 'tăng công và hồi máu cho mình', taunt: 'hút đòn địch về mình', guard: 'hút đòn về mình, che người yếu nhất', shield: 'dựng khiên cho cả đội', weaken: `giảm công ${n} địch`, revive: 'cứu một người đã gục' }[k.t]}`;
+}
+/** Units a skill would touch, for lighting them up. */
+function reach(u, k) {
+  const foes = alive(1 - u.side), front = foes.filter(f => f.row === 0);
+  if (k.t === 'melee' || k.t === 'any' || k.t === 'heal1') return targetsFor(u, k);
+  if (k.t === 'row') return front.length ? front : foes;
+  if (k.t === 'all' || k.t === 'weaken') return foes;
+  if (k.t === 'buffself' || k.t === 'taunt') return [u];
+  if (k.t === 'guard') return [u, weakest(alive(u.side).filter(a => a !== u))].filter(Boolean);
+  if (k.t === 'revive') return state.battle.units.filter(q => q.side === u.side && q.hp <= 0);
+  return alive(u.side);
+}
+/** Trạng thái trên thẻ, kèm mức và số lượt còn hiệu lực. buffT, weakT trừ 1 khi người đó tới lượt. */
+function statusOf(q, b) {
+  const pc = v => Math.round(v * 100) + '%', acting = q === b.actor && (b.phase === 'input' || b.phase === 'wait'), left = t => t - (acting ? 0 : 1), out = [];
+  if (q.charging) out.push(['ĐANG GỒNG', C.red]);
+  if (q.stun > 0) out.push(['Choáng, mất 1 lượt', C.red]);
+  if (q.weakT > 0 && left(q.weakT) > 0) out.push([`Công -${pc(q.weak || .25)}, ${left(q.weakT)} lượt`, q.side ? C.green : C.red]);
+  if (q.buffT > 0 && left(q.buffT) > 0) out.push([`Công +${pc(q.buff)}, ${left(q.buffT)} lượt`, C.green]);
+  if (b.satThat && !q.side) { const n = tune.gear_thd_turns - Math.max(1, b.round) + 1 - (b.round && !acting && !b.queue.includes(q) ? 1 : 0); if (n > 0) out.push([`Công +${pc(tune.gear_thd_atk)}, ${n} lượt`, C.green]); }
+  if (q.shield > 0) out.push([`Khiên ${Math.round(q.shield)}`, C.indigo]);
+  if (q.taunt > 0) out.push([`Hút đòn, ${q.taunt} lượt`, C.indigo]);
+  if (q.fury > 0 && tune.boss_charge_grow > 0) out.push([`Cuồng nộ ×${q.fury}`, C.red]);
+  return out;
+}
+/** Người đi kế tiếp, gồm cả vòng sau. */
+function turnOrder(b) {
+  const now = [b.actor, ...b.queue].filter(q => q && q.hp > 0), after = b.units.filter(q => q.hp > 0).sort((x, y) => y.spd - x.spd || x.side - y.side);
+  return [...now.map(q => ({ q })), ...after.map((q, i) => ({ q, round: i === 0 }))].slice(0, 8);
+}
 function useSkill(u, i, target) {
   const b = state.battle, k = skillsOf(u)[i];
   const allies = alive(u.side), foes = alive(1 - u.side);
   b.log = `${u.name} dùng ${k.n}!`;
-  if (k.ult) { u.rage = 0; b.shake = .5; tone(110, .5, 'sawtooth', .4); } else u.rage = Math.min(100, u.rage + 25);
+  if (k.ult) { u.rage = 0; b.shake = .5; tone(110, .5, 'sawtooth', .4); } else u.rage = Math.min(100, u.rage + SKILL_FX.rageAct);
   if (k.cd) u.cd[i] = k.cd;
+  if (u.side === 0) b.acts = (b.acts || 0) + 1; // chỉ để biết đang ở bước chỉ dẫn nào
+  if (u.side === 0 && i > 0) b.chieu = (b.chieu || 0) + 1; // màn thua nhắc dùng chiêu khi cả trận không có lần nào
   u.lunge = .3; tone(200 + i * 90, .12);
   if (k.t === 'melee' || k.t === 'any') damage(u, target, k.p);
-  else if (k.t === 'row') { const front = foes.filter(f => f.row === 0); (front.length ? front : foes).forEach(f => { damage(u, f, k.p); if (k.stun && !ENEMIES[f.id].boss && rng() < .6) f.stun = 1; }); }
+  else if (k.t === 'row') { const front = foes.filter(f => f.row === 0); (front.length ? front : foes).forEach(f => { damage(u, f, k.p); if (k.stun && !ENEMIES[f.id].boss && rng() < SKILL_FX.rowStun) f.stun = 1; }); }
   else if (k.t === 'all') foes.forEach(f => { damage(u, f, k.p); if (k.stun && !ENEMIES[f.id].boss) f.stun = 1; });
   else if (k.t === 'heal1') heal(target, u.atk * k.p);
   else if (k.t === 'healall') allies.forEach(a => heal(a, u.atk * k.p));
-  else if (k.t === 'buff') allies.forEach(a => { a.buff = k.p; a.buffT = 3; pop(a, 'Công tăng', C.gold, 22); });
-  else if (k.t === 'buffself') { u.buff = k.p; u.buffT = 4; heal(u, u.maxhp * .25); }
-  else if (k.t === 'taunt') { u.taunt = 2; u.shield += Math.round(u.atk * k.p * 2); pop(u, 'Khiêu khích', C.gold, 22); }
+  else if (k.t === 'buff') allies.forEach(a => { a.buff = k.p; a.buffT = SKILL_FX.buff; pop(a, 'Công tăng', C.gold, 22); });
+  else if (k.t === 'buffself') { u.buff = k.p; u.buffT = SKILL_FX.buffself; heal(u, u.maxhp * SKILL_FX.selfHeal); }
+  else if (k.t === 'taunt') { u.taunt = SKILL_FX.taunt; u.shield += Math.round(u.atk * k.p * SKILL_FX.tauntShield); pop(u, 'Khiêu khích', C.gold, 22); }
   else if (k.t === 'shield') allies.forEach(a => { a.shield += Math.round(u.atk * k.p); pop(a, 'Khiên', '#9fd8ff', 22); });
+  else if (k.t === 'guard') { u.taunt = SKILL_FX.taunt; pop(u, 'Khiêu khích', C.gold, 22); const w = weakest(allies.filter(a => a !== u)) || u; w.shield += Math.round(u.atk * k.p); pop(w, 'Khiên', '#9fd8ff', 22); }
+  else if (k.t === 'weaken') foes.forEach(f => { f.weak = tune.coctia_weaken; f.weakT = SKILL_FX.weaken; pop(f, 'Công giảm', '#9fd8ff', 22); }); // 3 vì đếm lùi trước khi địch ra đòn: còn hiệu lực 2 lượt
   else if (k.t === 'revive') { const d = b.units.find(x => x.side === u.side && x.hp <= 0); d.hp = Math.round(d.maxhp * k.p); pop(d, 'Hồi sinh', '#9dff8a'); }
   b.phase = 'anim'; b.timer = tune.turn_delay + (k.ult ? .5 : 0); b.skill = null;
 }
@@ -255,8 +374,8 @@ function foeTurn(u) {
   u.turns++; u.lunge = .3; tone(90, .12);
   const done = () => { b.phase = 'anim'; b.timer = tune.turn_delay; };
   if (u.id === 'chantinh') {
-    if (u.charging) { u.charging = false; b.warn = ''; b.log = 'Chằn Tinh NUỐT CHỬNG cả đội!'; b.shake = .6; heroes.forEach(h => damage(u, h, tune.boss_swallow_mult)); return done(); }
-    if (u.turns % tune.boss_charge_every === 0) { u.charging = true; b.warn = 'Chằn Tinh đang gồng: lượt sau nó nuốt cả đội. Dựng khiên, hồi máu!'; b.log = 'Chằn Tinh há miệng...'; return done(); }
+    if (u.charging) { u.charging = false; b.warn = ''; b.log = 'Chằn Tinh NUỐT CHỬNG cả đội!'; b.shake = .6; const sw = tune.boss_swallow_mult * (u.swallowCut ?? 1); u.swallowCut = undefined; /* gear.js: Gióng chưa thân chỉ làm yếu đòn nuốt */ heroes.forEach(h => damage(u, h, sw)); return done(); }
+    if (u.turns % tune.boss_charge_every === 0) { u.charging = true; u.fury = (u.fury || 0) + 1; u.atk = Math.round(u.atk * (1 + tune.boss_charge_grow)); if (tune.boss_charge_grow) pop(u, `Cuồng nộ! Công +${Math.round(tune.boss_charge_grow * 100)}%`, C.gold, 24); b.warn = 'Chằn Tinh đang gồng: lượt sau nó nuốt cả đội. Dựng khiên, hồi máu!'; b.log = 'Chằn Tinh há miệng...'; return done(); }
   }
   if (u.id === 'moctinh' && u.turns % 2 === 0) { const w = weakest(alive(1)); b.log = `Mộc Tinh hút nhựa cây cho ${w.name}`; heal(w, u.atk * 2.2); return done(); }
   if (u.id === 'ngutinh') { b.log = 'Ngư Tinh quật sóng!'; const a = taunter || pick(heroes); damage(u, a, 1); const rest = heroes.filter(h => h !== a && h.hp > 0); if (rest.length) damage(u, pick(rest), 1); return done(); }
@@ -276,7 +395,7 @@ function nextTurn() {
   u.cd = u.cd.map(c => Math.max(0, c - 1));
   for (const k of ['buffT', 'weakT', 'taunt']) if (u[k] > 0) u[k]--;
   if (u.stun > 0) { u.stun--; b.log = `${u.name} bị choáng, mất lượt`; b.phase = 'anim'; b.timer = tune.turn_delay; return; }
-  if (u.side === 0 && !state.auto) b.phase = 'input'; else { b.phase = 'wait'; b.timer = tune.turn_delay * .6; }
+  if (u.side === 0 && !state.auto) b.phase = 'input'; else { b.phase = 'wait'; b.timer = tune.turn_delay * (state.auto ? .1 : .25); }
 }
 function endBattle(win) {
   const b = state.battle, key = b.key, st = STAGES[key];
@@ -330,9 +449,12 @@ function paper() {
 }
 function btn(x, y, w, h, label, fn, o = {}) {
   const off = !!o.off;
-  box(x, y, w, h, off ? '#c9bd9c' : o.primary ? C.red : C.white);
-  text(label, x + w / 2, y + (o.sub ? h / 2 - 9 : h / 2), o.size || 20, o.primary && !off ? C.white : C.ink);
-  if (o.sub) text(o.sub, x + w / 2, y + h / 2 + 15, 15, o.primary && !off ? C.white : C.ink);
+  if (o.draw) o.draw(); // ô tự vẽ (bảng chiêu), nút vẫn nhận bấm như thường
+  else {
+    box(x, y, w, h, off ? '#c9bd9c' : o.primary ? C.red : C.white);
+    text(label, x + w / 2, y + (o.sub ? h / 2 - 9 : h / 2), o.size || 20, o.primary && !off ? C.white : C.ink);
+    if (o.sub) text(o.sub, x + w / 2, y + h / 2 + 15, 15, o.primary && !off ? C.white : C.ink);
+  }
   if (!off) buttons.push({ x, y, w, h, fn, key: o.key, primary: o.primary });
 }
 function handleInput() {
@@ -355,7 +477,7 @@ function card(id, x, y, w, h, extra) {
   box(x, y, w, h, C.white, C.red, 4);
   drawFigure(ctx, id, x + w / 2, y + h * (h < 180 ? .3 : .36), Math.min(w, h) / (h < 180 ? 210 : 165), state.realm);
   text(hd.name, x + w / 2, y + h - 68, 18, C.red);
-  text(id === 'thanhgiong' && state.realm > 1 ? 'Đã phá phong ấn' : hd.role, x + w / 2, y + h - 46, 14, C.ink);
+  text(id === 'thanhgiong' && state.realm >= tune.giong_free_realm ? 'Đã phá phong ấn' : hd.role, x + w / 2, y + h - 46, 14, C.ink);
   text(`Máu ${s.hp} · Công ${s.atk} · ${o.star} sao`, x + w / 2, y + h - 24, 14, C.ink);
   if (extra) extra();
 }
@@ -401,11 +523,7 @@ const MODES = {
       card(r.id, 640 - 130 * k, 130, 260 * k, 340);
       text(r.note, W / 2, 500, 24, C.ink);
     } else {
-      POOL.forEach((id, i) => {
-        const x = 90 + i * 224; box(x, 150, 200, 270, C.indigo);
-        drawFigure(ctx, id, x + 100, 265, 1.5, state.realm); text(HEROES[id].name, x + 100, 392, 20, C.white);
-      });
-      text(state.summons === 0 ? 'Lần đầu chắc chắn ra một trong ba tướng bên trái.' : 'Quay ngẫu nhiên. Trùng tướng thì thêm sao (tối đa theo cảnh giới).', W / 2, 462, 20, C.ink);
+      text(state.summons === 0 ? 'Lần đầu chắc chắn ra một tướng.' : 'Quay ngẫu nhiên. Trùng tướng thì thêm sao (tối đa theo cảnh giới).', W / 2, 462, 20, C.ink);
     }
     const left = tune.pity_pulls - state.pulls;
     if (left <= 0) {
@@ -434,10 +552,12 @@ const MODES = {
     text(`ĐỘT PHÁ: ${REALMS[state.realm]}!`, W / 2, 128, 52, C.red);
     text('Phong ấn nới lỏng. Cả đội mạnh lên và mở chiêu mới:', W / 2, 186, 22, C.ink);
     const ids = Object.keys(state.owned);
+    const gap = Math.min(176, 1220 / ids.length); // đông tướng thì xếp sít lại cho vừa màn
     ids.forEach((id, i) => {
-      const x = W / 2 + (i - (ids.length - 1) / 2) * 176;
-      drawFigure(ctx, id, x, 310, 1.45, state.realm);
-      text(HEROES[id].name, x, 410, 18, C.ink); text(HEROES[id].skills[state.realm].n, x, 440, 16, C.red);
+      const x = W / 2 + (i - (ids.length - 1) / 2) * gap;
+      drawFigure(ctx, id, x, 310, Math.min(1.45, (gap - 8) / 90), state.realm);
+      text(HEROES[id].name, x, 410, 18, C.ink); // đặt font và canh giữa; dòng dưới ép chiêu dài cho vừa cột
+      ctx.fillStyle = C.red; ctx.font = `16px ${FONT}`; ctx.fillText(HEROES[id].skills[state.realm].n, x, 440, gap - 8);
     });
     btn(520, 600, 240, 62, 'Tiếp tục', () => { state.mode = 'map'; }, { primary: true });
   },
@@ -453,49 +573,122 @@ const MODES = {
     const b = state.battle, u = b.actor;
     paper();
     ctx.save();
+    CH1.tran.nen();
     if (b.shake > 0) ctx.translate(Math.sin(state.t * 70) * b.shake * 18, Math.cos(state.t * 55) * b.shake * 10);
     box(20, 18, 1240, 44, C.indigo);
     text('Thứ tự:', 36, 40, 18, C.white, 'left');
-    const order = [u, ...b.queue].filter(q => q && q.hp > 0).slice(0, 8);
-    order.forEach((q, i) => { box(120 + i * 140, 24, 132, 32, q.side ? C.red : (i ? C.white : C.gold)); text(q.name, 186 + i * 140, 40, 15, q.side ? C.white : C.ink); });
+    let ox = 112;
+    turnOrder(b).forEach(({ q, round }, i) => {
+      if (round && i) { ctx.fillStyle = '#ffd76a'; ctx.font = `14px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('vòng sau', ox + 4, 40); ox += 66; }
+      box(ox, 24, 128, 32, q.side ? C.red : i ? C.white : C.gold, i ? C.ink : '#ffd76a', i ? 2 : 4); ctx.fillStyle = q.side ? C.white : C.ink; ctx.font = `15px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(q.name, ox + 64, 40, 118); ox += 134;
+    });
+    placePops(b);
     const choosing = b.phase === 'input' && b.skill !== null;
     const targets = choosing ? targetsFor(u, skillsOf(u)[b.skill]) : [];
-    for (const q of b.units) {
-      const h = q.h, w = 182, x = q.x - w / 2 + (q.lunge > 0 ? Math.sin(q.lunge / .3 * Math.PI) * (q.side ? -34 : 34) : 0), y = q.y - h / 2;
-      if (q.hp <= 0) { ctx.globalAlpha = .28; }
-      const mark = targets.includes(q) ? C.gold : q === u ? C.red : C.ink;
-      box(x, y, w, h, q.flash > 0 ? '#ff9a7a' : q.side ? '#e9d3b4' : C.white, mark, mark === C.ink ? 2 : 6);
-      const low = h < 120; // cột đông người: hình sang trái, tên sang phải
-      drawFigure(ctx, q.id, low ? x + 40 : x + w / 2, y + (low ? h - 22 : h - 30) / 2, (h - (low ? 28 : 36)) / 108, state.realm);
-      text(q.name, low ? x + w - 6 : x + 6, y + 13, 15, C.ink, low ? 'right' : 'left');
-      const flags = [q.shield > 0 && 'Khiên', q.stun > 0 && 'Choáng', q.buffT > 0 && 'Công+', q.weakT > 0 && 'Công-', q.charging && 'ĐANG GỒNG'].filter(Boolean).join(' ');
-      if (flags) text(flags, x + w - 6, y + h - 32, 14, C.red, 'right');
-      box(x + 6, y + h - 24, w - 12, 16, '#4a3426', C.ink, 1);
-      ctx.fillStyle = q.side ? C.red : C.green; ctx.fillRect(x + 7, y + h - 23, (w - 14) * q.hp / q.maxhp, 14);
-      text(`${q.hp}/${q.maxhp}`, x + w / 2, y + h - 16, 14, C.white);
-      if (!q.side && state.realm >= 3) { ctx.fillStyle = C.ink; ctx.fillRect(x + 6, y + h - 6, w - 12, 4); ctx.fillStyle = C.gold; ctx.fillRect(x + 6, y + h - 6, (w - 12) * q.rage / 100, 4); }
-      ctx.globalAlpha = 1;
-      if (targets.includes(q)) buttons.push({ x, y, w, h, fn: () => useSkill(u, b.skill, q) });
+    const hint = choosing ? weakest(targets) : null; // gợi ý: người còn ít máu nhất
+    const hero = panelHero(b), hov = hero ? skillsOf(hero).findIndex((_, i) => over(182 + i * 234, 602, 230, 102)) : -1; // rê lên ô chiêu: xem trước ai chịu tác dụng
+    const lit = hov >= 0 ? reach(hero, skillsOf(hero)[hov]) : choosing ? targets : null;
+    CH1.tran.ve(b, lit);
+    const xem = hov >= 0 ? skillsOf(hero)[hov] : choosing ? skillsOf(u)[b.skill] : null;
+    if (xem && ['melee', 'row'].includes(xem.t)) CH1.tran.nhanHang(b); // chỉ hiện nhãn hàng khi chiêu đang xem đánh theo hàng
+    for (const q of [...targets].sort((p, r) => p.foot - r.foot)) buttons.push({ ...CH1.tran.oBam(q, targets), fn: () => useSkill(u, b.skill, q), primary: q === hint }); // người gần nhận bấm trước; Enter đánh mục tiêu gợi ý
+    const near = b.units.find(q => q.hp > 0 && (o => over(o.x, o.y, o.w, o.h))(CH1.tran.khung(q))), full = near ? statusOf(near, b) : [];
+    if (full.length > 2) { // rê lên thẻ: xem đủ trạng thái
+      const hh = full.length * 24 + 14, bx = near.side ? near.x - 270 : near.x + 70, by = Math.min(Math.max(70, near.y - hh / 2), 526 - hh);
+      box(bx, by, 200, hh, C.white, C.ink, 3); full.forEach(([str, col], i) => text(str, bx + 100, by + 19 + i * 24, 18, col));
     }
-    for (const p of b.pops) { ctx.lineWidth = 5; ctx.strokeStyle = C.ink; ctx.font = `bold ${p.size}px ${FONT}`; ctx.textAlign = 'center'; ctx.strokeText(p.str, p.x, p.y - p.t * 40); ctx.fillStyle = p.color; ctx.fillText(p.str, p.x, p.y - p.t * 40); }
+    for (const p of b.pops) { if (p.u?.all) continue; /* san.js ghi ở góc trên sân */ ctx.lineWidth = 5; ctx.strokeStyle = C.ink; ctx.font = `bold ${p.size}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeText(p.str, p.x, p.y - p.t * 40); ctx.fillStyle = p.color; ctx.fillText(p.str, p.x, p.y - p.t * 40); }
     ctx.restore();
-    box(20, 578, 1240, 36, b.warn ? C.red : C.paper2);
-    text(b.warn || b.log, W / 2, 596, 19, b.warn ? C.white : C.ink);
-    if (b.phase === 'input') {
-      skillsOf(u).forEach((k, i) => {
-        const lock = i === 2 && state.realm < 2 ? 'Mở ở Trúc Cơ' : i === 3 && state.realm < 3 ? 'Mở ở Kim Đan' : '';
-        const sub = lock || (u.cd[i] ? `Hồi ${u.cd[i]} lượt` : i === 3 && u.rage < 100 ? `Nộ ${u.rage}/100` : choosing && b.skill === i ? 'Chọn mục tiêu' : `Phím ${i + 1}`);
-        btn(30 + i * 228, 628, 218, 70, k.n, () => {
-          if (targetsFor(u, k).length) b.skill = i; else useSkill(u, i, null);
-        }, { key: i + 1, off: !usable(u, i), sub });
-      });
-      btn(956, 628, 160, 70, 'Đánh nhanh', () => {
-        if (b.skill !== null) { const t = targetsFor(u, skillsOf(u)[b.skill]); useSkill(u, b.skill, weakest(t)); } else autoHero(u);
-      }, { primary: true, sub: 'Enter' });
-    }
-    btn(1126, 628, 134, 70, state.auto ? 'Tự đánh: BẬT' : 'Tự đánh: tắt', toggleAuto, { size: 16, sub: 'phím A' });
+    if (hint) { const y = hint.foot - 46; box(hint.x - 29, y, 58, 21, C.gold, C.ink, 2); text('Enter', hint.x, y + 11, 15, C.ink); }
+    box(20, 534, 1240, 32, b.warn ? C.red : C.paper2);
+    const help = !b.warn && hov >= 0 ? skillHelp(skillsOf(hero)[hov], hov, hero) : ''; // rê lên ô chiêu: giải thích ở dải nhật ký, lời chỉ dẫn vẫn ở dải vàng
+    text(b.warn || help || (longFight() > 0 ? `Trận kéo dài, sát thương hai bên +${Math.round(longFight() * 100)}% · ` : '') + b.log, W / 2, 550, 18, b.warn ? C.white : C.ink);
+    skillPanel(b, u, targets);
   },
 };
+
+// ---- Bảng chiêu: luôn hiện khi đang trong trận ------------------------------------------------
+const SKILL_LOOK = { melee: ['sword', '#8f2012'], any: ['aim', '#8f2012'], row: ['burst', '#b4541a'], all: ['burst', '#b4541a'], heal1: ['heal', '#2f5a37'], healall: ['heal', '#2f5a37'],
+  revive: ['heal', '#2f5a37'], buff: ['up', '#96701a'], buffself: ['up', '#96701a'], taunt: ['shield', '#2b5c8a'], guard: ['shield', '#2b5c8a'], shield: ['shield', '#2b5c8a'], weaken: ['down', '#5b3a78'] };
+function skillIcon(k, x, y, r) {
+  const [kind, color] = SKILL_LOOK[k.t], q = r / 16, line = pts => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(x + p[0] * q, y + p[1] * q) : ctx.moveTo(x + p[0] * q, y + p[1] * q)); };
+  ctx.fillStyle = color; ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = ctx.fillStyle = C.white; ctx.lineWidth = 3 * q; ctx.lineCap = 'round';
+  if (kind === 'sword') { line([[-7, 7], [8, -8]]); ctx.stroke(); line([[-7, 0], [0, 7]]); ctx.stroke(); }
+  else if (kind === 'aim') { ctx.beginPath(); ctx.arc(x, y, 6 * q, 0, Math.PI * 2); ctx.stroke(); for (const [a, b] of [[0, -1], [0, 1], [1, 0], [-1, 0]]) { line([[a * 6, b * 6], [a * 11, b * 11]]); ctx.stroke(); } }
+  else if (kind === 'burst') for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; line([[Math.cos(a) * 4, Math.sin(a) * 4], [Math.cos(a) * 10, Math.sin(a) * 10]]); ctx.stroke(); }
+  else if (kind === 'heal') { ctx.fillRect(x - 3 * q, y - 9 * q, 6 * q, 18 * q); ctx.fillRect(x - 9 * q, y - 3 * q, 18 * q, 6 * q); }
+  else if (kind === 'shield') { line([[-8, -8], [8, -8], [8, 1], [0, 10], [-8, 1]]); ctx.closePath(); ctx.fill(); }
+  else { const d = kind === 'up' ? 1 : -1; line([[0, 9 * d], [0, -8 * d]]); ctx.stroke(); line([[-6, -2 * d], [0, -9 * d], [6, -2 * d]]); ctx.stroke(); }
+  if (k.stun) { ctx.fillStyle = C.gold; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, l = (i % 2 ? 3 : 7) * q; ctx.lineTo(x + 12 * q + Math.cos(a) * l, y + 11 * q + Math.sin(a) * l); } ctx.closePath(); ctx.fill(); ctx.stroke(); } // sao: có gây choáng
+}
+/** Text wrapped to a width, at most `rows` lines; the last line is squeezed rather than cut. */
+function wrap(str, x, y, w, size, color, rows = 2) {
+  ctx.font = `${size}px ${FONT}`; ctx.fillStyle = color; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  const out = ['']; for (const word of str.split(' ')) { const cur = out[out.length - 1], next = cur ? cur + ' ' + word : word; if (cur && out.length < rows && ctx.measureText(next).width > w) out.push(word); else out[out.length - 1] = next; }
+  out.forEach((l, i) => ctx.fillText(l, x, y + i * (size + 3), w));
+}
+/** Whose skills to show: the hero acting now, else the next one to act. */
+function panelHero(b) {
+  if (b.actor && b.actor.side === 0 && b.actor.hp > 0) return b.actor;
+  return b.queue.find(q => q.side === 0 && q.hp > 0) || alive(0).sort((x, y) => y.spd - x.spd)[0] || b.units.find(q => q.side === 0);
+}
+function skillPanel(b, u, targets) {
+  const hero = panelHero(b), mine = b.phase === 'input', choosing = mine && b.skill !== null, now = hero === b.actor && (mine || b.phase === 'wait');
+  const top = 602, high = 102, pulse = .5 + .5 * Math.sin(state.t * 6);
+  box(24, 572, 150, 26, C.indigo, C.ink, 2); text('Chiêu', 99, 586, 18, '#ffd76a');
+  const hov = skillsOf(hero).findIndex((_, i) => over(182 + i * 234, top, 230, high));
+  const say = mine && hov >= 0 && hov !== b.skill ? pressText(skillsOf(hero)[hov], hov, hero) : choosing ? `${skillsOf(u)[b.skill].n}: chọn mục tiêu, bấm vào ${skillsOf(u)[b.skill].t === 'heal1' ? 'đồng đội' : 'địch'} có viền vàng, hoặc bấm Enter`
+    : mine ? `Đến lượt ${hero.name}: chọn chiêu`
+    : state.auto ? (tune.quick_uses_skills ? 'Đang tự đánh. Tắt "Tự đánh" để tự chọn chiêu' : 'Đang tự đánh, chỉ dùng đòn thường. Tắt "Tự đánh" để tự chọn chiêu')
+    : b.actor && b.actor.side === 1 ? `Lượt của ${b.actor.name}. Sắp tới lượt ${hero.name}` : b.actor ? `${b.actor.name} đang ra chiêu` : 'Trận bắt đầu';
+  if (mine) { ctx.globalAlpha = .55 + .45 * pulse; box(182, 572, 1074, 26, C.gold, C.ink, 2); ctx.globalAlpha = 1; } else box(182, 572, 1074, 26, C.paper2, C.ink, 2);
+  text(say, 719, 586, mine ? 19 : 17, C.ink);
+
+  ctx.save(); if (!mine) ctx.globalAlpha = .8; // chưa tới lượt vẫn phải đọc được
+  box(24, top, 150, high, C.white, C.ink, 2);
+  if (!CH1.portrait?.(ctx, hero.id, state.realm, 28, top + 4, 142, 72)) drawFigure(ctx, hero.id, 99, top + 40, .62, state.realm);
+  ctx.font = `17px ${FONT}`; ctx.fillStyle = C.red; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(hero.name, 99, top + 90, 142);
+  skillsOf(hero).forEach((k, i) => {
+    const x = 182 + i * 234, w = 230, ok = mine && usable(hero, i), cd = now ? hero.cd[i] : Math.max(0, hero.cd[i] - 1); // hồi chiêu giảm 1 khi tới lượt
+    const lock = i === 2 && state.realm < 2 ? REALMS[2] : i === 3 && state.realm < 3 ? REALMS[3] : '', picked = choosing && b.skill === i;
+    const status = lock ? `Khóa, mở ở cảnh giới ${lock}` : cd ? `Đang hồi, còn ${cd} lượt` : i === 3 && hero.rage < 100 ? `Nộ ${Math.floor(hero.rage)}/100`
+      : k.t === 'revive' && !b.units.some(q => q.side === 0 && q.hp <= 0) ? 'Chưa có ai gục' : picked ? 'Đang chọn mục tiêu' : mine ? `Dùng được · phím ${i + 1}` : 'Sẵn sàng';
+    btn(x, top, w, high, k.n, () => { if (targetsFor(u, k).length) b.skill = i; else useSkill(u, i, null); }, { key: i + 1, off: !ok, draw: () => {
+      box(x, top, w, high, picked ? '#ffe08a' : ok || !mine ? C.white : '#d6c9a4', picked ? C.red : C.ink, picked ? 6 : hov === i ? 3 : 2); // chỉ ô đang chọn có viền nổi
+      skillIcon(k, x + 24, top + 24, 16);
+      ctx.font = `bold 18px ${FONT}`; ctx.fillStyle = C.ink; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(k.n, x + 48, top + 24, w - 56);
+      wrap(skillText(k, hero), x + 10, top + 50, w - 20, 15.5, C.ink);
+      if (i === 3 && !lock) { ctx.fillStyle = '#4a3426'; ctx.fillRect(x + 122, top + 84, w - 134, 9); ctx.fillStyle = C.gold; ctx.fillRect(x + 123, top + 85, (w - 136) * hero.rage / 100, 7); }
+      text(i === 3 && !lock && hero.rage >= 100 ? `Đủ nộ · phím ${i + 1}` : status, x + 10, top + 89, 14, ok || status === 'Sẵn sàng' ? C.green : C.red, 'left');
+    } });
+  });
+  ctx.restore();
+
+  // Đánh nhanh cố ý nhạt và nhỏ, để không lấn các ô chiêu
+  const quiet = (y, label, sub, fn, o = {}) => btn(1122, y, 134, 48, label, fn, { ...o, draw: () => {
+    ctx.save(); ctx.globalAlpha = o.off ? .4 : .8; box(1122, y, 134, 48, state.auto && o.key !== 5 ? C.gold : '#e6d9b4', '#7a6a4c', 1.5);
+    text(label, 1189, y + 17, 15, C.ink); text(sub, 1189, y + 35, 13, C.ink); ctx.restore();
+  } });
+  quiet(top, 'Đánh nhanh', tune.quick_uses_skills ? 'phím 5' : 'đòn thường · phím 5', () => autoHero(u), { key: 5, off: !mine });
+  quiet(top + 54, state.auto ? 'Tự đánh: BẬT' : 'Tự đánh: tắt', 'phím A', toggleAuto);
+  if (b.key === 'tut' && !state.auto) coach(b, mine, choosing, targets, hero);
+}
+/** First battle only: one short step at a time, pointing at what to press. */
+function coach(b, mine, choosing, targets, hero) {
+  const n = b.acts || 0; if (n > 3) return;
+  const lines = choosing ? ['Bước 2: bấm vào mục tiêu có viền vàng', 'Muốn đổi thì bấm ô chiêu khác']
+    : !mine ? ['Chờ một chút', 'Mỗi người đánh theo thứ tự ở thanh trên cùng']
+    : n === 0 ? ['Bước 1: bấm một ô chiêu bên dưới', 'Mỗi ô ghi rõ chiêu đó làm gì']
+    : n === 1 ? [`Giờ tới lượt ${hero.name}`, 'Chiêu mạnh dùng xong phải chờ hồi vài lượt']
+    : ['Ai yếu máu thì nhờ Tiên Dung hồi', 'Bấm Đánh nhanh nếu chỉ muốn đánh thường'];
+  box(120, 467, 440, 60, C.white, C.red, 4); text(lines[0], 340, 487, 21, C.red); text(lines[1], 340, 512, 16, C.ink); // dưới chân phe ta, không che ai
+  const aim = weakest(targets), to = choosing && aim ? aim.side ? [CH1.tran.khung(aim).x - 34, aim.y + 10] : null : mine && n === 0 ? [297, 598] : null;
+  if (!to) return;
+  const from = to[1] < 560 ? [564, 490] : [297, 530], a = Math.atan2(to[1] - from[1], to[0] - from[0]);
+  ctx.strokeStyle = C.red; ctx.fillStyle = C.red; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(...from); ctx.lineTo(to[0] - Math.cos(a) * 14, to[1] - Math.sin(a) * 14); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(...to); ctx.lineTo(to[0] - Math.cos(a - .45) * 22, to[1] - Math.sin(a - .45) * 22); ctx.lineTo(to[0] - Math.cos(a + .45) * 22, to[1] - Math.sin(a + .45) * 22); ctx.closePath(); ctx.fill();
+}
 function toggleAuto() {
   state.auto = !state.auto;
   const b = state.battle;
@@ -508,8 +701,10 @@ function updatePlay(dt) {
   if (pressed('KeyA') && state.mode === 'battle') toggleAuto();
   if (handleInput() || state.mode !== 'battle' || scene !== 'play') return;
   const b = state.battle;
+  if (CH1.tran.choAnh(b)) return; // chờ đủ ảnh của những người trong trận
   b.shake = Math.max(0, b.shake - dt);
   for (const q of b.units) { q.flash = Math.max(0, q.flash - dt); q.lunge = Math.max(0, q.lunge - dt); }
+  CH1.tran.buoc(b, dt);
   b.pops.forEach(p => p.t += dt); b.pops = b.pops.filter(p => p.t < 1);
   if (b.phase === 'input') return;
   b.timer -= dt;
@@ -520,7 +715,7 @@ function updatePlay(dt) {
   b.phase = 'next'; nextTurn();
 }
 
-const FIGURES = [...Object.keys(HEROES), 'thanhgiong:2', ...Object.keys(ENEMIES)];
+const FIGURES = [...Object.keys(HEROES), 'thanhgiong:3', ...Object.keys(ENEMIES)];
 const scenes = {
   figures: {
     update(dt) { state.t += dt; },
@@ -534,14 +729,20 @@ const scenes = {
     },
   },
   title: {
-    update() { if (click || pressed('Enter') || pressed('Space')) { click = null; reset(); scene = 'play'; } },
+    update() { handleInput(); },
     draw() {
       paper();
-      ['tiendung', 'tranhungdao', 'lacquan', 'batrieu', 'thanhgiong'].forEach((id, i) => drawFigure(ctx, id, 260 + i * 190, 280, i === 2 ? 2 : 1.6, 2));
+      ['lacquan', 'tiendung'].forEach((id, i) => drawFigure(ctx, id, 500 + i * 280, 290, 2, 1)); // tướng chưa triệu hồi không được hiện
       text(TITLE, W / 2, 110, 68, C.red);
       text('Triệu hồi anh hùng đất Việt, giữ thành Cổ Loa trước bầy yêu', W / 2, 168, 22, C.ink);
       CONTROLS.forEach((c, i) => text(c, W / 2, 440 + i * 36, 22, C.ink));
-      box(490, 580, 300, 62, C.red); text('Bắt đầu (Enter)', W / 2, 611, 26, C.white);
+      buttons = [];
+      const moi = () => { reset(); scene = 'play'; }, luu = window.CH1?.vanLuu?.();
+      if (!luu) btn(490, 580, 300, 62, 'Bắt đầu (Enter)', moi, { primary: true });
+      else {
+        btn(330, 580, 300, 62, 'Chơi tiếp', CH1.choiTiep, { primary: true, sub: `Hồi ${luu.state.hoi} · tháng ${luu.state.month} · Enter` });
+        btn(650, 580, 300, 62, 'Ván mới', moi, { key: 2, sub: 'phím 2 · bỏ ván đang dở' });
+      }
     },
   },
   play: {
@@ -598,6 +799,20 @@ last = clock.now();
 if (params.get('manual') === '1') drawFrame();
 else { requestAnimationFrame(frame); setInterval(timer, 50); }
 </script>
+<script src="hoi.js"></script>
+<script src="thoai.js"></script>
 <script src="chapter1.js"></script>
+<script src="map.js"></script>
+<!-- Mốc A: mỗi file một cơ chế; summon.js gọi reset(); anim.js nạp cuối, chỉ đổi hình -->
+<script src="dientich.js"></script>
+<script src="portraits.js"></script>
+<script src="thoai-chay.js"></script>
+<script src="growth.js"></script>
+<script src="gear.js"></script>
+<script src="journey.js"></script>
+<script src="summon.js"></script>
+<script src="san.js"></script>
+<script src="anim.js"></script>
+<script src="fx.js"></script>
 </body>
 </html>

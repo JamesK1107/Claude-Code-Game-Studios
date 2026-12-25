@@ -1,0 +1,11 @@
+One 2D battle effect: a HEAVY BLUNT IMPACT, as from an elephant's charge. 1024 x 1024.
+
+Seen from the front: a thick irregular burst ring with chunky pointed teeth, an empty transparent centre, and radiating cracks shooting outward. Seven chunky broken earth lumps and small round dust puffs with clean outlines fly outward. Heavy and weighty, not sparkly.
+
+STYLE: exactly the same style family as reference 1: crisp cel-shaded shapes with clean hard edges, a thin dark charcoal outline and a few bold inner lines.
+
+COLOUR: pure white, pale grey and mid grey only, no hue at all, because the game tints it per hero. Dark charcoal only for thin outlines.
+
+BACKGROUND: fully transparent, a real alpha channel. No dark backing, no glow box, no ground. Clear margin all around, nothing cropped.
+
+AVOID: text, letters, numbers, seal stamp, watermark, frame, people, hands, faces, Chinese or Japanese motifs, photo-real smoke.

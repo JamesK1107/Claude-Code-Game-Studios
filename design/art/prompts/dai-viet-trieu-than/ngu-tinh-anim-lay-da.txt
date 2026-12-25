@@ -1,0 +1,11 @@
+One full-body enemy cut-out for a 2D turn-based battle. 1536 x 1024, landscape.
+
+A colossal teal fish demon with red spiny fins, long pale whiskers, white glowing eyes, rows of fangs. A fish: no arms, no legs. The reference is the approved cut-out: draw exactly the SAME one, same head, colours, markings and details. Only the pose and expression change.
+
+POSE: the coil before the strike, facing the viewer's LEFT: body bunched in a tight S shape, head pulled far back to the right and high, jaws half closed, cheeks swollen with water, fins folded back.
+
+FRAMING: the whole figure inside the picture with a clear margin on every side; resting on one invisible flat ground line near the bottom. Head large and unobstructed, strong simple silhouette, readable at small size. Same ink outline weight, cel shading and colours as the reference.
+
+BACKGROUND: fully transparent (real alpha channel), never a painted checkerboard. No ground, no rocks, no water, no cast shadow, no scenery, no motion blur, no loose particles.
+
+AVOID: text, letters, watermark, frame; a changed design; extra limbs, extra heads or a second figure; any part cropped by the picture edge.

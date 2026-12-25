@@ -1,0 +1,13 @@
+One full-body character cut-out for a 2D turn-based battle. 1024 x 1536, vertical.
+
+The reference is the APPROVED key art of this man, Lac Quan. Draw the SAME man: same young face with strong dark brows and light brown eyes, same black messy hair with a high topknot and gold band, same ink outline weight, cel shading and colours.
+
+COSTUME, exactly this in every picture: indigo knee-length wrap tunic with thin gold edging; one wide gold and black Dong Son patterned band running from his LEFT shoulder to his RIGHT hip; bronze bracers on both forearms; red cloth sash knotted at the front with two hanging ends; ragged grey-brown short cape fastened at the shoulder with a bronze button; baggy black trousers; shins wrapped in beige cloth strips; flat black cloth shoes. WEAPON: a straight single-edged Vietnamese sword, plain bright steel blade about as long as his arm, small round bronze guard, dark grip wrapped in red cord, held in his right hand. No gun, no glowing panels.
+
+POSE: ready stance, idle. Body and face three-quarters to the viewer's RIGHT. Feet apart, knees slightly bent, sword held low and forward in the right hand, left hand open near the waist, a calm confident half-smile.
+
+FRAMING: the whole figure from the top of the hair to the soles, and everything they hold, inside the picture with a clear margin on every side. Both feet or the lowest body part rest on one invisible flat ground line near the bottom. Natural heroic adult proportions, about seven and a half heads tall. The face is unobstructed.
+
+BACKGROUND: fully transparent (real alpha channel). If transparency is impossible, one flat pure magenta #FF00FF everywhere. Never a painted checkerboard. No ground, no cast shadow, no glow, no scenery, no motion blur.
+
+AVOID: text, letters, numbers, frame lines, watermark; a different face or costume; Chinese, Japanese or Korean dress; extra limbs, extra fingers; any part cropped by the picture edge.

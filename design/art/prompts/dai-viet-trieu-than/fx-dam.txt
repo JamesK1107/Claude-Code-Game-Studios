@@ -1,0 +1,11 @@
+One 2D battle effect: a PIERCING THRUST. 1024 x 1024.
+
+One long narrow spear-shaped streak of force thrusting from the left to the right along the horizontal middle, needle-sharp point at the right, tapering tail at the left, bright solid core. Around the front third a small ring of air bursts open, seen as a thin tilted ellipse, with six short sharp shards flying off the point. No weapon is drawn, only the force.
+
+STYLE: exactly the same style family as reference 1: crisp cel-shaded shapes with clean hard edges, a thin dark charcoal outline and a few bold inner lines.
+
+COLOUR: pure white, pale grey and mid grey only, no hue at all, because the game tints it per hero. Dark charcoal only for thin outlines.
+
+BACKGROUND: fully transparent, a real alpha channel. No dark backing, no glow box, no ground. Clear margin all around, nothing cropped.
+
+AVOID: text, letters, numbers, seal stamp, watermark, frame, people, hands, faces, Chinese or Japanese motifs, photo-real smoke.

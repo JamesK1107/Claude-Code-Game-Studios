@@ -1,0 +1,11 @@
+One full-body character cut-out for a 2D turn-based battle. 1024 x 1536, vertical.
+
+Reference 1 is the APPROVED standing cut-out of this character, Thanh Giong of Vietnamese legend. Reference 2 is his approved key art. Draw the SAME man as reference 1 with only the pose and expression changed: same face, hair and bronze topknot band, same black-iron cuirass with the round sun-star disc, bronze waist band, red sash, red cape, dark trousers, patterned shin guards, dark boots, same green bamboo clump with root ball, same outline weight, colours, body proportions and drawing scale as reference 1. On foot: no horse, no chains, no scenery.
+
+POSE: taking a heavy blow from the right. He still faces right but is knocked back to the left: torso and head recoil to the left, back foot sliding, front foot lifting off its toes, free forearm raised in front of his chest, teeth clenched, eyes squeezed in pain, bamboo clump swinging low behind him, cape thrown forward. No blood, no wounds, no impact effects.
+
+FRAMING: whole figure and whole weapon inside the picture with a clear margin on every side. The face is unobstructed.
+
+BACKGROUND: fully transparent (real alpha channel). If transparency is impossible, one flat pure magenta #FF00FF everywhere, with no gradient. Never a painted checkerboard. No ground, no cast shadow, no glow, no scenery.
+
+AVOID: text, letters, numbers, labels, frame lines, borders, watermark; a different face or costume; extra limbs, extra fingers; any part cropped by the picture edge.

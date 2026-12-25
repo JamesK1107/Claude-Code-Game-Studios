@@ -1,0 +1,6 @@
+One full-body enemy cut-out for a 2D turn-based battle, 1536 x 1024, landscape. Reference 1 is the approved standing cut-out of a sly orange fox demon. Draw the SAME fox, same colours, white ruff, black legs and EXACTLY NINE slim white-tipped tails in a fan: four left, one centre, four right, each separate.
+
+POSE: the crouch just before it pounces to the viewer's LEFT. Facing left, chest pressed low to the ground, front paws stretched forward and gripping, hindquarters raised high and drawn back to the right, shoulders bunched, ears flat, eyes narrowed, teeth showing, the nine tails lifted and spread.
+
+FRAMING: the whole figure and everything held inside the picture with a clear margin on every side, feet on one invisible flat ground line near the bottom, the same body proportions and outline weight as the reference. The face is unobstructed. No extra limbs or fingers.
+Real transparent background (alpha channel), never a painted checkerboard. No ground, no shadow, no scenery, no motion blur, no text, no watermark, no frame, nothing cropped by the picture edge.

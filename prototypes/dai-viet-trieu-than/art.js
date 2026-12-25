@@ -1,13 +1,14 @@
 // PROTOTYPE - NOT FOR PRODUCTION
 // Question: Vòng đánh - có điểm - triệu hồi - đột phá - đánh trận khó hơn có làm người chơi muốn chơi tiếp không?
 // Date: 2026-12-25
-// Hình vẽ tạm bằng code (mảng màu, viền đậm) cho đến khi phong cách tranh được duyệt.
+// Tướng có ảnh đã duyệt dùng ảnh (portraits.js); còn lại là hình vẽ tạm bằng code.
 'use strict';
 const INK = '#1d1410', SKIN = '#e9b98a', RED = '#b5321f', GOLD = '#e0a92c', INDIGO = '#2d3b73',
   GREEN = '#3f6b45', PINK = '#d8728a', BROWN = '#6e4526', WHITE = '#f4ecd8', GREY = '#8d8a85', TEAL = '#2f7a80';
 
 // Draws one figure inside a 100x100 box centred on (cx, cy), scaled by s. realm changes Thánh Gióng.
 function drawFigure(g, id, cx, cy, s, realm = 1) {
+  if (window.CH1?.portrait?.(g, id, realm, cx - 43 * s, cy - 36 * s, 86 * s, 86 * s)) return;
   g.save(); g.translate(cx, cy); g.scale(s, s);
   g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = INK;
   const paint = (c, w = 2.2) => { if (c) { g.fillStyle = c; g.fill(); } g.lineWidth = w; g.stroke(); };
@@ -62,7 +63,7 @@ function drawFigure(g, id, cx, cy, s, realm = 1) {
       curve([24, -28], [42, -40], [42, -18], [28, -14], RED, 4); line([[24, -28], [28, -14]], INK, 1.5);
       break;
     case 'thanhgiong':
-      if (realm < 2) { // cậu bé ba tuổi bị phong ấn
+      if (realm < (window.CONFIG?.giong_free_realm?.value ?? 3)) { // cậu bé ba tuổi bị phong ấn
         ell(0, 22, 18, 20, RED); poly([[-12, 8], [12, 8], [0, 30]], GOLD); face(0, -8, 17);
         ell(-14, -24, 7, 7, INK); ell(14, -24, 7, 7, INK); line([[-10, 40], [-14, 48]], INK, 5); line([[10, 40], [14, 48]], INK, 5);
         curve([-34, 4], [-20, -44], [20, -44], [34, 4], TEAL, 2);
@@ -74,6 +75,20 @@ function drawFigure(g, id, cx, cy, s, realm = 1) {
         line([[14, -14], [42, -40]], GREEN, 6); for (let k = 0; k < 4; k++) line([[20 + k * 6, -19 - k * 6], [25 + k * 6, -14 - k * 6]], GREEN, 2.5);
         if (realm >= 3) curve([-40, -40], [-10, -60], [30, -56], [46, -24], GOLD, 4);
       }
+      break;
+    case 'datuong': // Dã Tượng: vạm vỡ, khố nâu, móc voi, đầu voi xám bên vai
+      ell(24, 6, 22, 24, GREY); ell(36, -2, 11, 17, '#a8a49c'); curve([14, 14], [4, 30], [8, 44], [20, 40], INK, 10); curve([14, 14], [4, 30], [8, 44], [20, 40], GREY, 6); ell(16, 0, 1.8, 1.8, INK);
+      poly([[-36, 48], [-32, -2], [-4, -2], [2, 48]], SKIN); poly([[-34, 22], [0, 22], [-4, 34], [-16, 30], [-30, 34]], BROWN); poly([[-22, 30], [-12, 30], [-15, 46], [-20, 46]], BROWN);
+      face(-18, -18, 13); poly([[-31, -24], [-24, -34], [-10, -33], [-5, -22], [-18, -27]], INK); ell(-17, -37, 6, 5, INK); line([[-31, -26], [-5, -26]], RED, 3);
+      line([[-42, 46], [-42, -36]], BROWN, 4); curve([-42, -36], [-42, -50], [-28, -48], [-30, -38], GREY, 4);
+      break;
+    case 'coctia': // Cóc Tía: cóc đỏ tía đứng thẳng bên trống, mây mưa phía sau
+      for (const [x, y, r] of [[-24, -32, 14], [-6, -38, 17], [14, -33, 14]]) ell(x, y, r, r * .7, '#6a7590');
+      for (const x of [-30, -12, 8, 24]) line([[x, -20], [x - 4, -10]], TEAL, 2);
+      ell(-8, 22, 24, 22, '#8a3560'); ell(-8, 30, 14, 13, '#e6c49a'); poly([[-30, 34], [-40, 48], [-18, 46]], '#8a3560'); poly([[14, 34], [22, 48], [2, 46]], '#8a3560');
+      ell(-20, 0, 8, 8, '#8a3560'); ell(4, 0, 8, 8, '#8a3560'); ell(-20, 0, 4, 4, GOLD); ell(4, 0, 4, 4, GOLD); ell(-20, 0, 1.6, 1.6, INK); ell(4, 0, 1.6, 1.6, INK);
+      curve([-22, 13], [-12, 17], [-4, 17], [6, 13], INK, 2.5); for (const [x, y] of [[-24, 20], [8, 22], [-18, 40], [2, 40]]) ell(x, y, 2.5, 2.5, '#5e2142', 1);
+      ell(34, 26, 14, 20, RED); ell(34, 9, 14, 6, WHITE); ell(34, 9, 5, 2, GOLD, 1); line([[10, 22], [26, 8]], BROWN, 4);
       break;
     case 'holy': // hồ tinh chín đuôi
       for (let i = 0; i < 9; i++) { const a = -2.5 + i * .34; curve([10, 24], [10 + Math.cos(a) * 24, 24 + Math.sin(a) * 30], [14 + Math.cos(a) * 36, 20 + Math.sin(a) * 36], [12 + Math.cos(a) * 44, 14 + Math.sin(a) * 46], i % 2 ? WHITE : '#d9763a', 7); }
@@ -122,3 +137,12 @@ function drawFigure(g, id, cx, cy, s, realm = 1) {
   }
   g.restore();
 }
+
+/** Nạp ảnh; lỗi mạng thì tự thử lại vài lần rồi mới thôi (lúc mở game tải mấy chục ảnh cùng lúc, máy chủ có thể từ chối bớt). */
+window.CH1 = window.CH1 || {};
+CH1.nap = (img, url) => {
+  let lan = 0;
+  img.addEventListener?.('error', () => { if (++lan <= 5) setTimeout(() => { img.src = url; }, 250 * 2 ** lan); });
+  img.src = url;
+  return img;
+};

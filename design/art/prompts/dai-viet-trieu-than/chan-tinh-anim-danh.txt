@@ -1,0 +1,6 @@
+One full-body boss cut-out for a 2D turn-based battle, 1536 x 1024, landscape. Reference 1 is the approved standing cut-out of Chan Tinh, the giant serpent demon of the Vietnamese tale of Thach Sanh. Draw the SAME serpent: same head, red crest, olive scales, pale belly plates, same thick coiled body, same outline weight. One head only, no legs, no wings, no arms. Only the pose changes.
+
+POSE: the strike. The coils stay on the ground at the right, the neck is shot out long and low toward the viewer's LEFT at the height of a man's chest, jaws wide open with big fangs, forked tongue, crest swept back.
+
+FRAMING: the whole figure and everything held inside the picture with a clear margin on every side, feet on one invisible flat ground line near the bottom; the picture is landscape, 1536 x 1024, not vertical, the same body proportions and outline weight as the reference. The face is unobstructed. No extra limbs or fingers.
+Real transparent background (alpha channel), never a painted checkerboard. No ground, no shadow, no scenery, no motion blur, no text, no watermark, no frame, nothing cropped by the picture edge.

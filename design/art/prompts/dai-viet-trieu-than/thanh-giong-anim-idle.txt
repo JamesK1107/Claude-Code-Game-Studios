@@ -1,0 +1,11 @@
+One full-body character cut-out for a 2D turn-based battle. 1024 x 1536, vertical.
+
+The reference image is the APPROVED design of this character, Thanh Giong of Vietnamese legend. Keep the SAME man: same face, thick angry eyebrows, brown eyes, short-to-medium black hair in a spiky topknot with a bronze band, warm skin, bare muscular arms. Keep the SAME costume: black-iron cuirass with bronze trim and the round Dong Son sun-star disc on the chest, bronze patterned waist band, red sash with hanging ends, short red cape, dark trousers, bronze patterned shin guards, dark boots, bronze wrist bands. Keep the SAME weapon: an uprooted clump of green bamboo with leaves and an earthy root ball. Same webtoon style: clean confident linework, crisp cel shading, saturated colour. He is ON FOOT here: no horse, no chains, no scenery.
+
+POSE: battle-ready standing pose, feet apart and planted, knees slightly bent, bamboo clump held in his right hand angled up behind the shoulder, left fist clenched. Body and face three-quarters to the viewer's right, mouth closed, fierce steady look.
+
+FRAMING: whole figure from hair to soles with a clear margin on all sides; the soles near the bottom at one level. The face is unobstructed by bamboo or cape and readable at small size.
+
+BACKGROUND: fully transparent (real alpha channel). If transparency is impossible, one flat pure magenta #FF00FF everywhere, with no gradient. Never a painted checkerboard. No ground, no cast shadow, no glow, no scenery.
+
+AVOID: text, letters, numbers, labels, frame lines, borders, watermark; a different face or costume; extra limbs, extra fingers; any part cropped by the picture edge.

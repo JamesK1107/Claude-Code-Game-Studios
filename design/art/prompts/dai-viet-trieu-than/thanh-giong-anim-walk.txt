@@ -1,0 +1,17 @@
+One sprite sheet for a small 2D game map character. 1536 x 1024, landscape.
+
+The reference image is the APPROVED design of this character, Thanh Giong of Vietnamese legend. Keep the SAME man: same face, thick angry eyebrows, brown eyes, short-to-medium black hair in a spiky topknot with a bronze band, warm skin, bare muscular arms. Keep the SAME costume: black-iron cuirass with bronze trim and the round Dong Son sun-star disc on the chest, bronze patterned waist band, red sash with hanging ends, short red cape, dark trousers, bronze patterned shin guards, dark boots, bronze wrist bands. Keep the SAME weapon: an uprooted clump of green bamboo with leaves and an earthy root ball. Same webtoon style: clean confident linework, crisp cel shading, saturated colour. He is ON FOOT here: no horse, no chains, no scenery.
+
+LAYOUT: exactly 4 full-body drawings of the same man in ONE horizontal row, evenly spaced in 4 equal columns, wide empty gaps between them, nothing overlapping a neighbour. All 4 the same height and scale, heads at the same level, soles of the feet on the same horizontal baseline. Pure side view, all walking to the RIGHT.
+
+PROPORTIONS: slightly simplified for small size, about four heads tall, large head, few big shapes, thick clean outline. The bamboo is short and rests on his far shoulder in exactly the same position in every frame; the face and torso are nearly identical in every frame. Only legs, free arm, cape and sash change.
+
+WALK CYCLE, left to right:
+1. Contact: LEFT leg stretched forward on its heel, RIGHT leg stretched back on its toe.
+2. Passing: LEFT leg straight under the body carrying the weight, RIGHT knee bent and passing beside it.
+3. Contact: RIGHT leg stretched forward on its heel, LEFT leg stretched back on its toe.
+4. Passing: RIGHT leg straight under the body carrying the weight, LEFT knee bent and passing beside it.
+
+BACKGROUND: fully transparent (real alpha channel). If transparency is impossible, one flat pure magenta #FF00FF everywhere, with no gradient. Never a painted checkerboard. No ground, no cast shadow, no glow, no scenery.
+
+AVOID: text, letters, numbers, labels, frame lines, borders, watermark; a different face or costume; extra limbs, extra fingers; any part cropped by the picture edge.

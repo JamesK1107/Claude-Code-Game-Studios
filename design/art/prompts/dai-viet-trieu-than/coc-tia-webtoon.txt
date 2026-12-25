@@ -1,0 +1,21 @@
+Portrait hero-card illustration for a turn-based card game set in Vietnamese history and mythology. One finished illustration, 2:3 vertical (1024 x 1536), fully opaque, painted edge to edge.
+
+The reference image is for ART STYLE ONLY (linework, cel shading, colour saturation, glow effects). Do not copy its person, armour, sword, dragon or background.
+
+STYLE: modern Korean-style action webtoon (manhwa) key art. Clean confident linework with varied weight, crisp cel shading with two or three hard shadow steps plus soft gradient glows, saturated colour, sharp highlights, high-impact atmosphere. Not a folk print, not oil painting, not chibi.
+
+SUBJECT: Coc Tia, the small brave purple-red toad of the Vietnamese folk tale 'Coc kien Troi' (the toad who sued Heaven for rain). A real toad, not a man: warty reddish-purple skin, pale throat, bright golden eyes, a straight, serious, determined face of one demanding justice. Dignified, never comical.
+
+COSTUME AND BODY: no clothes except a small plain red cloth tied at the neck.
+
+PROPS: the great Drum of Heaven's court (a big Vietnamese barrel drum with a bronze-drum sunburst on its skin) beside and behind it; the toad grips a wooden drumstick raised in one forefoot.
+
+EFFECTS: rolling rain clouds, rain streaks, golden sound rings from the drum, a small flash of lightning.
+
+POSE AND FRAMING: the toad upright on its haunches on a stone, chest out, looking up toward the sky, facing three-quarters to the viewer's right. The head is very large in the picture, in the upper half, and must still read when the picture is cut to a square around the face at only 42 pixels.
+
+BACKGROUND: the high gate of Heaven among storm clouds in Vietnamese style with a curved tiled roof. Simple, darker than the figure.
+
+READABILITY: must read at phone size: strong silhouette, bright face and eyes, few large shapes.
+
+AVOID: any text, letters, tattooed characters, speech bubbles, seal stamp, watermark, card frame or UI. Chinese, Japanese, Korean or European dress, armour, weapons or architecture; Three Kingdoms or Chinese xianxia look; modern items. Extra fingers, extra limbs, a second person.

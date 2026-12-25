@@ -4,7 +4,7 @@
 // Chương 1: bản đồ ô theo tháng, kỳ ngộ, yêu đan và độ kiếp, chọn thiên mệnh, bí tịch.
 'use strict';
 
-const COLS = 10, ROWS = 5, TW = 100, TH = 90, MX = 34, MY = 76;
+window.CH1 = window.CH1 || {};
 ENEMIES.tamma = { name: 'Tâm Ma', row: 1, hp: 420, atk: 58, def: 16, spd: 11, trait: 'bóng tối trong lòng' };
 
 const PERKS = {
@@ -29,7 +29,7 @@ const pick = list => list[Math.floor(rng() * list.length)];
 
 function gainTuvi(v) { v = Math.round(v * (has('tuvi') ? 1.3 : 1)); state.tuvi += v; return v; }
 function gainBook(minGrade = 1) {
-  const roll = rng(), g = Math.max(minGrade, roll < .08 + state.pos.x * .012 ? 3 : roll < .4 ? 2 : 1);
+  const roll = rng(), g = Math.max(minGrade, roll < .08 + muc(state.pos.x) * .012 ? 3 : roll < .4 ? 2 : 1);
   const b = { k: pick(Object.keys(BOOKS)), g, on: null };
   state.books.push(b); return b;
 }
@@ -47,48 +47,124 @@ function passMonths(n) {
   if (state.month >= tune.ch1_deadline && !state.raged) { state.raged = true; note('Chằn Tinh đã nổi điên! Nó mạnh hơn hẳn.'); }
 }
 const threat = () => Math.min(Math.floor(state.month / 12), tune.ch1_threat_years) * tune.ch1_threat_step;
-const tilePower = x => tune.ch1_power_base + x * tune.ch1_power_step + threat();
+/** Độ sâu của cột x trong khu đang đứng: sức địch, loại địch, thưởng và phẩm bí tịch đều theo số này. */
+const muc = CH1.muc = x => hoiNay().bac + (hoiNay().buoc ?? tune.hoi_step) * x;
+const tilePower = x => tune.ch1_power_base + muc(x) * tune.ch1_power_step + threat();
+
+// ---- Hồi: mỗi khu một lưới. Dữ liệu ở hoi.js -----------------------------------------------
+const hoiCua = id => HOI.find(h => h.id === id), hoiNay = () => hoiCua(state.hoi);
+const tramO = () => { const [x, y] = hoiNay().tram; return { x, y }; };
+/** Khu đã mở: mọi hồi trước nó đã xong. */
+CH1.moDuoc = id => !!hoiCua(id) && HOI.every(h => h.id >= id || h.xong(state));
+/** Cơ chế đã mở: đã tới hồi dạy nó. Triệu hồi chờ tới ô gọi người đầu tiên. */
+CH1.daMo = k => {
+  const h = HOI.find(q => q.mo?.includes(k));
+  if (!h) return true;
+  const goi = k === 'trieuHoi' && h.truyen.find(t => t.goi);
+  return goi ? state.summons > 0 || state.cho === goi.id : state.hoiMax >= h.id;
+};
+/** Phát thoại ngay, đè lên màn đang có, xong thì trở lại màn đó. Chưa có bộ phát thì bỏ qua. */
+const noi = (ids, xong) => { if (CH1.phatThoai && ids?.length) CH1.phatThoai(ids, xong); else xong?.(); };
+/** Xếp thoại chờ tới lúc về bản đồ hoặc màn chọn Thiên Mệnh. */
+const noiSau = (...ids) => { if (CH1.phatThoai) state.loi.push(...ids); };
+const loiHoi = id => CH1.thoai?.hoi.find(h => h.so === id);
+function moKhu(id) { // vào khu lần đầu thì mới rải ô
+  const h = hoiCua(id);
+  if (!state.vung[id]) state.vung[id] = { map: makeMap(h), pos: { x: h.tram[0], y: h.tram[1] } };
+  state.hoi = id; state.map = state.vung[id].map; state.pos = { ...state.vung[id].pos };
+}
+/** Sang khu khác: mỗi khu đi qua mất một tháng. */
+CH1.vaoHoi = id => {
+  if (id === state.hoi || !CH1.moDuoc(id)) return false;
+  state.vung[state.hoi].pos = { ...state.pos };
+  state.notice = ''; state.mode = 'map';
+  passMonths(Math.abs(id - state.hoi));
+  const lanDau = id > state.hoiMax, h = hoiCua(id);
+  state.hoiMax = Math.max(state.hoiMax, id);
+  moKhu(id); reveal(); tone(392, .12);
+  say(`Tới ${h.khu}`);
+  if (lanDau) {
+    if (h.qua === 'biTich') note('Thạch Sanh tặng bí tịch ' + bookName(gainBook()));
+    noiSau(...(h.loiMo || []), ...(loiHoi(id)?.mo || []));
+  }
+  return true;
+};
+function xongTruyen(id) {
+  state.daXong[id] = true;
+  for (const c of state.map.flat()) if (c.truyen === id) { c.t = ''; delete c.truyen; }
+}
+function vaoTruyen(id) {
+  const h = hoiNay(); let tr = h.truyen.find(t => t.id === id);
+  if (tr.can && !state.daXong[tr.can]) tr = h.truyen.find(t => t.id === tr.can); // chuyện phải xảy ra trước thì xảy ra ngay ở đây
+  if (tr.goi) { state.points = Math.max(state.points, summonCost()); state.cho = tr.id; state.mode = 'summon'; }
+  else if (tr.dich) { const [tu, moi] = tr.tang || [0, 0]; fight(tr.loai || 'yeu', tr.ten, tr.dich, tr.suc + Math.max(0, state.month - tu) * moi); }
+  else { xongTruyen(tr.id); state.notice = tr.ten; }
+  noi(tr.truoc);
+}
+function veBanDo() { // việc chờ sẵn khi vừa về bản đồ
+  if (state.cho) { // ô gọi người: chưa gọi ai thì chưa đi được
+    if (!state.summons) { state.mode = 'summon'; return; }
+    const tr = hoiNay().truyen.find(t => t.id === state.cho);
+    xongTruyen(state.cho); state.cho = ''; noiSau(...(tr.sau || []));
+  }
+  if (state.daXong.chuVanAn && !state.daXong.theoPho && (state.daXong.biCanh || state.daXong.luong)) {
+    state.daXong.theoPho = true; state.cleared.chuVanAn = true;
+    note('Chu Văn An theo phò: Vận Triều tăng'); noiSau('chu_van_an_theo');
+  }
+  if (state.realm === 1 && canBreak() && CH1.daMo('doKiep') && !state.daPhat?.truoc_do_kiep) noiSau('truoc_do_kiep');
+}
 
 // ---- Map ---------------------------------------------------------------------------------
-function makeMap() {
-  const map = Array.from({ length: ROWS }, () => Array.from({ length: COLS }, () => ({ t: '', seen: false })));
-  map[2][0].t = 'thanh'; map[2][9].t = 'hang';
-  const place = (t, n, x0, x1) => { let guard = 0; while (n > 0 && guard++ < 500) { const x = x0 + Math.floor(rng() * (x1 - x0 + 1)), y = Math.floor(rng() * ROWS); if (!map[y][x].t) { map[y][x].t = t; n--; } } };
-  place('linh', 2, 1, 4); place('linh', 2, 5, 8);
-  place('elite', 2, 2, 4); place('elite', 3, 5, 8);
-  place('bicanh', 1, 3, 5); place('bicanh', 1, 6, 8);
-  place('cho', 1, 3, 6); place('lythong', 1, 5, 7);
-  place('kyngo', 4, 1, 4); place('kyngo', 4, 5, 9);
-  place('yeu', 8, 1, 4); place('yeu', 9, 5, 9);
+function makeMap(h) {
+  const map = Array.from({ length: h.hang }, () => Array.from({ length: h.cot }, () => ({ t: '', seen: false })));
+  map[h.tram[1]][h.tram[0]].t = h.oTram || 'tram';
+  for (const [x, y, t] of h.co || []) map[y][x].t = t;
+  for (const t of h.truyen || []) if (!state.daXong[t.id]) Object.assign(map[t.y][t.x], { t: 'truyen', truyen: t.id });
+  const place = (t, n, x0, x1) => { let guard = 0; while (n > 0 && guard++ < 500) { const x = x0 + Math.floor(rng() * (x1 - x0 + 1)), y = Math.floor(rng() * h.hang); if (!map[y][x].t) { map[y][x].t = t; n--; } } };
+  for (const [t, n, x0 = 1, x1 = h.cot - 1] of h.rai) place(t, n, x0, x1); // cột đầu để trống, cạnh trạm nghỉ
   return map;
 }
 function reveal() {
   const r = has('mat') ? 2 : 1;
-  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++)
-    if (Math.abs(x - state.pos.x) + Math.abs(y - state.pos.y) <= r) state.map[y][x].seen = true;
+  state.map.forEach((row, y) => row.forEach((c, x) => { if (Math.abs(x - state.pos.x) + Math.abs(y - state.pos.y) <= r) c.seen = true; }));
 }
 function move(dx, dy) {
   const x = state.pos.x + dx, y = state.pos.y + dy;
-  if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return;
+  if (!state.map[y]?.[x]) return;
   state.pos = { x, y }; state.notice = ''; passMonths(1); reveal(); tone(300, .05);
   enter();
+  // Ô sát hang có thể là trận hay kỳ ngộ: xếp lời cửa hang vào hàng chờ, về bản đồ thì phát
+  if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => state.map[y + b]?.[x + a]?.t === 'hang')) noiSau(...(loiHoi(state.hoi)?.o.find(o => o.id === 'cua_hang')?.canh || []));
 }
 function enter() {
-  const c = state.map[state.pos.y][state.pos.x], x = state.pos.x;
-  const groups = x < 4 ? [['holy', 'holy'], ['hotinh'], ['ngutinh', 'holy']] : x < 7 ? [['hotinh', 'holy'], ['moctinh', 'ngutinh'], ['hotinh', 'hotinh']] : [['moctinh', 'hotinh', 'holy'], ['hotinh', 'hotinh', 'ngutinh'], ['moctinh', 'ngutinh', 'holy']];
+  const c = state.map[state.pos.y][state.pos.x], x = state.pos.x, m = muc(x);
+  const groups = m < 4 ? [['holy', 'holy'], ['hotinh'], ['ngutinh', 'holy']] : m < 7 ? [['hotinh', 'holy'], ['moctinh', 'ngutinh'], ['hotinh', 'hotinh']] : [['moctinh', 'hotinh', 'holy'], ['hotinh', 'hotinh', 'ngutinh'], ['moctinh', 'ngutinh', 'holy']];
+  const kind = c.t;
   if (c.t === 'yeu') fight('yeu', 'Yêu quái chặn đường', pick(groups), tilePower(x));
   else if (c.t === 'elite') fight('elite', 'Đầu lĩnh yêu tộc', [...pick(groups), 'hotinh'], tilePower(x) + .1);
   else if (c.t === 'bicanh') fight('bicanh', 'Bí cảnh cổ', ['moctinh', 'moctinh', 'ngutinh', 'holy'], tilePower(x) + .1);
   else if (c.t === 'lythong') fight('lythong', 'Lý Thông chặn cướp', ['lythong', 'hotinh', 'holy'], tilePower(x) + .25);
   else if (c.t === 'hang') fight('boss', 'Hang Chằn Tinh', ['chantinh', 'moctinh', 'ngutinh'], tune.stage4_power + threat() * .5 + (state.raged ? tune.ch1_rage_power : 0));
-  else if (c.t === 'kyngo') { state.event = EVENTS[Math.floor(rng() * EVENTS.length)]; state.mode = 'event'; }
+  else if (c.t === 'truyen') return vaoTruyen(c.truyen);
+  else if (c.t === 'kyngo') {
+    const list = EVENTS.filter(e => !hoiNay().kyNgo || hoiNay().kyNgo.includes(e.t)), wish = CH1.wishEvent?.();
+    state.event = list.find(e => e.t === wish) || pick(list); state.mode = 'event';
+  }
+  else if (c.t === 'luong') { state.event = EVENTS.find(e => e.t === 'Dân xin lương'); state.mode = 'event'; }
   else if (c.t === 'linh') { const v = gainTuvi(tune.ch1_linh_tuvi); passMonths(1); c.t = ''; say(`Linh địa: bế quan một tháng, +${v} tu vi`); }
   else if (c.t === 'cho') state.mode = 'market';
+  noi(kind === 'hang' ? loiHoi(state.hoi)?.truoc : { kyngo: ['day_ky_ngo'], linh: ['day_linh_dia'], cho: ['day_cho'] }[kind]);
 }
+// Thua ở ô nào thì địch ở đúng ô đó yếu đi: ô nhớ số lần thua ở `tile.lost`, độ kiếp nhớ ở `state.kiepLost`. Chằn Tinh không đổi.
+const lossEase = n => Math.min((n || 0) * tune.loss_ease_step, tune.loss_ease_max);
+const lossCount = kind => kind === 'boss' ? 0 : (kind === 'kiep' ? state.kiepLost : state.map[state.pos.y][state.pos.x].lost) || 0;
 function fight(kind, name, foes, power) {
+  const ease = lossEase(lossCount(kind));
+  power *= 1 - ease;
   STAGES.cur = { name, foes, power: 'cur_power', kind };
   CONFIG.cur_power = { value: power };
   startBattle('cur');
+  if (ease) state.battle.log = `${name}: đã thua ${lossCount(kind)} lần, địch yếu đi ${Math.round(ease * 100)}%`;
 }
 const baseStart = startBattle;
 startBattle = function (key) {
@@ -128,25 +204,33 @@ autoHero = function (u) { // đánh nhanh và tự đánh: chỉ đòn thường
 
 endBattle = function (win) {
   const b = state.battle, st = STAGES[b.key], c = state.map[state.pos.y][state.pos.x], x = state.pos.x;
-  if (!win) { state.mode = 'defeat'; tone(80, .6, 'sawtooth'); return; }
+  if (!win) {
+    if (st.kind === 'kiep') state.kiepLost = (state.kiepLost || 0) + 1; else if (st.kind && st.kind !== 'boss') c.lost = (c.lost || 0) + 1;
+    noiSau('thua_lan_dau');
+    state.mode = 'defeat'; tone(80, .6, 'sawtooth'); return;
+  }
+  if (st.kind === 'kiep') state.kiepLost = 0; else c.lost = 0;
   tone(523, .15); tone(784, .35, 'triangle');
   if (st.kind === 'kiep') {
     state.tuvi -= realmCost(); state.dan -= state.realm; state.realm++;
+    noiSau(...(state.realm === 2 ? ['len_truc_co', 'day_thien_menh'] : ['len_kim_dan', 'giong_pha_an']));
     const rest = Object.keys(PERKS).filter(k => !state.perks[k]);
     state.offer = []; while (state.offer.length < 3 && rest.length) state.offer.push(rest.splice(Math.floor(rng() * rest.length), 1)[0]);
     state.mode = 'perk'; return;
   }
-  if (st.kind === 'boss') { state.won = true; state.gained = 'Chương 1 hoàn thành: Cổ Loa bình yên!'; scene = 'results'; return; }
+  if (st.kind === 'boss') { state.won = true; state.gained = 'Chương 1 hoàn thành: Cổ Loa bình yên!'; xoaVan(); noi(loiHoi(state.hoi)?.sau, () => { scene = 'results'; }); return; }
   const table = { yeu: [40, 25], elite: [70, 45], bicanh: [120, 60], lythong: [220, 80] }[st.kind] || [st.pts, st.tv];
-  const pts = table[0] + x * 4, tv = gainTuvi(table[1] + x * 3);
+  const tr = c.t === 'truyen' && hoiNay().truyen.find(t => t.id === c.truyen), them = tr?.thuong || {}; // trận cốt truyện thưởng thêm
+  const pts = Math.round((table[0] + muc(x) * 4) * (st.kind ? tune.ch1_points_mult : 1)) + (them.diem || 0), tv = gainTuvi(table[1] + muc(x) * 3 + (them.tuvi || 0));
   state.points += pts;
   const got = [`+${pts} điểm`, `+${tv} tu vi`];
-  if (st.kind === 'elite' || st.kind === 'bicanh') { state.dan++; state.cleared[`${x},${state.pos.y}`] = true; got.push('+1 Yêu Đan', 'Vận Triều tăng'); }
-  if (st.kind === 'bicanh' || st.kind === 'lythong' || rng() < tune.ch1_book_chance) got.push('bí tịch ' + bookName(gainBook(st.kind === 'lythong' ? 3 : st.kind === 'bicanh' ? 2 : 1)));
-  if (st.kind) c.t = '';
-  if (!st.kind) got.push(`Hạ Chằn Tinh (mép phía đông) trước tháng ${tune.ch1_deadline}, trễ là nó nổi điên`);
+  if (st.kind === 'elite' || st.kind === 'bicanh') { state.dan++; state.cleared[`${state.hoi}:${x},${state.pos.y}`] = true; got.push('+1 Yêu Đan', 'Vận Triều tăng'); }
+  if (st.kind === 'bicanh' || st.kind === 'lythong' || rng() < tune.ch1_book_chance && CH1.daMo('biTich')) got.push('bí tịch ' + bookName(gainBook(st.kind === 'lythong' ? 3 : st.kind === 'bicanh' ? 2 : 1)));
+  if (tr) { xongTruyen(tr.id); noiSau(...(tr.sau || [])); } else if (st.kind) c.t = '';
+  noiSau(...(st.kind ? ['day_diem_tu_vi', 'day_hao_cam'] : ['xong_ho_tinh', 'nhiem_vu_chinh', 'day_ban_do']));
+  if (!st.kind) got.push(`Hạ Chằn Tinh ở Núi phía đông trước tháng ${tune.ch1_deadline}, trễ là nó nổi điên`);
   state.notice = got.join(' · ');
-  state.mode = state.summons === 0 && state.points >= summonCost() ? 'summon' : 'map';
+  state.mode = state.summons === 0 && state.points >= summonCost() && CH1.daMo('trieuHoi') ? 'summon' : 'map';
 };
 
 // ---- Triệu hồi, đột phá -------------------------------------------------------------------
@@ -157,10 +241,17 @@ summon = function () {
   const id = pick(state.summons === 1 ? POOL.slice(0, 3) : POOL);
   state.reveal = { id, note: join(id), t: 0 }; tone(330, .1); tone(660, .4, 'triangle');
 };
+/** Điều kiện độ kiếp để nút vẽ từng phần: { ten, co, can, du }. Kim Đan rồi thì mảng rỗng. */
+CH1.canDoKiep = () => state.realm >= 3 ? [] : [
+  { ten: 'Tu vi', co: state.tuvi, can: realmCost(), du: state.tuvi >= realmCost() },
+  { ten: 'Yêu Đan', co: state.dan, can: state.realm, du: state.dan >= state.realm }];
+/** Trận vừa rồi phe mình có đánh mà không dùng chiêu nào ngoài đòn thường. */
+CH1.chiDanhThuong = () => !!state.battle?.acts && !state.battle.chieu;
 const canBreak = () => state.realm < 3 && state.tuvi >= realmCost() && state.dan >= state.realm;
 breakthrough = function () {
-  if (!canBreak()) return;
+  if (!canBreak() || !CH1.daMo('doKiep')) return;
   fight('kiep', 'Độ kiếp: thắng Tâm Ma của chính mình', state.realm === 1 ? ['tamma', 'holy'] : ['tamma', 'tamma', 'holy'], state.realm === 1 ? tune.ch1_kiep1 : tune.ch1_kiep2);
+  noi(['vao_do_kiep', 'day_gong']);
 };
 
 // ---- Kỳ ngộ --------------------------------------------------------------------------------
@@ -169,62 +260,21 @@ const EVENTS = [
   { t: 'Cây đa ngàn tuổi', d: 'Rễ đa buông xuống như rèm. Dưới gốc có linh khí.', c: [
     ['Ngồi thiền (+1 tháng)', () => { passMonths(1); return `+${gainTuvi(40)} tu vi`; }],
     ['Đào rễ linh', () => rng() < .6 ? 'Tìm được ' + bookName(gainBook(2)) : ambush(['moctinh', 'holy'], 'Mộc Tinh nổi giận')]] },
-  { t: 'Ông chài Chử Đồng Tử', d: '"Điện hạ đi đâu vội thế? Ngồi câu với lão một lát."', c: [
+  { t: 'Ông chài bên bãi sông', d: '"Điện hạ đi đâu vội thế? Ngồi câu với lão một lát."', c: [
     ['Câu cùng ông (+2 tháng)', () => { passMonths(2); state.dan++; return 'Ông tặng một Yêu Đan'; }],
     ['Xin chỉ giáo', () => `+${gainTuvi(25)} tu vi`]] },
   { t: 'Miếu hoang', d: 'Hương tàn lạnh. Nền miếu có chỗ đất mới xới.', c: [
     ['Thắp hương', () => { state.points += 60; return 'Hệ Thống ghi công: +60 điểm'; }],
     ['Đào nền', () => rng() < .5 ? (state.dan++, 'Đào được một Yêu Đan') : ambush(['hotinh', 'holy'], 'Yêu quái phục kích')]] },
-  { t: 'Dân làng kêu cứu', d: 'Một đàn yêu đang vây xóm ven sông.', c: [
-    ['Cứu dân', () => ambush(['ngutinh', 'hotinh'], 'Giải vây xóm chài')],
-    ['Đưa lương cho dân (50 điểm)', () => { state.points -= 50; return 'Dân biếu ' + bookName(gainBook(1)); }, () => state.points < 50]] },
+  { t: 'Dân xin lương', d: CH1.thoai?.kyNgo.dua_luong.d || 'Trẻ con ngồi quanh chiếc nồi không.', c: [
+    ['Đưa lương cho dân (50 điểm)', () => { state.points -= 50; state.daXong.luong = true; return 'Khói bếp lên lại. Dân biếu ' + bookName(gainBook(1)); }, () => state.points < 50],
+    ['Đi tiếp', () => CH1.thoai?.kyNgo.dua_luong.ketQua[1] || 'Ngươi đi qua.']] },
   { t: 'Nỏ gãy của An Dương Vương', d: 'Một lẫy nỏ cổ nằm trong bụi lau, còn ánh vàng.', c: [
     ['Cầm lên lĩnh ngộ', () => 'Ngộ ra ' + bookName(gainBook(2))],
     ['Dâng về thành', () => { state.points += 120; return '+120 điểm'; }]] },
 ];
 
 // ---- Screens -------------------------------------------------------------------------------
-function tileIcon(t, x, y) {
-  ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
-  const shape = (pts, col) => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(x + p[0], y + p[1]) : ctx.moveTo(x + p[0], y + p[1])); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.stroke(); };
-  if (t === 'yeu') drawFigure(ctx, 'holy', x, y, .52);
-  else if (t === 'elite') drawFigure(ctx, 'hotinh', x, y, .68);
-  else if (t === 'lythong') drawFigure(ctx, 'lythong', x, y, .66);
-  else if (t === 'hang') { shape([[-40, 30], [-20, -28], [2, -10], [20, -32], [40, 30]], '#5b4a3a'); drawFigure(ctx, 'chantinh', x, y + 8, .55); }
-  else if (t === 'thanh') shape([[-32, 28], [-32, -10], [-22, -10], [-22, -22], [-10, -22], [-10, -10], [10, -10], [10, -22], [22, -22], [22, -10], [32, -10], [32, 28], [9, 28], [9, 6], [-9, 6], [-9, 28]], '#b5693f');
-  else if (t === 'linh') { shape([[0, -30], [14, -4], [8, 24], [-8, 24], [-14, -4]], '#6fc6c0'); shape([[18, -6], [28, 8], [22, 24], [12, 18]], '#6fc6c0'); }
-  else if (t === 'bicanh') { shape([[-30, 30], [-30, -8], [0, -32], [30, -8], [30, 30]], C.indigo); shape([[-13, 30], [-13, 4], [0, -10], [13, 4], [13, 30]], '#9fd8ff'); }
-  else if (t === 'cho') { shape([[-32, -6], [-20, -28], [20, -28], [32, -6]], C.red); shape([[-24, -6], [24, -6], [24, 28], [-24, 28]], '#d9b25f'); }
-  else if (t === 'kyngo') { shape([[-22, -22], [22, -22], [22, 22], [-22, 22]], C.gold); text('?', x, y + 2, 34, C.ink); }
-}
-MODES.map = function () {
-  paper();
-  box(20, 18, 1240, 44, C.indigo);
-  text(`Chương 1 · Tháng ${state.month}/${tune.ch1_deadline}`, 40, 40, 20, state.raged ? '#ff9a7a' : C.white, 'left');
-  text(`${REALMS[state.realm]}`, 330, 40, 20, C.white, 'left');
-  text(`Tu vi ${state.tuvi}${state.realm < 3 ? '/' + realmCost() : ''}`, 500, 40, 20, C.white, 'left');
-  text(`Yêu Đan ${state.dan}${state.realm < 3 ? '/' + state.realm : ''}`, 720, 40, 20, C.white, 'left');
-  text(`Điểm triệu hồi ${state.points}`, 1240, 40, 20, '#ffd76a', 'right');
-  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
-    const c = state.map[y][x], px = MX + x * TW, py = MY + y * TH, near = Math.abs(x - state.pos.x) + Math.abs(y - state.pos.y) === 1;
-    const known = c.seen || c.t === 'hang';
-    box(px, py, TW - 4, TH - 4, known ? (x < 4 ? '#cfd9a6' : x < 7 ? '#d8c48c' : '#c9a98a') : '#6f6450', near ? C.red : C.ink, near ? 5 : 1.5);
-    if (known && c.t) tileIcon(c.t, px + 48, py + 43);
-    if (x === state.pos.x && y === state.pos.y) drawFigure(ctx, 'lacquan', px + 48, py + 42, .72);
-    if (near) buttons.push({ x: px, y: py, w: TW - 4, h: TH - 4, fn: () => move(x - state.pos.x, y - state.pos.y) });
-  }
-  const side = 1052;
-  btn(side, 76, 208, 62, 'Triệu hồi', () => { state.mode = 'summon'; }, { key: 1, sub: `${summonCost()} điểm · phím 1`, primary: state.points >= summonCost() });
-  btn(side, 148, 208, 62, 'Đội hình', () => { state.mode = 'team'; }, { key: 2, sub: `${state.team.length}/${tune.team_max} · ${state.books.length} bí tịch · phím 2` });
-  btn(side, 220, 208, 62, state.realm >= 3 ? 'Đã Kim Đan' : 'Độ kiếp', breakthrough, { key: 3, off: !canBreak(), primary: canBreak(), sub: state.realm >= 3 ? '' : canBreak() ? 'Lên ' + REALMS[state.realm + 1] : 'Cần đủ tu vi và Yêu Đan' });
-  btn(side, 292, 208, 62, 'Bế quan', () => { state.notice = ''; passMonths(2); say(`Bế quan hai tháng: +${gainTuvi(tune.ch1_rest_tuvi)} tu vi`); }, { key: 4, sub: '2 tháng · phím 4' });
-  text('Thiên mệnh đã chọn', side + 104, 378, 16, C.red);
-  Object.keys(state.perks).forEach((k, i) => text(PERKS[k].n, side + 104, 402 + i * 24, 16, C.ink));
-  box(34, 534, 1226, 34, C.paper2);
-  text(state.notice || 'Đi từng ô bằng chuột hoặc phím mũi tên. Mỗi bước là một tháng.', 647, 551, state.notice.length > 125 ? 14 : 17, C.ink);
-  const legend = [['yeu', 'Yêu quái'], ['elite', 'Đầu lĩnh: có Yêu Đan'], ['bicanh', 'Bí cảnh'], ['kyngo', 'Kỳ ngộ'], ['linh', 'Linh địa'], ['cho', 'Chợ'], ['hang', 'Chằn Tinh']];
-  legend.forEach(([t, n], i) => { const x = 80 + i * 176; ctx.save(); ctx.translate(x, 622); ctx.scale(.62, .62); tileIcon(t, 0, 0); ctx.restore(); text(n, x, 668, 15, C.ink); });
-};
 MODES.event = function () {
   paper();
   const e = state.event;
@@ -235,7 +285,10 @@ MODES.event = function () {
     btn(510, 470, 260, 62, 'Đi tiếp', () => { state.result = ''; state.map[state.pos.y][state.pos.x].t = ''; state.mode = 'map'; }, { primary: true });
   } else e.c.forEach(([label, fn, locked], i) => btn(360, 340 + i * 86, 560, 66, label, () => {
     const here = state.map[state.pos.y][state.pos.x], r = fn();
-    if (state.mode === 'battle') here.t = 'yeu'; else state.result = r;
+    window.CH1?.onChoice?.(e.t, label);
+    if (label.startsWith('Câu cùng ông')) noiSau('cau_ong_chai');
+    if (state.mode === 'battle') here.t = 'yeu'; // thua thì ô thành ổ yêu
+    else state.result = r;
   }, { key: i + 1, sub: `phím ${i + 1}`, off: !!locked && locked() }));
 };
 MODES.market = function () {
@@ -248,8 +301,8 @@ MODES.market = function () {
 };
 MODES.perk = function () {
   paper();
-  text(`Đột phá ${REALMS[state.realm]}! Chọn một Thiên Mệnh`, W / 2, 140, 40, C.red);
-  state.offer.forEach((k, i) => btn(120 + i * 360, 250, 320, 200, PERKS[k].n, () => { state.perks[k] = true; reveal(); state.mode = 'unseal'; }, { key: i + 1, size: 30, sub: PERKS[k].d }));
+  text(`Độ kiếp thành công, lên ${REALMS[state.realm]}! Chọn một Thiên Mệnh`, W / 2, 140, 40, C.red);
+  state.offer.forEach((k, i) => btn(120 + i * 360, 250, 320, 200, PERKS[k].n, () => { state.perks[k] = true; noiSau('day_ssr'); reveal(); state.mode = 'unseal'; }, { key: i + 1, size: 30, sub: PERKS[k].d }));
   text('Bấm 1, 2 hoặc 3', W / 2, 520, 20, C.ink);
 };
 const baseSummonScreen = MODES.summon;
@@ -272,31 +325,26 @@ function nextBook(id) { // bấm để đổi vòng quanh các bí tịch còn r
 MODES.team = function () {
   paper(); header();
   text(`Đội tối đa ${tune.team_max}. Hàng trước che cho hàng sau. Bấm ô bí tịch để đổi.`, W / 2, 92, 20, C.ink);
-  Object.keys(state.owned).forEach((id, i) => {
-    const x = 40 + (i % 4) * 305, y = 112 + Math.floor(i / 4) * 262, on = state.team.includes(id), o = state.owned[id];
-    card(id, x, y, 285, 170);
+  const ids = Object.keys(state.owned), cols = ids.length > 8 ? 5 : 4; // 9 tướng trở lên: thẻ hẹp lại cho vừa hai hàng
+  const cw = cols > 4 ? 236 : 285, pitch = cols > 4 ? 248 : 305, x0 = cols > 4 ? 26 : 40, half = Math.floor((cw - 5) / 2);
+  ids.forEach((id, i) => {
+    const x = x0 + (i % cols) * pitch, y = 112 + Math.floor(i / cols) * 262, on = state.team.includes(id), o = state.owned[id];
+    card(id, x, y, cw, 170);
     const cur = state.books.find(b => b.on === id);
-    btn(x, y + 172, 285, 36, cur ? `${BOOKS[cur.k].n}: ${BOOKS[cur.k].d(BOOKS[cur.k].v[cur.g - 1])}` : 'Trang bị bí tịch', () => nextBook(id), { size: 15, off: !state.books.length });
-    btn(x, y + 212, 140, 36, on ? (id === 'lacquan' ? 'Chủ tướng' : 'Trong đội ✓') : 'Cho vào', () => {
+    btn(x, y + 172, cw, 36, cur ? `${BOOKS[cur.k].n}: ${BOOKS[cur.k].d(BOOKS[cur.k].v[cur.g - 1])}` : 'Trang bị bí tịch', () => nextBook(id), { size: cols > 4 ? 13 : 15, off: !state.books.length });
+    btn(x, y + 212, half, 36, on ? (id === 'lacquan' ? 'Chủ tướng' : 'Trong đội ✓') : 'Cho vào', () => {
       if (on) state.team = state.team.filter(t => t !== id); else if (state.team.length < tune.team_max) state.team.push(id);
     }, { off: id === 'lacquan' || (!on && state.team.length >= tune.team_max), size: 17 });
-    btn(x + 145, y + 212, 140, 36, o.row === 0 ? 'Hàng trước' : 'Hàng sau', () => { o.row = 1 - o.row; }, { size: 17 });
+    btn(x + half + 5, y + 212, half, 36, o.row === 0 ? 'Hàng trước' : 'Hàng sau', () => { o.row = 1 - o.row; }, { size: 17 });
+    if (id === 'thanhgiong' && window.CH1?.giveRice && !CH1.wishDone(id)) btn(x + 6, y + 138, cols > 4 ? 56 : 76, 28, 'Góp gạo', CH1.giveRice, { size: cols > 4 ? 12 : 14, off: state.points < tune.wish_rice_cost });
   });
   btn(520, 648, 240, 48, 'Về bản đồ (Enter)', () => { state.mode = 'map'; }, { primary: true });
 };
-MODES.defeat = function () {
-  paper();
-  text('Cả đội đã gục', W / 2, 190, 52, C.red);
-  drawFigure(ctx, 'lacquan', W / 2, 320, 2);
-  text('Không mất gì, nhưng dưỡng thương tốn 3 tháng. Đổi đội, quay tướng, đột phá rồi quay lại.', W / 2, 460, 22, C.ink);
-  btn(510, 540, 260, 62, 'Về thành', () => { state.pos = { x: 0, y: 2 }; state.notice = 'Dưỡng thương xong.'; passMonths(3); reveal(); state.mode = 'map'; }, { primary: true });
-};
-
 const baseReset = reset;
 reset = function () {
   baseReset();
-  Object.assign(state, { month: 0, dan: 0, books: [], perks: {}, offer: [], result: '', event: null, raged: false, pos: { x: 0, y: 2 } });
-  state.map = makeMap(); reveal();
+  Object.assign(state, { month: 0, dan: 0, books: [], perks: {}, offer: [], result: '', event: null, raged: false, kiepLost: 0, hoiMax: 1, vung: {}, daXong: {}, daPhat: {}, loi: [], cho: '' });
+  moKhu(1); reveal();
 };
 const basePlay = updatePlay;
 updatePlay = function (dt) {
@@ -306,7 +354,42 @@ updatePlay = function (dt) {
     if (pressed('ArrowUp')) return move(0, -1);
     if (pressed('ArrowDown')) return move(0, 1);
   }
+  if (state.mode === 'story' && CH1.thoai && CH1.phatThoai) { startBattle('tut'); noi([...loiHoi(1).mo, 'day_danh']); } // thoại mới thay màn kể chuyện cũ
+  const truoc = state.mode, thang = state.month;
   basePlay(dt);
+  if (scene !== 'play') return;
+  if (state.mode === 'map') veBanDo();
+  if ((state.mode === 'map' || state.mode === 'perk') && state.loi.length) noi(state.loi.splice(0));
+  if (state.mode === 'map' && (truoc !== 'map' || state.month !== thang) && params.get('manual') !== '1') CH1.luu();
+};
+
+// ---- Lưu ván: tự lưu mỗi khi về bản đồ -------------------------------------------------------
+const PHIEN = 1; // đổi cấu trúc state hay khu thì tăng, bản lưu cũ sẽ bị bỏ
+const KHOA = 'dai-viet-trieu-than' + (params.get('seed') || params.get('manual') ? '-thu' : ''); // chạy thử không đè ván của người chơi
+CH1.luu = () => {
+  state.vung[state.hoi].pos = { ...state.pos };
+  try { localStorage.setItem(KHOA, JSON.stringify({ phien: PHIEN, seed, state: { ...state, map: null, battle: null, event: null, reveal: null } })); return true; } catch { return false; }
+};
+const xoaVan = () => { try { localStorage.removeItem(KHOA); } catch { /* không có chỗ lưu thì thôi */ } };
+/** Ván đang dở, hoặc null khi không có, hỏng, hay của phiên bản khác. */
+CH1.vanLuu = () => {
+  try {
+    const v = JSON.parse(localStorage.getItem(KHOA)), s = v.state;
+    if (v.phien !== PHIEN || !Number.isFinite(v.seed)) return null;
+    if (!['month', 'points', 'tuvi', 'dan', 'realm', 'summons', 'pulls'].every(k => Number.isFinite(s[k])) || !REALMS[s.realm]) return null;
+    if (!s.team.includes('lacquan') || !s.team.every(id => s.owned[id]) || !Object.keys(s.owned).every(id => HEROES[id])) return null;
+    if (!s.books.every(b => BOOKS[b.k] && GRADE[b.g]) || !Object.keys(s.perks).every(k => PERKS[k])) return null;
+    if (![s.loi].every(Array.isArray) || !s.daXong || !s.cleared || !hoiCua(s.hoi)) return null;
+    for (const [id, k] of Object.entries(s.vung)) { const h = hoiCua(+id); if (k.map.length !== h.hang || k.map.some(r => r.length !== h.cot || r.some(c => typeof c.t !== 'string')) || !k.map[k.pos.y][k.pos.x]) return null; }
+    return s.vung[s.hoi] ? v : null;
+  } catch { return null; }
+};
+CH1.choiTiep = () => {
+  const v = CH1.vanLuu();
+  if (!v) return false;
+  reset(); Object.assign(state, v.state, { mode: 'map' }); seed = v.seed;
+  moKhu(state.hoi); scene = 'play';
+  return true;
 };
 scenes.results.draw = function () {
   paper();

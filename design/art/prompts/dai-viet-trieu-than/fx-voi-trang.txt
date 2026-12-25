@@ -1,0 +1,9 @@
+One full-body cut-out for a 2D turn-based battle. 1536 x 1024, landscape.
+
+Reference 1 is the approved key art of Lady Trieu on her white war elephant. Draw ONLY the elephant, the SAME one, without the rider: ivory-white wrinkled skin with grey shading, small fierce amber eye, two long curved ivory tusks, big ears; red and gold headcloth with a sun disc, brown leather harness with a round bronze sun buckle, red and gold saddle blanket with Dong Son sun-star, Lac birds and tassels, an empty low wooden howdah seat on its back. Same ink outline weight, cel shading and colours.
+
+ACTION: full charge to the viewer's RIGHT, seen from the side: huge and heavy, head lowered with the tusks aimed to the right, trunk curled up out of the way, ears spread wide, two feet off the ground in a powerful run, blanket and tassels streaming to the left, a few small dust puffs at the feet drawn with ink outlines.
+
+The whole animal inside the picture with a clear margin on every side; feet near the bottom. Exactly four legs, one trunk, two tusks, one tail.
+
+BACKGROUND: fully transparent (real alpha channel), never a painted checkerboard. No person, no water, no ground, no scenery, no speed lines, no text, no watermark, no frame.

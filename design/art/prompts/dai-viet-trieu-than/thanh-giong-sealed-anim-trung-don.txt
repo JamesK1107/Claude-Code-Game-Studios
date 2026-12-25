@@ -1,0 +1,13 @@
+One full-body cut-out for a 2D turn-based battle. 1024 x 1536, vertical.
+
+Thanh Giong of Vietnamese legend in his SEALED form, a small village boy of about three. Reference 1 is the approved key art, reference 2 the approved standing cut-out: draw exactly the boy of reference 2, same round face, short black hair with a small tuft, brown short-sleeved tunic, dark trousers, red cloth belt, barefoot, fully dressed. Normal child proportions. A gentle, family-friendly picture: he is always safe and unhurt.
+
+HIS OWN THINGS, clearly visible: the big round wooden bowl of white rice; three thin golden chains of light floating loosely around him without touching him.
+
+POSE: surprised. Facing three-quarters to the viewer's RIGHT, he takes a small step back to the left, hugging the bowl tightly with both arms, eyes wide, mouth a small round o, a few grains of rice hopping out of the bowl.
+
+FRAMING: the whole figure and all his things inside the picture with a clear margin on every side; resting on one invisible flat ground line near the bottom. The face is unobstructed. Same ink outline weight, cel shading and colours as reference 2.
+
+BACKGROUND: fully transparent (real alpha channel), never a painted checkerboard. No ground, no water, no cast shadow, no glow ring, no scenery, no motion blur.
+
+AVOID: text, letters, watermark, frame lines; a different face or costume; Chinese, Japanese or Korean features; extra limbs or a second figure; any part cropped by the picture edge.

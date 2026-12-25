@@ -88,13 +88,13 @@ After play: "Tôi muốn lên trận tối đa tính luôn main là 6 tướng"
 Lạc Quân, hoàng tử bị phế, bị đày ra vùng biên; Hệ Thống thức tỉnh. Công chúa Tiên Dung đến giúp. Đánh một trận ngắn, nhận điểm, quay lần đầu ra một tướng, xếp vào đội và thấy tướng đó đổi cục diện trận kế. *(guessed)*
 
 ## Challenge
-Khó tăng dần; trận khó thật khoảng đợt 3 *(guessed)*. Thua thì đánh lại ngay hoặc ra bãi luyện cày thêm; thua mất 3 tháng dưỡng thương, không mất đồ.
+Khó tăng dần; trận khó thật khoảng đợt 3 *(guessed)*. Thua thì về thành dưỡng thương 3 tháng, không mất đồ, rồi quay lại.
 
 ## Core loop
 - Xếp đội hai hàng, đánh theo lượt; thanh thứ tự cho thấy ai ra đòn kế, đòn lớn của địch được báo trước.
 - Thắng được điểm và tu vi. Điểm để quay tướng, đủ mốc thì được chỉ định.
 - Tu vi để đột phá Luyện Khí → Trúc Cơ → Kim Đan, mở chiêu cho cả đội.
-- Thua thì mất 3 tháng, đổi đội hình hoặc đi luyện rồi quay lại.
+- Thua thì mất 3 tháng, đổi đội hình hoặc đi luyện rồi quay lại. Địch ở ô vừa thua yếu đi 15% mỗi lần, tối đa 45%; Chằn Tinh thì không.
 
 ## Goal & fail state
 - Hạ Chằn Tinh ở đợt cuối. Cả đội gục là thua trận, mất 3 tháng dưỡng thương, không mất đồ.
@@ -102,16 +102,22 @@ Khó tăng dần; trận khó thật khoảng đợt 3 *(guessed)*. Thua thì đ
 ## Features
 - [x] Trận theo lượt tối đa 6 thẻ, tính cả Lạc Quân, hai hàng, báo trước đòn lớn
 - [x] Lạc Quân (chiêu rút Desert Eagle), Tiên Dung, Trần Hưng Đạo, Bà Triệu, Nghê, Thần Kim Quy, Thánh Gióng bị phong ấn *(guessed)*
+- [x] Bản đồ chương 5 khu, mỗi khu là một hồi; tự lưu và chơi tiếp (cân bằng chưa đo)
+- [x] Bảng chiêu luôn hiện trong trận, ghi rõ tác dụng; trận đầu có chỉ dẫn từng bước
 - [x] Triệu hồi ngẫu nhiên, có mốc chỉ định
 - [x] Cảnh giới và phá phong ấn
 - [x] 4 loại địch đánh khác nhau (Hồ Tinh, Ngư Tinh, Mộc Tinh, Hổ Tinh) và boss Chằn Tinh *(guessed)*
 - [x] Bản đồ nhỏ: các đợt tấn công và bãi luyện
 - [x] Vận Triều: thắng ải thì tăng sát thương cả đội (thin stand-in)
 - [x] Lý Thông, đối thủ thiên mệnh tùy chọn, rất mạnh, thưởng lớn (thin stand-in)
-- [x] Chương 1: bản đồ ô 10x5 có sương mù, mỗi bước một tháng; quá tháng 36 thì boss nổi điên; mỗi năm yêu quái tràn về ô trống
+- [x] Chương 1: bản đồ ô 10x5 có sương mù, mỗi bước một tháng; quá tháng 48 thì boss nổi điên; mỗi năm yêu quái tràn về ô trống
 - [x] Kỳ ngộ có lựa chọn, linh địa, chợ, bí cảnh
 - [x] Đột phá cần tu vi, Yêu Đan và trận độ kiếp; chọn 1 trong 3 Thiên Mệnh
 - [x] Bí tịch ba phẩm, trang bị cho từng tướng
+- [x] Phẩm SSR, SR, R và hảo cảm: tướng chưa thân thì yếu đi
+- [x] Thêm Dã Tượng và Cóc Tía; Thánh Gióng phá ấn ở Kim Đan; trận kéo dài thì sát thương tăng dần
+- [x] Chằn Tinh mạnh lên sau mỗi lần gồng; Thánh Gióng hảo cảm từ 70 mới cắt hẳn được đòn nuốt
+- [x] Tâm nguyện từng tướng; thẻ ghi cảnh giới hiện tại, cảnh giới đỉnh (phong ấn)
 
 ## Your systems
 - Đánh theo lượt · in the slice *(guessed)*

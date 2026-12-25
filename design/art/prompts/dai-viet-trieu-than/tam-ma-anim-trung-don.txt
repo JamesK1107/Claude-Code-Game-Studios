@@ -1,0 +1,11 @@
+One full-body enemy cut-out for a 2D turn-based battle. 1024 x 1536, vertical.
+
+An inner demon: pale cracked face of a young man with red glowing eyes, black topknot, body of violet-black smoke ending in a wisp, two long clawed smoke hands. The smoke has clear hard outlines. The reference is the approved cut-out: draw exactly the SAME one, same head, colours, markings and details. Only the pose and expression change.
+
+POSE: pushed back. Still facing the viewer's LEFT, the face is thrown back to the right, eyes shut, one clawed hand covering the cracked cheek, the smoke body bent like a bow and breaking into a few ragged curls that stay attached.
+
+FRAMING: the whole figure inside the picture with a clear margin on every side; resting on one invisible flat ground line near the bottom. Head large and unobstructed, strong simple silhouette, readable at small size. Same ink outline weight, cel shading and colours as the reference.
+
+BACKGROUND: fully transparent (real alpha channel), never a painted checkerboard. No ground, no rocks, no water, no cast shadow, no scenery, no motion blur, no loose particles.
+
+AVOID: text, letters, watermark, frame; a changed design; extra limbs, extra heads or a second figure; any part cropped by the picture edge.

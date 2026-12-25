@@ -1,0 +1,13 @@
+One full-body character cut-out for a 2D turn-based battle. 1536 x 1024, landscape.
+
+Tran Hung Dao, supreme commander of Dai Viet, elder with grey-white hair and pointed beard. Reference 1 is the approved key art, reference 2 the approved standing cut-out: draw exactly the man of reference 2, same face, build, costume and details. Only the pose and expression change. Lotus helmet, dark red lamellar armour with the sun-star chest disc, indigo robe, vermilion cape.
+
+HIS OWN WEAPON, clearly visible: the Sat That sword, single-edged, gently curved, faint golden-blue edge light, small S-shaped gold guard, plain dark grip, lotus-bud pommel. Only one sword, no disc guard, no criss-cross wrapping.
+
+POSE: the wind-up before the cut. Facing the viewer's RIGHT, weight on the bent back leg, the sword raised high behind his right shoulder with both hands on the grip, blade pointing back to the left, eyes locked on the enemy at the right.
+
+FRAMING: the whole body and everything held inside the picture with a clear margin on every side; feet on one invisible flat ground line near the bottom. The face is unobstructed. Same ink outline weight, cel shading and colours as reference 2.
+
+BACKGROUND: fully transparent (real alpha channel), never a painted checkerboard. No ground, no water, no cast shadow, no glow ring, no scenery, no motion blur.
+
+AVOID: text, letters, watermark, frame lines; a different face or costume; Chinese, Japanese or Korean features; extra limbs or a second figure; any part cropped by the picture edge.

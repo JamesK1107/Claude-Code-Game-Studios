@@ -1,0 +1,9 @@
+One full-body cut-out for a 2D turn-based battle. 1536 x 1024, landscape.
+
+Reference 1 shows the approved grey war elephant behind his handler; reference 2 gives only the drawing style and the size of a charging elephant. Draw ONLY a dark GREY war elephant of the Tran dynasty army, clearly different from the white one in reference 2: dark slate-grey wrinkled skin, short plain tusks with a bronze band, heavy brow, calm fierce amber eye; a plain brown leather harness, a simple dark indigo back cloth with a bronze-drum sun-star and rope edging, a rope and a bronze bell at the neck. No howdah, no gold headcloth, no red blanket. Same ink outline weight and cel shading as reference 2, neutral daylight.
+
+ACTION: stomping charge to the viewer's RIGHT, seen from the side: huge and heavy, head lowered, trunk swinging forward and curled, ears spread, one front foot raised high to stamp, a few small dust puffs with ink outlines at the feet.
+
+The whole animal inside the picture with a clear margin on every side; feet near the bottom. Exactly four legs, one trunk, two tusks, one tail.
+
+BACKGROUND: fully transparent (real alpha channel), never a painted checkerboard. No person, no ground, no scenery, no speed lines, no text, no watermark, no frame.
