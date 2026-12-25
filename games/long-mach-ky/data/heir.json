@@ -1,0 +1,9 @@
+{"stats":{"hp":9999,"atk":1800,"def":400,"spd":112,"crit":0.05},
+"basic":{"id":"0","name":"Gõ Trống","cost":0,"target":"enemy","anim":"cast","effects":[{"t":"dmg","m":0.6}]},
+"skills":[
+{"id":"1","key":"trong_hieu","name":"Trống Hiệu","cost":2,"target":"allies","anim":"cast","sfx":"TÙNG!","effects":[{"t":"gauge","v":0.2}]},
+{"id":"2","key":"khien_dong","name":"Khiên Đồng","cost":2,"target":"allies","anim":"cast","effects":[{"t":"shield","of":"targetHp","m":0.12}]},
+{"id":"3","key":"goi_hon","name":"Gọi Hồn","cost":3,"uses":1,"target":"dead_ally","anim":"cast","sfx":"HỒN HỠI!","effects":[{"t":"revive","hp":0.35}]},
+{"id":"4","key":"tinh_am","name":"Tịnh Âm","cost":1,"target":"allies","anim":"cast","effects":[{"t":"cleanse","n":1}]},
+{"id":"5","key":"diem_menh","name":"Điểm Mệnh","cost":1,"target":"enemy","anim":"cast","effects":[{"t":"status","s":"mark","ch":1,"turns":2}]},
+{"id":"6","key":"nhom_lua","name":"Nhóm Lửa","cost":0,"cd":3,"target":"self","anim":"cast","effects":[{"t":"fire","v":2}]}]}

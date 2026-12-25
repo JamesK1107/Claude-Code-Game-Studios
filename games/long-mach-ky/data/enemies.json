@@ -1,0 +1,38 @@
+[
+{"id":"ma_cay","name":"Ma Cây","region":"phong_chau","tags":["yeu"],"motion":"heavy","color":"#4A5D3A","glyph":"🌲","stats":{"hp":9500,"atk":2100,"def":380,"spd":96,"crit":0.05},"skills":[
+ {"id":"1","name":"Quật Cành","cost":0,"target":"enemy","anim":"melee","effects":[{"t":"dmg","m":0.9}]},
+ {"id":"2","name":"Rễ Trói","cost":0,"cd":3,"target":"enemy","anim":"cast","effects":[{"t":"dmg","m":1.1},{"t":"status","s":"slow","ch":0.6,"turns":2}]}]},
+{"id":"ho_tinh_rung","name":"Hổ Tinh","region":"phong_chau","tags":["yeu"],"motion":"heavy","color":"#C05621","glyph":"🐅","stats":{"hp":8800,"atk":2600,"def":340,"spd":110,"crit":0.15},"skills":[
+ {"id":"1","name":"Vồ","cost":0,"target":"enemy","anim":"melee","effects":[{"t":"dmg","m":1.0}]},
+ {"id":"2","name":"Cắn Xé","cost":0,"cd":3,"target":"enemy","anim":"smash","effects":[{"t":"dmg","m":1.7}]}]},
+{"id":"ma_xo","name":"Ma Xó","region":"phong_chau","tags":["ma"],"motion":"floating","color":"#718096","glyph":"👻","stats":{"hp":7400,"atk":2000,"def":320,"spd":112,"crit":0.05},"skills":[
+ {"id":"1","name":"Thì Thầm","cost":0,"target":"enemy","anim":"ranged","effects":[{"t":"dmg","m":0.8}]},
+ {"id":"2","name":"Khói Bếp Mờ","cost":0,"cd":3,"target":"enemies","anim":"cast","effects":[{"t":"status","s":"atkdown","ch":0.6,"turns":2}]}]},
+{"id":"binh_dau","name":"Binh Đậu","region":"phong_chau","tags":["linh"],"motion":"light","color":"#97824B","glyph":"🫘","stats":{"hp":7000,"atk":2200,"def":330,"spd":104,"crit":0.05},"skills":[
+ {"id":"1","name":"Đâm Giáo","cost":0,"target":"enemy","anim":"melee","effects":[{"t":"dmg","m":0.9}]},
+ {"id":"2","name":"Xếp Hàng","cost":0,"cd":4,"target":"allies","anim":"cast","effects":[{"t":"status","s":"atkup","ch":1,"turns":2}]}]},
+{"id":"ma_da","name":"Ma Da","region":"long_bien","tags":["ma"],"motion":"floating","color":"#285E61","glyph":"💧","stats":{"hp":8300,"atk":2300,"def":340,"spd":108,"crit":0.05},"skills":[
+ {"id":"1","name":"Kéo Chân","cost":0,"target":"enemy","anim":"melee","effects":[{"t":"dmg","m":0.85},{"t":"gauge","v":-0.1}]},
+ {"id":"2","name":"Dìm Nước","cost":0,"cd":3,"target":"enemy","anim":"cast","effects":[{"t":"dmg","m":1.3},{"t":"status","s":"silence","ch":0.45,"turns":1}]}]},
+{"id":"cao_con","name":"Cáo Con","region":"long_bien","tags":["yeu"],"motion":"light","color":"#DD6B20","glyph":"🦊","stats":{"hp":7600,"atk":2400,"def":320,"spd":118,"crit":0.12},"skills":[
+ {"id":"1","name":"Cào","cost":0,"target":"enemy","anim":"melee","effects":[{"t":"dmg","m":0.9}]},
+ {"id":"2","name":"Mê Hoặc","cost":0,"cd":4,"target":"enemy","anim":"cast","effects":[{"t":"status","s":"sleep","ch":0.55,"turns":1}]}]},
+{"id":"quy_nhap_trang","name":"Quỷ Nhập Tràng","region":"long_bien","tags":["ma"],"motion":"heavy","color":"#4A5568","glyph":"🧟","stats":{"hp":11500,"atk":2300,"def":400,"spd":94,"crit":0.05},"skills":[
+ {"id":"1","name":"Vồ Cứng","cost":0,"target":"enemy","anim":"melee","effects":[{"t":"dmg","m":1.0}]},
+ {"id":"2","name":"Hơi Lạnh","cost":0,"cd":3,"target":"enemies","anim":"cast","effects":[{"t":"dmg","m":0.6},{"t":"status","s":"poison","ch":0.5,"turns":2}]}]},
+{"id":"ma_ga","name":"Ma Gà","region":"long_bien","tags":["ma"],"motion":"light","color":"#9B2C2C","glyph":"🐓","stats":{"hp":7200,"atk":2150,"def":320,"spd":114,"crit":0.08},"skills":[
+ {"id":"1","name":"Mổ Hồn","cost":0,"target":"enemy","anim":"melee","effects":[{"t":"dmg","m":0.8},{"t":"status","s":"poison","ch":0.3,"turns":2}]},
+ {"id":"2","name":"Gáy Canh Ba","cost":0,"cd":4,"target":"allies","anim":"cast","effects":[{"t":"gauge","v":0.2}]}]},
+{"id":"thuong_luong","name":"Thuồng Luồng","region":"hai_mon","tags":["yeu"],"motion":"floating","color":"#2A4365","glyph":"🐍","stats":{"hp":10500,"atk":2500,"def":390,"spd":106,"crit":0.08},"skills":[
+ {"id":"1","name":"Quấn","cost":0,"target":"enemy","anim":"melee","effects":[{"t":"dmg","m":0.95}]},
+ {"id":"2","name":"Cuộn Sóng","cost":0,"cd":3,"target":"enemies","anim":"cast","effects":[{"t":"dmg","m":0.75},{"t":"status","s":"slow","ch":0.4,"turns":1}]}]},
+{"id":"chan_tinh","name":"Chằn Tinh","region":"hai_mon","tags":["yeu"],"motion":"heavy","color":"#22543D","glyph":"👹","stats":{"hp":12500,"atk":2550,"def":420,"spd":98,"crit":0.08},"skills":[
+ {"id":"1","name":"Đập Chùy","cost":0,"target":"enemy","anim":"melee","effects":[{"t":"dmg","m":1.0}]},
+ {"id":"2","name":"Nuốt Hơi Người","cost":0,"cd":3,"target":"enemy","anim":"smash","effects":[{"t":"dmg","m":1.5},{"t":"heal","of":"hp","m":0.08,"to":"self"}]}]},
+{"id":"dai_bang_tinh","name":"Đại Bàng Tinh","region":"hai_mon","tags":["yeu"],"motion":"floating","color":"#744210","glyph":"🦅","stats":{"hp":8800,"atk":2750,"def":340,"spd":117,"crit":0.18},"skills":[
+ {"id":"1","name":"Bổ Nhào","cost":0,"target":"enemy","anim":"melee","effects":[{"t":"dmg","m":1.0}]},
+ {"id":"2","name":"Quắp Bay","cost":0,"cd":4,"target":"enemy","anim":"smash","effects":[{"t":"dmg","m":1.4},{"t":"status","s":"stun","ch":0.35,"turns":1}]}]},
+{"id":"linh_cua","name":"Lính Cua","region":"hai_mon","tags":["linh"],"motion":"heavy","color":"#C53030","glyph":"🦀","stats":{"hp":10800,"atk":2150,"def":480,"spd":95,"crit":0.05},"skills":[
+ {"id":"1","name":"Càng Kẹp","cost":0,"target":"enemy","anim":"melee","effects":[{"t":"dmg","m":0.9},{"t":"status","s":"defbreak","ch":0.25,"turns":2}]},
+ {"id":"2","name":"Mai Cứng","cost":0,"cd":3,"target":"allies","anim":"cast","effects":[{"t":"shield","of":"targetHp","m":0.08}]}]}
+]

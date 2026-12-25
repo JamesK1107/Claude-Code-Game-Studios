@@ -1,0 +1,15 @@
+import { expect, test } from '@playwright/test';
+import { open } from './driver';
+// Three phone and desktop shapes: nothing may run off the screen, and the battle must stay smooth.
+for (const [n, w, h] of [['16x9', 1920, 1080], ['19.5x9', 844, 390], ['21x9', 1680, 720], ['4x3', 1024, 768]] as const) test.describe(n, () => {
+  test.use({ viewport: { width: w, height: h } });
+  test(`màn ${n} không tràn, chạy mượt`, async ({ page }) => {
+    const bad = await open(page, { speed: 1 }); await page.evaluate(async () => { const G = await import('/src/core/game.ts' as string), W = await import('/src/ui/world.ts' as string), a = (window as any).__lmk.app, s = G.newGame(77); a.s = s; a.slot = '3'; s.flags.prologue = true; for (const id of ['son_tinh', 'cao_lo', 'mai_an_tiem', 'da_tuong']) { G.addHero(s, id); s.team.push(id); } s.regions.phong_chau.done.push('shrine0'); W.showWorld(); });
+    const off = () => page.evaluate(() => [...document.querySelectorAll('.nav,.me,.objective,.cash,.sk,.fire,.bmenu .btn,.border,.dialog,.dialog .btn,.when,.btitle')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1); }).map((e) => e.className));
+    const hit = () => page.evaluate(() => { const l = [...document.querySelectorAll('.nav,.me,.objective,.cash,.skills,.fire,.bmenu,.border,.when,.btitle,.skillinfo')].map((e) => [e.className, e.getBoundingClientRect()] as const).filter(([, r]) => r.width); const o: string[] = []; l.forEach(([a, p], i) => l.slice(i + 1).forEach(([b, q]) => { if (p.left < q.right - 2 && q.left < p.right - 2 && p.top < q.bottom - 2 && q.top < p.bottom - 2) o.push(`${a}×${b}`); })); return o; });
+    await page.waitForTimeout(900); await page.screenshot({ path: `test-results/shots/7-${n}-world.png` }); expect(await off()).toEqual([]); expect(await hit()).toEqual([]);
+    await page.evaluate(async () => { const G = await import('/src/core/game.ts' as string), F = await import('/src/ui/flow.ts' as string); void F.fight(G.dungeonFight('seal', 1)); }); await page.locator('.dialog').waitFor(); await page.waitForTimeout(300); await page.screenshot({ path: `test-results/shots/7-${n}-prep.png` }); expect(await off()).toEqual([]);
+    await page.getByRole('button', { name: 'Vào trận' }).click(); await page.locator('.sk').first().waitFor(); await page.waitForTimeout(600); await page.screenshot({ path: `test-results/shots/7-${n}-battle.png` }); expect(await off()).toEqual([]); expect(await hit()).toEqual([]);
+    await page.locator('.bmenu .btn', { hasText: 'Tự động' }).click(); const r = await page.evaluate(async () => { const st = (window as any).__lmk.stage, f = st.frame, t = performance.now(); await new Promise((q) => setTimeout(q, 4000)); return { fps: Math.round((st.frame - f) / ((performance.now() - t) / 1000)), ratio: st.renderer.getPixelRatio(), calls: st.renderer.info.render.calls, tex: st.renderer.info.memory.textures }; }); console.log(n, JSON.stringify(r)); expect(r.fps).toBeGreaterThan(25); expect(bad).toEqual([]);
+  });
+});

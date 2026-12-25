@@ -1,0 +1,47 @@
+{
+"prologue":[
+ {"bg": "story/prologue_land", "caption": "Lĩnh Cảnh. Nơi mọi thời của đất Việt cùng tồn tại như những tiếng vọng.", "shot": "wide"},
+ {"bg": "story/prologue_land", "caption": "Rồi có kẻ đóng đinh xuống long mạch. Màu sắc biến mất. Sau màu sắc là những cái tên.", "shot": "tilt", "grey": 1},
+ {"who": "heir", "name": "{heir}", "text": "Con út của triều Phong Châu, không có linh căn. Người ta cho tôi ở cạnh nhà kho.", "shot": "close", "grey": 1},
+ {"who": "heir", "name": "{heir}", "text": "Đêm triều đình im bặt, tôi tìm thấy nó. Một cái trống nứt.", "shot": "close", "grey": 0.7, "bg": "story/prologue_storehouse"},
+ {"bg": "key/summon_scene", "caption": "TÙNG.", "sfx": "TÙNG!", "shot": "wide"},
+ {"who": "thach_sanh", "name": "Thạch Sanh", "text": "Có người gọi tên tôi à? Lâu lắm rồi mới có người còn nhớ.", "shot": "close"},
+ {"who": "ma_cay", "name": "", "text": "Rễ cây trồi lên từ nền kho. Chúng không thích tiếng trống.", "shot": "tilt"},
+ {"who": "thach_sanh", "name": "Thạch Sanh", "text": "Tôi chỉ có cây rìu này thôi. Nhưng mà nó đủ.", "shot": "close"}],
+"after_first":[
+ {"who": "thach_sanh", "name": "Thạch Sanh", "text": "Cậu thấy không? Cỏ chỗ này xanh lại rồi.", "shot": "close"},
+ {"who": "heir", "name": "{heir}", "text": "Vậy là màu có thể quay về. Tôi phải đi xem đất này còn lại gì.", "shot": "close"}],
+"phong_chau_shrine":[
+ {"bg": "battle_bg/phong_chau/far", "caption": "Miếu nhỏ sáng đèn. Màu xanh lan ra từ bậc đá.", "shot": "wide"},
+ {"who": "npc:ba_then", "name": "Bà Then", "text": "Ta tưởng mắt ta hỏng. Hóa ra là đất hỏng. Cháu là con út của ông ấy phải không?", "shot": "close"}],
+"phong_chau_boss":[
+ {"who": "moc_tinh", "name": "Mộc Tinh", "text": "Ta cắm rễ ở đây trước khi có tên gọi. Cái đinh này cho ta uống cả khu rừng.", "shot": "close"},
+ {"who": "heir", "name": "{heir}", "text": "Rừng không phải của ông. Cũng chẳng phải của tôi. Trả nó lại đi.", "shot": "close"}],
+"phong_chau_end":[
+ {"bg": "story/nail_phong_chau", "caption": "Chiếc đinh bật khỏi lòng đất. Cả khu rừng thở ra.", "sfx": "BỪNG!", "shot": "wide"},
+ {"bg": "story/ancestors", "caption": "Trong giấc mơ, một người khổng lồ đứng dưới biển, một người phụ nữ đứng trên núi.", "shot": "wide"},
+ {"name": "Lạc Long Quân", "text": "Mộc Tinh, Hồ Tinh, Ngư Tinh. Ta từng đánh chúng cho các con ở. Giờ tới lượt con.", "shot": "tilt"},
+ {"name": "Âu Cơ", "text": "Trên đinh có dấu ấn của Cao Biền. Đi về phía đầm lớn, nhưng đừng vội tin nụ cười ở đó.", "shot": "tilt"}],
+"long_bien_shrine":[
+ {"who": "npc:co_sen", "name": "Cô Sen", "text": "Chợ vẫn đông, người vẫn cười. Chỉ là đêm xuống không ai thắp đèn nữa.", "shot": "close"}],
+"long_bien_boss":[
+ {"who": "ho_tinh", "name": "Hồ Tinh", "text": "Ta cho họ một thị trấn vui vẻ. Người thật thì hay khóc lắm, ngươi biết mà.", "shot": "close"},
+ {"who": "heir", "name": "{heir}", "text": "Khóc cũng là của họ. Trả người lại đây.", "shot": "close"}],
+"long_bien_end":[
+ {"bg": "story/nail_long_bien", "caption": "Những người mất tích trồi lên giữa đầm sen, ngơ ngác như vừa ngủ dậy.", "sfx": "BỪNG!", "shot": "wide"},
+ {"who": "npc:thay_do", "name": "Thầy đồ Cẩn", "text": "Ta đã viết đủ tên họ. Không thiếu một ai.", "shot": "close"}],
+"hai_mon_shrine":[
+ {"who": "npc:my_nuong", "name": "Mỵ Nương", "text": "Biển lùi, núi tiến. Hai người ấy lại sắp đánh nhau, và cái đinh đang lợi dụng điều đó.", "shot": "close"}],
+"hai_mon_boss":[
+ {"who": "ngu_tinh", "name": "Ngư Tinh", "text": "Ta nuốt thuyền, nuốt đảo. Thêm một cái trống có là gì.", "shot": "close"}],
+"hai_mon_end":[
+ {"bg": "story/nail_hai_mon", "caption": "Nước trở về, êm như chưa từng giận.", "sfx": "BỪNG!", "shot": "wide"},
+ {"who": "heir", "name": "{heir}", "text": "Còn một cái đinh nữa. Cái đầu tiên. Ở Đại La.", "shot": "close"}],
+"dai_la_boss":[
+ {"who": "cao_bien", "name": "Bóng Cao Biền", "text": "Ta cưỡi diều giấy đi khắp đất này, chỗ nào có khí là ta đóng đinh. Một đứa trẻ thì nhổ được mấy cái?", "shot": "close"},
+ {"who": "heir", "name": "{heir}", "text": "Ba cái rồi. Ông là cái thứ tư.", "shot": "close"}],
+"dai_la_end":[
+ {"bg": "story/dai_la_fall", "caption": "Binh đậu tỉnh dậy quá sớm, chân run lẩy bẩy, rồi tan thành một vốc đậu.", "shot": "wide"},
+ {"bg": "story/ending", "caption": "Màu về tới tận chân trời. Người ta gọi {heir} là Hùng Vương, dù không ai chắc đó là một cái tên hay một lời hứa.", "sfx": "TÙNG!", "shot": "wide"},
+ {"who": "heir", "name": "{heir}", "text": "Tôi chỉ nhớ tên thôi mà. Còn lại là mọi người làm.", "shot": "close"}]
+}

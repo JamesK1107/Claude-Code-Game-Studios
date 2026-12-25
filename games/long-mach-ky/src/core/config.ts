@@ -1,0 +1,49 @@
+import economy from '../../data/economy.json';
+import regions from '../../data/regions.json';
+import realms from '../../data/realms.json';
+import events from '../../data/events.json';
+import npcs from '../../data/npcs.json';
+import goals from '../../data/goals.json';
+import story from '../../data/story.json';
+import type { Rarity } from './types';
+
+export type Give = Record<string, number>;
+export interface Fight { level: number; waves: string[][] }
+export interface EventChoice { text: string; need?: Give; cost?: Give; days?: number; fight?: Fight; give: Give; result: string }
+export interface EventDef { id: string; region: string; title: string; text: string; choices: EventChoice[] }
+export interface NpcDef { id: string; name: string; region: string; glyph: string; role: string; trait: string; hello: string[]; friend: string; request: { mat: string; n: number; give: Give; text: string } }
+export type Terrain = 'plain' | 'road' | 'forest' | 'hill' | 'river' | 'mountain';
+export interface RegionDef {
+  id: string; name: string; size: number; level: [number, number]; boss: string; material: string; enemies: string[]; realm: number;
+  terrain: Record<'forest' | 'hill' | 'river' | 'mountain', number>; palette: Record<string, string>; sites: { shrine: number; den: number; event: number };
+}
+export interface Decree { id: string; name: string; good: string; bad: string; coins?: number; xp?: number; merit?: number; price?: number; roam?: number; river?: number; seal?: number; rest?: number }
+export interface Trait { id: string; tier: number; name: string; text: string }
+export interface RealmDef { id: string; name: string; cap: number; need?: { merit: number; coins: number; mat: string; n: number }; trial?: Fight & { rule: string } }
+export interface Panel { bg?: string; caption?: string; shot: 'wide' | 'close' | 'tilt'; grey?: number; who?: string; name?: string; text?: string; sfx?: string }
+export interface Goal { id: string; text: string; stat: string; n: number; give: Give }
+export interface ShopItem { id: string; name: string; give: Give; coins: number; perMonth: number; region?: string }
+
+export const ECO = economy as unknown as {
+  start: { coins: number; ngoc: number; tokens: number };
+  summon: { cost: number; rates: Record<'R' | 'SR' | 'SSR', number>; pity: number; featuredShare: number; commonCost: number; dupShards: Record<Rarity, number>; shardsToOwn: number };
+  levelCap: Record<string, number>; levelCost: { base: number; growth: number }; starCost: Record<string, { coins: number; tinh_thach: number }>;
+  startStar: Record<Rarity, number>; awakenCost: Record<Rarity, number>;
+  battle: { coinsBase: number; coinsPerLevel: number; xpBase: number; xpPerLevel: number; sealChance: number };
+  enemy: { hp: number; atk: number; late: number };
+  month: { coinsPerTile: number }; shop: ShopItem[];
+};
+export const REGIONS = regions as unknown as RegionDef[];
+export const REALMS = realms.realms as unknown as RealmDef[];
+export const TRAITS = realms.traits as Trait[];
+export const DECREES = realms.decrees as Record<string, Decree[]>;
+export const EVENTS = events as unknown as EventDef[];
+export const NPCS = npcs as unknown as NpcDef[];
+export const TASKS = goals.tasks as unknown as Goal[];
+export const ACHIEVEMENTS = goals.achievements as unknown as Goal[];
+export const STORY = story as unknown as Record<string, Panel[]>;
+export const regionDef = (id: string): RegionDef => { const r = REGIONS.find((x) => x.id === id); if (!r) throw new Error(`Không có vùng ${id}`); return r; };
+export const MATERIALS: Record<string, { name: string; glyph: string }> = {
+  coins: { name: 'Đồng Tiền', glyph: '🪙' }, ngoc: { name: 'Linh Ngọc', glyph: '💎' }, tokens: { name: 'Phù Trống', glyph: '🥁' }, tinh_thach: { name: 'Tinh Thạch', glyph: '✨' },
+  linh_moc: { name: 'Linh Mộc', glyph: '🌿' }, linh_thuy: { name: 'Linh Thủy', glyph: '💧' }, linh_hai: { name: 'Linh Hải', glyph: '🐚' }, merit: { name: 'Công đức', glyph: '☀️' }, seal: { name: 'Linh Ấn', glyph: '🔖' },
+};

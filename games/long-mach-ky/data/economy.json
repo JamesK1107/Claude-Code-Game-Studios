@@ -1,0 +1,17 @@
+{"start":{"coins":2000,"ngoc":0,"tokens":0},
+"summon":{"cost":100,"rates":{"R":0.79,"SR":0.18,"SSR":0.03},"pity":60,"featuredShare":0.5,"commonCost":800,"dupShards":{"N":3,"R":5,"SR":10,"SSR":20},"shardsToOwn":50},
+"levelCap":{"2":20,"3":25,"4":30,"5":35,"6":40},
+"levelCost":{"base":85,"growth":1.135},
+"starCost":{"3":{"coins":3000,"tinh_thach":8},"4":{"coins":8000,"tinh_thach":20},"5":{"coins":18000,"tinh_thach":45},"6":{"coins":40000,"tinh_thach":90}},
+"startStar":{"N":2,"R":2,"SR":3,"SSR":3},
+"awakenCost":{"N":10,"R":15,"SR":22,"SSR":30},
+"battle":{"coinsBase":220,"coinsPerLevel":38,"xpBase":25,"xpPerLevel":7,"sealChance":0.35},
+"enemy":{"hp":1.25,"atk":1.25,"late":0.033},
+"month":{"coinsPerTile":3},
+"shop":[
+ {"id":"tinh_thach","name":"Tinh Thạch ×5","give":{"tinh_thach":5},"coins":2500,"perMonth":3},
+ {"id":"phu_trong","name":"Phù Trống ×1","give":{"tokens":1},"coins":6000,"perMonth":2},
+ {"id":"linh_moc","name":"Linh Mộc ×5","give":{"linh_moc":5},"coins":1500,"perMonth":3},
+ {"id":"linh_thuy","name":"Linh Thủy ×5","give":{"linh_thuy":5},"coins":2200,"perMonth":3,"region":"long_bien"},
+ {"id":"linh_hai","name":"Linh Hải ×5","give":{"linh_hai":5},"coins":3000,"perMonth":3,"region":"hai_mon"},
+ {"id":"seal","name":"Hộp Linh Ấn","give":{"seal":1},"coins":3200,"perMonth":4}]}

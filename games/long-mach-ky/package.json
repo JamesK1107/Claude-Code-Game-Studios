@@ -1,0 +1,35 @@
+{
+  "name": "long-mach-ky",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.12 || ^24 || >=26"
+  },
+  "scripts": {
+    "dev": "npm run art && vite --host",
+    "build": "npm run typecheck && npm run data:check && npm run art && vite build",
+    "preview": "vite preview --host",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:flow": "playwright test",
+    "art": "node tools/art.mjs build",
+    "art:check": "node tools/art.mjs check",
+    "art:list": "node tools/art.mjs list",
+    "data:check": "vitest run tests/unit/data.test.ts",
+    "sim": "vitest run --config vitest.sim.config.ts"
+  },
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "5.3.1",
+    "three": "0.186.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1",
+    "@types/node": "26.6.12",
+    "@types/three": "0.186.0",
+    "sharp": "0.35.6",
+    "typescript": "7.0.2",
+    "vite": "8.3.4",
+    "vitest": "5.0.5"
+  }
+}

@@ -1,0 +1,34 @@
+import * as G from '../core/game';
+import { TRAITS } from '../core/config';
+import { audio } from '../presentation/audio';
+import { heroDef } from '../core/content';
+import { app, dialog, flush, touch } from './app';
+import { btn, gives, h, pic } from './dom';
+import { prepare, sealChip } from './heroes';
+import { playBattle } from './battle';
+import { playStory } from './story';
+import { decreeDialog, showWorld } from './world';
+
+const STORY_BEFORE: Partial<Record<G.FightKind, (f: G.FightCtx) => string>> = { nail: (f) => `${f.region}_boss`, final: () => 'dai_la_boss' };
+/** Prepares a fight, plays it, gives the rewards and goes back to the map. */
+export async function fight(f: G.FightCtx, o: { tutorial?: boolean; prep?: boolean; back?: () => void } = {}): Promise<boolean> {
+  const s = app.s, before = STORY_BEFORE[f.kind]?.(f); if (before) await playStory(before);
+  if (o.prep !== false && !o.tutorial) { if (!(await prepare(f))) return false; }
+  await flush(); const won = await playBattle(f, o); let again = false;
+  if (won) { const r = G.win(s, f); touch(); await results(f, r); }
+  else { G.lose(s, f); touch(); again = !!(await dialog<boolean>('Thất bại', (c) => [h('p', {}, f.kind === 'prologue' ? 'Thử lại nhé. Trống vẫn còn kêu.' : 'Cả đội rút về nghỉ, mất 1 ngày. Không mất gì khác.'), f.hint && h('p', { class: 'note' }, f.hint), h('ul', { class: 'tips' }, h('li', {}, 'Nâng cấp tướng và gắn Linh Ấn ở mục Tướng.'), h('li', {}, 'Mang theo một tướng hồi máu và một tướng chịu đòn.'), h('li', {}, 'Thí luyện cho thêm tiền, Linh Ấn và nguyên liệu.')), h('div', { class: 'row end' }, f.kind !== 'prologue' && btn('Về bản đồ', () => c(false), 'ghost'), f.kind !== 'roam' && btn('Đánh lại', () => c(true)))], { lock: true })); }
+  if (again) return fight(f, o);
+  if (won && f.kind === 'prologue') return true;
+  if (o.back) o.back(); else showWorld(won && ['shrine', 'den', 'landmark', 'nail'].includes(f.kind) ? { bloom: f.id } : {});
+  if (won) await afterWin(f); return won;
+}
+async function afterWin(f: G.FightCtx): Promise<void> {
+  const s = app.s; if (f.id === 'shrine0' || f.kind === 'nail') await new Promise((r) => setTimeout(r, s && f.kind === 'nail' ? 2600 : 1700));
+  if (f.kind === 'shrine' && f.id === 'shrine0') await playStory(`${f.region}_shrine`); if (f.kind === 'nail') { await playStory(`${f.region}_end`); await decreeDialog(f.region); } if (f.kind === 'final') await playStory('dai_la_end');
+  const t = G.pendingTrait(s); if (t) await traitDialog(t);
+}
+export async function traitDialog(tier: number): Promise<void> { audio.fx('level'); const id = await dialog<string>('Chọn một nét của người đứng đầu', (c) => h('div', { class: 'cards3' }, TRAITS.filter((t) => t.tier === tier).map((t) => h('button', { class: 'card choice', click: () => c(t.id) }, h('b', {}, t.name), h('p', {}, t.text)))), { lock: true, cls: 'wide' }); if (id) { G.pickTrait(app.s, id); touch(); } }
+function results(f: G.FightCtx, r: G.Reward): Promise<unknown> {
+  if (r.ups.length) setTimeout(() => audio.fx('level'), 350);
+  return dialog(h('span', { class: 'win' }, 'Chiến thắng'), (c) => [h('p', { class: 'muted' }, f.title), gives(r.give), h('div', { class: 'team' }, app.s.team.map((id) => { const x = app.s.heroes[id], u = r.ups.find((q) => q.id === id); return h('div', { class: `mini r-${heroDef(id).rarity}` }, pic(`heroes/${id}/icon`), h('small', {}, `Lv${x.lv}`), u ? h('b', { class: 'up' }, `+${u.to - u.from}`) : h('i', { class: 'xp', style: `--p:${x.lv >= G.levelCap(app.s, x) ? 1 : x.xp / G.xpNeed(x.lv)}` })); })), h('p', { class: 'muted' }, `Mỗi tướng nhận ${r.xp} kinh nghiệm.`), r.seals.length > 0 && h('div', { class: 'seals' }, r.seals.map((x) => sealChip(x))), h('div', { class: 'row end' }, btn('Tiếp tục', () => c()))], { lock: true });
+}
