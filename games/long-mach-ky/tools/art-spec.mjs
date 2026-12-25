@@ -20,6 +20,7 @@ export const KIND = {
   bg: { w: 2560, h: 1080, out: 1920, alpha: false }, bgAlpha: { w: 2560, h: 1080, out: 1920, alpha: true },
   terrain: { w: 512, h: 512, out: 256, alpha: false }, site: { w: 512, h: 512, ground: 480, out: 320, alpha: true, char: true },
   prop: { w: 256, h: 256, ground: 240, out: 160, alpha: true, char: true }, small: { w: 128, h: 128, out: 96, alpha: true },
+  fx: { w: 512, h: 512, out: 384, alpha: true },
   ui: { out: 512, alpha: true }, app: { w: 1024, h: 1024, out: 512, alpha: false },
 };
 export function spec() {
@@ -49,5 +50,6 @@ export function spec() {
   for (const h of heroes) { card(`heroes/${h.id}`, h.name, h.id); card(`heroes/${h.id}_awakened`, h.awaken.name, h.id); }
   card('heir/male', 'Hoàng tự nam', 'male'); for (const b of bosses) card(`bosses/${b.id}`, b.name, b.id);
   for (const n of npcs) add(`npcs/${n.id}/portrait`, 'portrait', n.name, n.id, { m: 'Thêm', optional: true });
+  for (const [f, name] of [['slash', 'Chém'], ['smash', 'Đập mạnh'], ['shot', 'Trúng đòn xa'], ['stab', 'Đâm'], ['fire', 'Lửa'], ['shield', 'Khiên'], ['heal', 'Hồi máu']]) add(`fx/${f}`, 'fx', `Hiệu ứng: ${name}`, 'fx', { m: 'Thêm', optional: true, facing: 'right' });
   return out;
 }

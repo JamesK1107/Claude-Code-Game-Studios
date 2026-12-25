@@ -2,7 +2,7 @@
 
 File này do `npm run art:list` tạo ra. Cột "Đã có" đếm ảnh thật trong `assets/art/`. Đừng sửa bảng bằng tay; ghi chú yêu cầu vẽ lại để ở cuối file `docs/ART_REWORK.md`.
 
-Tổng: 440 ảnh, cộng 49 ảnh không bắt buộc (đợt "Thêm").
+Tổng: 440 ảnh, cộng 56 ảnh không bắt buộc (đợt "Thêm").
 
 | Đợt | Thư mục trong assets/art/ | Nội dung | File | Kích thước | Đã có |
 |---|---|---|---|---|---|
@@ -97,3 +97,4 @@ Tổng: 440 ảnh, cộng 49 ảnh không bắt buộc (đợt "Thêm").
 | Thêm | `npcs/thay_do/*` | Thầy đồ Cẩn | portrait | 1024×1536 | 0/1 |
 | Thêm | `npcs/lao_chai/*` | Lão Chài | portrait | 1024×1536 | 0/1 |
 | Thêm | `npcs/my_nuong/*` | Mỵ Nương | portrait | 1024×1536 | 0/1 |
+| Thêm | `fx/*` | Hiệu ứng | slash, smash, shot, stab, fire, shield, heal | 512×512 | 0/7 |

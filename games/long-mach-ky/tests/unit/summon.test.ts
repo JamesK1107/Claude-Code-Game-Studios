@@ -17,7 +17,7 @@ describe('kho tướng Chương 1', () => {
 });
 describe('Gọi Thường', () => {
   test('tỉ lệ khớp số công bố, tính cả bảo hiểm, không ra tướng ngoài kho', () => {
-    const r = new Rng(3), c = ECO.summon.common; let pity = 0, rare = 0, dry = 0; for (let i = 0; i < N; i++) { const o = G.rollCommon(pity, r); pity = o.pity; expect(['N', 'R']).toContain(o.r); if (!POOL.includes(o.id)) throw new Error(o.id); if (o.r === 'R') { rare++; dry = 0; } else expect(++dry).toBeLessThan(c.pity); }
+    const r = new Rng(3), c = ECO.summon.common; let pity = 0, rare = 0, dry = 0; for (let i = 0; i < N; i++) { const o = G.rollCommon(pity, r); pity = o.pity; if (!['N', 'R'].includes(o.r) || !POOL.includes(o.id)) throw new Error(o.id); if (o.r === 'R') { rare++; dry = 0; } else if (++dry >= c.pity) throw new Error('quá bảo hiểm'); }
     const q = 1 - c.rates.R; expect(rare / N).toBeCloseTo((1 - q) / (1 - q ** c.pity), 2);
   });
   test('bốn lượt không ra R thì lượt thứ năm chắc chắn', () => { for (let k = 0; k < 200; k++) expect(G.rollCommon(4, new Rng(k)).r).toBe('R'); });

@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { art, artScale, type Sprite } from '../presentation/art';
 import { ease, stage, type View } from '../presentation/stage';
+import { FX, fxKey } from '../presentation/fx';
 import { groundMaterial, spriteMaterial, type SpriteUniforms } from '../shaders/materials';
 import { REGIONS } from '../core/config';
+import type { FxId } from '../core/types';
 import type { Unit } from '../core/battle/battle';
 
 const POSES = ['idle', 'ready', 'attack', 'cast', 'hit', 'down'] as const;
@@ -50,11 +52,26 @@ class Sparks {
   dispose(): void { this.pts.geometry.dispose(); (this.pts.material as THREE.Material).dispose(); }
 }
 
+/** Hand-drawn effect pictures. Boards are kept and used again, so a blow on five targets makes nothing new. */
+class FxPool {
+  private tex = new Map<FxId, Sprite>(); private idle: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>[] = []; made = 0; private gone = false; group = new THREE.Group();
+  async load(): Promise<void> { await Promise.all(FX.filter((f) => art.has(fxKey(f))).map(async (f) => { const s = await art.sprite(fxKey(f)); if (this.gone) art.release(s.tex); else this.tex.set(f, s); })); }
+  has(f: FxId | null): boolean { return !!f && this.tex.has(f); }
+  /** Shows one picture, tinted. dir -1 mirrors it for the enemy side. */
+  play(f: FxId, at: THREE.Vector3, dir: number, size: number, color: string): void {
+    const s = this.tex.get(f); if (!s) return; let m = this.idle.pop(); if (!m) { m = new THREE.Mesh(PLANE, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide })); m.renderOrder = 62; this.made++; this.group.add(m); }
+    const o = m, q = o.material, flat = stage.reduced || f === 'shield', turn = flat || f === 'heal' || f === 'fire' ? 0 : (Math.random() - 0.5) * 0.5; if (q.map !== s.tex) { q.map = s.tex; q.needsUpdate = true; } q.color.set(color); o.visible = true; o.position.copy(at); o.position.z += 0.5; o.rotation.z = turn;
+    const soft = f === 'shield' || f === 'heal'; void stage.tween(soft ? 0.5 : 0.32, (k) => { const z = size * (stage.reduced ? 1 : 0.7 + 0.45 * ease.out(k)); o.scale.set(z * s.aspect * dir, z, 1); q.opacity = k < 0.45 ? 1 : 1 - (k - 0.45) / 0.55; }, ease.line).then(() => { o.visible = false; if (this.gone) q.dispose(); else this.idle.push(o); });
+  }
+  dispose(): void { this.gone = true; this.tex.forEach((s) => art.release(s.tex)); this.idle.forEach((m) => m.material.dispose()); this.group.removeFromParent(); }
+}
+
 export class BattleScene implements View {
+  fx = new FxPool();
   scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(30, 16 / 9, 0.1, 100); units = new Map<number, UnitView>(); sparks = new Sparks(); restore = 0.15; private shown = 0.15; private layers: { m: THREE.Mesh; u: SpriteUniforms; s: Sprite; z: number }[] = []; private ground: THREE.Mesh | null = null; private groundTex: THREE.Texture | null = null; private cam = { x: 0, y: 5.3, z: 18.9, shake: 0, focus: 0, fx: 0 }; private dead = false;
-  constructor(public region: string) { this.scene.background = new THREE.Color('#cfd4da'); this.scene.add(this.sparks.pts); }
+  constructor(public region: string) { this.scene.background = new THREE.Color('#cfd4da'); this.scene.add(this.sparks.pts, this.fx.group); }
   async load(): Promise<void> {
-    const r = this.region, terrainRegion = REGIONS.some((x) => x.id === r) ? r : 'long_bien';
+    void this.fx.load(); const r = this.region, terrainRegion = REGIONS.some((x) => x.id === r) ? r : 'long_bien';
     const [g, far, mid, near] = await Promise.all([art.sprite(`map/${terrainRegion}/terrain/plain`), art.sprite(`battle_bg/${r}/far`), art.sprite(`battle_bg/${r}/mid`), art.sprite(`battle_bg/${r}/near`)]);
     if (this.dead) { [g, far, mid, near].forEach((s) => art.release(s.tex)); return; }
     const p = REGIONS.find((x) => x.id === r)?.palette ?? { ground: '#8C7CB0', fog: '#CDBFE8' }; this.groundTex = g.tex; g.tex.wrapS = g.tex.wrapT = THREE.RepeatWrapping; g.tex.needsUpdate = true;
@@ -80,20 +97,22 @@ export class BattleScene implements View {
   turnRing(uid: number): void { for (const [k, v] of this.units) (v.ring.material as THREE.MeshBasicMaterial).opacity = k === uid ? 0.95 : 0; }
 
   // ---------- motions ----------
-  /** Moves the attacker in, shows the attack pose, calls hit at contact, and comes back. */
-  async strike(src: number, targets: number[], anim: 'melee' | 'ranged' | 'cast' | 'smash', hit: () => Promise<void>): Promise<void> {
+  /** Moves the attacker in, shows the attack pose, calls hit at contact, and comes back. `drawn`: a picture replaces the coded slash. */
+  async strike(src: number, targets: number[], anim: 'melee' | 'ranged' | 'cast' | 'smash', hit: () => Promise<void>, drawn = false): Promise<void> {
     const v = this.units.get(src); if (!v) { await hit(); return; } const dir = v.unit.side === 'ally' ? 1 : -1, t = this.units.get(targets[0]), home = v.home.clone(), ord = v.mesh.renderOrder;
     v.setPose('ready'); await stage.tween(anim === 'smash' ? 0.26 : 0.15, (k) => { v.u.squash.value = 0.09 * k; v.group.position.x = home.x - dir * 0.22 * k; });
     if ((anim === 'melee' || anim === 'smash') && t && t !== v) {
       const to = t.group.position.clone(); to.x -= dir * (1.15 + t.size * 0.55); to.z += 0.15; const from = v.group.position.clone(); v.mesh.renderOrder = 58; if (anim === 'smash') this.focus(to.x, 1);
       v.setPose('attack'); v.u.squash.value = -0.05; const lift = anim === 'smash' ? 1.7 : 0.45; await stage.tween(anim === 'smash' ? 0.3 : 0.2, (k) => { v.group.position.lerpVectors(from, to, k); v.mesh.position.y = Math.sin(k * Math.PI) * lift; }, ease.in);
-      v.u.squash.value = 0.1; this.slash(this.center(targets[0]), dir, anim === 'smash' ? 1.7 : 1.05, v.unit.color); await hit(); await stage.wait(anim === 'smash' ? 0.2 : 0.09); v.setPose('idle'); const back = v.group.position.clone(); await stage.tween(0.24, (k) => { v.group.position.lerpVectors(back, home, k); v.u.squash.value = 0.1 * (1 - k); }, ease.inOut);
+      v.u.squash.value = 0.1; if (!drawn) this.slash(this.center(targets[0]), dir, anim === 'smash' ? 1.7 : 1.05, v.unit.color); await hit(); await stage.wait(anim === 'smash' ? 0.2 : 0.09); v.setPose('idle'); const back = v.group.position.clone(); await stage.tween(0.24, (k) => { v.group.position.lerpVectors(back, home, k); v.u.squash.value = 0.1 * (1 - k); }, ease.inOut);
     } else if (anim === 'ranged') { v.setPose('attack'); v.u.squash.value = -0.03; await Promise.all(targets.map((q) => this.shot(this.center(src, 0.62), this.center(q), v.unit.color))); await hit(); await stage.wait(0.1); v.setPose('idle'); }
     else { v.setPose('cast'); v.u.squash.value = -0.04; this.sparks.burst(this.center(src, 0.4), v.unit.color, 22, 1.6, 0.12, 3.2, 1); await stage.wait(0.24); await hit(); await stage.wait(0.14); v.setPose('idle'); }
     await stage.tween(0.1, (k) => { v.u.squash.value *= 1 - k; v.group.position.x += (home.x - v.group.position.x) * k; }); v.group.position.copy(home); v.mesh.renderOrder = ord; this.focus(0, 0); if (v.dead) v.setPose('down');
   }
   private async shot(a: THREE.Vector3, b: THREE.Vector3, color: string): Promise<void> { const m = new THREE.Mesh(PLANE, new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false, depthTest: false })); m.scale.set(0.95, 0.12, 1); m.renderOrder = 61; m.rotation.z = Math.atan2(b.y - a.y, b.x - a.x); this.scene.add(m); await stage.tween(0.2, (k) => { m.position.lerpVectors(a, b, k); m.position.y += Math.sin(k * Math.PI) * 0.45; }, ease.line); m.removeFromParent(); (m.material as THREE.Material).dispose(); }
   slash(at: THREE.Vector3, dir: number, size: number, color: string): void { const m = new THREE.Mesh(PLANE, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, uniforms: { k: { value: 0 }, c: { value: new THREE.Color(color) } }, vertexShader: 'varying vec2 v; void main(){ v=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 v; uniform float k; uniform vec3 c; void main(){ float r=length(v-vec2(-.35,0.)); float a=atan(v.y,v.x+.35); float w=.26*(1.-k)*cos(a*.9); float e=smoothstep(w,w*.35,abs(r-.86))*step(abs(a),1.45); if(e<.02) discard; gl_FragColor=vec4(mix(c,vec3(1.),smoothstep(.5,1.,e)),e*(1.-k*k)); }' })); m.position.copy(at); m.position.z += 0.5; m.scale.set(3 * size * dir, 3 * size, 1); m.rotation.z = (Math.random() - 0.5) * 1.1; m.renderOrder = 62; this.scene.add(m); void stage.tween(0.28, (k) => { (m.material as THREE.ShaderMaterial).uniforms.k.value = k; }).then(() => { m.removeFromParent(); (m.material as THREE.Material).dispose(); }); }
+  /** Plays a picture on a unit, in the color of whoever caused it. */
+  effect(f: FxId, uid: number, src: number | undefined): void { const v = this.units.get(uid); if (!v) return; const by = (src !== undefined && this.units.get(src)) || v; this.fx.play(f, this.center(uid), by.unit.side === 'ally' ? 1 : -1, UNIT_H * (f === 'smash' ? 1.25 : f === 'shield' ? 1.1 : 0.95) * Math.max(0.8, v.size), by.unit.color); }
   hurt(uid: number, crit: boolean, color = '#ffffff'): void { const v = this.units.get(uid); if (!v) return; v.u.flashColor.value.set(color); v.u.flash.value = 0.85; const d = v.unit.side === 'ally' ? -1 : 1; v.u.sway.value = d * (crit ? 0.075 : 0.045); this.sparks.burst(this.center(uid), crit ? '#FFD34D' : '#ffffff', crit ? 26 : 11, crit ? 5 : 3.2); if (!v.dead) { v.setPose('hit'); void stage.tween(crit ? 0.3 : 0.2, (k) => { v.group.position.x = v.home.x + d * Math.sin(k * Math.PI) * (crit ? 0.42 : 0.2); }).then(() => { if (!v.dead && v.pose === 'hit') v.setPose('idle'); }); } if (crit) this.shake(0.22); }
   buff(uid: number, color: string): void { const v = this.units.get(uid); if (v) { v.u.flashColor.value.set(color); v.u.flash.value = 0.5; this.sparks.burst(this.center(uid, 0.25), color, 13, 1.1, 0.11, 2.6, 0.6); } }
   async die(uid: number): Promise<void> { const v = this.units.get(uid); if (!v) return; v.dead = true; v.setPose('down'); v.u.breathe.value = 0; this.sparks.burst(this.center(uid, 0.3), '#F2B33D', 24, 1.6, 0.13, 3, -1); await stage.wait(0.16); await stage.tween(0.5, (k) => { v.u.dissolve.value = k; v.shadow.scale.setScalar(0.85 * v.size * (1 - k)); }, ease.line); v.group.visible = false; }
@@ -117,5 +136,5 @@ export class BattleScene implements View {
   }
   /** Screen position in CSS pixels, for HTML bars and numbers. */
   project(p: THREE.Vector3, w: number, h: number): { x: number; y: number } { const q = p.clone().project(this.camera); return { x: ((q.x + 1) / 2) * w, y: ((1 - q.y) / 2) * h }; }
-  dispose(): void { this.dead = true; for (const k of [...this.units.keys()]) this.remove(k); for (const l of this.layers) { art.release(l.s.tex); (l.m.material as THREE.Material).dispose(); } if (this.ground) { this.ground.geometry.dispose(); (this.ground.material as THREE.Material).dispose(); } if (this.groundTex) art.release(this.groundTex); this.sparks.dispose(); }
+  dispose(): void { this.dead = true; for (const k of [...this.units.keys()]) this.remove(k); for (const l of this.layers) { art.release(l.s.tex); (l.m.material as THREE.Material).dispose(); } if (this.ground) { this.ground.geometry.dispose(); (this.ground.material as THREE.Material).dispose(); } if (this.groundTex) art.release(this.groundTex); this.sparks.dispose(); this.fx.dispose(); }
 }

@@ -21,7 +21,11 @@ export type Effect = Base & (
   | { t: 'seed'; n: number });
 export type Trigger = 'battleStart' | 'turnStart' | 'turnEnd' | 'hit' | 'allyHit' | 'lowHp' | 'death';
 export interface Passive { on: Trigger; ch?: number; once?: boolean; effects: Effect[] }
+/** Hand-drawn battle effect, a picture under `fx/`. */
+export type FxId = 'slash' | 'smash' | 'shot' | 'stab' | 'fire' | 'shield' | 'heal';
 export interface SkillDef {
+  /** Replaces the effect picture its motion would use. Looks only. */
+  fx?: FxId;
   id: string; name: string; key?: string; cost?: number; cd?: number; uses?: number; target?: TargetKind;
   anim?: 'melee' | 'ranged' | 'cast' | 'smash'; sfx?: string; /** Line called out in the cut-in. Any skill that has one gets a cut-in. */ shout?: string; effects?: Effect[]; passive?: Passive[];
   stackDmg?: { k: string; v: number }; delay?: number; when?: { k: string; n: number; target: TargetKind };

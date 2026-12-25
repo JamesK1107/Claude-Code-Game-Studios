@@ -25,6 +25,7 @@ Names use lowercase ASCII, digits and underscores. IDs come from document 02.
 assets/art/heroes/<id>/<pose>.png            idle ready attack cast hit down
 assets/art/heroes/<id>/portrait.png
 assets/art/heroes/<id>/icon.png
+assets/art/fx/<name>.png                       optional, 512x512, white with a black outline, faces right; slash smash shot stab fire shield heal
 assets/art/heroes/<id>/card.png                optional; also <id>_awakened/card.png, heir/male/card.png, bosses/<id>/card.png
 assets/art/heroes/<id>_awakened/...          same files, SSR only
 assets/art/heir/<male|female>/...            same files plus map_front.png map_back.png

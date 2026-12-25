@@ -1,8 +1,9 @@
 import { Battle, isBad, type BattleEvent, type Unit } from '../core/battle/battle';
 import * as G from '../core/game';
-import type { SkillDef, StatusId } from '../core/types';
+import type { FxId, SkillDef, StatusId } from '../core/types';
 import { stepName, stepShort } from '../core/realm';
 import { art } from '../presentation/art';
+import { eventFx, skillFx } from '../presentation/fx';
 import { audio } from '../presentation/audio';
 import { stage } from '../presentation/stage';
 import { BattleScene } from '../scenes/battleScene';
@@ -53,8 +54,11 @@ export async function playBattle(f: G.FightCtx, o: { tutorial?: boolean } = {}):
   const drawFire = (n: number, ring: number, cap: number, need = 0): void => { fire.replaceChildren(h('div', { class: 'ring', title: 'Mỗi lượt phe ta thêm một vạch. Đủ 5 vạch hồi Linh Hỏa.' }, ...Array.from({ length: 5 }, (_, i) => h('i', { class: i < ring ? 'on' : '' })), h('b', {}, String(n))), h('div', { class: 'flames' }, ...Array.from({ length: 8 }, (_, i) => h('span', { class: `flame ${i >= cap ? 'lock' : i < n ? (i >= n - need ? 'use' : 'on') : ''}` }, i >= cap ? '📌' : icon(i < n ? 'ui/fire_on' : 'ui/fire_off', '🔥'))))); };
 
   // ---------- playing events ----------
+  /** The skill being played, so its blows know which picture to use. */
+  let now: { skill: SkillDef; uid: number } | null = null;
+  const hasFx = (k: string): boolean => scene.fx.has(k.slice(3) as FxId);
   const apply = async (e: BattleEvent): Promise<void> => {
-    const q = 'uid' in e ? bars.get(e.uid) : undefined, v = q?.v;
+    const q = 'uid' in e ? bars.get(e.uid) : undefined, v = q?.v, picture = eventFx(e, now?.skill ?? null, hasFx); if (picture && v && 'uid' in e) scene.effect(picture, e.uid, e.e === 'dmg' ? e.src : now?.uid);
     switch (e.e) {
       case 'dmg': if (!v) return; v.hp = e.hp; v.sh = e.shield; draw(e.uid); scene.hurt(e.uid, e.crit, { burn: '#FF7A2F', poison: '#A855F7', stake: '#8B5E34', delay: '#9CA3AF', hit: '#ffffff' }[e.kind]); if (settings.numbers) float(e.uid, `${e.crit ? '' : ''}${e.v}`, `dmg ${e.crit ? 'crit' : ''} ${e.kind}`); audio.fx(e.crit ? 'crit' : 'hit'); if (e.crit) stage.hitStop(0.06); break;
       case 'heal': if (!v) return; v.hp = e.hp; draw(e.uid); if (e.v > 0) { scene.buff(e.uid, '#3EE08F'); float(e.uid, `+${e.v}`, 'heal'); audio.fx('heal'); } break;
@@ -87,8 +91,8 @@ export async function playBattle(f: G.FightCtx, o: { tutorial?: boolean } = {}):
         if (e.counter) float(e.uid, sk.passive ? sk.name : 'Phản đòn', 'note'); else if (u && !u.heir) float(e.uid, sk.name, 'skn');
         if (!e.counter && u && settings.cutin !== 'off' && !settings.reduced && ((sk.cost ?? 0) >= 3 || sk.shout !== undefined || (sk.sfx && u.boss))) await cutin(u, sk, name);
         const dead = scene.units.get(e.uid)?.dead; const hits = grp.filter((x) => x.e === 'dmg').length;
-        const run = async (): Promise<void> => { audio.fx('skill'); if (sk.sfx && !e.counter) { scene.shake(0.25); } let lastU = -1; for (const x of grp) { if (quit) return; const same = x.e === 'dmg' && 'uid' in x && x.uid === lastU; if (same) await stage.wait(Math.max(0.05, 0.13 - hits * 0.006)); if (x.e === 'dmg') lastU = x.uid; await apply(x); } };
-        if (dead) await run(); else await scene.strike(e.uid, e.targets.length ? e.targets : [e.uid], sk.anim ?? 'cast', run); await stage.wait(0.08); continue;
+        now = { skill: sk, uid: e.uid }; const run = async (): Promise<void> => { audio.fx('skill'); if (sk.sfx && !e.counter) { scene.shake(0.25); } let lastU = -1; for (const x of grp) { if (quit) return; const same = x.e === 'dmg' && 'uid' in x && x.uid === lastU; if (same) await stage.wait(Math.max(0.05, 0.13 - hits * 0.006)); if (x.e === 'dmg') lastU = x.uid; await apply(x); } };
+        if (dead) await run(); else await scene.strike(e.uid, e.targets.length ? e.targets : [e.uid], sk.anim ?? 'cast', run, scene.fx.has(skillFx(sk))); now = null; await stage.wait(0.08); continue;
       }
       if (e.e === 'end') { await stage.wait(0.3); continue; }
       await apply(e); if (e.e === 'dmg') await stage.wait(0.16);
