@@ -301,7 +301,7 @@ export function heroSetup(s: GameState, id: string): UnitSetup {
 export function heirSetup(s: GameState): UnitSetup {
   const lv = s.heir.step * CULTIVATION.heirSteps, g = growth(lv), b = HEIR.stats;
   return { ref: 'heir', name: s.name, art: `heir/${s.gender}`, level: s.heir.step, heir: true, motion: 'light', color: '#5A67D8', glyph: '🥁', tags: [], scale: 0.9, skills: [HEIR.basic, ...s.heir.skills.map((k) => HEIR.skills.find((q) => q.id === k)!)],
-    stats: { hp: 9999, atk: Math.round(b.atk * g), def: 400, spd: b.spd + heirRealm(s) * 3, crit: b.crit, critDmg: 1.5, hit: 0.1 * heirRealm(s), res: 0 } };
+    stats: { hp: Math.round(b.hp * g), atk: Math.round(b.atk * g), def: Math.round(b.def * g), spd: b.spd + heirRealm(s) * 3, crit: b.crit, critDmg: 1.5, hit: 0.1 * heirRealm(s), res: 0 } };
 }
 export function setupFight(s: GameState, f: FightCtx): BattleSetup { const seed = useRng(s, 'battle', (r) => r.int(2 ** 31)); return { seed, traits: s.heir.traits, rule: f.rule, allies: [...s.team.map((id) => heroSetup(s, id)), heirSetup(s)], waves: f.waves.map((w) => w.map((e) => enemySetup(e, f.level, f.rule))) }; }
 

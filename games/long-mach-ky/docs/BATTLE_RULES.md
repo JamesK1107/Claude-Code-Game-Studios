@@ -12,6 +12,8 @@ Thứ tự trong một lượt: Cọc ngầm, Thiêu đốt, Độc, sát thươ
 
 Bắt đầu 4, tối đa 8, cả đội dùng chung. Mỗi lượt phe ta thêm một vạch. Đủ 5 vạch hồi 3, lần sau hồi 4, từ lần thứ ba hồi 5.
 
+**Mất tiếng trống:** Long Hoàng ngã thì mỗi vạch cần gấp đôi số lượt và không dùng được chiêu trống, tới khi được hồi sinh.
+
 ## Sát thương
 
 `Công × hệ số chiêu × 300 / (300 + Giáp) × bạo kích × (0,97 đến 1,03)`
@@ -23,7 +25,7 @@ Bắt đầu 4, tối đa 8, cả đội dùng chung. Mỗi lượt phe ta thêm
 
 ## Thắng thua
 
-Hạ hết các đợt địch là thắng. Cả 5 tướng ngã, hoặc quá 100 lượt phe ta, là thua. Hoàng Tự không bị chọn làm mục tiêu.
+Hạ hết các đợt địch là thắng. Cả đội ngã, tính cả Long Hoàng, hoặc quá 100 lượt phe ta, là thua. Đội là Long Hoàng và tối đa 5 tướng. Long Hoàng có máu, bị nhắm và dính hiệu ứng như tướng.
 
 ## Trùm
 

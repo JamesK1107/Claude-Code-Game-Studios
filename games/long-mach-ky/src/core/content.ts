@@ -7,8 +7,8 @@ import type { BaseStats, EnemyDef, HeroDef, SealEffectKind, SealStat, SkillDef }
 
 export const HEROES = heroes as unknown as HeroDef[];
 export const ENEMIES = [...enemies, ...bosses] as unknown as EnemyDef[];
-/** `genders` lists who can be played. Chapter 1 is written for the male heir; add 'female' to bring the choice back. */
-export const HEIR = heir as unknown as { genders: ('male' | 'female')[]; stats: BaseStats; basic: SkillDef; skills: SkillDef[] };
+/** `downRing`: how many times more turns the fire ring needs while the heir is down. `genders` lists who can be played. Chapter 1 is written for the male heir; add 'female' to bring the choice back. */
+export const HEIR = heir as unknown as { downRing: number; genders: ('male' | 'female')[]; stats: BaseStats; basic: SkillDef; skills: SkillDef[] };
 export interface SealSet { id: string; name: string; glyph: string; color: string; two: { stat: SealStat; v: number }; two_text: string; four: { kind: SealEffectKind; v: number }; four_text: string }
 export const SEALS = seals as unknown as {
   sets: SealSet[]; slots: { slot: number; main: Partial<Record<SealStat, [number, number]>> }[];

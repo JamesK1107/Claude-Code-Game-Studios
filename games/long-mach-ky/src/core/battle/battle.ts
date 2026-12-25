@@ -1,5 +1,5 @@
 import { Rng } from '../rng';
-import { enemyDef } from '../content';
+import { HEIR, enemyDef } from '../content';
 import type { Effect, Motion, Passive, RootsDef, SealEffectKind, SkillDef, Stats, StatusId, TargetKind, Trigger } from '../types';
 
 export type Side = 'ally' | 'enemy';
@@ -54,7 +54,7 @@ const clamp01 = (n: number): number => Math.max(0, Math.min(1, n));
  * fire ring -> action -> passive turnEnd -> cooldowns and durations of the acting unit.
  */
 export class Battle {
-  units: Unit[] = []; fire = 4; ring = 0; fills = 0; cap = FIRE_CAP; nails = 0;
+  units: Unit[] = []; fire = 4; ring = 0; /** Turns saved up for the next pip while the drum is silent. */ beat = 0; fills = 0; cap = FIRE_CAP; nails = 0;
   wave = 0; playerTurns = 0; turns = 0; over: null | 'win' | 'lose' = null;
   current: Unit | null = null; log: Command[] = [];
   private out: BattleEvent[] = []; private rng: Rng; private uid = 1; private depth = 0;
@@ -76,7 +76,9 @@ export class Battle {
   }
   /** Living units that are on the field. */
   living(side: Side): Unit[] { return this.units.filter((u) => u.side === side && !u.dead && !u.gone && !u.swallowed); }
-  fighters(side: Side): Unit[] { return this.living(side).filter((u) => !u.heir); }
+  fighters(side: Side): Unit[] { return this.living(side); }
+  /** True while the drummer is down: the ring fills more slowly until someone revives them. */
+  get muted(): boolean { return this.units.some((u) => u.heir && u.dead); }
   st(u: Unit, id: StatusId): Status | undefined { return u.statuses.find((s) => s.id === id); }
 
   start(): void { this.nextWave(); }
@@ -161,6 +163,8 @@ export class Battle {
   private fireEvent(v: number): void { this.emit({ e: 'fire', v, fire: this.fire, ring: this.ring, cap: this.cap }); }
   gainFire(v: number): void { const b = this.fire; this.fire = Math.max(0, Math.min(this.cap, this.fire + v)); this.fireEvent(this.fire - b); }
   private ringPip(): void {
+    if (this.muted && ++this.beat < HEIR.downRing) return;
+    this.beat = 0;
     this.ring++;
     if (this.ring >= 5) { this.ring = 0; const g = Math.min(5, 3 + this.fills++); this.gainFire(g); } else this.fireEvent(0);
   }
@@ -186,7 +190,7 @@ export class Battle {
     switch (this.targetKind(u, s)) {
       case 'self': return [u];
       case 'ally': case 'allies': return this.fighters(u.side);
-      case 'dead_ally': return this.units.filter((x) => x.side === u.side && x.dead && !x.gone && !x.heir);
+      case 'dead_ally': return this.units.filter((x) => x.side === u.side && x.dead && !x.gone).sort((a, b) => Number(!!b.heir) - Number(!!a.heir));
       default: {
         const all = this.fighters(foe);
         const t = this.st(u, 'taunt');
@@ -231,7 +235,7 @@ export class Battle {
         const p = this.st(v, 'counter') ? 1 : v.seals?.counter ?? 0;
         if (p && !u.dead && !v.dead && !this.st(v, 'stun') && !this.st(v, 'sleep') && this.rng.chance(p)) this.counter(v, u);
       }
-      if (!v.heir) for (const a of this.fighters(v.side)) if (a !== v && !u.dead && !this.st(a, 'stun') && !this.st(a, 'sleep')) this.trigger(a, 'allyHit', u);
+      for (const a of this.fighters(v.side)) if (a !== v && !u.dead && !this.st(a, 'stun') && !this.st(a, 'sleep')) this.trigger(a, 'allyHit', u);
     }
     this.depth--;
   }
@@ -369,10 +373,11 @@ export class Battle {
   private die(v: Unit): void {
     v.dead = true; v.hp = 0; v.shield = 0; v.statuses = []; v.delayed = []; v.gauge = 0; v.charging = undefined;
     this.emit({ e: 'death', uid: v.uid });
+    if (v.heir) this.emit({ e: 'note', uid: v.uid, text: 'Mất tiếng trống!' });
     for (const s of this.units) if (s.swallowed?.by === v.uid) this.release(s);
     this.trigger(v, 'death');
     if (!v.dead) return;
-    if (v.side === 'ally' && this.has('nho_ten')) this.gainFire(1);
+    if (v.side === 'ally' && !v.heir && this.has('nho_ten')) this.gainFire(1);
     if (v.role === 'root') this.rootDown(v);
     if (v.boss) for (const m of this.units) if (m.side === 'enemy' && !m.dead && m.role) { m.dead = true; m.hp = 0; this.emit({ e: 'death', uid: m.uid }); }
   }
@@ -380,6 +385,7 @@ export class Battle {
     if (!v.dead || v.gone) return;
     v.dead = false; v.hp = Math.round(v.stats.hp * frac); v.gauge = 0;
     this.emit({ e: 'revive', uid: v.uid, hp: v.hp });
+    if (v.heir) this.emit({ e: 'note', uid: v.uid, text: 'Tiếng trống trở lại!' });
   }
   private trigger(u: Unit, on: Trigger, attacker?: Unit): void {
     const list = [...(u.passives ?? []), ...u.skills.flatMap((s) => s.passive ?? [])];
@@ -456,7 +462,7 @@ export class Battle {
     const n = b.stacks.split ?? 0, f = b.hp / b.stats.hp;
     if ((n === 0 && f < 0.7) || (n === 1 && f < 0.35)) {
       b.stacks.split = n + 1;
-      const heroes = this.fighters('ally');
+      const team = this.fighters('ally'), heroes = team.some((x) => !x.heir) ? team.filter((x) => !x.heir) : team;
       if (!heroes.length) return;
       const h = this.rng.pick(heroes);
       const face = { art: h.art, name: `${h.name}?`, color: h.color, glyph: h.glyph };
