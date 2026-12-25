@@ -5,7 +5,7 @@ import { save, saveSettings, settings, type Saved } from '../platform/storage';
 import { btn, h, put, type Kid } from './dom';
 
 /** Shared UI shell: one full screen at a time, stacked dialogs, toasts and saving. */
-export const app = { s: null as unknown as GameState, slot: '1', busy: false };
+export const app = { s: null as unknown as GameState, slot: '1', busy: false, /** Set by the developer pages: nothing is ever saved. */ preview: false };
 export const root = (): HTMLElement => document.getElementById('ui')!;
 let leave: (() => void) | null = null;
 export function mount(cls: string, onLeave: (() => void) | null, ...kids: Kid[]): HTMLElement { leave?.(); leave = onLeave; closeAll(); const e = h('main', { class: `screen ${cls}` }, ...kids); root().replaceChildren(e); return e; }
@@ -31,7 +31,7 @@ let timer = 0, chain: Promise<Saved> = Promise.resolve('ok'), warned: Saved = 'o
 export function touch(): void { clearTimeout(timer); timer = window.setTimeout(() => void flush(), 500); }
 const WARN = { memory: 'Trình duyệt không lưu được. Hãy vào Cài đặt, bấm Xuất file save trước khi đóng trang.', kept: 'Ô này đang giữ một save của bản game khác nên không lưu đè. Hãy xuất file save rồi tải lại trang.' };
 /** Saves now. Resolves to how it went, and warns once each time saving starts to fail. */
-export function flush(): Promise<Saved> { clearTimeout(timer); if (!app.s) return Promise.resolve('ok'); const n = performance.now(); app.s.playMs += Math.min(n - since, 600000); since = n; const s = app.s, slot = app.slot; chain = chain.then(() => save(slot, s)).then((r) => { if (r !== 'ok' && r !== warned) toast(WARN[r]); warned = r; return r; }); return chain; }
+export function flush(): Promise<Saved> { clearTimeout(timer); if (!app.s || app.preview) return Promise.resolve('ok'); const n = performance.now(); app.s.playMs += Math.min(n - since, 600000); since = n; const s = app.s, slot = app.slot; chain = chain.then(() => save(slot, s)).then((r) => { if (r !== 'ok' && r !== warned) toast(WARN[r]); warned = r; return r; }); return chain; }
 document.addEventListener('visibilitychange', () => { if (document.hidden) void flush(); else since = performance.now(); });
 
 export function applySettings(): void { audio.volume(settings.music, settings.sfx); stage.reduced = settings.reduced; document.documentElement.classList.toggle('reduced', settings.reduced); document.documentElement.classList.toggle('big', settings.big); saveSettings(); }

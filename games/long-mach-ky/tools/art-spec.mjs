@@ -49,6 +49,7 @@ export function spec() {
   const card = (base, name, id) => add(`${base}/card`, 'card', name, id, { m: 'Thêm', optional: true });
   for (const h of heroes) { card(`heroes/${h.id}`, h.name, h.id); card(`heroes/${h.id}_awakened`, h.awaken.name, h.id); }
   card('heir/male', 'Hoàng tự nam', 'male'); for (const b of bosses) card(`bosses/${b.id}`, b.name, b.id);
+  for (const c of read('cast')) add(`cast/${c.id}/portrait`, 'portrait', `${c.name} (chỉ có trong truyện)`, c.id, { m: 'Thêm', optional: true });
   for (const n of npcs) add(`npcs/${n.id}/portrait`, 'portrait', n.name, n.id, { m: 'Thêm', optional: true });
   for (const [f, name] of [['slash', 'Chém'], ['smash', 'Đập mạnh'], ['shot', 'Trúng đòn xa'], ['stab', 'Đâm'], ['fire', 'Lửa'], ['shield', 'Khiên'], ['heal', 'Hồi máu']]) add(`fx/${f}`, 'fx', `Hiệu ứng: ${name}`, 'fx', { m: 'Thêm', optional: true, facing: 'right' });
   return out;

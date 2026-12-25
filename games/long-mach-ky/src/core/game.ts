@@ -6,7 +6,9 @@ import { findPath, generate, tileCost, type Site, type Travel, type WorldMap } f
 import type { BattleSetup, UnitSetup } from './battle/battle';
 import type { Rarity, Stats } from './types';
 
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
+/** Name of the player's character until they change it. */
+export const HEIR_NAME = 'An';
 export type AwakenTier = 0 | 1 | 2 | 3;
 const TOP: AwakenTier = 3;
 export interface Hero { id: string; step: number; xp: number; awaken: AwakenTier; /** Weapon level, 0 to 10. */ wp: number }
@@ -19,6 +21,7 @@ export interface GameState {
   /** `common`: calls since the last R. */ summon: { common: number; divine: DivineState; total: number; history: { id: string; r: Rarity; at: number }[] };
   region: string; regions: Record<string, RegionState>; npcs: Record<string, { rel: number; asked: number }>;
   /** Sweeps in a row without a relic, by `region:site`. */ sweeps: Record<string, number>;
+  /** Story choices, by choice id. */ choices: Record<string, string>;
   flags: Record<string, boolean>; dungeons: Record<string, number>; tower: number; stats: Give; month: { n: number; bought: Give; stats: Give; claimed: string[] };
   achieved: string[]; rng: { battle: number; map: number; event: number; summon: number }; playMs: number;
 }
@@ -26,11 +29,11 @@ export type FightKind = 'prologue' | 'shrine' | 'den' | 'nail' | 'roam' | 'event
 export interface FightCtx { kind: FightKind; id: string; title: string; level: number; waves: string[][]; region: string; hint?: string; choice?: number; realm?: number; rule?: string; /** Heroes the player picks for this fight only, and who they are. */ picks?: number; team?: string[]; survive?: number }
 export interface Reward { give: Give; xp: number; ups: { id: string; from: number; to: number }[]; /** The foe was far above the team, so the reward was doubled. */ double: boolean }
 
-export function newGame(seed: number, name = 'Lạc An', gender = HEIR.genders[0]): GameState {
+export function newGame(seed: number, name = HEIR_NAME, gender = HEIR.genders[0]): GameState {
   const s: GameState = {
     version: SAVE_VERSION, seed, name, gender: HEIR.genders.includes(gender) ? gender : HEIR.genders[0], day: 1, bag: { ...ECO.start, tinh_thach: 0, linh_moc: 0, linh_thuy: 0, linh_hai: 0 }, shards: {},
     heroes: {}, team: [], heir: { step: 1, xp: 0, wp: 0, skills: ['1', '2'], traits: [] },
-    summon: { common: 0, divine: { pity: 0, guaranteed: false, featured: 'thanh_giong' }, total: 0, history: [] }, region: 'phong_chau', regions: {}, npcs: {}, sweeps: {}, flags: {}, dungeons: { forge: 0, awaken: 0, gold: 0 }, tower: 0,
+    summon: { common: 0, divine: { pity: 0, guaranteed: false, featured: 'thanh_giong' }, total: 0, history: [] }, region: 'phong_chau', regions: {}, npcs: {}, sweeps: {}, choices: {}, flags: {}, dungeons: { forge: 0, awaken: 0, gold: 0 }, tower: 0,
     stats: {}, month: { n: 0, bought: {}, stats: {}, claimed: [] }, achieved: [],
     rng: { battle: hashSeed(seed, 'b'), map: hashSeed(seed, 'm'), event: hashSeed(seed, 'e'), summon: hashSeed(seed, 's') }, playMs: 0,
   };
@@ -196,7 +199,7 @@ export function buyCall(s: GameState): string | null {
 }
 /** Turns Linh Ngọc into one Vé Thần. Returns why not, or null when done. */
 export function exchangeTicket(s: GameState): string | null { if (!pay(s, { ngoc: ECO.summon.divine.ngoc })) return 'Thiếu Linh Ngọc'; give(s, { tokens: 1 }); return null; }
-function autoTeam(s: GameState): void { for (const id of Object.keys(s.heroes)) if (s.team.length < 5 && !s.team.includes(id)) s.team.push(id); }
+export function autoTeam(s: GameState): void { for (const id of Object.keys(s.heroes)) if (s.team.length < 5 && !s.team.includes(id)) s.team.push(id); }
 
 // ---------- world ----------
 const mapCache = new Map<string, WorldMap>();

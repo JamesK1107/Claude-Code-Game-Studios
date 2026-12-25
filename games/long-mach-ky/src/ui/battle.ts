@@ -10,6 +10,7 @@ import { BattleScene } from '../scenes/battleScene';
 import { saveSettings, settings } from '../platform/storage';
 import { app, dialog, dialogsOpen, mount } from './app';
 import { btn, h, icon, pic } from './dom';
+import { BattleTalk } from './talk';
 import { STATUS, kindText, skillText } from './text';
 
 interface Bar { el: HTMLElement; hp: HTMLElement; ghost: HTMLElement; sh: HTMLElement; st: HTMLElement; tx: HTMLElement; stack: HTMLElement; v: { hp: number; sh: number; max: number; st: Map<StatusId, number>; stacks: Record<string, number>; name: string; art: string; masked: boolean } }
@@ -43,8 +44,9 @@ export async function playBattle(f: G.FightCtx, o: { tutorial?: boolean } = {}):
   };
   const float = (uid: number, text: string, cls: string): void => { const p = scene.project(scene.center(uid, 0.8), W(), H()), e = h('div', { class: `fl ${cls}`, style: `left:${p.x + (Math.random() - 0.5) * 46}px;top:${p.y + (Math.random() - 0.5) * 22}px;animation-duration:${1 / Math.max(1, Math.sqrt(stage.speed || 1))}s` }, text); field.append(e); setTimeout(() => e.remove(), 1000); };
   const say = (t: string): void => { banner.textContent = t; banner.classList.remove('go'); void banner.offsetWidth; banner.classList.add('go'); };
-  const baseUpdate = scene.update.bind(scene); scene.update = (dt, t): void => { baseUpdate(dt, t); const w = W(), hh = H(); for (const [uid, q] of bars) { const v = scene.units.get(uid); if (!v || v.dead || v.hidden) { q.el.style.visibility = 'hidden'; continue; } const p = scene.project(v.group.position.clone().setY(v.group.position.y + v.height + 0.18), w, hh); q.el.style.visibility = 'visible'; q.el.style.transform = `translate(-50%,-100%) translate(${p.x.toFixed(1)}px,${Math.max(p.y, hh * 0.15).toFixed(1)}px)`; q.el.style.zIndex = String(Math.round(v.group.position.z * 10) + 100); } };
+  const baseUpdate = scene.update.bind(scene); scene.update = (dt, t): void => { baseUpdate(dt, t); lines.place(); const w = W(), hh = H(); for (const [uid, q] of bars) { const v = scene.units.get(uid); if (!v || v.dead || v.hidden) { q.el.style.visibility = 'hidden'; continue; } const p = scene.project(v.group.position.clone().setY(v.group.position.y + v.height + 0.18), w, hh); q.el.style.visibility = 'visible'; q.el.style.transform = `translate(-50%,-100%) translate(${p.x.toFixed(1)}px,${Math.max(p.y, hh * 0.15).toFixed(1)}px)`; q.el.style.zIndex = String(Math.round(v.group.position.z * 10) + 100); } };
   field.addEventListener('pointerup', (e) => { if ((e.target as HTMLElement).closest('.ubar')) return; const r = field.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best: number | null = null, d = Infinity; for (const [uid, v] of scene.units) { if (v.dead || v.hidden) continue; const a = scene.project(v.group.position, W(), H()), c = scene.project(scene.center(uid, 1), W(), H()), hw = (a.y - c.y) * 0.38; if (x < a.x - hw || x > a.x + hw || y > a.y + 8 || y < c.y - 6) continue; const q = Math.abs(x - a.x); if (q < d) { d = q; best = uid; } } if (best !== null) tap(best); });
+  const lines = new BattleTalk(f, field, scene, (who) => b.units.find((u) => (who === 'heir' ? u.heir : u.ref === who)));
   // ---------- turn order and fire ----------
   const drawOrder = (): void => {
     const sim = b.units.filter((u) => !u.dead && !u.gone && !u.swallowed).map((u) => ({ u, g: u.gauge, sp: b.spd(u) })), out: Unit[] = turnOf !== null && b.current ? [b.current] : [];
@@ -60,7 +62,7 @@ export async function playBattle(f: G.FightCtx, o: { tutorial?: boolean } = {}):
   const apply = async (e: BattleEvent): Promise<void> => {
     const q = 'uid' in e ? bars.get(e.uid) : undefined, v = q?.v, picture = eventFx(e, now?.skill ?? null, hasFx); if (picture && v && 'uid' in e) scene.effect(picture, e.uid, e.e === 'dmg' ? e.src : now?.uid);
     switch (e.e) {
-      case 'dmg': if (!v) return; v.hp = e.hp; v.sh = e.shield; draw(e.uid); scene.hurt(e.uid, e.crit, { burn: '#FF7A2F', poison: '#A855F7', stake: '#8B5E34', delay: '#9CA3AF', hit: '#ffffff' }[e.kind]); if (settings.numbers) float(e.uid, `${e.crit ? '' : ''}${e.v}`, `dmg ${e.crit ? 'crit' : ''} ${e.kind}`); audio.fx(e.crit ? 'crit' : 'hit'); if (e.crit) stage.hitStop(0.06); break;
+      case 'dmg': if (!v) return; v.hp = e.hp; v.sh = e.shield; draw(e.uid); if (v.hp > 0 && v.hp <= v.max / 2 && q!.el.classList.contains('enemy') && (boss === null || boss === e.uid)) lines.cue('half'); scene.hurt(e.uid, e.crit, { burn: '#FF7A2F', poison: '#A855F7', stake: '#8B5E34', delay: '#9CA3AF', hit: '#ffffff' }[e.kind]); if (settings.numbers) float(e.uid, `${e.crit ? '' : ''}${e.v}`, `dmg ${e.crit ? 'crit' : ''} ${e.kind}`); audio.fx(e.crit ? 'crit' : 'hit'); if (e.crit) stage.hitStop(0.06); break;
       case 'heal': if (!v) return; v.hp = e.hp; draw(e.uid); if (e.v > 0) { scene.buff(e.uid, '#3EE08F'); float(e.uid, `+${e.v}`, 'heal'); audio.fx('heal'); } break;
       case 'shield': if (!v) return; v.sh = e.v; draw(e.uid); scene.buff(e.uid, '#8FD3FF'); audio.fx('shield'); break;
       case 'status': if (!v) return; v.st.set(e.s, e.turns); draw(e.uid); float(e.uid, STATUS[e.s].n, isBad(e.s) ? 'bad' : 'good'); scene.buff(e.uid, isBad(e.s) ? '#A855F7' : '#F2B33D'); if (isBad(e.s)) audio.fx('debuff'); break;
@@ -72,7 +74,7 @@ export async function playBattle(f: G.FightCtx, o: { tutorial?: boolean } = {}):
         if (u?.role === 'illusion' && boss !== null && !b.units.some((x) => x.role === 'illusion' && !x.dead)) { const B = scene.units.get(boss), oo = orig.get(boss), bv = bars.get(boss); if (B && oo && bv && !B.dead) { bv.v.masked = false; bv.v.name = oo.name; bv.v.art = oo.art; B.unit.scale = oo.scale; await B.morph(oo.art); slots(); scene.buff(boss, '#F2B33D'); draw(boss); say(`${oo.name} hiện nguyên hình!`); } } break; }
       case 'revive': if (v) { v.hp = e.hp; draw(e.uid); } audio.fx('bloom'); if (heirId === e.uid) fire.classList.remove('mute'); await scene.revive(e.uid); break;
       case 'skip': float(e.uid, `${STATUS[e.why].n}!`, 'bad'); await stage.wait(0.35); break;
-      case 'note': say(e.text); float(e.uid, e.text.length < 14 ? e.text : '!', 'note'); await stage.wait(0.55); break;
+      case 'note': if (e.charge) lines.cue('charge'); say(e.text); float(e.uid, e.text.length < 14 ? e.text : '!', 'note'); await stage.wait(0.55); break;
       case 'spawn': orig.set(e.unit.uid, { art: e.unit.art, name: e.unit.name }); addBar(e.unit); if (e.unit.role === 'illusion') { bars.get(e.unit.uid)!.v.masked = true; draw(e.unit.uid); } await scene.add(e.unit); slots(); break;
       case 'morph': { const U = scene.units.get(e.uid); if (v && U) { v.name = e.name; v.art = e.art; if (e.name.endsWith('?')) { v.masked = true; U.unit.scale = 1; } const real = b.units.find((x) => x.uid === e.uid); if (real && !e.name.endsWith('?')) { U.unit.scale = real.scale; v.max = real.stats.hp; v.hp = real.hp; } await U.morph(e.art); scene.buff(e.uid, '#ffffff'); draw(e.uid); slots(); } break; }
       case 'swallow': await scene.vanish(e.uid, true, e.by); break; case 'release': await scene.vanish(e.uid, false); break;
@@ -87,7 +89,7 @@ export async function playBattle(f: G.FightCtx, o: { tutorial?: boolean } = {}):
       const e = list[i];
       if (e.e === 'wave') { if (e.n > 1) { for (const [k, v] of [...scene.units]) if (v.unit.side === 'enemy') { bars.get(k)?.el.remove(); bars.delete(k); } scene.clearEnemies(); } wave.textContent = e.total > 1 ? `Đợt ${e.n}/${e.total}` : ''; if (e.total > 1) say(`Đợt ${e.n}`); for (const u of e.units) { orig.set(u.uid, { art: u.art, name: u.name, scale: u.scale }); if (u.boss) boss = u.uid; addBar(u); } await Promise.all(e.units.map((u) => scene.add(u))); if (boss !== null && f.waves[e.n - 1].length === 1) draw(boss); continue; }
       if (e.e === 'skill') {
-        const grp: BattleEvent[] = []; while (i + 1 < list.length && HIT.has(list[i + 1].e)) grp.push(list[++i]); const u = b.units.find((x) => x.uid === e.uid), sk = e.skill, name = bars.get(e.uid)?.v.name ?? u?.name ?? '';
+        const grp: BattleEvent[] = []; while (i + 1 < list.length && HIT.has(list[i + 1].e)) grp.push(list[++i]); const u = b.units.find((x) => x.uid === e.uid), sk = e.skill, name = bars.get(e.uid)?.v.name ?? u?.name ?? ''; if (!e.counter && u && (sk.cost ?? 0) >= 3) lines.cue('ult', u.ref);
         if (e.counter) float(e.uid, sk.passive ? sk.name : 'Phản đòn', 'note'); else if (u && !u.heir) float(e.uid, sk.name, 'skn');
         if (!e.counter && u && settings.cutin !== 'off' && !settings.reduced && ((sk.cost ?? 0) >= 3 || sk.shout !== undefined || (sk.sfx && u.boss))) await cutin(u, sk, name);
         const dead = scene.units.get(e.uid)?.dead; const hits = grp.filter((x) => x.e === 'dmg').length;
@@ -121,7 +123,7 @@ export async function playBattle(f: G.FightCtx, o: { tutorial?: boolean } = {}):
 
   // ---------- loop ----------
   audio.play(f.waves.some((w) => w.some((x) => ['moc_tinh', 'ho_tinh', 'ngu_tinh', 'cao_bien'].includes(x))) ? 'boss' : 'battle'); stage.show(scene); (window as unknown as { __battle?: Battle }).__battle = b;
-  await scene.load(); if (!quit) { for (const u of b.units) addBar(structuredClone(u)); void Promise.all(b.units.map((u) => scene.add(structuredClone(u)))); drawFire(b.fire, 0, b.cap); b.start(); await play(b.drain()); drawOrder(); }
+  await scene.load(); if (!quit) { for (const u of b.units) addBar(structuredClone(u)); void Promise.all(b.units.map((u) => scene.add(structuredClone(u)))); drawFire(b.fire, 0, b.cap); b.start(); await play(b.drain()); drawOrder(); lines.cue('start'); }
   if (o.tutorial) { hint.textContent = 'Chọn chiêu ở góc phải rồi chạm vào kẻ địch. Chiêu mạnh tốn Linh Hỏa 🔥.'; hint.hidden = false; }
   while (!b.over && !quit) {
     const u = b.advance(); await play(b.drain()); if (!u || quit || b.over) { if (!u) continue; break; }
@@ -129,6 +131,6 @@ export async function playBattle(f: G.FightCtx, o: { tutorial?: boolean } = {}):
     c ??= b.choose(u, u.side === 'ally' ? focus : undefined); b.act(c); turnOf = null; await play(b.drain()); drawOrder();
     if (focus !== undefined && !b.units.some((x) => x.uid === focus && !x.dead)) focus = undefined;
   }
-  window.removeEventListener('keydown', keys); const won = b.over === 'win' && !quit; stage.speed = 1; scene.turnRing(-1); if (won) { audio.fx('win'); say('THẮNG!'); await scene.win(); } else { audio.fx('lose'); say(quit ? 'Rút lui' : 'Thất bại'); await stage.wait(0.8); }
+  window.removeEventListener('keydown', keys); const won = b.over === 'win' && !quit; stage.speed = 1; scene.turnRing(-1); if (won) { audio.fx('win'); say('THẮNG!'); lines.cue('win'); await scene.win(); } else { audio.fx('lose'); say(quit ? 'Rút lui' : 'Thất bại'); await stage.wait(0.8); }
   return won;
 }

@@ -37,7 +37,7 @@ export type BattleEvent =
   | { e: 'death'; uid: number }
   | { e: 'revive'; uid: number; hp: number }
   | { e: 'skip'; uid: number; why: StatusId }
-  | { e: 'note'; uid: number; text: string }
+  | { e: 'note'; uid: number; text: string; /** A boss starts charging. */ charge?: boolean }
   | { e: 'morph'; uid: number; art: string; name: string }
   | { e: 'swallow'; uid: number; by: number }
   | { e: 'release'; uid: number }
@@ -450,7 +450,7 @@ export class Battle {
         b.charging = s.name;
         roots.forEach((r) => { r.core = false; });
         const c = this.rng.pick(roots); c.core = true;
-        this.emit({ e: 'note', uid: b.uid, text: `${b.name} gồng ${s.name}! Phá rễ đang phát sáng.` });
+        this.emit({ e: 'note', uid: b.uid, text: `${b.name} gồng ${s.name}! Phá rễ đang phát sáng.`, charge: true });
         this.emit({ e: 'note', uid: c.uid, text: 'RỄ CHÍNH' });
         return true;
       }

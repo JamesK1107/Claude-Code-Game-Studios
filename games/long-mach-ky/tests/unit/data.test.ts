@@ -13,7 +13,7 @@ describe('dữ liệu', () => {
   test('vùng, sự kiện, cảnh giới chỉ dùng quái có thật', () => { for (const r of REGIONS) for (const e of [...r.enemies, r.boss]) expect(ids.has(e), e).toBe(true); for (const w of [...EVENTS.flatMap((e) => e.choices.flatMap((c) => c.fight?.waves ?? [])), ...TRIALS.flatMap((r) => r.waves)]) for (const e of w) expect(ids.has(e), e).toBe(true); });
   test('phần thưởng và giá chỉ dùng vật phẩm có thật', () => { for (const e of EVENTS) for (const c of e.choices) for (const g of [c.give, c.cost, c.need]) expect(okGive(g), e.id).toBe(true); for (const x of [...ECO.shop, ...TASKS, ...ACHIEVEMENTS]) expect(okGive(x.give), x.id).toBe(true); });
   test('sự kiện nào cũng có một lựa chọn không cần điều kiện', () => { for (const e of EVENTS) expect(e.choices.some((c) => !c.need && !c.fight), e.id).toBe(true); });
-  test('cảnh truyện chỉ gọi ảnh có trong danh sách art', () => { for (const [k, l] of Object.entries(STORY)) for (const p of l) if (p.bg) expect(keys.has(p.bg), `${k}: ${p.bg}`).toBe(true); });
+  test('cảnh truyện chỉ gọi ảnh có trong danh sách art', () => { for (const [k, l] of Object.entries(STORY)) for (const p of [l, ...l.panels]) if (p.bg) expect(keys.has(p.bg), `${k}: ${p.bg}`).toBe(true); });
   test('danh sách art khớp tài liệu', () => { const l = spec(); if (existsSync('docs/ART_REQUESTS.md')) expect(readFileSync('docs/ART_REQUESTS.md', 'utf8')).toContain(`Tổng: ${l.filter((x: { optional?: boolean }) => !x.optional).length} ảnh`); });
   test('tỉ lệ gọi cộng lại bằng 100%', () => { const { common, divine } = ECO.summon; expect(common.rates.N + common.rates.R).toBeCloseTo(1, 10); expect(divine.rates.SR + divine.rates.SSR).toBeCloseTo(1, 10); });
 });

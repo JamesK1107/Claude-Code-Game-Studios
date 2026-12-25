@@ -24,22 +24,22 @@ exports[`trùm > ho_tinh: diễn biến trận giữ nguyên với cùng seed 1`
 
 exports[`trùm > moc_tinh: diễn biến trận giữ nguyên với cùng seed 1`] = `
 [
-  "lose:127:9193d0db02",
+  "lose:127:9b6beea441",
   "win:71:d6ebbcbcb5",
-  "lose:126:6598a9cd05",
+  "lose:126:3018b7ee27",
   "win:79:6e08ffc88a",
-  "lose:134:ce3238dc47",
-  "lose:125:6cb30a8f46",
+  "lose:134:fc8d07e72f",
+  "lose:125:c0c43e048a",
 ]
 `;
 
 exports[`trùm > ngu_tinh: diễn biến trận giữ nguyên với cùng seed 1`] = `
 [
-  "lose:115:af86fcfa9f",
+  "lose:115:1db3add99f",
   "win:46:223658883b",
   "win:104:8e84e45450",
   "win:56:1200be12b0",
-  "lose:127:d06f4b78e1",
-  "win:113:484969c85e",
+  "lose:127:64d6a3997c",
+  "win:113:da576ac33d",
 ]
 `;

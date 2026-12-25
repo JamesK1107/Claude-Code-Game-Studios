@@ -1,0 +1,10 @@
+[
+{"id":"mao","name":"Mão","alias":"Lính gác","until":"mao","glyph":"🧹","color":"#8D6E63"},
+{"id":"huong_dan_vien","name":"Hướng dẫn viên","glyph":"🎙️","color":"#5C6BC0"},
+{"id":"nguoi_ban_ca","name":"Người bán cá","glyph":"🐟","color":"#4DB6AC"},
+{"id":"me_co_sen","name":"Mẹ Cô Sen","glyph":"🍲","color":"#A1887F"},
+{"id":"ba_chai","name":"Bà chài","glyph":"🎣","color":"#78909C"},
+{"id":"lac_long_quan","name":"Lạc Long Quân","glyph":"🐉","color":"#26A69A"},
+{"id":"au_co","name":"Âu Cơ","glyph":"🕊️","color":"#F06292"},
+{"id":"dan_lang","name":"Dân làng","glyph":"🏘️","color":"#9CCC65"}
+]

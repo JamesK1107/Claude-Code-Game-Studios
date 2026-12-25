@@ -31,6 +31,8 @@ const MIGRATIONS: Record<number, (s: Record<string, unknown>) => void> = {
   },
   // S06: misses in a row, per swept stage.
   5: (s) => { s.sweeps = {}; },
+  // S14: story choices are kept.
+  6: (s) => { s.choices = {}; },
 };
 export function unpack(f: unknown): GameState {
   const x = f as SaveFile;

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { HEROES, ENEMIES } from '../core/content';
-import { NPCS, REGIONS } from '../core/config';
+import { CAST, NPCS, REGIONS } from '../core/config';
 import scales from '../../data/art_scale.json';
 
 /** One delivered image. px, py: pivot as a share of the canvas. k: extra scale for characters drawn off the contract canvas. */
@@ -15,6 +15,7 @@ const info = new Map<string, { color: string; glyph: string; name: string }>();
 for (const h of HEROES) info.set(h.id, h);
 for (const e of ENEMIES) info.set(e.id, e);
 for (const n of NPCS) info.set(n.id, { color: '#8B7355', glyph: n.glyph, name: n.name });
+for (const c of CAST) info.set(c.id, c);
 info.set('male', { color: '#5A67D8', glyph: '🥁', name: 'Hoàng tự' }); info.set('female', { color: '#B794F4', glyph: '🥁', name: 'Hoàng tự' });
 const SITE_GLYPH: Record<string, string> = { village: '🏘️', market: '🏮', shrine: '🛖', altar: '🥁', dungeon: '🕳️', den: '💀', nail: '📍', landmark: '🏞️' };
 const PROP_GLYPH: Record<string, string> = { tree_a: '🌳', tree_b: '🌴', bush: '🌿', rock_a: '🪨', rock_b: '🪨', grass: '🌱', flower: '🌸', lantern: '🏮', boat: '🛶', sign: '🪧' };
@@ -65,7 +66,7 @@ function placeholder(key: string): { cv: HTMLCanvasElement; px: number; py: numb
   const p = key.split('/'), cv = document.createElement('canvas'), last = p[p.length - 1]; let W = 256, H = 256, px = 0.5, py = 1;
   const ctx = (w: number, h: number): CanvasRenderingContext2D => { W = cv.width = w; H = cv.height = h; return cv.getContext('2d')!; };
   const id = p[0] === 'heir' ? p[1] : p[1]?.replace('_awakened', '') ?? '';
-  if (['heroes', 'enemies', 'bosses', 'heir', 'npcs'].includes(p[0])) {
+  if (['heroes', 'enemies', 'bosses', 'heir', 'npcs', 'cast'].includes(p[0])) {
     if (last === 'portrait' || last === 'card') { const c = ctx(320, 480), col = info.get(id)?.color ?? '#888', g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `${shade(col, 0.5)}00`); g.addColorStop(1, `${shade(col, 0.2)}`); c.save(); c.translate(-70, 42); drawFigure(c, 460, id, 'idle', p[0] === 'bosses'); c.restore(); }
     else if (last === 'icon') { const c = ctx(128, 128), col = info.get(id)?.color ?? '#888'; c.fillStyle = shade(col, 0.62); c.fillRect(0, 0, W, H); c.save(); c.translate(-64, -30); drawFigure(c, 256, id, 'idle', false); c.restore(); }
     else if (last.startsWith('map_')) { drawFigure(ctx(192, 192), 192, id, 'idle', false); py = 0.9375; }
