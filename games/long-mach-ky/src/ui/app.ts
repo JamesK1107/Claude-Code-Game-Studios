@@ -1,7 +1,7 @@
 import { audio } from '../presentation/audio';
 import { stage } from '../presentation/stage';
 import type { GameState } from '../core/game';
-import { save, saveSettings, settings } from '../platform/storage';
+import { save, saveSettings, settings, type Saved } from '../platform/storage';
 import { btn, h, put, type Kid } from './dom';
 
 /** Shared UI shell: one full screen at a time, stacked dialogs, toasts and saving. */
@@ -27,9 +27,11 @@ window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open.lengt
 export const confirmBox = async (title: string, text: Kid, yes = 'Đồng ý', cls = ''): Promise<boolean> => !!(await dialog<boolean>(title, (c) => [h('p', {}, text), h('div', { class: 'row end' }, btn('Thôi', () => c(false), 'ghost'), btn(yes, () => c(true), cls))]));
 export function toast(...k: Kid[]): void { const e = h('div', { class: 'toast', role: 'status' }, ...k), box = document.getElementById('toasts')!; box.append(e); while (box.children.length > 3) box.firstChild!.remove(); setTimeout(() => e.classList.add('out'), 2300); setTimeout(() => e.remove(), 2700); }
 
-let timer = 0, chain: Promise<void> = Promise.resolve(), since = performance.now();
+let timer = 0, chain: Promise<Saved> = Promise.resolve('ok'), warned: Saved = 'ok', since = performance.now();
 export function touch(): void { clearTimeout(timer); timer = window.setTimeout(() => void flush(), 500); }
-export function flush(): Promise<void> { clearTimeout(timer); if (!app.s) return Promise.resolve(); const n = performance.now(); app.s.playMs += Math.min(n - since, 600000); since = n; const s = app.s, slot = app.slot; chain = chain.then(() => save(slot, s)); return chain; }
+const WARN = { memory: 'Trình duyệt không lưu được. Hãy vào Cài đặt, bấm Xuất file save trước khi đóng trang.', newer: 'Ô này có save từ bản game mới hơn nên không lưu đè. Hãy xuất file save rồi tải lại trang.' };
+/** Saves now. Resolves to how it went, and warns once each time saving starts to fail. */
+export function flush(): Promise<Saved> { clearTimeout(timer); if (!app.s) return Promise.resolve('ok'); const n = performance.now(); app.s.playMs += Math.min(n - since, 600000); since = n; const s = app.s, slot = app.slot; chain = chain.then(() => save(slot, s)).then((r) => { if (r !== 'ok' && r !== warned) toast(WARN[r]); warned = r; return r; }); return chain; }
 document.addEventListener('visibilitychange', () => { if (document.hidden) void flush(); else since = performance.now(); });
 
 export function applySettings(): void { audio.volume(settings.music, settings.sfx); stage.reduced = settings.reduced; document.documentElement.classList.toggle('reduced', settings.reduced); document.documentElement.classList.toggle('big', settings.big); saveSettings(); }
