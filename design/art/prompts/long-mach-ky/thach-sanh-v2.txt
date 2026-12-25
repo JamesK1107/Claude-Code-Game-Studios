@@ -1,0 +1,21 @@
+Correction of the first attached picture (ref-1). 1024 x 1536, vertical, one full-body character cut-out for a 2D turn-based battle.
+
+ref-1 is Thach Sanh, a woodcutter of Vietnamese folk tale. ref-2 is ANOTHER character of the same game and shows the ART STYLE the game uses. Never copy the clothes, hair, props or identity of ref-2.
+
+KEEP from ref-1: the pose, the position and size on the canvas, both feet, the right fist gripping the upright axe handle (the handle passes through the fist), the open left hand, the stone axe with its rattan binding, the headband, low hair knot, tusk necklace, brown shoulder cloth knotted at the hip, rope belt, burnt-orange loincloth with its patterned band, forearm wraps, bare feet.
+
+CHANGE ONLY THESE THREE THINGS:
+
+1. DRAWING STYLE OF THE FACE AND BODY. ref-1 looks like an American superhero cartoon. Redraw the face, hair and body in the Korean webtoon style of ref-2: the same way of drawing eyes, brows, nose, mouth and hair strands, the same fine tapering ink lines inside the figure, the same soft layered cel shading. He is still a broad, strong man of about twenty-five with a square honest Vietnamese face and calm, gentle, patient dark eyes, mouth closed, no smirk and no scowl. His muscles are the solid, smooth muscles of a man who cuts wood every day: thick shoulders and arms, but softer modelling, no carved abdominal blocks, no swollen chest.
+
+2. SKIN COLOUR. ref-1's skin is orange and merges with the orange loincloth. Make the skin a natural warm sun-tanned brown, clearly darker than the skin in ref-2, and clearly different from the burnt-orange cloth.
+
+3. THE LUTE ON HIS BACK. In ref-1 the neck looks like a plain stick. Make it readable as an old Vietnamese plucked lute: a long slim dark wooden neck with a few raised frets, two thin strings, and a simple peg head with two small wooden tuning pegs sticking out sideways, rising behind his LEFT shoulder (the right side of the picture). The round wooden body stays visible beside his waist. The neck and the round body lie on one straight line.
+
+HANDS AND FEET: four fingers and one thumb on each hand, five toes on each foot.
+
+FRAMING: the whole figure, axe and lute inside the picture with a clear margin on every side.
+
+BACKGROUND: fully transparent (real alpha channel). If transparency is impossible, one flat pure magenta #FF00FF everywhere. Never a painted checkerboard. No ground, no cast shadow, no glow.
+
+AVOID: any other change; text; watermark; tattoos; a cape; shoes; metal armour; extra limbs, fingers or toes; anything cropped by the picture edge.

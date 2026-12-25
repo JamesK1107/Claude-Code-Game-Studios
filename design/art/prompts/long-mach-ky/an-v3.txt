@@ -1,0 +1,9 @@
+Tiny correction of the first attached picture (ref-1). 1024 x 1536, vertical, one full-body character cut-out for a 2D turn-based battle.
+
+Reproduce ref-1 exactly: same man, face, smile, hair, costume, cape, sash, rope, both hands, the upright drumstick passing through his right fist, legs, feet, same position and size on the canvas, same outline weight, cel shading and colours. Change ONLY the star on the flat top plate of the bronze drum.
+
+THE STAR: it must have exactly FOURTEEN points. Copy the shape and the tilt of the star in the second attached picture (ref-2), which is a plain diagram: a small solid centre and fourteen slim, straight, equal, evenly spaced points. Draw it in the same raised aged bronze, with the same ink lines and shading as the star in ref-1, in the centre of the top plate, inside the same two thin rings. The points nearly reach the inner ring. The dark crack stays where it is and ends at the tip of the nearest point. The left hand still rests on the rim and does not cover the star.
+
+BACKGROUND: fully transparent (real alpha channel). If transparency is impossible, one flat pure magenta #FF00FF everywhere. Never a painted checkerboard. No ground, no cast shadow, no glow.
+
+AVOID: any other change; copying the flat colours or the white background of ref-2; fewer or more than fourteen points; text; watermark; anything cropped by the picture edge.

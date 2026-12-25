@@ -1,0 +1,17 @@
+Small correction of the attached picture. 1024 x 1536, vertical, one full-body character cut-out for a 2D turn-based battle.
+
+Reproduce the attached picture exactly: same man, same face and smile, same hair, costume, cape, sash, bronze drum with its crack, rope, left hand on the drum, legs, feet, position on the canvas, outline weight, cel shading and colours. Change ONLY his RIGHT forearm, RIGHT hand and the drumstick (the left side of the picture).
+
+WHAT IS WRONG NOW: the drumstick stops at the back of the hand. The fingers curl around nothing and the handle does not pass through the fist.
+
+CORRECT IT LIKE THIS: his right elbow is bent, the forearm rises and the fist is beside his right shoulder, a little away from the body so that it stands clear of the cape. He grips the drumstick firmly like a hammer held upright. The wooden handle passes THROUGH the closed fist: the long part with the round red cloth-wrapped head comes out ABOVE the fist, on the thumb side, leaning slightly outwards to the left of the picture; a short plain butt end of the same handle, about as long as two fingers are wide, comes out BELOW the fist, on the little-finger side. The part above and the part below lie on one straight line and have the same thickness and wood colour.
+
+THE HAND: the palm side of the fist is turned towards the viewer. Four fingers wrap side by side around the handle and are fully visible, with the thumb closing across the front of the index finger. Exactly four fingers and one thumb, natural size, natural wrist with the bronze bracer below it. No gap between the fingers and the wood.
+
+The drumstick is one straight piece, about as long as his forearm and hand together, and its red head stays below the height of his topknot and does not touch his hair or face.
+
+FRAMING: whole figure and drumstick inside the picture with a clear margin on every side. Both feet on the same ground line as in the attached picture.
+
+BACKGROUND: fully transparent (real alpha channel). If transparency is impossible, one flat pure magenta #FF00FF everywhere. Never a painted checkerboard. No ground, no cast shadow, no glow.
+
+AVOID: any other change; a broken or bent stick; a second drumstick; extra or missing fingers; text; watermark; anything cropped by the picture edge.

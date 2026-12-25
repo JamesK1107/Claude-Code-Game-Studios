@@ -1,0 +1,29 @@
+One full-body character cut-out for a 2D turn-based battle. 1024 x 1536, vertical.
+
+The attached picture shows ANOTHER character of the same game. Use it for ART STYLE ONLY: the same clean ink line and outline weight, the same crisp 2-3 step cel shading, the same colour saturation, the same level of detail, the same head-to-body proportion and camera height. Do NOT copy his face, hair, clothes, cape, patterned band, bracers, drum, drumstick or smirk.
+
+SUBJECT: Thach Sanh, the orphan woodcutter of Vietnamese folk tale who lives alone under an old banyan tree, slays a monster serpent and forgives the man who cheats him. A Vietnamese man of about twenty-five, taller and much broader than the man in the attached picture: thick neck, wide shoulders, strong working arms, solid legs. Deeply sun-tanned skin.
+
+FACE: broad and honest, square jaw, straight thick brows, calm dark gentle eyes, a slightly flat nose, clean-shaven, mouth closed. The expression is patient and kind, almost blank, as if saying "I am not angry". No smirk, no scowl.
+
+HAIR: thick black hair, plainly tied in a low knot at the back of the neck, a few short loose strands on the forehead, a narrow strip of rough undyed cloth tied around the forehead.
+
+COSTUME, a poor ancient Vietnamese woodcutter: bare chest and arms; a burnt-orange (#DD6B20) woven loincloth, wrapped thickly around the hips and covering the hips fully, with one long flat front panel that hangs to the knees and ends in a simple band of dark geometric weaving; a wide belt of twisted hemp rope; one length of rough brown cloth worn diagonally over his LEFT shoulder and tied at his right hip, frayed at the edge; plain strips of undyed cloth wrapped around both forearms; one small boar tusk on a cord around his neck; bare feet. Modest and dignified, a working man, not a bodybuilder pose.
+
+PROP 1, the axe: a heavy long-handled woodcutter's axe with a large polished dark grey STONE head, a slightly curved cutting edge, bound to a thick straight wooden handle with crossed rattan strips. The handle stands upright beside him at his RIGHT side (the left side of the picture): its lower end rests on the ground next to his right foot, and the stone head is at the height of his chest, blade pointing outwards to the left of the picture.
+
+RIGHT HAND: his right arm hangs relaxed with the elbow slightly bent, and his fist holds the upright handle just below the stone head. The handle passes THROUGH the closed fist: it is visible directly above the fist and directly below the fist, on one straight line and with the same thickness. Four fingers wrap side by side around the wood and the thumb closes over them. No gap between the fingers and the wood.
+
+PROP 2, the magic lute: a simple old Vietnamese plucked lute on his back, held by the cloth over his left shoulder. A small round wooden body and a long slim neck; the plain neck rises behind his LEFT shoulder (the right side of the picture) and part of the round body shows beside his waist. No ornaments.
+
+LEFT HAND: hangs open and relaxed beside his thigh, empty, exactly four fingers and one thumb.
+
+POSE: calm idle stance. Body and face three-quarters to the viewer's RIGHT. Feet apart, weight even, both bare feet flat on one invisible ground line, five toes each. He stands like a tree. Strong simple silhouette: broad shoulders, upright axe on one side, lute neck on the other.
+
+LIGHT: key light from the upper left, clear warm rim light.
+
+FRAMING: the whole figure from the top of the hair to the soles, the whole axe and the whole lute neck inside the picture with a clear margin on every side.
+
+BACKGROUND: fully transparent (real alpha channel). If transparency is impossible, one flat pure magenta #FF00FF everywhere. Never a painted checkerboard. No ground, no cast shadow, no glow, no scenery.
+
+AVOID: text, letters, numbers, frame lines, watermark; metal armour; Chinese, Japanese, Korean, Roman or Viking dress or weapons; tattoos; a cape; shoes; a second axe; a bow; extra limbs, extra or missing fingers or toes; any part cropped by the picture edge.

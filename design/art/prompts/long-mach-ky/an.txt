@@ -1,0 +1,25 @@
+Edit of the attached reference: one full-body character cut-out for a 2D turn-based battle. 1024 x 1536, vertical.
+
+The reference is the APPROVED sprite of this man. Draw the SAME man. Change ONLY what he carries, what his two hands do, and his expression as described below. Everything else stays exactly as in the reference.
+
+KEEP, exactly as in the reference: the young Vietnamese face with strong dark brows and light brown eyes; warm skin; messy black hair with a high topknot and gold band; indigo knee-length wrap tunic with thin gold edging; one wide gold and black Dong Son patterned band running from his LEFT shoulder to his RIGHT hip; bronze bracers on both forearms; red cloth sash knotted at the front with two hanging ends; ragged grey-brown short cape with a bronze button; baggy black trousers; shins wrapped in beige cloth strips; flat black cloth shoes; the same body proportions, the same feet-apart stance, the same ink outline weight, cel shading and colours.
+
+REMOVE: the sword. He has no blade, no sheath, no gun, no glowing panels.
+
+ADD, a drum: a small ancient Vietnamese Dong Son BRONZE drum, about as wide as his chest, hanging at his LEFT hip (the right side of the picture) from a thick plain hemp rope that goes over his shoulder underneath the cape. It is all metal: a flat round bronze top plate with a raised fourteen-pointed star in the centre and thin concentric rings, a bulging upper rim, a narrower waist and a flared foot, with small rope-shaped handles. Aged golden-brown bronze with a little green patina. One clear dark crack runs from the edge of the top plate towards the star. The top plate is tilted towards the viewer so the star is easy to see. No skin drumhead, no wooden barrel, no tacks.
+
+ADD, a drumstick: one short thick plain wooden drumstick with a rounded end wrapped in red cloth, held loosely in his RIGHT hand (the left side of the picture), resting casually on his right shoulder.
+
+LEFT HAND: resting flat on the rim of the drum, relaxed.
+
+EXPRESSION: a cheeky, slightly sleepy half-smile with one eyebrow raised: a clever office worker who woke up as a prince and is bluffing his way through. Still likeable, not a clown.
+
+POSE: relaxed idle stance. Body and face three-quarters to the viewer's RIGHT. Feet apart, weight on both feet. The drum and the raised drumstick must both read clearly in the silhouette. The drum does not hide the red sash knot or the patterned band.
+
+STYLE: modern full-color action-fantasy webtoon character, clean fine digital line art, slightly heavier on the outer silhouette, crisp 2-3 step cel shading, detailed eyes, layered hair, key light from the upper left, clear warm rim light.
+
+FRAMING: the whole figure from the top of the hair to the soles, and everything he carries, inside the picture with a clear margin on every side. Both feet rest on one invisible flat ground line near the bottom. About seven and a half heads tall. The face is unobstructed.
+
+BACKGROUND: fully transparent (real alpha channel). If transparency is impossible, one flat pure magenta #FF00FF everywhere. Never a painted checkerboard. No ground, no cast shadow, no glow, no scenery, no motion blur.
+
+AVOID: text, letters, numbers, frame lines, watermark; a different face or costume; Chinese, Japanese or Korean dress or drums; a second drumstick; extra limbs, extra fingers; any part cropped by the picture edge.

@@ -730,3 +730,17 @@
   prompt: design/art/prompts/dai-viet-trieu-than/thanh-giong-sealed-anim-guc.txt
   date: 2026-12-25
   ships: false
+- path: assets/long-mach-ky/heroes/an.png
+  origin: ai
+  tool: "Codex image_gen"
+  model: "gpt-6.3-astra (figure), gpt-6-luna (drum star)"
+  prompt: "design/art/prompts/long-mach-ky/an.txt, an-v2.txt, an-drum-star.txt; star merged into an-v2.png by script"
+  date: 2026-12-25
+  ships: false
+- path: assets/long-mach-ky/heroes/thach-sanh.png
+  origin: ai
+  tool: "Codex image_gen"
+  model: gpt-6-luna
+  prompt: "design/art/prompts/long-mach-ky/thach-sanh.txt, thach-sanh-v2.txt; axe head mirrored by script"
+  date: 2026-12-25
+  ships: false
