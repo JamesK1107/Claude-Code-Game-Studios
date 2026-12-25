@@ -1,0 +1,25 @@
+# Where each approved art file came from.
+- path: assets/dai-viet-trieu-than/heroes/tran-hung-dao.png
+  origin: ai
+  tool: "Codex image_gen"
+  prompt: design/art/prompts/dai-viet-trieu-than/tran-hung-dao-webtoon.txt
+  date: 2026-12-25
+  ships: false
+- path: assets/dai-viet-trieu-than/heroes/tien-dung.png
+  origin: ai
+  tool: "Codex image_gen"
+  prompt: design/art/prompts/dai-viet-trieu-than/tien-dung-webtoon.txt
+  date: 2026-12-25
+  ships: false
+- path: assets/dai-viet-trieu-than/heroes/thanh-giong.png
+  origin: ai
+  tool: "Codex image_gen"
+  prompt: design/art/prompts/dai-viet-trieu-than/thanh-giong-webtoon.txt
+  date: 2026-12-25
+  ships: false
+- path: assets/dai-viet-trieu-than/heroes/thanh-giong-sealed.png
+  origin: ai
+  tool: "Codex image_gen"
+  prompt: design/art/prompts/dai-viet-trieu-than/thanh-giong-sealed-webtoon.txt
+  date: 2026-12-25
+  ships: false
