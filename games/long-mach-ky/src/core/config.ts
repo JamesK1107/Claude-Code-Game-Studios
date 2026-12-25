@@ -63,7 +63,7 @@ export const ECO = economy as unknown as {
   chest: { coins: number; loot: { kind: 'material' | 'relic'; n: number; p: number }[] };
   levelCost: { base: number; growth: number }; xp: { base: number; growth: number; rarity: Record<Rarity, number> };
   strength: { low: number; high: number; steps: number; stars: [number, number][] }; /** `bonus` and `skillLv` are indexed by tier, `cost` by the tier being left. */ awaken: { bonus: number[]; skillLv: number[]; cost: { mats: Give; relics: number }[] };
-  battle: { coinsBase: number; coinsPerLevel: number; xpBase: number; xpPerLevel: number; stoneChance: number; /** A map fight `gap` or more steps above the team is dangerous and pays `reward` times. */ danger: { gap: number; reward: number } };
+  battle: { /** Ally turns before a fight is lost. */ maxTurns: number; /** From this ally turn on the count shows. */ warnTurns: number; coinsBase: number; coinsPerLevel: number; xpBase: number; xpPerLevel: number; stoneChance: number; /** A map fight `gap` or more steps above the team is dangerous and pays `reward` times. */ danger: { gap: number; reward: number } };
   /** Each level adds `perLevel` of health, attack and defence. The effect opens at level `open`. `cost` is indexed by the level being left. `stones`: Tinh Thạch in one drop. */ weapon: { perLevel: number; open: number; stones: number; cost: Give[] };
   enemy: { hp: number; atk: number; late: number };
   month: { coinsPerTile: number }; shop: ShopItem[];
@@ -86,5 +86,5 @@ export const TALKS = talks as unknown as Record<string, Talk[]>;
 export const regionDef = (id: string): RegionDef => { const r = REGIONS.find((x) => x.id === id); if (!r) throw new Error(`Không có vùng ${id}`); return r; };
 export const MATERIALS: Record<string, { name: string; glyph: string }> = {
   coins: { name: 'Đồng Tiền', glyph: '🪙' }, ngoc: { name: 'Linh Ngọc', glyph: '💎' }, tokens: { name: 'Vé Thần', glyph: '🎫' }, calls: { name: 'Lượt Gọi Thường', glyph: '🥁' }, tinh_thach: { name: 'Tinh Thạch', glyph: '✨' },
-  linh_moc: { name: 'Linh Mộc', glyph: '🌿' }, linh_thuy: { name: 'Linh Thủy', glyph: '💧' }, linh_hai: { name: 'Linh Hải', glyph: '🐚' }, merit: { name: 'Tu vi Long Hoàng', glyph: '☀️' },
+  linh_moc: { name: 'Linh Mộc', glyph: '🌿' }, linh_thuy: { name: 'Linh Thủy', glyph: '💧' }, linh_hai: { name: 'Linh Hải', glyph: '🐚' }, merit: { name: 'Tu vi {heir}', glyph: '☀️' },
 };

@@ -1,4 +1,4 @@
-import { Battle } from '../../src/core/battle/battle';
+import { Battle, type BattleSetup } from '../../src/core/battle/battle';
 import * as G from '../../src/core/game';
 import { ACHIEVEMENTS, DECREES, ECO, EVENTS, NPCS, REGIONS, STAGES, TASKS, TRAITS } from '../../src/core/config';
 import { HEROES, heroDef } from '../../src/core/content';
@@ -6,7 +6,7 @@ import { OPENING, beforeBoss, due, finish } from '../../src/core/story';
 import { Rng } from '../../src/core/rng';
 import { findPath } from '../../src/core/world';
 
-export interface BotOpts { seed: number; random?: boolean; noSummon?: boolean; unlucky?: boolean; weapons?: boolean; /** Keeps sweeping before Đại La until one hero reaches the last tier. */ chase?: boolean }
+export interface BotOpts { seed: number; random?: boolean; noSummon?: boolean; unlucky?: boolean; weapons?: boolean; /** Keeps sweeping before Đại La until one hero reaches the last tier. */ chase?: boolean; /** Sees the first fight against each boss before it is played. */ onBoss?: (region: string, setup: BattleSetup) => void }
 /** What the balance targets of ticket S10 look at. `first` is the first try of each boss. */
 export interface Marks { first: Record<string, { win: boolean; heir: number; team: number; wps: number[]; day: number }>; plain: [won: number, all: number]; tier3?: { sweeps: number; day: number } }
 export interface BotLog { marks: Marks; fights: number; losses: number; grinds: number; sweeps: number; turns: number; done: boolean; day: number; pulls: number; ssr: number; perRegion: Record<string, { fights: number; losses: number; lv: number; pulls: number }>; stuck?: string }
@@ -17,7 +17,7 @@ export function playCampaign(o: BotOpts): { s: G.GameState; log: BotLog } {
     prep();
     if (f.picks) f.team = s.team.slice().sort((a, b) => s.heroes[b].step - s.heroes[a].step || G.power(G.heroStats(s, s.heroes[b])) - G.power(G.heroStats(s, s.heroes[a]))).slice(0, f.picks);
     const boss = f.kind === 'nail' || f.kind === 'final', fresh = boss && !log.marks.first[f.region]; if (fresh) log.marks.first[f.region] = { win: false, heir: s.heir.step, team: s.team.reduce((a, id) => a + s.heroes[id].step, 0) / s.team.length, wps: [s.heir.wp, ...s.team.map((id) => s.heroes[id].wp)], day: s.day };
-    const b = new Battle(G.setupFight(s, f)); b.start();
+    const set = G.setupFight(s, f); if (fresh) o.onBoss?.(f.region, structuredClone(set)); const b = new Battle(set); b.start();
     while (!b.over) { const u = b.advance(); if (!u) { if (b.asking) { b.answer(b.asking.right); continue; } break; } if (o.random && u.side === 'ally') { const k = r.pick(u.skills.filter((q) => q.effects && !b.blocked(u, q))); b.act({ skill: k.id, target: r.pick(b.targets(u, k)).uid }); } else b.act(b.choose(u)); }
     log.fights++; log.turns += b.turns; const p = (log.perRegion[f.region] ??= { fights: 0, losses: 0, lv: 0, pulls: 0 }); p.fights++;
     p.lv = Math.max(...s.team.map((id) => s.heroes[id].step)); p.pulls = s.stats.pulls ?? 0;

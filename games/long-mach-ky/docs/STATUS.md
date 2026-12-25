@@ -19,4 +19,4 @@ Hai trang chỉ có khi chạy `npm run dev`: `?art` xem ảnh, `?story` xem t�
 
 ## Độ khó
 
-Đo bằng máy tự chơi (`npm run sim`), chưa phải người thật. Để tự động, trận thường gần như luôn thắng, bốn trùm thắng lần đầu 36 tới 47%. Không mua lượt gọi nào vẫn đi hết chương. Bảng số ở `docs/BALANCE_CHAPTER_1.md`.
+Đo bằng máy tự chơi (`npm run sim`), chưa phải người thật. Để tự động, trận thường gần như luôn thắng, bốn trùm thắng lần đầu 39 tới 46%. Không mua lượt gọi nào vẫn đi hết chương. Bảng số ở `docs/BALANCE_CHAPTER_1.md`.

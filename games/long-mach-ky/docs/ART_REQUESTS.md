@@ -2,7 +2,7 @@
 
 File này do `npm run art:list` tạo ra. Cột "Đã có" đếm ảnh thật trong `assets/art/`. Đừng sửa bảng bằng tay; ghi chú yêu cầu vẽ lại để ở cuối file `docs/ART_REWORK.md`.
 
-Tổng: 447 ảnh, cộng 64 ảnh không bắt buộc (đợt "Thêm").
+Tổng: 447 ảnh, cộng 60 ảnh không bắt buộc (đợt "Thêm").
 
 | Đợt | Thư mục trong assets/art/ | Nội dung | File | Kích thước | Đã có |
 |---|---|---|---|---|---|
@@ -90,7 +90,6 @@ Tổng: 447 ảnh, cộng 64 ảnh không bắt buộc (đợt "Thêm").
 | Thêm | `heroes/<mã>/card` | Thẻ có nền | card | 1024×1536 | 0/14 |
 | Thêm | `heroes/<mã>_awakened/card` | Thẻ có nền | card | 1024×1536 | 0/14 |
 | Thêm | `heir/male/card` | Thẻ có nền | card | 1024×1536 | 0/1 |
-| Thêm | `bosses/<mã>/card` | Thẻ có nền | card | 1024×1536 | 0/4 |
 | Thêm | `cast/mao/*` | Mão (chỉ có trong truyện) | portrait | 1024×1536 | 0/1 |
 | Thêm | `cast/huong_dan_vien/*` | Hướng dẫn viên (chỉ có trong truyện) | portrait | 1024×1536 | 0/1 |
 | Thêm | `cast/nguoi_ban_ca/*` | Người bán cá (chỉ có trong truyện) | portrait | 1024×1536 | 0/1 |

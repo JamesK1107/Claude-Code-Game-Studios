@@ -1,5 +1,7 @@
 import { Battle, isBad, type BattleEvent, type Unit } from '../core/battle/battle';
 import * as G from '../core/game';
+import { ECO } from '../core/config';
+import { enemyDef } from '../core/content';
 import type { FxId, SkillDef, StatusId } from '../core/types';
 import { stepName, stepShort } from '../core/realm';
 import { art } from '../presentation/art';
@@ -21,22 +23,24 @@ export const skillKey = (u: { ref: string; heir?: boolean }, s: SkillDef, all: S
 export const skillGlyph = (s: SkillDef, g: string): string => (!s.effects ? '🌀' : s.effects.some((f) => f.t === 'heal') ? '💚' : s.effects.some((f) => f.t === 'shield') ? '🛡️' : s.effects.some((f) => f.t === 'revive') ? '🕊️' : s.effects.some((f) => f.t === 'gauge' && f.v > 0) ? '💨' : (s.cost ?? 0) >= 3 ? '💥' : (s.cost ?? 0) > 0 ? '✴️' : g);
 
 /** Runs one battle on screen. The rules already happened in Battle; this only shows its events and asks for commands. */
-export async function playBattle(f: G.FightCtx, o: { tutorial?: boolean } = {}): Promise<boolean> {
+/** How a fight ended on screen. `timeout`: lost with the ally turns used up. */
+export interface BattleEnd { won: boolean; timeout: boolean }
+export async function playBattle(f: G.FightCtx, o: { tutorial?: boolean } = {}): Promise<BattleEnd> {
   const s = app.s, b = new Battle(G.setupFight(s, f)), scene = new BattleScene(f.region);
   const bars = new Map<number, Bar>(), orig = new Map<number, { art: string; name: string; scale?: number }>(); let auto = settings.auto && !o.tutorial, focus: number | undefined, quit = false, pick: ((c: { skill: string; target: number } | null) => void) | null = null, boss: number | null = null, choosing: { u: Unit; skill: SkillDef } | null = null, lasted = 0, turnOf: number | null = null;
   const heirId = b.units.find((u) => u.heir)?.uid;
   const W = (): number => root.clientWidth, H = (): number => root.clientHeight;
   // ---------- layout ----------
-  const field = h('div', { class: 'bfield' }), order = h('div', { class: 'border', 'aria-label': 'Thứ tự lượt' }), fire = h('div', { class: 'fire', 'aria-label': 'Linh Hỏa' }), skills = h('div', { class: 'skills' }), info = h('div', { class: 'skillinfo' }), banner = h('div', { class: 'bbanner' }), bossBar = h('div', { class: 'bossbar', hidden: true }), wave = h('span', {}, ''), hint = h('div', { class: 'bhint', hidden: true });
+  const field = h('div', { class: 'bfield' }), order = h('div', { class: 'border', 'aria-label': 'Thứ tự lượt' }), fire = h('div', { class: 'fire', 'aria-label': 'Linh Hỏa' }), skills = h('div', { class: 'skills' }), info = h('div', { class: 'skillinfo' }), banner = h('div', { class: 'bbanner' }), bossBar = h('div', { class: 'bossbar', hidden: true }), wave = h('span', {}, ''), count = h('span', { class: 'bcount', hidden: true }), hint = h('div', { class: 'bhint', hidden: true });
   const autoB = btn('Tự động', () => { auto = !auto; settings.auto = auto; saveSettings(); paintAuto(); if (auto && pick) pick(null); }, 'ghost sm'), speedB = btn('×1', () => { settings.speed = settings.speed >= 3 ? 1 : settings.speed + 1; saveSettings(); paintAuto(); }, 'ghost sm');
   const paintAuto = (): void => { autoB.classList.toggle('on', auto); autoB.setAttribute('aria-pressed', String(auto)); speedB.textContent = `×${settings.speed}`; stage.speed = settings.speed * (auto ? 1.15 : 1); };
-  const root = mount('battle', () => { quit = true; stage.speed = 1; stage.finishAll(); }, field, h('div', { class: 'btop' }, h('div', { class: 'btitle' }, h('b', {}, f.title), wave), order, h('div', { class: 'bmenu' }, speedB, autoB, btn('☰', () => void menu(), 'ghost sm', { 'aria-label': 'Menu trận đấu' }))), bossBar, banner, hint, h('div', { class: 'bbottom' }, fire, h('div', { class: 'bright' }, info, skills)));
+  const root = mount('battle', () => { quit = true; stage.speed = 1; stage.finishAll(); }, field, h('div', { class: 'btop' }, h('div', { class: 'btitle' }, h('b', {}, f.title), wave, count), order, h('div', { class: 'bmenu' }, speedB, autoB, btn('☰', () => void menu(), 'ghost sm', { 'aria-label': 'Menu trận đấu' }))), bossBar, banner, hint, h('div', { class: 'bbottom' }, fire, h('div', { class: 'bright' }, info, skills)));
   const menu = async (): Promise<void> => { const w = stage.speed; stage.speed = 0; const r = await dialog<string>('Tạm dừng', (c) => [f.hint && h('p', { class: 'note' }, f.hint), h('div', { class: 'col' }, btn('Đánh tiếp', () => c('go')), !o.tutorial && btn('Rút lui (tính là thua)', () => c('quit'), 'ghost'))]); stage.speed = w; if (r === 'quit') { quit = true; stage.finishAll(); pick?.(null); } };
   paintAuto(); if (f.hint && f.kind !== 'tower' && f.kind !== 'trial') { hint.textContent = f.hint; hint.hidden = false; setTimeout(() => { hint.hidden = true; }, 9000); }
 
   // ---------- unit bars ----------
   const addBar = (u: Unit): void => {
-    const hp = h('i', { class: 'hp' }), ghost = h('i', { class: 'ghost' }), sh = h('i', { class: 'sh' }), st = h('div', { class: 'sts' }), tx = h('b', {}), stack = h('em', {}); const el = h('button', { class: `ubar ${u.side}${u.boss ? ' boss' : ''}`, 'aria-label': u.name, on: { click: () => tap(u.uid) } }, h('div', { class: 'bars' }, h('small', {}, stepShort(u.level)), h('div', { class: 'track' }, ghost, hp, sh), tx, stack), st);
+    const hp = h('i', { class: 'hp' }), ghost = h('i', { class: 'ghost' }), sh = h('i', { class: 'sh' }), st = h('div', { class: 'sts' }), tx = h('b', {}), stack = h('em', {}); const el = h('button', { class: `ubar ${u.side}${u.boss ? ' boss' : ''}`, 'aria-label': u.name, on: { click: () => tap(u.uid) } }, h('div', { class: 'bars' }, h('div', { class: 'tags' }, h('small', {}, stepShort(u.level)), tx), h('div', { class: 'track' }, ghost, hp, sh), stack), st);
     if (u.heir) el.classList.add('heir'); field.append(el); const bar: Bar = { el, hp, ghost, sh, st, tx, stack, v: { hp: u.hp, sh: u.shield, max: u.stats.hp, st: new Map(u.statuses.map((q) => [q.id, q.turns])), stacks: { ...u.stacks }, name: u.name, art: u.art, masked: false } }; bars.set(u.uid, bar); draw(u.uid);
   };
   const draw = (uid: number): void => {
@@ -83,7 +87,7 @@ export async function playBattle(f: G.FightCtx, o: { tutorial?: boolean } = {}):
       case 'swallow': await scene.vanish(e.uid, true, e.by); break; case 'release': case 'recall': await scene.vanish(e.uid, false); if (e.e === 'recall') scene.buff(e.uid, '#F2B33D'); drawOrder(); break;
       case 'erase': audio.fx('debuff'); await scene.vanish(e.uid, true); drawOrder(); break;
       case 'named': await playScene(nameScene(), 'c18', () => { if (f.kind === 'final') finish(s, 'c18'); }); audio.fx('bloom'); break;
-      case 'turn': turnOf = e.uid; if (f.survive) { if (bars.get(e.uid)?.el.classList.contains('ally')) lasted++; wave.textContent = `Trụ ${Math.min(lasted, f.survive)}/${f.survive} lượt`; } scene.turnRing(e.uid); drawOrder(); if (o.tutorial) break; await stage.wait(0.1); break;
+      case 'turn': turnOf = e.uid; if (bars.get(e.uid)?.el.classList.contains('ally')) lasted++; if (!f.survive && b.playerTurns >= ECO.battle.warnTurns) { count.hidden = false; count.textContent = `Lượt ${Math.min(b.playerTurns, ECO.battle.maxTurns)}/${ECO.battle.maxTurns}`; } if (f.survive) { wave.textContent = `Trụ ${Math.min(lasted, f.survive)}/${f.survive} lượt`; } scene.turnRing(e.uid); drawOrder(); if (o.tutorial) break; await stage.wait(0.1); break;
       default: break;
     }
   };
@@ -130,7 +134,7 @@ export async function playBattle(f: G.FightCtx, o: { tutorial?: boolean } = {}):
   let asked = false; const recall = async (): Promise<void> => { const p = await playScene(askScene(b.asking!, !asked), 'c18'); asked = true; if (quit) return; b.answer(Number(p.name)); await play(b.drain()); };
 
   // ---------- loop ----------
-  audio.play(f.waves.some((w) => w.some((x) => ['moc_tinh', 'ho_tinh', 'ngu_tinh', 'cao_bien'].includes(x))) ? 'boss' : 'battle'); stage.show(scene); (window as unknown as { __battle?: Battle }).__battle = b;
+  audio.play(f.waves.some((w) => w.some((x) => enemyDef(x).boss)) ? 'boss' : 'battle'); stage.show(scene); (window as unknown as { __battle?: Battle }).__battle = b;
   await scene.load(); if (!quit) { for (const u of b.units) addBar(structuredClone(u)); void Promise.all(b.units.map((u) => scene.add(structuredClone(u)))); drawFire(b.fire, 0, b.cap); b.start(); await play(b.drain()); drawOrder(); lines.cue('start'); }
   if (f.kind !== 'prologue') tip(root, 'drum');
   if (o.tutorial) { hint.textContent = 'Chọn chiêu ở góc phải rồi chạm vào kẻ địch. Chiêu mạnh tốn Linh Hỏa 🔥.'; hint.hidden = false; }
@@ -141,5 +145,5 @@ export async function playBattle(f: G.FightCtx, o: { tutorial?: boolean } = {}):
     if (focus !== undefined && !b.units.some((x) => x.uid === focus && !x.dead)) focus = undefined;
   }
   window.removeEventListener('keydown', keys); const won = b.over === 'win' && !quit; stage.speed = 1; scene.turnRing(-1); if (won) { audio.fx('win'); say('THẮNG!'); lines.cue('win'); await scene.win(); } else { audio.fx('lose'); say(quit ? 'Rút lui' : 'Thất bại'); await stage.wait(0.8); }
-  return won;
+  return { won, timeout: b.timeout && !quit };
 }

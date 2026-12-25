@@ -6,7 +6,7 @@
 "levelCost":{"base":85,"growth":1.135},
 "awaken":{"bonus":[0,0.1,0.2,0.4],"skillLv":[1,2,3,5],"cost":[{"mats":{"linh_moc":10},"relics":0},{"mats":{"linh_thuy":20},"relics":10},{"mats":{"linh_hai":35},"relics":30}]},
 "weapon":{"perLevel":0.04,"open":5,"stones":5,"cost":[{"tinh_thach":2,"coins":300},{"tinh_thach":3,"coins":500},{"tinh_thach":4,"coins":800},{"tinh_thach":5,"coins":1200},{"tinh_thach":7,"coins":1700},{"tinh_thach":9,"coins":2300},{"tinh_thach":12,"coins":3000},{"tinh_thach":15,"coins":3800},{"tinh_thach":18,"coins":4700},{"tinh_thach":25,"coins":6000}]},
-"battle":{"coinsBase":220,"coinsPerLevel":48,"xpBase":25,"xpPerLevel":7,"stoneChance":0.35,"danger":{"gap":6,"reward":2}},
+"battle":{"maxTurns":100,"warnTurns":70,"coinsBase":220,"coinsPerLevel":48,"xpBase":25,"xpPerLevel":7,"stoneChance":0.35,"danger":{"gap":6,"reward":2}},
 "enemy":{"hp":1.25,"atk":1.25,"late":0.033},
 "sweep":{"chance":0.2,"pity":7,"relics":3,"materials":2,"days":1},
 "chest":{"coins":1500,"loot":[{"kind":"material","n":4,"p":0.7},{"kind":"relic","n":2,"p":0.3}]},

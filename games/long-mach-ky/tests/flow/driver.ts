@@ -7,6 +7,8 @@ export async function open(page: Page, set: Record<string, unknown> = {}): Promi
 }
 export async function begin(page: Page): Promise<void> { await page.locator('.startbtn').click(); await page.getByRole('button', { name: 'Bắt đầu mới' }).first().click(); await page.getByRole('button', { name: 'Bắt đầu', exact: true }).click(); await page.locator('.story').waitFor(); }
 export async function skipStory(page: Page, wait = 4000): Promise<void> { await page.locator('.story').first().waitFor({ timeout: wait }).catch(() => undefined); while (await page.locator('.story').count()) { const pick = page.locator('.storypick .choice').first(); await (await pick.count() ? pick : page.locator('.story .skip')).click({ timeout: 2000 }).catch(() => undefined); await page.waitForTimeout(350); } }
+/** Hits the drum three times. It shakes with every hit, so waiting for it to stand still can take forever on a slow machine. */
+export async function drum(page: Page): Promise<void> { for (let i = 0; i < 3; i++) await page.locator('.drumbtn').click({ force: true }); }
 /** Plays the current battle by hand: picks the last usable skill, then a target. Returns the result dialog title. */
 export async function battle(page: Page, manual = true): Promise<string> {
   if (!manual && (await page.locator('.bmenu .btn[aria-pressed=false]').count())) await page.locator('.bmenu .btn[aria-pressed=false]').click();

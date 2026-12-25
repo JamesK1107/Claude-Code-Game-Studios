@@ -2,6 +2,8 @@ import { art } from '../presentation/art';
 import { audio } from '../presentation/audio';
 import { MATERIALS, type Give } from '../core/config';
 import { heroDef } from '../core/content';
+import { say } from '../core/game';
+import { app } from './app';
 export type Kid = Node | string | number | null | undefined | false | Kid[];
 type Props = { class?: string; style?: string; title?: string; id?: string; on?: Partial<Record<string, (e: never) => void>>; click?: (e: MouseEvent) => void; disabled?: boolean; [k: string]: unknown };
 export function h<K extends keyof HTMLElementTagNameMap>(tag: K, p: Props = {}, ...kids: Kid[]): HTMLElementTagNameMap[K] {
@@ -16,7 +18,7 @@ export function pic(key: string, cls = '', alt = ''): HTMLImageElement { return 
 /** Small icon: delivered image when present, otherwise a symbol. */
 export function icon(key: string, glyph: string, cls = 'ic'): HTMLElement { return art.has(key) ? h('img', { src: art.url(key), class: cls, alt: '', draggable: 'false' }) : h('span', { class: cls, 'aria-hidden': 'true' }, glyph); }
 export const matIcon = (k: string): HTMLElement => icon(`ui/${k}`, k.startsWith('shard:') ? '🧩' : MATERIALS[k]?.glyph ?? '❔');
-export const matName = (k: string): string => (k.startsWith('shard:') ? `Di vật ${heroDef(k.slice(6)).name}` : MATERIALS[k]?.name ?? k);
+export const matName = (k: string): string => (k.startsWith('shard:') ? `Di vật ${heroDef(k.slice(6)).name}` : MATERIALS[k] ? (app.s ? say(app.s, MATERIALS[k].name) : MATERIALS[k].name) : k);
 export const num = (n: number): string => (n >= 100000 ? `${(n / 1000).toFixed(0)}K` : Math.round(n).toLocaleString('vi-VN'));
 export function gives(g: Give, sign = true): HTMLElement { return h('div', { class: 'gives' }, Object.entries(g).filter(([, n]) => n).map(([k, n]) => h('span', { class: `give ${n < 0 ? 'neg' : ''}` }, matIcon(k), `${sign && n > 0 ? '+' : ''}${num(n)}`, h('small', {}, matName(k))))); }
 export function costs(g: Give, bag: Give): HTMLElement { return h('div', { class: 'gives' }, Object.entries(g).filter(([, n]) => n).map(([k, n]) => h('span', { class: `give ${(bag[k] ?? 0) < n ? 'neg' : ''}` }, matIcon(k), `${num(bag[k] ?? 0)}/${num(n)}`, h('small', {}, matName(k))))); }

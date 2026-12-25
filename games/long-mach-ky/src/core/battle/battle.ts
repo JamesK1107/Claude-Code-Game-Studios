@@ -1,5 +1,5 @@
 import { Rng } from '../rng';
-import { TALES, TRAITS, type Trait } from '../config';
+import { ECO, TALES, TRAITS, type Trait } from '../config';
 import { HEIR, enemyDef } from '../content';
 import type { EraseDef, Effect, Motion, Passive, RootsDef, WeaponKind, SkillDef, Stats, StatusId, TargetKind, Trigger } from '../types';
 
@@ -55,7 +55,6 @@ export const FIRE_CAP = 8;
 const BAD: StatusId[] = ['stun', 'sleep', 'silence', 'taunt', 'slow', 'burn', 'poison', 'defbreak', 'atkdown', 'mark', 'stake'];
 const CC: StatusId[] = ['stun', 'sleep', 'silence', 'taunt'];
 export const isBad = (s: StatusId): boolean => BAD.includes(s);
-const MAX_PLAYER_TURNS = 100;
 const clamp01 = (n: number): number => Math.max(0, Math.min(1, n));
 
 /**
@@ -65,7 +64,7 @@ const clamp01 = (n: number): number => Math.max(0, Math.min(1, n));
  */
 export class Battle {
   units: Unit[] = []; fire = 4; ring = 0; /** Turns saved up for the next pip while the drum is silent. */ beat = 0; fills = 0; cap = FIRE_CAP; nails = 0;
-  wave = 0; playerTurns = 0; turns = 0; over: null | 'win' | 'lose' = null;
+  wave = 0; playerTurns = 0; turns = 0; over: null | 'win' | 'lose' = null; /** Lost because the ally turns ran out. */ timeout = false;
   current: Unit | null = null; log: (Command | Answer)[] = [];
   /** Set while a wiped name waits for an answer; `advance` stays put until `answer` is called. */ asking: Asking | null = null;
   private wiping: { queue: Unit[]; away: number; named: boolean } | null = null; private orders = new Map<number, string[]>();
@@ -144,7 +143,7 @@ export class Battle {
     return a.slot < b.slot;
   }
   private beginTurn(u: Unit): boolean {
-    if (u.side === 'ally' && ++this.playerTurns > MAX_PLAYER_TURNS) { this.finish(false); return false; }
+    if (u.side === 'ally' && ++this.playerTurns > ECO.battle.maxTurns) { this.timeout = true; this.finish(false); return false; }
     const stake = this.st(u, 'stake');
     if (stake) this.hurt(u, stake.v, stake.src, 'stake');
     const burn = this.st(u, 'burn');
@@ -335,6 +334,8 @@ export class Battle {
     v.shield -= absorbed;
     let hp = v.hp - (n - absorbed);
     if (hp <= 0 && v.weapon?.undying && !v.undyingUsed) { hp = Math.max(1, Math.round(v.stats.hp * (v.weapon.undyingHp ?? 0))); v.undyingUsed = true; this.emit({ e: 'note', uid: v.uid, text: 'Cây Đa che chở!' }); }
+    // Nobody gets past the moment the names are wiped: he holds at that share of his health until every name is back.
+    if (v.erase && !this.wiping?.named) hp = Math.max(hp, Math.min(v.hp, Math.floor(v.stats.hp * v.erase.at)));
     v.hp = Math.max(0, hp);
     this.emit({ e: 'dmg', uid: v.uid, src, v: n, crit, shield: v.shield, hp: v.hp, kind });
     if (kind === 'hit' && this.st(v, 'sleep')) this.unstatus(v, 'sleep');

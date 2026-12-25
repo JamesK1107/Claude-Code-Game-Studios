@@ -30,6 +30,10 @@ export type FightKind = 'prologue' | 'shrine' | 'den' | 'nail' | 'roam' | 'event
 export interface FightCtx { kind: FightKind; id: string; title: string; level: number; waves: string[][]; region: string; hint?: string; choice?: number; realm?: number; rule?: string; /** Heroes the player picks for this fight only, and who they are. */ picks?: number; team?: string[]; survive?: number }
 export interface Reward { give: Give; xp: number; ups: { id: string; from: number; to: number }[]; /** The foe was far above the team, so the reward was doubled. */ double: boolean }
 
+/** What the interface calls the player: their own name until scene 21 gives them the title. */
+export const heirTitle = (s: GameState): string => (s.flags.long_hoang ? 'Long Hoàng' : s.name);
+/** Puts that name into a line of rules text. */
+export const say = (s: GameState, t: string): string => t.replaceAll('{heir}', heirTitle(s));
 export function newGame(seed: number, name = HEIR_NAME, gender = HEIR.genders[0]): GameState {
   const s: GameState = {
     version: SAVE_VERSION, seed, name, gender: HEIR.genders.includes(gender) ? gender : HEIR.genders[0], day: 1, bag: { ...ECO.start, tinh_thach: 0, linh_moc: 0, linh_thuy: 0, linh_hai: 0 }, shards: {},
@@ -92,7 +96,7 @@ export const levelCost = (step: number): number => Math.round(ECO.levelCost.base
 /** Buys the next step with coins. Returns why not, or null when done. */
 export function levelUp(s: GameState, id: string): string | null {
   const h = s.heroes[id];
-  if (h.step >= stepCap(s)) return 'Đã chạm trần, chờ Long Hoàng lên cảnh giới mới';
+  if (h.step >= stepCap(s)) return `Đã chạm trần, chờ ${heirTitle(s)} lên cảnh giới mới`;
   if (!pay(s, { coins: levelCost(h.step) })) return 'Thiếu Đồng Tiền';
   h.step++; bump(s, 'levelUps'); return null;
 }
@@ -262,7 +266,8 @@ export function progressAt(m: WorldMap, x: number, y: number): number { const n 
 export function levelAt(s: GameState, x: number, y: number): number { const [a, b] = regionDef(s.region).level; return Math.round(a + (b - a) * progressAt(mapOf(s), x, y)); }
 
 // ---------- fights ----------
-export const isRest = (s: GameState): boolean => decrees(s).some((d) => d.rest);
+/** Days one Bế quan takes. A decree can shorten it. */
+export const retreatDays = (s: GameState): number => decrees(s).find((d) => d.rest)?.rest ?? CULTIVATION.retreatDays;
 export const required = (s: GameState): string[] => mapOf(s).sites.filter((q) => q.type === 'shrine' || q.type === 'landmark').map((q) => q.id);
 export const nailReady = (s: GameState): boolean => required(s).every((id) => siteDone(s, id));
 export function siteFight(s: GameState, q: Site): FightCtx {
@@ -285,11 +290,11 @@ export const towerRule = (f: number): { id: string; text: string } => [{ id: 'no
 export function towerFight(f: number): FightCtx { const r = REGIONS[Math.min(2, Math.floor((f - 1) / 10))], e = r.enemies, boss = f % 10 === 0; return { kind: 'tower', id: String(f), region: boss && f === 30 ? 'dai_la' : r.id, title: `Tháp Cổ Loa, tầng ${f}`, level: Math.round(2 + f * 1.25), waves: boss ? [[r.boss]] : [[e[f % 4], e[(f + 1) % 4], e[(f + 2) % 4]], [e[(f + 3) % 4], e[f % 4], e[(f + 3) % 4]]], rule: towerRule(f).id, hint: boss ? enemyDef(r.boss).hint : towerRule(f).text }; }
 /** The breakthrough waiting for this heir, if the chapter has one. */
 export const nextTrial = (s: GameState): (typeof TRIALS)[number] | undefined => TRIALS.find((t) => t.to === heirRealm(s) + 1);
-export function trialFight(s: GameState): FightCtx | null { const t = nextTrial(s); return t ? { kind: 'trial', id: REALMS[t.to].id, region: t.after, title: `Đột phá ${REALMS[t.to].name}: ${t.name}`, level: t.level, waves: t.waves, hint: t.rule, realm: t.to, survive: t.survive, picks: t.allies } : null; }
+export function trialFight(s: GameState): FightCtx | null { const t = nextTrial(s); return t ? { kind: 'trial', id: REALMS[t.to].id, region: t.after, title: `Đột phá ${REALMS[t.to].name}: ${t.name}`, level: t.level, waves: t.waves, hint: say(s, t.rule), realm: t.to, survive: t.survive, picks: t.allies } : null; }
 /** Why the breakthrough is closed, or null when it is open. */
 export function trialBlock(s: GameState): string | null {
   const t = nextTrial(s); if (!t) return 'Chương này đã hết đột phá';
-  if (s.heir.step < stepOf(t.to - 1, FLOORS)) return `Long Hoàng cần tới ${REALMS[t.to - 1].name} tầng ${FLOORS}`;
+  if (s.heir.step < stepOf(t.to - 1, FLOORS)) return `${heirTitle(s)} cần tới ${REALMS[t.to - 1].name} tầng ${FLOORS}`;
   return s.regions[t.after]?.nail ? null : `Cần hạ ${enemyDef(t.boss).name}`;
 }
 
@@ -412,7 +417,7 @@ export const taskReady = (s: GameState, g: Goal): boolean => !s.month.claimed.in
 export const achReady = (s: GameState, g: Goal): boolean => !s.achieved.includes(g.id) && (s.stats[g.stat] ?? 0) >= g.n;
 export function claim(s: GameState, kind: 'task' | 'ach', id: string): Give | null { const g = (kind === 'task' ? TASKS : ACHIEVEMENTS).find((q) => q.id === id)!; if (!(kind === 'task' ? taskReady : achReady)(s, g)) return null; (kind === 'task' ? s.month.claimed : s.achieved).push(id); give(s, g.give); return g.give; }
 /** Bế quan: a few quiet days that turn into cultivation for the heir. */
-export function retreat(s: GameState, days = CULTIVATION.retreatDays): { report?: Give; merit: number } { const report = passDays(s, days), merit = gainMerit(s, Math.floor(days / CULTIVATION.retreatDays) * CULTIVATION.retreatMerit); return { report, merit }; }
+export function retreat(s: GameState, days = retreatDays(s)): { report?: Give; merit: number } { const report = passDays(s, days), merit = gainMerit(s, Math.floor(days / retreatDays(s)) * CULTIVATION.retreatMerit); return { report, merit }; }
 
 /** The one thing the player should do next. Always has an answer. */
 export function objective(s: GameState): { text: string; site?: string; region?: string } {
@@ -423,7 +428,7 @@ export function objective(s: GameState): { text: string; site?: string; region?:
   if (!R.nail && next && next.id !== s.region) return { text: `Nên tới ${next.name} trước`, region: next.id };
   if (!R.nail) { const q = mapOf(s).sites.filter((z) => required(s).includes(z.id) && !R.done.includes(z.id)).sort((a, b) => progressAt(mapOf(s), a.x, a.y) - progressAt(mapOf(s), b.x, b.y))[0]; if (q) return { text: names[q.type], site: q.id }; return { text: `Nhổ đinh long mạch: ${enemyDef(d.boss).name}`, site: 'nail' }; }
   if (!R.decree && DECREES[s.region]) return { text: 'Ban sắc phong cho vùng này', site: 'nail' };
-  if (nextTrial(s) && s.regions[nextTrial(s)!.after]?.nail) return { text: trialBlock(s) ? `Tu luyện tới ${REALMS[heirRealm(s)].name} tầng ${FLOORS} để đột phá` : `Đột phá ${REALMS[heirRealm(s) + 1].name} (mục Long Hoàng)` };
+  if (nextTrial(s) && s.regions[nextTrial(s)!.after]?.nail) return { text: trialBlock(s) ? `Tu luyện tới ${REALMS[heirRealm(s)].name} tầng ${FLOORS} để đột phá` : `Đột phá ${REALMS[heirRealm(s) + 1].name} (mục ${heirTitle(s)})` };
   if (next) return { text: `Lên đường tới ${next.name}`, region: next.id };
   return { text: s.flags.final ? 'Đất nước đã có màu. Hoàn thành Danh Lục.' : 'Tới Đại La, đối mặt bóng Cao Biền' };
 }

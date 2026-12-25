@@ -25,6 +25,14 @@ describe('Cao Biền xoá tên', () => {
   });
   test('đội chỉ còn Long Hoàng: không có câu hỏi, vẫn gọi được tên', () => { const { b } = fight(['thach_sanh']); const h = b.units.find((u) => u.ref === 'thach_sanh')!; h.dead = true; h.hp = 0; for (let i = 0; i < 60 && !b.drain().some((e) => e.e === 'named'); i++) { const u = b.advance(); expect(b.asking).toBeNull(); b.units[1].hp = b.units.find((x) => x.heir)!.hp = 9999; if (u) b.act({ skill: u.skills.find((k) => k.effects)!.id, target: 0 }); } expect(b.fire).toBe(8); expect(b.cap).toBe(8); });
   test('trống đã gục và trả lời sai hết: không thua oan, câu hỏi quay lại ngay', () => { const { b } = fight(['thach_sanh', 'nghe_da']); toAsk(b); const heir = b.units.find((u) => u.heir)!; heir.dead = true; heir.hp = 0; for (let i = 0; i < 2; i++) { b.answer((b.asking!.right + 1) % 3); b.advance(); } expect(b.over).toBeNull(); expect(b.asking!.again).toBe(true); });
+  test.each([['còn 51%', 0.51], ['còn đầy máu', 1]])('một đòn chí mạng lúc %s: máu dừng ở 50%, hỏi đủ tên rồi mới hạ được', (_, at) => {
+    const { b, boss } = fight(), half = Math.floor(boss.stats.hp / 2); boss.statuses = []; boss.hp = Math.ceil(boss.stats.hp * at); for (const u of b.units) if (u.side === 'ally') u.stats.atk = 1e9;
+    const blow = (): void => { let u = b.advance(); while (!u && b.asking) { b.answer(b.asking.right); u = b.advance(); } if (!u) return; for (const x of b.units) if (x.side === 'ally') x.hp = x.stats.hp; const k = u.skills.find((x) => x.effects)!; b.act({ skill: k.id, target: b.targets(u, k)[0].uid }); };
+    while (boss.hp > half) blow(); expect([boss.hp, boss.dead, b.over]).toEqual([half, false, null]);
+    // A wrong answer keeps a hero away, and he still cannot fall.
+    b.advance(); const a = b.asking!; b.answer((a.right + 1) % 3); while (b.advance() === null && b.asking) b.answer((b.asking as { right: number }).right); const u = b.current!, k = u.skills.find((x) => x.effects)!; b.act({ skill: k.id, target: b.targets(u, k)[0].uid }); expect([boss.hp, b.over]).toEqual([half, null]);
+    for (let i = 0; i < 30 && !b.over; i++) blow(); expect(b.over).toBe('win'); expect(b.drain().some((e) => e.e === 'named')).toBe(true);
+  });
   test('chỉ một lần mỗi trận', () => { const { b, boss } = fight(); toAsk(b); let n = 0; for (let i = 0; i < 900 && !b.over; i++) { if (b.asking) { n++; b.answer(b.asking.right); boss.hp = Math.ceil(boss.stats.hp * 0.4); } const u = b.advance(); if (u) b.act(b.choose(u)); } expect(n).toBe(3); });
   test('cùng seed, cùng lệnh thì cùng kết quả; câu trả lời nằm trong danh sách lệnh', () => {
     const run = (log?: (Command | Answer)[]): Battle => { const { b } = fight(TEAM, 9); let k = 0; while (!b.over) { const u = b.advance(); if (b.asking) { b.answer(log ? (log.shift() as Answer).answer : (b.asking.right + (k++ === 0 ? 1 : 0)) % 3); continue; } if (!u) break; const c = b.choose(u); b.act(u.side === 'ally' && log ? (log.shift() as Command) : c); } return b; };

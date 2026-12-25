@@ -1,6 +1,6 @@
 import { ECO, REGIONS, STAGES, STORY, type Give, type Panel } from './config';
 import data from '../../data/hints.json';
-import { TOP, WEAPON_MAX, awakenCost, canPay, canSweep, divineOpen, mapOf, nextTrial, stepCap, trialBlock, type GameState } from './game';
+import { TOP, WEAPON_MAX, awakenCost, canPay, canSweep, divineOpen, mapOf, nextTrial, say, stepCap, trialBlock, type GameState } from './game';
 
 // Guidance on top of the rules: one-time hints, what a hero lacks, and the end of the chapter.
 export type HintId = 'drum' | 'cap' | 'trial' | 'weapon' | 'awaken' | 'sweep';
@@ -15,7 +15,7 @@ export const hintSeen = (s: GameState, id: HintId): boolean => !!s.flags[`hint_$
 /** The next hint to show on the map, or null. */
 export const mapHint = (s: GameState): HintId | null => (Object.keys(READY) as Exclude<HintId, 'drum'>[]).find((id) => !hintSeen(s, id) && READY[id](s)) ?? null;
 /** Takes a hint: marks it as seen and gives its text. Null when the player has seen it. */
-export function takeHint(s: GameState, id: HintId): string | null { if (hintSeen(s, id)) return null; s.flags[`hint_${id}`] = true; return data.hints.find((x) => x.id === id)!.text; }
+export function takeHint(s: GameState, id: HintId): string | null { if (hintSeen(s, id)) return null; s.flags[`hint_${id}`] = true; return say(s, data.hints.find((x) => x.id === id)!.text); }
 
 const KIND: Record<string, string> = { den: 'Hang quái', landmark: 'Thắng cảnh', nail: 'Đinh long mạch' };
 /** Stages that drop relics of a hero, as text for the player. */

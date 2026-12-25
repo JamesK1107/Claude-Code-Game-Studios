@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { open } from './driver';
+import { drum, open } from './driver';
 const dir = mkdtempSync(join(tmpdir(), 'lmk-view-')), out = join(dir, 'out'), shot = (n: string) => ({ path: `test-results/shots/s12-${n}.png` });
 test.beforeAll(() => { execFileSync('node', ['tests/samples.mjs', join(dir, 'in')]); execFileSync('node', ['tools/art.mjs', 'build'], { env: { ...process.env, ART_SRC: join(dir, 'in'), ART_OUT: out } }); });
 test.afterAll(() => rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
@@ -25,7 +25,7 @@ test('thẻ có nền phủ kín khung ở danh sách, chi tiết, đài trống
   await show('altar'); await expect(page.locator('.feat .big')).toBeVisible(); await expect(page.locator('.feat .big.full')).toHaveCount(0);
   // Any hero may come out of the drum, so lend the one sample card to all of them.
   await page.evaluate(async () => { const { art } = (window as any).__lmk, C = await import(/* @vite-ignore */ '/src/core/content.ts' as string); for (const x of C.HEROES) art.index[`heroes/${x.id}/card`] = art.index['heroes/thach_sanh/card']; });
-  await show('altar'); await full('.feat .big.full'); await page.waitForTimeout(200); await page.screenshot(shot('altar')); await page.getByRole('button', { name: 'Gọi 10 lượt' }).click(); for (let i = 0; i < 3; i++) await page.locator('.drumbtn').click(); await full('.rone .big.full'); await page.waitForTimeout(1100); await page.screenshot(shot('reveal')); await page.locator('.reveal .skip').click(); await full('.rgrid .por.full'); await page.waitForTimeout(700); await page.screenshot(shot('ten')); expect(bad.filter((x) => !x.includes('404'))).toEqual([]);
+  await show('altar'); await full('.feat .big.full'); await page.waitForTimeout(200); await page.screenshot(shot('altar')); await page.getByRole('button', { name: 'Gọi 10 lượt' }).click(); await drum(page); await full('.rone .big.full'); await page.waitForTimeout(1100); await page.screenshot(shot('reveal')); await page.locator('.reveal .skip').click(); await full('.rgrid .por.full'); await page.waitForTimeout(700); await page.screenshot(shot('ten')); expect(bad.filter((x) => !x.includes('404'))).toEqual([]);
 });
 test('trong trận, nhân vật to nhỏ theo bảng cỡ', async ({ page }) => {
   await serve(page); await open(page);
