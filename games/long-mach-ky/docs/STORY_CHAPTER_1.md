@@ -214,7 +214,53 @@ Chưa đưa vào `data/story.json`.
 **An:** Dạ, chị muốn gì?
 **Mỵ Nương:** Muốn hai người im lặng một mùa mưa.
 
-**Lựa chọn:** đứng về Sơn Tinh, đứng về Thủy Tinh, hoặc bắt cả hai xin lỗi dân chài
+**Sơn Tinh và Thủy Tinh:** Ngươi nói đi. Ai đúng?
+
+**An:** Ơ kìa, sao lại lôi tôi vào cái đống bùi nhùi này?
+
+**Lựa chọn:** đứng về Sơn Tinh, đứng về Thủy Tinh, hoặc bắt cả hai xin lỗi dân chài. Chọn đường nào thì truyện sau vẫn như cũ, chỉ khác ở làng chài.
+
+**Lựa chọn 1: Đứng về Sơn Tinh** (làng chài có đê đá)
+
+**An:** Ông Sơn tới trước, cưới đàng hoàng. Ông Thủy thua thì về, dâng nước dìm dân là chơi bẩn bỏ mẹ!
+
+**Thủy Tinh:** …Ta chưa từng nhìn xuống xem dưới nước có ai.
+
+**Sơn Tinh:** Thấy chưa.
+
+**An:** Ông câm mồm! Ông thắng nghìn năm rồi, đắp cho dân cái đê đi!
+
+> *Một dải đê đá mọc lên quanh làng chài.*
+
+**Lựa chọn 2: Đứng về Thủy Tinh** (làng chài có bến cá)
+
+**An:** Đề thi toàn đồ trên núi, ông Thủy thi cái đéo gì nổi! Ông ấy bị xử ép.
+
+**Thủy Tinh** *(quay mặt đi)*: Nước mưa thôi. Ta không khóc.
+
+**Sơn Tinh:** Ta thắng đúng luật.
+
+**An:** Luật bố vợ ông ra! Ông xin lỗi một câu, chết ai?
+
+**Sơn Tinh:** …Đề đó, ta cũng thấy hơi dễ.
+
+> *Nước rút hiền lành, để lại một bến cá đầy ắp.*
+
+**Lựa chọn 3: Bắt cả hai xin lỗi dân chài** (làng chài có cả đê và bến, nhỏ hơn)
+
+**An:** Đúng sai cái củ cải! Nhà người ta trôi nghìn lần rồi, hai ông cúi đầu xuống!
+
+**Sơn Tinh:** Ta là thần.
+
+**An:** Thần mà không biết xin lỗi thì thua mẹ thằng cu ba tuổi!
+
+**Thánh Gióng:** Ta biết xin lỗi. *(chưa có Thánh Gióng thì **Thạch Sanh:** Ta cũng biết xin lỗi.)*
+
+**Sơn Tinh và Thủy Tinh:** …Xin lỗi.
+
+**Bà chài:** Nghìn năm mới được một câu. Thôi, vào ăn cơm.
+
+> *Đê và bến cùng dựng lên, nhỏ thôi, nhưng do chính tay hai vị thần làm.*
 
 ### Cảnh 15. Ngư Tinh
 

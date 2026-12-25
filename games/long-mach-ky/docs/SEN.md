@@ -250,7 +250,14 @@ Dữ liệu cho file mới `data/weapons.json`:
 - Chiêu 2 **Thuyền Rồng**, 2 Linh Hỏa: khiên cả đội bằng 14% máu của Tiên Dung.
 - Chiêu 3 **Chọn Người Bến Sông**, 3 Linh Hỏa: một đồng đội được đẩy 50% thanh lượt và xoá 1 hiệu ứng xấu.
 - Thức tỉnh **Tiên Dung Dạ Trạch**: bậc 1 máu +10%; bậc 2 chiêu 2 xoá thêm 1 hiệu ứng xấu; bậc 3 xem ULTIMATES_CHAPTER_1.md.
-- Tích và lời thoại Boss gửi sau, sen để chữ tạm.
+- Tích và lời thoại, chép vào mục Tiên Dung trong `heroes.json`, giữ nguyên từng chữ:
+
+```json
+{
+"lore": {"mark": "Truyền thuyết", "text": "Công chúa con vua Hùng, không chịu lấy chồng, chỉ thích đi thuyền ngắm sông nước. Nàng quây màn tắm trên bãi cát, nước dội trôi cát, lộ ra chàng trai nghèo Chử Đồng Tử đang trốn. Nàng cho là duyên trời, tự quyết cưới chàng. Vua cha giận, hai vợ chồng ở lại bến sông mở chợ, dạy dân buôn bán. Khi quân vua kéo tới, chỉ trong một đêm, cả lâu đài bay về trời, để lại Đầm Một Đêm.", "src": "Lĩnh Nam chích quái, truyện Đầm Một Đêm"},
+"voice": ["Thuyền ta, ta lái. Chồng ta, ta chọn.", "Mất ngai thì mở chợ, có gì mà khóc?"]
+}
+```
 
 **Hai loại gacha**
 
@@ -294,7 +301,7 @@ Dữ liệu cho file mới `data/weapons.json`:
 
 - Chép [STORY_CHAPTER_1.md](STORY_CHAPTER_1.md) vào `data/story.json`. **Giữ nguyên từng chữ.** Câu nào dài quá khung thì tách khung, không cắt câu.
 - Thêm vào hệ truyện:
-  - **Lựa chọn:** cảnh 8, 13, 14. Lưu lựa chọn, hiện đoạn thoại tương ứng. Cảnh 14 Boss gửi thoại sau.
+  - **Lựa chọn:** cảnh 8, 13, 14. Lưu lựa chọn, hiện đoạn thoại tương ứng. Cảnh 14 có 3 nhánh, làng chài hiện khác nhau theo lựa chọn, dùng hình tạm. Chưa có Thánh Gióng thì Thạch Sanh nói câu thay thế ghi trong truyện.
   - Thoại chen giữa trận: đầu trận, trùm còn nửa máu, tuyệt kỹ, thắng trận.
   - `{heir}` là tên người chơi đặt. Trong truyện, nhân vật chính tên An.
 - **Nhận tướng qua truyện:** Thạch Sanh ở cảnh 3, Thánh Gióng ở cảnh 6, Chử Đồng Tử và Tiên Dung ở cảnh 11.
@@ -312,7 +319,7 @@ Dữ liệu cho file mới `data/weapons.json`:
 - Sau đó Cao Biền xoá tên Long Hoàng. Không có câu hỏi: cả đội gọi "AN!", đủ 8 Linh Hỏa.
 - Chỉ xảy ra một lần mỗi trận. Chế độ tự động **dừng lại chờ người chơi**, riêng máy mô phỏng thì chọn đúng.
 - Câu trả lời là một lệnh của trận, để cùng seed và cùng lệnh vẫn ra cùng kết quả.
-- Câu hỏi để trong `data/tales.json`. Boss gửi nội dung, sen làm trước bằng câu tạm.
+- Câu hỏi để trong `data/tales.json`, dữ liệu nhập sẵn trong [TALES_CHAPTER_1.md](TALES_CHAPTER_1.md).
 
 **Xong khi:** test trả lời đúng, sai, trả lời lại, đội chỉ còn Long Hoàng, chơi lại cùng seed.
 
@@ -336,14 +343,14 @@ Trong PR ghi bảng số trước và sau. Không đạt mục tiêu nào thì b
 
 ## Boss còn nợ sen
 
-Chưa có thì sen làm bằng nội dung tạm, không phải chờ.
+Chỉ còn **art thật**, không chặn phiếu nào. Chưa có ảnh thì dùng hình tạm. Phần chữ đã đủ:
 
-| Thứ | Cho phiếu |
-|---|---|
-| Tích và lời thoại Tiên Dung | S05 |
-| Thoại cho 3 lựa chọn ở cảnh 14 | S08 |
-| Câu hỏi về tích các tướng | S09 |
-| Art thật | Không chặn phiếu nào |
+| Nội dung | Ở đâu | Cho phiếu |
+|---|---|---|
+| Truyện, cả 3 lựa chọn cảnh 14 | [STORY_CHAPTER_1.md](STORY_CHAPTER_1.md) | S08 |
+| Tuyệt kỹ bậc 3 | [ULTIMATES_CHAPTER_1.md](ULTIMATES_CHAPTER_1.md) | S04, S05 |
+| Tích và lời thoại Tiên Dung | Phiếu S05 ở trên | S05 |
+| 14 câu hỏi về tích | [TALES_CHAPTER_1.md](TALES_CHAPTER_1.md) | S09 |
 
 ## Hỏi Boss
 
