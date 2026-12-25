@@ -13,7 +13,10 @@ class AudioEngine {
     this.timer = window.setInterval(() => this.schedule(), 90); this.next = c.currentTime + 0.1;
     document.addEventListener('visibilitychange', () => { if (document.hidden) void c.suspend(); else { void c.resume(); this.next = c.currentTime + 0.1; } });
   }
-  volume(music: number, sfx: number): void { this.vol = { music, sfx }; if (this.ctx) { this.mus.gain.value = music * 0.5; this.sfx.gain.value = sfx * 0.8; } }
+  private quiet = false;
+  /** Turns the music far down for a quiet scene, and back. */
+  hush(on: boolean): void { this.quiet = on; this.volume(this.vol.music, this.vol.sfx); }
+  volume(music: number, sfx: number): void { this.vol = { music, sfx }; if (this.ctx) { this.mus.gain.value = music * (this.quiet ? 0.1 : 0.5); this.sfx.gain.value = sfx * 0.8; } }
   play(t: Theme): void { if (t === this.theme) return; this.theme = t; this.beat = 0; if (this.ctx) this.next = this.ctx.currentTime + 0.15; }
   private r(): number { this.seed = (Math.imul(this.seed, 1103515245) + 12345) >>> 0; return this.seed / 4294967296; }
   private schedule(): void {

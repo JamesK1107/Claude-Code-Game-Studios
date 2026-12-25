@@ -1,0 +1,10 @@
+import { expect, test } from '@playwright/test';
+import { open } from './driver';
+test('đài trống: Gọi Thường mở, Gọi Thần khoá kèm lý do rồi mở', async ({ page }) => {
+  const bad = await open(page); await page.evaluate(async () => { const G = await import('/src/core/game.ts' as string), U = await import('/src/ui/summon.ts' as string), a = (window as any).__lmk.app, s = G.newGame(8); a.s = s; a.slot = '3'; s.flags.prologue = true; s.regions.phong_chau.done.push('shrine0'); s.bag.calls = 3; s.bag.ngoc = 250; U.showSummon(); });
+  await expect(page.locator('.divine')).toContainText('Mở khi hạ được bóng Cao Biền'); await expect(page.locator('.divine .btn', { hasText: 'Gọi' })).toHaveCount(0); await page.screenshot({ path: 'test-results/shots/s05-locked.png' });
+  await page.getByRole('button', { name: 'Đổi 1 vé' }).click(); expect(await page.evaluate(() => (window as any).__lmk.app.s.bag.tokens)).toBe(1); await page.getByRole('button', { name: 'Mua 1 lượt' }).click(); expect(await page.evaluate(() => (window as any).__lmk.app.s.bag.calls)).toBe(4);
+  await page.evaluate(async () => { const U = await import('/src/ui/summon.ts' as string), s = (window as any).__lmk.app.s; s.flags.final = true; s.chapterDone = 1; s.bag.tokens = 10; U.showSummon(); }); await page.screenshot({ path: 'test-results/shots/s05-open.png' });
+  await page.getByRole('button', { name: 'Tỉ lệ và luật' }).click(); await page.waitForTimeout(250); await expect(page.locator('.dialog')).toContainText('N 65%, R 35%'); await page.screenshot({ path: 'test-results/shots/s05-rates.png' }); await page.getByRole('tab', { name: 'Gọi Thần' }).click(); await expect(page.locator('.dialog')).toContainText('SR 97%, SSR 3%'); await page.keyboard.press('Escape');
+  await page.locator('.divine').getByRole('button', { name: 'Gọi 10 lượt' }).click(); await page.locator('.drumbtn').waitFor(); await page.locator('.reveal .skip').click(); await page.waitForTimeout(800); await page.screenshot({ path: 'test-results/shots/s05-ten.png' }); expect(bad).toEqual([]);
+});

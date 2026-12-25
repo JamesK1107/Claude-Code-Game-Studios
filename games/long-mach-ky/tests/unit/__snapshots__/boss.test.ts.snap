@@ -1,0 +1,45 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`trùm > cao_bien: diễn biến trận giữ nguyên với cùng seed 1`] = `
+[
+  "lose:37:43af7a13ca",
+  "lose:40:2aa92fa105",
+  "lose:30:47e1ac99cb",
+  "lose:50:f556d913fa",
+  "lose:62:83f66814b6",
+  "lose:35:5da1b297d9",
+]
+`;
+
+exports[`trùm > ho_tinh: diễn biến trận giữ nguyên với cùng seed 1`] = `
+[
+  "lose:117:2d59a9b783",
+  "win:79:667a756757",
+  "lose:48:5c8fc31ebd",
+  "win:78:ad4cf6c319",
+  "lose:121:f4d560c8ed",
+  "lose:69:994bda97a2",
+]
+`;
+
+exports[`trùm > moc_tinh: diễn biến trận giữ nguyên với cùng seed 1`] = `
+[
+  "lose:127:c335ecc392",
+  "win:58:9dfedda802",
+  "lose:71:8ade5003cf",
+  "win:59:f53f85585b",
+  "lose:143:208ad65dff",
+  "lose:60:1a2c198b77",
+]
+`;
+
+exports[`trùm > ngu_tinh: diễn biến trận giữ nguyên với cùng seed 1`] = `
+[
+  "lose:63:85d2c95b03",
+  "lose:42:adc8f08393",
+  "lose:35:fc9999b063",
+  "lose:47:2a5d45c1ee",
+  "lose:49:6ac4452188",
+  "lose:40:1b5e587134",
+]
+`;

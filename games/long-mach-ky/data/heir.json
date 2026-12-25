@@ -1,4 +1,6 @@
-{"stats":{"hp":9999,"atk":1800,"def":400,"spd":112,"crit":0.05},
+{"downRing":2,
+"genders":["male"],
+"stats":{"hp":11200,"atk":1800,"def":430,"spd":112,"crit":0.05},
 "basic":{"id":"0","name":"Gõ Trống","cost":0,"target":"enemy","anim":"cast","effects":[{"t":"dmg","m":0.6}]},
 "skills":[
 {"id":"1","key":"trong_hieu","name":"Trống Hiệu","cost":2,"target":"allies","anim":"cast","sfx":"TÙNG!","effects":[{"t":"gauge","v":0.2}]},

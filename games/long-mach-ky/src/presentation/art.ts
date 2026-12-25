@@ -1,17 +1,23 @@
 import * as THREE from 'three';
 import { HEROES, ENEMIES } from '../core/content';
-import { NPCS, REGIONS } from '../core/config';
+import { CAST, NPCS, REGIONS } from '../core/config';
+import scales from '../../data/art_scale.json';
 
 /** One delivered image. px, py: pivot as a share of the canvas. k: extra scale for characters drawn off the contract canvas. */
 export interface ArtEntry { u: string; w: number; h: number; px: number; py: number; k?: number; nine?: number[]; face?: 'left' | 'right'; draft?: number }
 export interface Sprite { tex: THREE.Texture; px: number; py: number; k: number; aspect: number; real: boolean; face?: 'left' | 'right' }
+/** The picture a key ends up showing. from: the delivered key it came from, or null for a stand-in. */
+export interface Look { key: string; url: string; from: string | null; px: number; py: number; k: number; aspect: number; face?: 'left' | 'right' }
+/** How tall a character is drawn next to an adult, by art folder such as `heroes/thanh_giong`. Looks only: battle rules never read it. */
+export const artScale = (base: string): number => (scales as Record<string, number>)[base] ?? 1;
 
 const info = new Map<string, { color: string; glyph: string; name: string }>();
 for (const h of HEROES) info.set(h.id, h);
 for (const e of ENEMIES) info.set(e.id, e);
 for (const n of NPCS) info.set(n.id, { color: '#8B7355', glyph: n.glyph, name: n.name });
+for (const c of CAST) info.set(c.id, c);
 info.set('male', { color: '#5A67D8', glyph: '🥁', name: 'Hoàng tự' }); info.set('female', { color: '#B794F4', glyph: '🥁', name: 'Hoàng tự' });
-const SITE_GLYPH: Record<string, string> = { village: '🏘️', market: '🏮', shrine: '🛖', altar: '🥁', dungeon: '🕳️', den: '💀', nail: '📍', landmark: '🏞️' };
+const SITE_GLYPH: Record<string, string> = { village: '🏘️', market: '🏮', shrine: '🛖', altar: '🥁', dungeon: '🕳️', den: '💀', nail: '📍', landmark: '🏞️', village_dike: '🧱', village_wharf: '⚓', village_both: '⛩️' };
 const PROP_GLYPH: Record<string, string> = { tree_a: '🌳', tree_b: '🌴', bush: '🌿', rock_a: '🪨', rock_b: '🪨', grass: '🌱', flower: '🌸', lantern: '🏮', boat: '🛶', sign: '🪧' };
 
 export function shade(hex: string, f: number): string { const c = new THREE.Color(hex); if (f > 0) c.lerp(new THREE.Color('#fff'), f); else c.lerp(new THREE.Color('#1B1A26'), -f); return `#${c.getHexString()}`; }
@@ -60,15 +66,15 @@ function placeholder(key: string): { cv: HTMLCanvasElement; px: number; py: numb
   const p = key.split('/'), cv = document.createElement('canvas'), last = p[p.length - 1]; let W = 256, H = 256, px = 0.5, py = 1;
   const ctx = (w: number, h: number): CanvasRenderingContext2D => { W = cv.width = w; H = cv.height = h; return cv.getContext('2d')!; };
   const id = p[0] === 'heir' ? p[1] : p[1]?.replace('_awakened', '') ?? '';
-  if (['heroes', 'enemies', 'bosses', 'heir', 'npcs'].includes(p[0])) {
-    if (last === 'portrait') { const c = ctx(320, 480), col = info.get(id)?.color ?? '#888', g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `${shade(col, 0.5)}00`); g.addColorStop(1, `${shade(col, 0.2)}`); c.save(); c.translate(-70, 42); drawFigure(c, 460, id, 'idle', p[0] === 'bosses'); c.restore(); }
+  if (['heroes', 'enemies', 'bosses', 'heir', 'npcs', 'cast'].includes(p[0])) {
+    if (last === 'portrait' || last === 'card') { const c = ctx(320, 480), col = info.get(id)?.color ?? '#888', g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `${shade(col, 0.5)}00`); g.addColorStop(1, `${shade(col, 0.2)}`); c.save(); c.translate(-70, 42); drawFigure(c, 460, id, 'idle', p[0] === 'bosses'); c.restore(); }
     else if (last === 'icon') { const c = ctx(128, 128), col = info.get(id)?.color ?? '#888'; c.fillStyle = shade(col, 0.62); c.fillRect(0, 0, W, H); c.save(); c.translate(-64, -30); drawFigure(c, 256, id, 'idle', false); c.restore(); }
     else if (last.startsWith('map_')) { drawFigure(ctx(192, 192), 192, id, 'idle', false); py = 0.9375; }
     else { const S = p[0] === 'bosses' ? 512 : 384, c = ctx(S, S); drawFigure(c, S, id, last, p[0] === 'bosses'); py = 0.9375; }
   } else if (p[0] === 'battle_bg') drawBackdrop(ctx(960, 405), 960, 405, p[1], last);
   else if (p[0] === 'map' && p[2] === 'terrain') drawTerrain(ctx(128, 128), 128, p[1], last);
-  else if (p[0] === 'map') { const c = ctx(160, 160), site = p[2] === 'sites'; if (site) { c.fillStyle = 'rgba(250,246,236,.95)'; c.strokeStyle = '#1B1A26'; c.lineWidth = 4; c.beginPath(); c.ellipse(80, 138, 54, 14, 0, 0, 7); c.fill(); c.stroke(); } drawGlyph(c, 160, 160, (site ? SITE_GLYPH : PROP_GLYPH)[last] ?? '❔', site ? 96 : 104, site ? 132 : 134); py = site ? 0.9 : 0.94; }
-  else if (key === 'key/title' || key === 'key/summon_scene' || p[0] === 'story') { const c = ctx(960, 405), R = ({ prologue_storehouse: 'dai_la', nail_long_bien: 'long_bien', nail_hai_mon: 'hai_mon', ancestors: 'hai_mon', dai_la_fall: 'dai_la', summon_scene: 'dai_la' } as Record<string, string>)[last] ?? 'phong_chau'; for (const l of ['far', 'mid']) drawBackdrop(c, 960, 405, R, l); if (last === 'summon_scene' || last === 'prologue_storehouse') { c.fillStyle = 'rgba(27,20,46,.72)'; c.fillRect(0, 0, W, H); drawDrum(c, 480, 210, 130); } }
+  else if (p[0] === 'map') { const c = ctx(160, 160), site = p[2] === 'sites'; if (site) { c.fillStyle = 'rgba(250,246,236,.95)'; c.strokeStyle = '#1B1A26'; c.lineWidth = 4; c.beginPath(); c.ellipse(80, 138, 54, 14, 0, 0, 7); c.fill(); c.stroke(); } if (last.startsWith('village_')) drawGlyph(c, 160, 160, SITE_GLYPH.village, 60, 78); drawGlyph(c, 160, 160, (site ? SITE_GLYPH : PROP_GLYPH)[last] ?? '❔', last.startsWith('village_') ? 60 : site ? 96 : 104, site ? 132 : 134); py = site ? 0.9 : 0.94; }
+  else if (key === 'key/title' || key === 'key/summon_scene' || p[0] === 'story') { const c = ctx(960, 405), R = ({ prologue_storehouse: 'dai_la', museum: 'dai_la', nail_long_bien: 'long_bien', market_long_bien: 'long_bien', lake: 'long_bien', nail_hai_mon: 'hai_mon', hai_mon_shore: 'hai_mon', ancestors: 'hai_mon', dai_la_fall: 'dai_la', summon_scene: 'dai_la' } as Record<string, string>)[last] ?? 'phong_chau'; for (const l of ['far', 'mid']) drawBackdrop(c, 960, 405, R, l); if (last === 'summon_scene' || last === 'prologue_storehouse') { c.fillStyle = 'rgba(27,20,46,.72)'; c.fillRect(0, 0, W, H); drawDrum(c, 480, 210, 130); } }
   else { const c = ctx(96, 96); drawGlyph(c, 96, 96, '❔', 60, 70); }
   return { cv, px, py };
 }
@@ -86,10 +92,12 @@ export function fallbacks(key: string): string[] {
   const out = [key], p = key.split('/'), last = p[p.length - 1], dir = p.slice(0, -1).join('/');
   if (['ready', 'attack', 'cast', 'hit', 'down'].includes(last)) { if (last === 'ready') out.push(`${dir}/cast`); if (last === 'cast') out.push(`${dir}/attack`); if (last === 'attack') out.push(`${dir}/cast`); out.push(`${dir}/idle`); }
   if (last === 'icon') out.push(`${dir}/portrait`, `${dir}/idle`);
+  if (last === 'card') out.push(`${dir}/portrait`, `${dir}/idle`);
   if (last === 'portrait') out.push(`${dir}/idle`);
   if (last === 'map_back') out.push(`${dir}/map_front`); if (last.startsWith('map_')) out.push(`${dir}/idle`);
   if (dir.endsWith('_awakened')) out.push(...fallbacks(key.replace('_awakened', '')));
   if (p[0] === 'heir' && p[1] === 'female') out.push(...fallbacks(key.replace('/female/', '/male/')));
+  if (last.startsWith('village_')) out.push(`${dir}/village`);
   if (p[0] === 'story') out.push('key/title');
   return out;
 }
@@ -105,6 +113,10 @@ class ArtRegistry {
   url(key: string): string { const f = this.find(key); if (f) return this.base + f.e.u; let u = this.urls.get(key); if (!u) { u = placeholder(key).cv.toDataURL(); this.urls.set(key, u); } return u; }
   /** True when the best image for an icon or portrait is a full standing pose and should be cropped. */
   cropped(key: string): boolean { const f = this.find(key); return !!f && f.key.endsWith('/idle'); }
+  /** True when a delivered card is shown. It has its own backdrop, so it fills its frame. */
+  full(key: string): boolean { return !!this.find(key)?.key.endsWith('/card'); }
+  /** Everything needed to show a character picture outside the battle, and where it came from. */
+  look(key: string): Look { const f = this.find(key); if (f) return { key, url: this.base + f.e.u, from: f.key, px: f.e.px, py: f.e.py, k: f.e.k ?? 1, aspect: f.e.w / f.e.h, face: f.e.face }; const p = placeholder(key); return { key, url: p.cv.toDataURL(), from: null, px: p.px, py: p.py, k: 1, aspect: p.cv.width / p.cv.height }; }
   private keep(id: string, make: () => THREE.Texture): THREE.Texture { let o = this.tex.get(id); if (!o) { const t = make(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; o = { t, users: 0 }; this.tex.set(id, o); } o.users++; return o.t; }
   async sprite(key: string): Promise<Sprite> {
     const f = this.find(key);

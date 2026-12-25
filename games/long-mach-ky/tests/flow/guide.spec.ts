@@ -1,0 +1,9 @@
+import { expect, test } from '@playwright/test';
+import { open } from './driver';
+const shot = (n: string) => ({ path: `test-results/shots/${n}.png` });
+test('hướng dẫn hiện từng câu, tắt được, không hiện lại; màn tướng nói rõ thiếu gì', async ({ page }) => {
+  const bad = await open(page); const load = () => page.evaluate(async () => { const G = await import('/src/core/game.ts' as string), W = await import('/src/ui/world.ts' as string), a = (window as any).__lmk.app; if (!a.s) { const s = G.newGame(3); a.s = s; a.slot = '3'; s.flags.prologue = true; for (let i = 1; i <= 5; i++) s.flags[`story_c${i}`] = true; G.give(s, { tinh_thach: 5, linh_moc: 12 }); s.shards.thach_sanh = 4; } W.showWorld(); });
+  await load(); const tip = page.locator('.tip'); await expect(tip).toContainText('Lên +5 thì mở hiệu ứng riêng'); await page.waitForTimeout(900); await page.screenshot(shot('s15-tip')); await tip.getByRole('button').click(); await expect(tip).toContainText('Đủ di vật để thức tỉnh'); await tip.getByRole('button').click(); await expect(tip).toHaveCount(0); await load(); await page.waitForTimeout(300); await expect(tip).toHaveCount(0);
+  await page.locator('.nav', { hasText: 'Tướng' }).click(); await page.locator('.hcard').first().click(); for (const [i, t] of ['Tu vi', 'Thức tỉnh', 'Vũ khí'].entries()) { await page.getByRole('tab', { name: t, exact: true }).click(); const l = page.locator('.ladder'); for (const x of ['Đang ở', 'Lên nữa', 'Còn thiếu']) await expect(l).toContainText(x); await page.screenshot(shot(`s15-hero-${i}`)); }
+  await page.getByRole('tab', { name: 'Thức tỉnh' }).click(); await page.getByRole('button', { name: 'Thức tỉnh' }).last().click(); await expect(page.locator('.ladder')).toContainText('Kiếm ở'); await page.screenshot(shot('s15-hero-lack')); expect(bad).toEqual([]);
+});

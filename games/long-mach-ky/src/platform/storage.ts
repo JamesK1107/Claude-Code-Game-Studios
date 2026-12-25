@@ -7,14 +7,14 @@ function db(): Promise<IDBDatabase> { return (dbp ??= new Promise((ok, no) => { 
 async function run<T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBRequest<T> | void): Promise<T | undefined> { const d = await db(); return new Promise((ok, no) => { const t = d.transaction('saves', mode), r = f(t.objectStore('saves')); t.oncomplete = () => ok(r ? r.result : undefined); t.onerror = t.onabort = () => no(t.error); }); }
 export const SLOTS = ['1', '2', '3'];
 export let persistent = true;
-export type Saved = 'ok' | 'memory' | 'newer';
+export type Saved = 'ok' | 'memory' | 'kept';
 const keys = (slot: string): { main: string; bak: string; bad: string } => ({ main: slot, bak: `${slot}.bak`, bad: `${slot}.bad` });
 /** Reads the three records of a slot inside one transaction, then hands them over. */
 function readFiles(o: IDBObjectStore, slot: string, then: (d: SlotFiles) => void): void {
   const k = keys(slot), main = o.get(k.main), bak = o.get(k.bak), bad = o.get(k.bad);
   bad.onsuccess = () => then({ main: main.result, bak: bak.result, bad: bad.result });
 }
-/** Writes a slot. 'memory' means the browser refused and the save only lives until the page closes; 'newer' means nothing was written. */
+/** Writes a slot. 'memory' means the browser refused and the save only lives until the page closes; 'kept' means the slot holds a save that must stay, so nothing was written. */
 export async function save(slot: string, s: GameState): Promise<Saved> {
   const f = pack(s); let blocked = false;
   try {
@@ -25,7 +25,7 @@ export async function save(slot: string, s: GameState): Promise<Saved> {
       o.put(p.main, k.main);
     }));
   } catch { persistent = false; memory.set(slot, f); return 'memory'; }
-  if (blocked) return 'newer';
+  if (blocked) return 'kept';
   persistent = true; memory.delete(slot); return 'ok';
 }
 export type SlotLoad = SlotRead | { kind: 'unreadable' };

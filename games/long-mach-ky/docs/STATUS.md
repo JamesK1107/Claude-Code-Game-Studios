@@ -4,7 +4,9 @@ Cập nhật 2026-12-25. Bản demo 0.1.
 
 ## Chơi được
 
-Từ mở đầu tới hết truyện: 3 vùng và trận cuối ở Đại La, 24 tướng, 12 quái, 4 trùm, gọi tướng có bảo hiểm, Linh Ấn, nâng sao, thức tỉnh, cảnh giới, sắc phong, sự kiện, người quen, chợ, bí cảnh, tháp 30 tầng, nhiệm vụ, 3 ô lưu, xuất và nhập save, chơi offline.
+Chương 1 từ cảnh 1 tới màn "Hết Chương 1", rồi chơi tự do: 21 cảnh có lựa chọn, 3 vùng đi tự do và trận cuối ở Đại La, 14 tướng, 12 quái, 4 trùm. Long Hoàng ra trận cùng đội, tu luyện và đột phá. Tướng có đúng 3 mục nâng cấp: Tu vi, Thức tỉnh 3 bậc, Vũ khí tới +10. Gọi Thường và Gọi Thần có bảo hiểm, di vật, quét ải, Rương Văn Lang, sắc phong, sự kiện, người quen, chợ, Thí Luyện, nhiệm vụ, hướng dẫn hiện một lần, 3 ô lưu, xuất và nhập save, chơi offline.
+
+Hai trang chỉ có khi chạy `npm run dev`: `?art` xem ảnh, `?story` xem từng cảnh truyện.
 
 ## Chưa có hoặc khác bản brief
 
@@ -17,4 +19,4 @@ Từ mở đầu tới hết truyện: 3 vùng và trận cuối ở Đại La, 
 
 ## Độ khó
 
-Đo bằng máy tự chơi (`npm run sim`), chưa phải người thật. Vùng 1 và 2 còn dễ, vùng 3 và trận cuối bắt phải nâng cấp. Không gọi tướng ngoài 10 lượt miễn phí vẫn đi hết truyện.
+Đo bằng máy tự chơi (`npm run sim`), chưa phải người thật. Để tự động, trận thường gần như luôn thắng, bốn trùm thắng lần đầu 39 tới 46%. Không mua lượt gọi nào vẫn đi hết chương. Bảng số ở `docs/BALANCE_CHAPTER_1.md`.

@@ -3,10 +3,10 @@ import type { SaveFile } from '../../src/core/save';
 import { open } from './driver';
 
 /** Build a real save inside the page: Playwright cannot load the game's JSON imports itself, the dev server can. */
-const make = (page: Page, name: string, kind: 'good' | 'damaged' | 'newer'): Promise<SaveFile> => page.evaluate(async ([n, k]) => {
+const make = (page: Page, name: string, kind: 'good' | 'damaged' | 'newer' | 'demo'): Promise<SaveFile> => page.evaluate(async ([n, k]) => {
   const load = (path: string): Promise<any> => import(/* @vite-ignore */ path);
   const G = await load('/src/core/game.ts'), S = await load('/src/core/save.ts'), s = G.newGame(1, n);
-  s.flags.prologue = true; if (k === 'newer') s.version = G.SAVE_VERSION + 1;
+  s.flags.prologue = true; if (k === 'newer') s.version = G.SAVE_VERSION + 1; if (k === 'demo') s.version = 1;
   const f = S.pack(s); return k === 'damaged' ? { ...f, body: f.body.slice(0, -20) } : f;
 }, [name, kind] as const);
 
@@ -68,4 +68,12 @@ test('chơi tiếp từ bản dự phòng vẫn giữ lại bản hỏng', async
   await expect.poll(() => stored(page, '1.bad')).toEqual([main]);
   expect(await stored(page, '1.bak')).toEqual(bak);
   expect(((await stored(page, '1')) as SaveFile).body).toContain('Còn tốt');
+});
+
+test('save bản demo được giữ nguyên, chỉ tải về hoặc xoá', async ({ page }) => {
+  await open(page); const main = await make(page, 'Lạc Demo', 'demo'); await seed(page, { '1': main }); await page.locator('.startbtn').click();
+  await expect(card(page, 0)).toContainText('Hành trình của bản demo'); await expect(card(page, 0).getByRole('button')).toHaveText(['Tải file gốc', 'Xóa']);
+  expect(await stored(page, '1')).toEqual(main); await page.screenshot({ path: 'test-results/shots/s01-demo-save.png' });
+  await card(page, 1).getByRole('button', { name: 'Bắt đầu mới' }).click(); await expect(page.getByLabel('Tên Hoàng tử')).toBeVisible();
+  await expect(page.getByText('Công chúa')).toHaveCount(0); await page.screenshot({ path: 'test-results/shots/s01-create.png' });
 });

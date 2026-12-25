@@ -1,0 +1,14 @@
+{
+"prologue":[
+ {"on": "start", "who": "heir", "text": "Anh chém, em gõ trống cổ vũ. Phân công thế là công bằng vãi rồi!"},
+ {"on": "half", "who": "ma_cay", "text": "Hai đánh một, đồ hèn hạ!"},
+ {"on": "half", "who": "heir", "text": "Tổ sư mày, mày có bốn chục cái rễ, tao có nói gì đâu!"},
+ {"on": "ult", "by": "thach_sanh", "who": "thach_sanh", "text": "Tránh ra. Ta đốn củi."},
+ {"on": "win", "who": "heir", "text": "Đấy, củi mà cũng đòi láo!"}],
+"phong_chau":[
+ {"on": "charge", "who": "heir", "text": "Rễ bên phải! Bên phải! Con mẹ nó, bên phải của **em** cơ!"}],
+"dai_la":[
+ {"on": "start", "who": "binh_dau", "text": "Tới giờ chưa ạ?"},
+ {"on": "start", "who": "cao_bien", "name": "Cao Biền", "text": "Chưa! Ngủ tiếp!"},
+ {"on": "start", "who": "heir", "text": "Dậy đi các em, sếp bắt tăng ca không lương kìa!"}]
+}
