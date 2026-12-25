@@ -2,7 +2,7 @@
 
 File này do `npm run art:list` tạo ra. Cột "Đã có" đếm ảnh thật trong `assets/art/`. Đừng sửa bảng bằng tay; ghi chú yêu cầu vẽ lại để ở cuối file `docs/ART_REWORK.md`.
 
-Tổng: 541 ảnh, cộng 69 ảnh không bắt buộc (đợt "Thêm").
+Tổng: 542 ảnh, cộng 69 ảnh không bắt buộc (đợt "Thêm").
 
 | Đợt | Thư mục trong assets/art/ | Nội dung | File | Kích thước | Đã có |
 |---|---|---|---|---|---|
@@ -92,8 +92,16 @@ Tổng: 541 ảnh, cộng 69 ảnh không bắt buộc (đợt "Thêm").
 | A4 | `heroes/thanh_giong_awakened/*` | Thiên Vương | idle, ready, attack, cast, hit, down, portrait, icon | 1024×1024; 1024×1536; 256×256 | 0/8 |
 | A4 | `heroes/son_tinh_awakened/*` | Tản Viên Sơn Thánh | idle, ready, attack, cast, hit, down, portrait, icon | 1024×1024; 1024×1536; 256×256 | 0/8 |
 | A4 | `heroes/thuy_tinh_awakened/*` | Thủy Triều Vương | idle, ready, attack, cast, hit, down, portrait, icon | 1024×1024; 1024×1536; 256×256 | 0/8 |
-| A4 | `heroes/hai_ba_trung_awakened/*` | Trưng Nữ Vương | idle, ready, attack, cast, hit, down, portrait, icon | 1024×1024; 1024×1536; 256×256 | 0/8 |
-| A4 | `heroes/tran_hung_dao_awakened/*` | Hưng Đạo Đại Vương | idle, ready, attack, cast, hit, down, portrait, icon | 1024×1024; 1024×1536; 256×256 | 0/8 |
+| A4 | `heroes/thach_sanh_awakened/*` | Dũng Sĩ Gốc Đa | idle, ready, attack, cast, hit, down, portrait, icon | 1024×1024; 1024×1536; 256×256 | 0/8 |
+| A4 | `heroes/chu_dong_tu_awakened/*` | Thánh Chử | portrait | 1024×1536 | 0/1 |
+| A4 | `heroes/mai_an_tiem_awakened/*` | Chúa Đảo Dưa | portrait | 1024×1536 | 0/1 |
+| A4 | `heroes/chu_cuoi_awakened/*` | Người Giữ Trăng | portrait | 1024×1536 | 0/1 |
+| A4 | `heroes/tam_awakened/*` | Cô Tấm Quả Thị | portrait | 1024×1536 | 0/1 |
+| A4 | `heroes/truong_chi_awakened/*` | Chén Ngọc Tương Tư | portrait | 1024×1536 | 0/1 |
+| A4 | `heroes/coc_tia_awakened/*` | Cậu Ông Trời | portrait | 1024×1536 | 0/1 |
+| A4 | `heroes/nghe_da_awakened/*` | Nghê Giữ Đền | portrait | 1024×1536 | 0/1 |
+| A4 | `heroes/ma_troi_awakened/*` | Đèn Đồng Vắng | portrait | 1024×1536 | 0/1 |
+| A4 | `heroes/chim_lac_awakened/*` | Lạc Điểu | portrait | 1024×1536 | 0/1 |
 | A4 | `story/*` | Tranh truyện | prologue_land, prologue_storehouse, nail_phong_chau, ancestors, nail_long_bien, nail_hai_mon, dai_la_fall, ending | 2560×1080 | 0/8 |
 | A4 | `key/*` | Biểu tượng app | app_icon | 1024×1024 | 0/1 |
 | Thêm | `heir/female/*` | Hoàng tự nữ | idle, ready, attack, cast, hit, down, portrait, icon, map_front, map_back | 1024×1024; 1024×1536; 256×256; 512×512 | 0/10 |

@@ -6,9 +6,11 @@ import { findPath, generate, tileCost, type Site, type Travel, type WorldMap } f
 import type { BattleSetup, UnitSetup } from './battle/battle';
 import type { Rarity, SealEffectKind, SealStat, Stats } from './types';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
+export type AwakenTier = 0 | 1 | 2 | 3;
+const TOP: AwakenTier = 3;
 export interface Seal { uid: number; set: string; slot: number; lv: number; main: SealStat; subs: { s: SealStat; v: number }[]; lock?: boolean }
-export interface Hero { id: string; step: number; xp: number; sk: number[]; awake: boolean; seals: (number | null)[] }
+export interface Hero { id: string; step: number; xp: number; awaken: AwakenTier; seals: (number | null)[] }
 export interface Roam { x: number; y: number; lead: string; id: number }
 export interface RegionState { seed: number; seen: string; restored: string; done: string[]; decree?: string; nail: boolean; roam: Roam[]; x: number; y: number }
 export interface GameState {
@@ -76,10 +78,8 @@ export const price = (s: GameState, n: number): number => Math.round(n * mod(s, 
 // ---------- heroes ----------
 export function addHero(s: GameState, id: string): { fresh: boolean; note: string } {
   const d = heroDef(id), have = s.heroes[id];
-  if (!have) { s.heroes[id] = { id, step: 1, xp: 0, sk: [1, 1, 1], awake: false, seals: [null, null, null, null, null, null] }; s.stats.heroes = Object.keys(s.heroes).length; return { fresh: true, note: 'Tướng mới' }; }
-  const open = have.sk.map((v, i) => [v, i]).filter(([v]) => v < 5);
-  if (open.length) { const i = open.sort((a, b) => a[0] - b[0])[0][1]; have.sk[i]++; return { fresh: false, note: `Chiêu ${i + 1} lên cấp ${have.sk[i]}` }; }
-  const n = ECO.summon.dupShards[d.rarity]; give(s, { tinh_thach: n }); return { fresh: false, note: `+${n} Tinh Thạch` };
+  if (!have) { s.heroes[id] = { id, step: 1, xp: 0, awaken: 0, seals: [null, null, null, null, null, null] }; s.stats.heroes = Object.keys(s.heroes).length; return { fresh: true, note: 'Tướng mới' }; }
+  const n = ECO.summon.dupShards[d.rarity]; addShards(s, id, n); return { fresh: false, note: `+${n} Di vật` };
 }
 export function addShards(s: GameState, id: string, n: number): void { s.shards[id] = (s.shards[id] ?? 0) + n; }
 export function redeemShards(s: GameState, id: string): boolean { if ((s.shards[id] ?? 0) < ECO.summon.shardsToOwn) return false; s.shards[id] -= ECO.summon.shardsToOwn; addHero(s, id); return true; }
@@ -95,14 +95,24 @@ export function levelUp(s: GameState, id: string): string | null {
   if (!pay(s, { coins: levelCost(h.step) })) return 'Thiếu Đồng Tiền';
   h.step++; bump(s, 'levelUps'); return null;
 }
-const AWAKEN_MAT = ['linh_moc', 'linh_thuy', 'linh_hai'];
-export function awakenCost(id: string): Give { const r = heroDef(id).rarity, n = ECO.awakenCost[r]; return r === 'SSR' ? { linh_moc: n, linh_thuy: Math.round(n / 2) } : { [r === 'SR' ? AWAKEN_MAT[HEROES.findIndex((h) => h.id === id) % 2] : 'linh_moc']: n }; }
+/** Price of reaching a tier: region materials, and relics of that hero. */
+export const awakenCost = (tier: number): { mats: Give; relics: number } => ECO.awaken.cost[tier - 1];
+/** Raises a hero one tier. Returns why not, or null when done. */
 export function awaken(s: GameState, id: string): string | null {
   const h = s.heroes[id];
-  if (h.awake) return 'Đã thức tỉnh';
-  if (!pay(s, awakenCost(id))) return 'Thiếu nguyên liệu';
-  h.awake = true; bump(s, 'awakens'); return null;
+  if (h.awaken >= TOP) return 'Đã ở bậc cao nhất';
+  const c = awakenCost(h.awaken + 1);
+  if ((s.shards[id] ?? 0) < c.relics) return 'Thiếu di vật của tướng này';
+  if (!pay(s, c.mats)) return 'Thiếu nguyên liệu';
+  if (c.relics) s.shards[id] -= c.relics;
+  h.awaken++; bump(s, 'awakens'); return null;
 }
+/** Rarity to show. One hero earns a new one at the last tier. */
+export const rarityOf = (s: GameState, id: string): Rarity => { const d = heroDef(id); return (s.heroes[id]?.awaken === TOP && d.awaken.rarity) || d.rarity; };
+/** Name to show, new at the last tier. */
+export const nameOf = (s: GameState, id: string): string => { const d = heroDef(id); return s.heroes[id]?.awaken === TOP ? d.awaken.name : d.name; };
+/** Picture folder with the newest look. Missing pictures fall back to the normal folder. */
+export const lookOf = (s: GameState, id: string): string => (s.heroes[id]?.awaken === TOP && heroDef(id).awaken.art ? `${id}_awakened` : id);
 /** Quality expected at a step. It took the place of hero stars, for both sides. */
 const starFor = (step: number): number => (ECO.strength.stars.find(([to]) => step <= to) ?? ECO.strength.stars[ECO.strength.stars.length - 1])[1];
 /** Share of the base stats a unit has at a step. */
@@ -116,7 +126,7 @@ export function sealBonus(s: GameState, h: Hero): { add: Partial<Record<SealStat
   return { add, four, sets: Object.entries(count).map(([id, n]) => ({ id, n })) };
 }
 export function heroStats(s: GameState, h: Hero): Stats {
-  const d = heroDef(h.id), g = growth(h.step) * (h.awake ? 1.08 : 1), a = sealBonus(s, h).add, w = h.awake ? d.awaken.stats ?? {} : {};
+  const d = heroDef(h.id), g = growth(h.step) * (1 + ECO.awaken.bonus[h.awaken]) * (d.young?.mult[h.awaken] ?? 1), a = sealBonus(s, h).add, w = h.awaken >= 1 ? d.awaken.stats ?? {} : {};
   return {
     hp: Math.round(d.stats.hp * g * (1 + (a.hpp ?? 0) + (w.hp ?? 0)) + (a.hp ?? 0)),
     atk: Math.round(d.stats.atk * g * (1 + (a.atkp ?? 0) + (w.atk ?? 0)) + (a.atk ?? 0)), def: Math.round(d.stats.def * g * (1 + (a.defp ?? 0) + (w.def ?? 0)) + (a.def ?? 0)),
@@ -294,9 +304,9 @@ export function enemySetup(ref: string, lv: number, rule?: string): UnitSetup {
     stats: { hp: Math.round(d.stats.hp * g * early * late * r.hp * TUNE.hp), atk: Math.round(d.stats.atk * g * early * late * r.atk * TUNE.atk), def: Math.round(d.stats.def * g * r.def), spd: d.stats.spd + r.spd, crit: d.stats.crit, critDmg: 1.5, hit: Math.max(0, lv - 10) * 0.01, res: Math.max(0, lv - 10) * 0.008 } };
 }
 export function heroSetup(s: GameState, id: string): UnitSetup {
-  const h = s.heroes[id], d = heroDef(id), aw = h.awake ? d.awaken : undefined;
-  const skills = d.skills.map((k) => (aw?.skill?.[k.id] ? { ...k, effects: [...(k.effects ?? []), ...aw.skill[k.id]] } : k));
-  return { ref: id, name: h.awake ? d.awaken.name : d.name, art: `heroes/${id}${h.awake && d.rarity === 'SSR' ? '_awakened' : ''}`, level: h.step, stats: heroStats(s, h), skills, skillLv: h.sk, passives: aw?.passive, seals: sealBonus(s, h).four, tags: [], motion: d.motion, color: d.color, glyph: d.glyph, scale: 1 };
+  const h = s.heroes[id], d = heroDef(id), aw = h.awaken >= 2 ? d.awaken : undefined, top = h.awaken === TOP, lv = ECO.awaken.skillLv[h.awaken];
+  const skills = d.skills.map((k) => (top && k.id === d.awaken.ultimate?.id ? d.awaken.ultimate : aw?.skill?.[k.id] ? { ...k, effects: [...(k.effects ?? []), ...aw.skill[k.id]] } : k));
+  return { ref: id, name: nameOf(s, id), art: `heroes/${d.awaken.art === 'full' ? lookOf(s, id) : id}`, face: `heroes/${lookOf(s, id)}`, aura: top && d.awaken.art === 'portrait', level: h.step, stats: heroStats(s, h), skills, skillLv: skills.map(() => lv), passives: aw?.passive, seals: sealBonus(s, h).four, tags: [], motion: top ? d.motion : d.young?.motion ?? d.motion, color: d.color, glyph: d.glyph, scale: 1 };
 }
 export function heirSetup(s: GameState): UnitSetup {
   const lv = s.heir.step * CULTIVATION.heirSteps, g = growth(lv), b = HEIR.stats;

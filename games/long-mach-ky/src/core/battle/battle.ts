@@ -8,6 +8,7 @@ export interface Status { id: StatusId; turns: number; src: number; v: number }
 export interface UnitSetup {
   ref: string; name: string; art: string; level: number; stats: Stats; skills: SkillDef[]; skillLv?: number[];
   passives?: Passive[]; seals?: Partial<Record<SealEffectKind, number>>; tags?: string[]; motion: Motion; color: string; glyph: string;
+  /** Folder of the cut-in portrait when it differs from `art`. */ face?: string; /** Glow in the hero's color behind the figure. */ aura?: boolean;
   boss?: boolean; heir?: boolean; scale?: number; roots?: RootsDef;
 }
 export interface Unit extends UnitSetup {

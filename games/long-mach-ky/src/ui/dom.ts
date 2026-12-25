@@ -16,7 +16,7 @@ export function pic(key: string, cls = '', alt = ''): HTMLImageElement { return 
 /** Small icon: delivered image when present, otherwise a symbol. */
 export function icon(key: string, glyph: string, cls = 'ic'): HTMLElement { return art.has(key) ? h('img', { src: art.url(key), class: cls, alt: '', draggable: 'false' }) : h('span', { class: cls, 'aria-hidden': 'true' }, glyph); }
 export const matIcon = (k: string): HTMLElement => icon(`ui/${k}`, k.startsWith('shard:') ? '🧩' : MATERIALS[k]?.glyph ?? '❔');
-export const matName = (k: string): string => (k.startsWith('shard:') ? `Mảnh ${heroDef(k.slice(6)).name}` : MATERIALS[k]?.name ?? k);
+export const matName = (k: string): string => (k.startsWith('shard:') ? `Di vật ${heroDef(k.slice(6)).name}` : MATERIALS[k]?.name ?? k);
 export const num = (n: number): string => (n >= 100000 ? `${(n / 1000).toFixed(0)}K` : Math.round(n).toLocaleString('vi-VN'));
 export function gives(g: Give, sign = true): HTMLElement { return h('div', { class: 'gives' }, Object.entries(g).filter(([, n]) => n).map(([k, n]) => h('span', { class: `give ${n < 0 ? 'neg' : ''}` }, matIcon(k), `${sign && n > 0 ? '+' : ''}${num(n)}`, h('small', {}, matName(k))))); }
 export function costs(g: Give, bag: Give): HTMLElement { return h('div', { class: 'gives' }, Object.entries(g).filter(([, n]) => n).map(([k, n]) => h('span', { class: `give ${(bag[k] ?? 0) < n ? 'neg' : ''}` }, matIcon(k), `${num(bag[k] ?? 0)}/${num(n)}`, h('small', {}, matName(k))))); }

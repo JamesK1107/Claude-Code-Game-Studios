@@ -12,19 +12,22 @@ export const UNIT_H = 3.05;
 export const drawn = (s: { k: number; aspect: number }, size: number): [number, number] => { const h = UNIT_H * size * s.k; return [h * s.aspect, h]; };
 const PLANE = new THREE.PlaneGeometry(1, 1);
 const SHADOW = new THREE.MeshBasicMaterial({ color: '#0d0c14', transparent: true, opacity: 0.3, depthWrite: false });
+/** Soft glow behind a figure whose last tier has no battle pictures of its own. */
+const auraMaterial = (color: string): THREE.ShaderMaterial => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { c: { value: new THREE.Color(color) }, t: { value: 0 }, a: { value: 0 } }, vertexShader: 'varying vec2 v; void main(){ v=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 v; uniform vec3 c; uniform float t; uniform float a; void main(){ float r=length(v*vec2(1.,.92)); float w=.04*sin(atan(v.y,v.x)*7.+t*1.6)*smoothstep(.3,.8,r); float g=smoothstep(1.,.25,r+w); gl_FragColor=vec4(mix(c,vec3(1.),.35),g*g*.6*a); }' });
 const DISC = new THREE.CircleGeometry(1, 28);
 
 export class UnitView {
-  group = new THREE.Group(); mesh: THREE.Mesh; u: SpriteUniforms; shadow: THREE.Mesh; ring: THREE.Mesh; home = new THREE.Vector3(); poses: Partial<Record<Pose, Sprite>> = {}; pose: Pose = 'idle'; dead = false; artKey: string; private off = Math.random() * 6; gone = false; hidden = false;
+  group = new THREE.Group(); mesh: THREE.Mesh; u: SpriteUniforms; shadow: THREE.Mesh; ring: THREE.Mesh; home = new THREE.Vector3(); aura: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial> | null = null; poses: Partial<Record<Pose, Sprite>> = {}; pose: Pose = 'idle'; dead = false; artKey: string; private off = Math.random() * 6; gone = false; hidden = false;
   constructor(public unit: Unit, private side: 1 | -1) {
     const m = spriteMaterial(); this.u = m.uniforms; this.mesh = new THREE.Mesh(PLANE, m); this.mesh.frustumCulled = false; this.artKey = unit.art;
     this.shadow = new THREE.Mesh(DISC, SHADOW); this.shadow.rotation.x = -Math.PI / 2; this.shadow.position.y = 0.02;
     this.ring = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 40), new THREE.MeshBasicMaterial({ color: '#F2B33D', transparent: true, opacity: 0, depthWrite: false })); this.ring.rotation.x = -Math.PI / 2; this.ring.position.y = 0.03;
+    if (unit.aura) { this.aura = new THREE.Mesh(PLANE, auraMaterial(unit.color)); this.aura.position.z = -0.05; this.group.add(this.aura); }
     this.fit(); this.group.add(this.shadow, this.ring, this.mesh);
   }
   get size(): number { return (this.unit.scale ?? 1) * artScale(this.artKey); }
   /** Sizes the shadow and turn ring to the current picture. */
-  private fit(): void { const s = this.size; this.shadow.scale.set(0.85 * s, 0.34 * s, 1); this.ring.scale.set(1.05 * s, 0.45 * s, 1); }
+  private fit(): void { const s = this.size; this.shadow.scale.set(0.85 * s, 0.34 * s, 1); this.ring.scale.set(1.05 * s, 0.45 * s, 1); if (this.aura) { this.aura.scale.set(2.9 * s, 3.9 * s, 1); this.aura.position.y = 1.35 * s; } }
   get height(): number { return UNIT_H * 0.86 * this.size; }
   async load(): Promise<void> { const key = this.artKey; const idle = await art.sprite(`${key}/idle`); if (this.gone || key !== this.artKey) { art.release(idle.tex); return; } this.poses.idle = idle; this.setPose(this.pose); void Promise.all(POSES.slice(1).map(async (p) => { const s = await art.sprite(`${key}/${p}`); if (this.gone || key !== this.artKey) art.release(s.tex); else { this.poses[p] = s; if (this.pose === p) this.setPose(p); } })); }
   async morph(key: string): Promise<void> { const old = Object.values(this.poses); this.artKey = key; this.poses = {}; this.fit(); await this.load(); old.forEach((s) => art.release(s.tex)); }
@@ -33,8 +36,8 @@ export class UnitView {
     const natural = s.real ? s.face ?? (/^(enemies|bosses)/.test(this.artKey) ? 'left' : 'right') : 'right', want = this.side === 1 ? 'right' : 'left';
     this.u.map.value = s.tex; this.u.pivot.value.set(s.px, s.py); this.u.dim.value.set(w * (natural === want ? 1 : -1), h); const im = s.tex.image as { width: number; height: number }; this.u.texel.value.set(1 / im.width, 1 / im.height);
   }
-  update(dt: number, t: number): void { this.u.time.value = t + this.off; const f = this.unit.motion === 'floating' && !this.dead; this.mesh.position.y = f ? 0.22 + Math.sin(t * 1.7 + this.off) * 0.08 : 0; this.u.flash.value = Math.max(0, this.u.flash.value - dt * 5); this.u.sway.value *= Math.exp(-dt * 7); }
-  dispose(): void { this.gone = true; Object.values(this.poses).forEach((s) => art.release(s.tex)); (this.mesh.material as THREE.Material).dispose(); (this.ring.material as THREE.Material).dispose(); this.ring.geometry.dispose(); this.group.removeFromParent(); }
+  update(dt: number, t: number): void { this.u.time.value = t + this.off; const f = this.unit.motion === 'floating' && !this.dead; this.mesh.position.y = f ? 0.22 + Math.sin(t * 1.7 + this.off) * 0.08 : 0; this.u.flash.value = Math.max(0, this.u.flash.value - dt * 5); this.u.sway.value *= Math.exp(-dt * 7); if (this.aura) { const q = this.aura.material.uniforms; this.aura.renderOrder = this.mesh.renderOrder - 1; q.a.value = this.dead ? 0 : this.u.alpha.value; if (!stage.reduced) q.t.value = t + this.off; } }
+  dispose(): void { this.gone = true; Object.values(this.poses).forEach((s) => art.release(s.tex)); (this.mesh.material as THREE.Material).dispose(); (this.ring.material as THREE.Material).dispose(); this.aura?.material.dispose(); this.ring.geometry.dispose(); this.group.removeFromParent(); }
 }
 
 /** Small additive particles, one draw call for the whole battle. */

@@ -14,6 +14,6 @@ describe('dữ liệu', () => {
   test('phần thưởng và giá chỉ dùng vật phẩm có thật', () => { for (const e of EVENTS) for (const c of e.choices) for (const g of [c.give, c.cost, c.need]) expect(okGive(g), e.id).toBe(true); for (const x of [...ECO.shop, ...TASKS, ...ACHIEVEMENTS]) expect(okGive(x.give), x.id).toBe(true); });
   test('sự kiện nào cũng có một lựa chọn không cần điều kiện', () => { for (const e of EVENTS) expect(e.choices.some((c) => !c.need && !c.fight), e.id).toBe(true); });
   test('cảnh truyện chỉ gọi ảnh có trong danh sách art', () => { for (const [k, l] of Object.entries(STORY)) for (const p of l) if (p.bg) expect(keys.has(p.bg), `${k}: ${p.bg}`).toBe(true); });
-  test('danh sách art khớp tài liệu', () => { const l = spec(); expect(l.filter((x: { optional?: boolean }) => !x.optional)).toHaveLength(541); if (existsSync('docs/ART_REQUESTS.md')) expect(readFileSync('docs/ART_REQUESTS.md', 'utf8')).toContain('Tổng: 541 ảnh'); });
+  test('danh sách art khớp tài liệu', () => { const l = spec(); expect(l.filter((x: { optional?: boolean }) => !x.optional)).toHaveLength(542); if (existsSync('docs/ART_REQUESTS.md')) expect(readFileSync('docs/ART_REQUESTS.md', 'utf8')).toContain('Tổng: 542 ảnh'); });
   test('tỉ lệ gọi cộng lại bằng 100%', () => { const r = ECO.summon.rates; expect(r.R + r.SR + r.SSR).toBeCloseTo(1, 10); });
 });

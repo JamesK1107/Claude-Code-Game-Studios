@@ -85,7 +85,7 @@ export async function playBattle(f: G.FightCtx, o: { tutorial?: boolean } = {}):
       if (e.e === 'skill') {
         const grp: BattleEvent[] = []; while (i + 1 < list.length && HIT.has(list[i + 1].e)) grp.push(list[++i]); const u = b.units.find((x) => x.uid === e.uid), sk = e.skill, name = bars.get(e.uid)?.v.name ?? u?.name ?? '';
         if (e.counter) float(e.uid, sk.passive ? sk.name : 'Phản đòn', 'note'); else if (u && !u.heir) float(e.uid, sk.name, 'skn');
-        if (!e.counter && u && settings.cutin !== 'off' && !settings.reduced && ((sk.cost ?? 0) >= 3 || (sk.sfx && u.boss))) await cutin(u, sk, name);
+        if (!e.counter && u && settings.cutin !== 'off' && !settings.reduced && ((sk.cost ?? 0) >= 3 || sk.shout !== undefined || (sk.sfx && u.boss))) await cutin(u, sk, name);
         const dead = scene.units.get(e.uid)?.dead; const hits = grp.filter((x) => x.e === 'dmg').length;
         const run = async (): Promise<void> => { audio.fx('skill'); if (sk.sfx && !e.counter) { scene.shake(0.25); } let lastU = -1; for (const x of grp) { if (quit) return; const same = x.e === 'dmg' && 'uid' in x && x.uid === lastU; if (same) await stage.wait(Math.max(0.05, 0.13 - hits * 0.006)); if (x.e === 'dmg') lastU = x.uid; await apply(x); } };
         if (dead) await run(); else await scene.strike(e.uid, e.targets.length ? e.targets : [e.uid], sk.anim ?? 'cast', run); await stage.wait(0.08); continue;
@@ -97,7 +97,7 @@ export async function playBattle(f: G.FightCtx, o: { tutorial?: boolean } = {}):
     if (!quit) for (const u of b.units) { const q = bars.get(u.uid); if (!q) continue; q.v.hp = u.hp; q.v.sh = u.shield; q.v.max = u.stats.hp; q.v.st = new Map(u.statuses.map((x) => [x.id, x.turns])); q.v.stacks = { ...u.stacks }; q.el.classList.toggle('core', !!u.core); draw(u.uid); }
   };
   const cutin = async (u: Unit, sk: SkillDef, name: string): Promise<void> => {
-    const v = bars.get(u.uid)?.v, base = v?.art ?? u.art, el = h('div', { class: `cutin ${u.side}`, style: `--c:${u.color}`, on: { click: () => { el.dataset.x = '1'; stage.finishAll(); } } }, h('div', { class: 'slab' }, h('div', { class: 'lines' }), pic(`${base}/portrait`, 'face'), h('div', { class: 'cname' }, h('small', {}, name), h('b', {}, sk.name))), sk.sfx && h('div', { class: 'csfx' }, sk.sfx));
+    const v = bars.get(u.uid)?.v, base = u.face ?? v?.art ?? u.art, el = h('div', { class: `cutin ${u.side}`, style: `--c:${u.color}`, on: { click: () => { el.dataset.x = '1'; stage.finishAll(); } } }, h('div', { class: 'slab' }, h('div', { class: 'lines' }), pic(`${base}/portrait`, 'face'), h('div', { class: 'cname' }, h('small', {}, name), h('b', {}, sk.name), sk.shout && h('q', {}, sk.shout))), sk.sfx && h('div', { class: 'csfx' }, sk.sfx));
     document.getElementById('overlay')!.append(el); audio.fx('drum'); await stage.wait(settings.cutin === 'full' ? 0.95 : 0.5); el.classList.add('out'); setTimeout(() => el.remove(), 180);
   };
 

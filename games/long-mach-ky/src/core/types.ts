@@ -23,7 +23,7 @@ export type Trigger = 'battleStart' | 'turnStart' | 'turnEnd' | 'hit' | 'allyHit
 export interface Passive { on: Trigger; ch?: number; once?: boolean; effects: Effect[] }
 export interface SkillDef {
   id: string; name: string; key?: string; cost?: number; cd?: number; uses?: number; target?: TargetKind;
-  anim?: 'melee' | 'ranged' | 'cast' | 'smash'; sfx?: string; effects?: Effect[]; passive?: Passive[];
+  anim?: 'melee' | 'ranged' | 'cast' | 'smash'; sfx?: string; /** Line called out in the cut-in. Any skill that has one gets a cut-in. */ shout?: string; effects?: Effect[]; passive?: Passive[];
   stackDmg?: { k: string; v: number }; delay?: number; when?: { k: string; n: number; target: TargetKind };
 }
 export interface Stats { hp: number; atk: number; def: number; spd: number; crit: number; critDmg: number; hit: number; res: number }
@@ -33,7 +33,10 @@ export type Motion = 'light' | 'heavy' | 'floating' | 'mounted';
 export interface HeroDef {
   id: string; name: string; rarity: Rarity; role: string; motion: Motion; color: string; glyph: string; stats: BaseStats;
   lore: { mark: string; text: string; src: string }; voice: string[]; skills: SkillDef[];
-  awaken: { name: string; stats?: Partial<Stats>; passive?: Passive[]; skill?: Record<string, Effect[]> };
+  /** The form worn below the last tier: its motion, and the share of the base stats at tiers 0, 1 and 2. */
+  young?: { motion: Motion; mult: number[] };
+  /** Tier 1 adds `stats`, tier 2 adds `passive` and `skill`, tier 3 the new name, look and `ultimate`, which replaces skill 3. `art`: a full new set, or only a new portrait. */
+  awaken: { name: string; stats?: Partial<Stats>; passive?: Passive[]; skill?: Record<string, Effect[]>; art?: 'full' | 'portrait'; rarity?: Rarity; ultimate?: SkillDef };
 }
 export interface EnemyDef {
   id: string; name: string; region: string; tags: string[]; boss?: boolean; motion: Motion; color: string; glyph: string;

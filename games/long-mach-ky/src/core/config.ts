@@ -32,7 +32,7 @@ export const ECO = economy as unknown as {
   start: { coins: number; ngoc: number; tokens: number };
   summon: { cost: number; rates: Record<'R' | 'SR' | 'SSR', number>; pity: number; featuredShare: number; commonCost: number; dupShards: Record<Rarity, number>; shardsToOwn: number };
   levelCost: { base: number; growth: number }; xp: { base: number; growth: number; rarity: Record<Rarity, number> };
-  strength: { low: number; high: number; steps: number; stars: [number, number][] }; awakenCost: Record<Rarity, number>;
+  strength: { low: number; high: number; steps: number; stars: [number, number][] }; /** `bonus` and `skillLv` are indexed by tier, `cost` by the tier being left. */ awaken: { bonus: number[]; skillLv: number[]; cost: { mats: Give; relics: number }[] };
   battle: { coinsBase: number; coinsPerLevel: number; xpBase: number; xpPerLevel: number; sealChance: number };
   enemy: { hp: number; atk: number; late: number };
   month: { coinsPerTile: number }; shop: ShopItem[];

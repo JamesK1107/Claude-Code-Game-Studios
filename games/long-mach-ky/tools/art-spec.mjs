@@ -31,7 +31,8 @@ export function spec() {
     for (const p of POSES) add(`heroes/${h.id}/${p}`, 'pose', h.name, h.id, { facing: 'right' });
     add(`heroes/${h.id}/portrait`, 'portrait', h.name, h.id); add(`heroes/${h.id}/icon`, 'icon', h.name, h.id);
     for (const i of [1, 2, 3]) add(`icons/skills/${h.id}_${i}`, 'small', `${h.name}: ${h.skills[i - 1].name}`, h.id);
-    if (h.rarity === 'SSR') { for (const p of POSES) add(`heroes/${h.id}_awakened/${p}`, 'pose', h.awaken.name, h.id, { m: 'A4', facing: 'right' }); add(`heroes/${h.id}_awakened/portrait`, 'portrait', h.awaken.name, h.id, { m: 'A4' }); add(`heroes/${h.id}_awakened/icon`, 'icon', h.awaken.name, h.id, { m: 'A4' }); }
+    if (h.awaken.art === 'portrait') add(`heroes/${h.id}_awakened/portrait`, 'portrait', h.awaken.name, h.id, { m: 'A4' });
+    if (h.awaken.art === 'full') { for (const p of POSES) add(`heroes/${h.id}_awakened/${p}`, 'pose', h.awaken.name, h.id, { m: 'A4', facing: 'right' }); add(`heroes/${h.id}_awakened/portrait`, 'portrait', h.awaken.name, h.id, { m: 'A4' }); add(`heroes/${h.id}_awakened/icon`, 'icon', h.awaken.name, h.id, { m: 'A4' }); }
   }
   for (const g of ['male', 'female']) { const m = { m: g === 'male' ? 'A2' : 'A4', ...(genders.includes(g) ? {} : { m: 'Thêm', optional: true }) }, n = g === 'male' ? 'Hoàng tự nam' : 'Hoàng tự nữ'; for (const p of POSES) add(`heir/${g}/${p}`, 'pose', n, g, { ...m, facing: 'right' }); add(`heir/${g}/portrait`, 'portrait', n, g, m); add(`heir/${g}/icon`, 'icon', n, g, m); add(`heir/${g}/map_front`, 'mapview', n, g, m); add(`heir/${g}/map_back`, 'mapview', n, g, m); }
   for (const e of enemies) for (const p of ['idle', 'attack', 'hit', 'down']) add(`enemies/${e.id}/${p}`, 'pose', e.name, e.id, { facing: 'left' });

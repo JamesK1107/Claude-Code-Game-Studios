@@ -10,6 +10,8 @@ export class DemoSaveError extends Error {}
 const FIRST = 2;
 /** Steps that bring an older save to the current version, keyed by the version they start from. */
 const MIGRATIONS: Record<number, (s: Record<string, unknown>) => void> = {
+  // S04: awakening has three tiers and sets the skill levels.
+  2: (s) => { for (const h of Object.values(s.heroes as Record<string, Record<string, unknown>>)) { h.awaken = h.awake ? 2 : 0; delete h.awake; delete h.sk; } },
 };
 export function unpack(f: unknown): GameState {
   const x = f as SaveFile;

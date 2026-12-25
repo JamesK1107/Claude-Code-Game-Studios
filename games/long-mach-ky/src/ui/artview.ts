@@ -22,7 +22,7 @@ function borrowed(l: Look): string { const dir = (k: string): string => k.slice(
 
 function rows(): Row[] {
   const s = newGame(1), out: Row[] = [{ base: 'heir/male', name: 'Long Hoàng', scale: heirSetup(s).scale ?? 1, foe: false }], hero = heroSetup(s, 'thach_sanh').scale ?? 1;
-  for (const d of HEROES) { out.push({ base: `heroes/${d.id}`, name: d.name, scale: hero, foe: false }); const up: Row = { base: `heroes/${d.id}_awakened`, name: `${d.awaken.name} (thức tỉnh)`, scale: hero, foe: false }; if (d.rarity === 'SSR' || real(up)) out.push(up); }
+  for (const d of HEROES) { out.push({ base: `heroes/${d.id}`, name: d.name, scale: hero, foe: false }); const up: Row = { base: `heroes/${d.id}_awakened`, name: `${d.awaken.name} (thức tỉnh)`, scale: hero, foe: false }; if (d.awaken.art === 'full' || real(up)) out.push(up); }
   for (const d of ENEMIES) { const e = enemySetup(d.id, 1); out.push({ base: e.art, name: d.name, scale: e.scale ?? 1, foe: true }); }
   return out;
 }

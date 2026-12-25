@@ -3,43 +3,43 @@
 exports[`trùm > cao_bien: diễn biến trận giữ nguyên với cùng seed 1`] = `
 [
   "win:82:ce93923ee1",
-  "win:107:1ee5f3a9be",
-  "win:88:786408d493",
-  "win:72:1fbe030430",
+  "win:96:92866d2808",
+  "win:89:59d920400e",
+  "win:62:aaf0a291d1",
   "win:101:af02965c7a",
-  "win:107:52f87403cb",
+  "win:79:3a039f17a8",
 ]
 `;
 
 exports[`trùm > ho_tinh: diễn biến trận giữ nguyên với cùng seed 1`] = `
 [
   "win:70:89c9e0bb3f",
-  "win:64:ae332229d9",
-  "win:68:5ffd2d2c51",
-  "win:58:5dae2bb2e7",
+  "win:48:0f3a279ecf",
+  "win:68:bfff374030",
+  "win:49:5eebf07d00",
   "win:73:34326f6d75",
-  "win:77:6b5ca3d2db",
+  "win:48:b887e2eabd",
 ]
 `;
 
 exports[`trùm > moc_tinh: diễn biến trận giữ nguyên với cùng seed 1`] = `
 [
   "win:113:90e27aa2ea",
-  "lose:135:6baa0f8f44",
-  "win:97:8742de92e3",
-  "win:91:57f64d2365",
+  "win:86:88b15e3f75",
+  "win:97:766bc93380",
+  "win:81:dfc331d31c",
   "win:99:f12e143be5",
-  "lose:92:10892e0a90",
+  "win:64:573d930418",
 ]
 `;
 
 exports[`trùm > ngu_tinh: diễn biến trận giữ nguyên với cùng seed 1`] = `
 [
   "win:71:a77ae9b821",
-  "win:83:ff21bd1264",
-  "win:62:1a7ebe6fb1",
-  "win:61:267f584d30",
+  "win:68:22c22ed78d",
+  "win:62:af43427c1c",
+  "win:55:81c6fb35e6",
   "win:70:c67d0cf46d",
-  "win:73:f985c8b612",
+  "win:48:89a015b04c",
 ]
 `;
