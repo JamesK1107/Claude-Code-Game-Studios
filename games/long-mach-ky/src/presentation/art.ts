@@ -1,10 +1,15 @@
 import * as THREE from 'three';
 import { HEROES, ENEMIES } from '../core/content';
 import { NPCS, REGIONS } from '../core/config';
+import scales from '../../data/art_scale.json';
 
 /** One delivered image. px, py: pivot as a share of the canvas. k: extra scale for characters drawn off the contract canvas. */
 export interface ArtEntry { u: string; w: number; h: number; px: number; py: number; k?: number; nine?: number[]; face?: 'left' | 'right'; draft?: number }
 export interface Sprite { tex: THREE.Texture; px: number; py: number; k: number; aspect: number; real: boolean; face?: 'left' | 'right' }
+/** The picture a key ends up showing. from: the delivered key it came from, or null for a stand-in. */
+export interface Look { key: string; url: string; from: string | null; px: number; py: number; k: number; aspect: number; face?: 'left' | 'right' }
+/** How tall a character is drawn next to an adult, by art folder such as `heroes/thanh_giong`. Looks only: battle rules never read it. */
+export const artScale = (base: string): number => (scales as Record<string, number>)[base] ?? 1;
 
 const info = new Map<string, { color: string; glyph: string; name: string }>();
 for (const h of HEROES) info.set(h.id, h);
@@ -61,7 +66,7 @@ function placeholder(key: string): { cv: HTMLCanvasElement; px: number; py: numb
   const ctx = (w: number, h: number): CanvasRenderingContext2D => { W = cv.width = w; H = cv.height = h; return cv.getContext('2d')!; };
   const id = p[0] === 'heir' ? p[1] : p[1]?.replace('_awakened', '') ?? '';
   if (['heroes', 'enemies', 'bosses', 'heir', 'npcs'].includes(p[0])) {
-    if (last === 'portrait') { const c = ctx(320, 480), col = info.get(id)?.color ?? '#888', g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `${shade(col, 0.5)}00`); g.addColorStop(1, `${shade(col, 0.2)}`); c.save(); c.translate(-70, 42); drawFigure(c, 460, id, 'idle', p[0] === 'bosses'); c.restore(); }
+    if (last === 'portrait' || last === 'card') { const c = ctx(320, 480), col = info.get(id)?.color ?? '#888', g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `${shade(col, 0.5)}00`); g.addColorStop(1, `${shade(col, 0.2)}`); c.save(); c.translate(-70, 42); drawFigure(c, 460, id, 'idle', p[0] === 'bosses'); c.restore(); }
     else if (last === 'icon') { const c = ctx(128, 128), col = info.get(id)?.color ?? '#888'; c.fillStyle = shade(col, 0.62); c.fillRect(0, 0, W, H); c.save(); c.translate(-64, -30); drawFigure(c, 256, id, 'idle', false); c.restore(); }
     else if (last.startsWith('map_')) { drawFigure(ctx(192, 192), 192, id, 'idle', false); py = 0.9375; }
     else { const S = p[0] === 'bosses' ? 512 : 384, c = ctx(S, S); drawFigure(c, S, id, last, p[0] === 'bosses'); py = 0.9375; }
@@ -86,6 +91,7 @@ export function fallbacks(key: string): string[] {
   const out = [key], p = key.split('/'), last = p[p.length - 1], dir = p.slice(0, -1).join('/');
   if (['ready', 'attack', 'cast', 'hit', 'down'].includes(last)) { if (last === 'ready') out.push(`${dir}/cast`); if (last === 'cast') out.push(`${dir}/attack`); if (last === 'attack') out.push(`${dir}/cast`); out.push(`${dir}/idle`); }
   if (last === 'icon') out.push(`${dir}/portrait`, `${dir}/idle`);
+  if (last === 'card') out.push(`${dir}/portrait`, `${dir}/idle`);
   if (last === 'portrait') out.push(`${dir}/idle`);
   if (last === 'map_back') out.push(`${dir}/map_front`); if (last.startsWith('map_')) out.push(`${dir}/idle`);
   if (dir.endsWith('_awakened')) out.push(...fallbacks(key.replace('_awakened', '')));
@@ -105,6 +111,10 @@ class ArtRegistry {
   url(key: string): string { const f = this.find(key); if (f) return this.base + f.e.u; let u = this.urls.get(key); if (!u) { u = placeholder(key).cv.toDataURL(); this.urls.set(key, u); } return u; }
   /** True when the best image for an icon or portrait is a full standing pose and should be cropped. */
   cropped(key: string): boolean { const f = this.find(key); return !!f && f.key.endsWith('/idle'); }
+  /** True when a delivered card is shown. It has its own backdrop, so it fills its frame. */
+  full(key: string): boolean { return !!this.find(key)?.key.endsWith('/card'); }
+  /** Everything needed to show a character picture outside the battle, and where it came from. */
+  look(key: string): Look { const f = this.find(key); if (f) return { key, url: this.base + f.e.u, from: f.key, px: f.e.px, py: f.e.py, k: f.e.k ?? 1, aspect: f.e.w / f.e.h, face: f.e.face }; const p = placeholder(key); return { key, url: p.cv.toDataURL(), from: null, px: p.px, py: p.py, k: 1, aspect: p.cv.width / p.cv.height }; }
   private keep(id: string, make: () => THREE.Texture): THREE.Texture { let o = this.tex.get(id); if (!o) { const t = make(); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; o = { t, users: 0 }; this.tex.set(id, o); } o.users++; return o.t; }
   async sprite(key: string): Promise<Sprite> {
     const f = this.find(key);

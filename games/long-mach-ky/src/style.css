@@ -63,3 +63,4 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:
 .reduced *,.reduced *::before,.reduced *::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}.reduced .fl{animation-duration:1s!important}
 @media (max-height:480px){.logotext{font-size:5rem}.startbtn canvas,.startbtn img{width:7rem;height:7rem}.sk{width:5.2rem;height:5.2rem}.sk .ski{width:2.5rem;height:2.5rem;font-size:1.6rem}.nav{min-width:3.9rem;min-height:3.7rem}.skillinfo{max-width:28rem;font-size:.88rem}.objective{max-width:16rem}}
 .ubar.boss:not(.masked) .bars{display:none}
+.feat .big.full{filter:none}.herofig .big.full,.feat .big.full{object-fit:cover;object-position:top}.rone .big.full{height:92%;bottom:4%;aspect-ratio:2/3;object-fit:cover;object-position:top;border:.25rem solid var(--ink);outline:.2rem solid var(--g)}

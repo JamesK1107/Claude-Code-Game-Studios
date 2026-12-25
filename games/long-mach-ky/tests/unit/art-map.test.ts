@@ -31,5 +31,9 @@ describe('art:check', () => {
     const a = join(dir, 'a'), b = join(dir, 'b'); await put('heroes/tam/idle', 700, 900, [0.2, 0.1, 0.8, 0.95], a); const ok = run('check', a, join(dir, 'ao')); expect(ok.stdout).toContain('CHÚ Ý'); expect(ok.status).toBe(0);
     await put('heroes/khong_co/idle', 64, 64, [0, 0, 1, 1], b); const no = run('check', b, join(dir, 'bo')); expect(no.stdout).toContain('LỖI'); expect(no.status).toBe(1);
   });
+  test('thẻ có nền kín không bị báo lỗi', async () => {
+    const c = join(dir, 'c'), full = [0, 0, 1, 1], paint = async (key: string): Promise<void> => { await put(key, 1024, 1536, full, c); };
+    for (const k of ['heroes/tam/card', 'heroes/tam_awakened/card', 'heir/male/card', 'bosses/moc_tinh/card']) await paint(k); const ok = run('check', c, join(dir, 'co')); expect(ok.stdout).not.toMatch(/LỖI|CHÚ Ý/); expect(ok.status).toBe(0); expect(Object.keys(index(join(dir, 'co')))).toHaveLength(4); expect(index(join(dir, 'co'))['heroes/tam/card'].h).toBe(1080);
+  });
   test('bản build có chạy art:check', () => { expect(JSON.parse(readFileSync('package.json', 'utf8')).scripts.build).toContain('art:check'); });
 });

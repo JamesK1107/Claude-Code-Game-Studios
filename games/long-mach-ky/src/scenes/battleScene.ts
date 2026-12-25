@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { art, type Sprite } from '../presentation/art';
+import { art, artScale, type Sprite } from '../presentation/art';
 import { ease, stage, type View } from '../presentation/stage';
 import { groundMaterial, spriteMaterial, type SpriteUniforms } from '../shaders/materials';
 import { REGIONS } from '../core/config';
@@ -7,7 +7,9 @@ import type { Unit } from '../core/battle/battle';
 
 const POSES = ['idle', 'ready', 'attack', 'cast', 'hit', 'down'] as const;
 export type Pose = (typeof POSES)[number];
-const UNIT_H = 3.05;
+export const UNIT_H = 3.05;
+/** Width and height of a picture in battle space, for a character of this size. */
+export const drawn = (s: { k: number; aspect: number }, size: number): [number, number] => { const h = UNIT_H * size * s.k; return [h * s.aspect, h]; };
 const PLANE = new THREE.PlaneGeometry(1, 1);
 const SHADOW = new THREE.MeshBasicMaterial({ color: '#0d0c14', transparent: true, opacity: 0.3, depthWrite: false });
 const DISC = new THREE.CircleGeometry(1, 28);
@@ -18,16 +20,18 @@ export class UnitView {
     const m = spriteMaterial(); this.u = m.uniforms; this.mesh = new THREE.Mesh(PLANE, m); this.mesh.frustumCulled = false; this.artKey = unit.art;
     this.shadow = new THREE.Mesh(DISC, SHADOW); this.shadow.rotation.x = -Math.PI / 2; this.shadow.position.y = 0.02;
     this.ring = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 40), new THREE.MeshBasicMaterial({ color: '#F2B33D', transparent: true, opacity: 0, depthWrite: false })); this.ring.rotation.x = -Math.PI / 2; this.ring.position.y = 0.03;
-    const s = this.size; this.shadow.scale.set(0.85 * s, 0.34 * s, 1); this.ring.scale.set(1.05 * s, 0.45 * s, 1); this.group.add(this.shadow, this.ring, this.mesh);
+    this.fit(); this.group.add(this.shadow, this.ring, this.mesh);
   }
-  get size(): number { return this.unit.scale ?? 1; }
+  get size(): number { return (this.unit.scale ?? 1) * artScale(this.artKey); }
+  /** Sizes the shadow and turn ring to the current picture. */
+  private fit(): void { const s = this.size; this.shadow.scale.set(0.85 * s, 0.34 * s, 1); this.ring.scale.set(1.05 * s, 0.45 * s, 1); }
   get height(): number { return UNIT_H * 0.86 * this.size; }
   async load(): Promise<void> { const key = this.artKey; const idle = await art.sprite(`${key}/idle`); if (this.gone || key !== this.artKey) { art.release(idle.tex); return; } this.poses.idle = idle; this.setPose(this.pose); void Promise.all(POSES.slice(1).map(async (p) => { const s = await art.sprite(`${key}/${p}`); if (this.gone || key !== this.artKey) art.release(s.tex); else { this.poses[p] = s; if (this.pose === p) this.setPose(p); } })); }
-  async morph(key: string): Promise<void> { const old = Object.values(this.poses); this.artKey = key; this.poses = {}; await this.load(); old.forEach((s) => art.release(s.tex)); }
+  async morph(key: string): Promise<void> { const old = Object.values(this.poses); this.artKey = key; this.poses = {}; this.fit(); await this.load(); old.forEach((s) => art.release(s.tex)); }
   setPose(p: Pose): void {
-    this.pose = p; const s = this.poses[p] ?? this.poses.idle; if (!s) return; const h = UNIT_H * this.size * s.k;
+    this.pose = p; const s = this.poses[p] ?? this.poses.idle; if (!s) return; const [w, h] = drawn(s, this.size);
     const natural = s.real ? s.face ?? (/^(enemies|bosses)/.test(this.artKey) ? 'left' : 'right') : 'right', want = this.side === 1 ? 'right' : 'left';
-    this.u.map.value = s.tex; this.u.pivot.value.set(s.px, s.py); this.u.dim.value.set(h * s.aspect * (natural === want ? 1 : -1), h); const im = s.tex.image as { width: number; height: number }; this.u.texel.value.set(1 / im.width, 1 / im.height);
+    this.u.map.value = s.tex; this.u.pivot.value.set(s.px, s.py); this.u.dim.value.set(w * (natural === want ? 1 : -1), h); const im = s.tex.image as { width: number; height: number }; this.u.texel.value.set(1 / im.width, 1 / im.height);
   }
   update(dt: number, t: number): void { this.u.time.value = t + this.off; const f = this.unit.motion === 'floating' && !this.dead; this.mesh.position.y = f ? 0.22 + Math.sin(t * 1.7 + this.off) * 0.08 : 0; this.u.flash.value = Math.max(0, this.u.flash.value - dt * 5); this.u.sway.value *= Math.exp(-dt * 7); }
   dispose(): void { this.gone = true; Object.values(this.poses).forEach((s) => art.release(s.tex)); (this.mesh.material as THREE.Material).dispose(); (this.ring.material as THREE.Material).dispose(); this.ring.geometry.dispose(); this.group.removeFromParent(); }

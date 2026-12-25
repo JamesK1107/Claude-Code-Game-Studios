@@ -73,7 +73,7 @@ export async function build({ quiet = false } = {}) {
         const o = await inspect(f, k, m), bh = o.box ? (o.box.y1 - o.box.y0) / o.h : 0;
         // Off the contract canvas, keep only the figure, so icons and portraits taken from it fill their frame.
         if (o.box && !o.exact) { const b = o.box, W0 = b.x1 - b.x0, H0 = b.y1 - b.y0; o.px = (o.px * o.w - b.x0) / W0; o.py = (o.py * o.h - b.y0) / H0; o.data = await sharp(o.data, { raw: { width: o.w, height: o.h, channels: 4 } }).extract({ left: b.x0, top: b.y0, width: W0, height: H0 }).raw().toBuffer(); o.w = W0; o.h = H0; }
-        const scale = Math.min(1, k.out / (s.kind === 'portrait' ? o.h : s.kind.startsWith('bg') ? o.w : Math.max(o.w, o.h)));
+        const scale = Math.min(1, k.out / (['portrait', 'card'].includes(s.kind) ? o.h : s.kind.startsWith('bg') ? o.w : Math.max(o.w, o.h)));
         const W = Math.max(1, Math.round(o.w * scale)), H = Math.max(1, Math.round(o.h * scale));
         const buf = await sharp(o.data, { raw: { width: o.w, height: o.h, channels: 4 } }).resize(W, H).webp({ quality: 86, alphaQuality: 92 }).toBuffer();
         const u = `${key}.${hash(buf)}.webp`; mkdirSync(dirname(join(OUT, u)), { recursive: true }); writeFileSync(join(OUT, u), buf);
@@ -100,9 +100,9 @@ export async function build({ quiet = false } = {}) {
 }
 export function requests(index = {}) {
   const groups = new Map();
-  for (const s of spec()) { const g = s.key.startsWith('icons/skills') ? `icons/skills/${s.key.split('/')[2].replace(/_\d$/, '')}_*` : s.key.replace(/[^/]+$/, '*'), k = `${s.m}|${g}`; const o = groups.get(k) ?? { m: s.m, g, name: s.name.split(':')[0], n: 0, have: 0, files: [], kinds: new Set() }; o.n++; if (index[s.key]) o.have++; o.files.push(s.key.split('/').pop()); o.kinds.add(KIND[s.kind].w ? `${KIND[s.kind].w}×${KIND[s.kind].h}` : 'bội số của 4'); groups.set(k, o); }
+  for (const s of spec()) { const g = s.key.startsWith('icons/skills') ? `icons/skills/${s.key.split('/')[2].replace(/_\d$/, '')}_*` : s.kind === 'card' ? s.key.replace(/^(heroes|bosses)\/.*?(_awakened)?\/card$/, '$1/<mã>$2/card') : s.key.replace(/[^/]+$/, '*'), k = `${s.m}|${g}`; const o = groups.get(k) ?? { m: s.m, g, name: s.kind === 'card' ? 'Thẻ có nền' : s.name.split(':')[0], n: 0, have: 0, files: [], kinds: new Set() }; o.n++; if (index[s.key]) o.have++; const file = s.key.split('/').pop(); if (!o.files.includes(file)) o.files.push(file); o.kinds.add(KIND[s.kind].w ? `${KIND[s.kind].w}×${KIND[s.kind].h}` : 'bội số của 4'); groups.set(k, o); }
   const order = ['A1', 'A2', 'A3', 'A4', 'Thêm'], rows = [...groups.values()].sort((a, b) => order.indexOf(a.m) - order.indexOf(b.m)), total = rows.filter((r) => r.m !== 'Thêm').reduce((a, r) => a + r.n, 0);
-  return `# DANH SÁCH ART\n\nFile này do \`npm run art:list\` tạo ra. Cột "Đã có" đếm ảnh thật trong \`assets/art/\`. Đừng sửa bảng bằng tay; ghi chú yêu cầu vẽ lại để ở cuối file \`docs/ART_REWORK.md\`.\n\nTổng: ${total} ảnh, cộng ${rows.filter((r) => r.m === 'Thêm').length} chân dung NPC không bắt buộc.\n\n| Đợt | Thư mục trong assets/art/ | Nội dung | File | Kích thước | Đã có |\n|---|---|---|---|---|---|\n${rows.map((r) => `| ${r.m} | \`${r.g}\` | ${r.name} | ${r.files.join(', ')} | ${[...r.kinds].join('; ')} | ${r.have}/${r.n} |`).join('\n')}\n`;
+  return `# DANH SÁCH ART\n\nFile này do \`npm run art:list\` tạo ra. Cột "Đã có" đếm ảnh thật trong \`assets/art/\`. Đừng sửa bảng bằng tay; ghi chú yêu cầu vẽ lại để ở cuối file \`docs/ART_REWORK.md\`.\n\nTổng: ${total} ảnh, cộng ${rows.filter((r) => r.m === 'Thêm').reduce((a, r) => a + r.n, 0)} ảnh không bắt buộc (đợt "Thêm").\n\n| Đợt | Thư mục trong assets/art/ | Nội dung | File | Kích thước | Đã có |\n|---|---|---|---|---|---|\n${rows.map((r) => `| ${r.m} | \`${r.g}\` | ${r.name} | ${r.files.join(', ')} | ${[...r.kinds].join('; ')} | ${r.have}/${r.n} |`).join('\n')}\n`;
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const cmd = process.argv[2] ?? 'build', r = await build();

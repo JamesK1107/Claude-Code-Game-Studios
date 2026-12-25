@@ -11,8 +11,8 @@ export function h<K extends keyof HTMLElementTagNameMap>(tag: K, p: Props = {}, 
 }
 export function put(e: Element, ...kids: Kid[]): void { for (const k of kids) { if (Array.isArray(k)) put(e, ...k); else if (k !== null && k !== undefined && k !== false) e.append(k instanceof Node ? k : String(k)); } }
 export const btn = (t: Kid, f: () => void, cls = '', o: Props = {}): HTMLButtonElement => h('button', { class: `btn ${cls}`, click: f, ...o }, t);
-/** Picture from the art set, or its placeholder. A standing pose used as a portrait or icon is cropped by CSS. */
-export function pic(key: string, cls = '', alt = ''): HTMLImageElement { return h('img', { src: art.url(key), class: `${cls}${art.cropped(key) ? ' crop' : ''}`, alt, draggable: 'false', decoding: 'async' }); }
+/** Picture from the art set, or its placeholder. A standing pose used as a portrait or icon is cropped by CSS, and a card with its own backdrop fills the frame. */
+export function pic(key: string, cls = '', alt = ''): HTMLImageElement { return h('img', { src: art.url(key), class: `${cls}${art.cropped(key) ? ' crop' : art.full(key) ? ' full' : ''}`, alt, draggable: 'false', decoding: 'async' }); }
 /** Small icon: delivered image when present, otherwise a symbol. */
 export function icon(key: string, glyph: string, cls = 'ic'): HTMLElement { return art.has(key) ? h('img', { src: art.url(key), class: cls, alt: '', draggable: 'false' }) : h('span', { class: cls, 'aria-hidden': 'true' }, glyph); }
 export const matIcon = (k: string): HTMLElement => icon(`ui/${k}`, k.startsWith('shard:') ? '🧩' : MATERIALS[k]?.glyph ?? '❔');

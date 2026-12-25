@@ -12,6 +12,7 @@ import { showTitle } from './ui/title';
 
 const fail = (t: string): void => { const e = document.getElementById('fatal')!; e.hidden = false; e.querySelector('p')!.textContent = t; };
 async function boot(): Promise<void> {
+  if (import.meta.env.DEV && new URLSearchParams(location.search).has('art')) { await Promise.all([art.init(), document.fonts.ready]); document.getElementById('loading')?.remove(); (await import('./ui/artview')).showArt(); return; }
   loadSettings(); applySettings(); const cv = document.getElementById('game') as HTMLCanvasElement;
   try { stage.init(cv); } catch { fail('Thiết bị hoặc trình duyệt này không bật được WebGL 2.'); return; }
   cv.addEventListener('webglcontextlost', () => fail('Card đồ họa vừa bị ngắt. Tiến trình đã được lưu, hãy tải lại trang.')); cv.addEventListener('webglcontextrestored', () => location.reload());

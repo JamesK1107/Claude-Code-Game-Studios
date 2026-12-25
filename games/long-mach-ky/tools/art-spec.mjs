@@ -14,6 +14,7 @@ export const KIND = {
   pose: { w: 1024, h: 1024, ground: 960, out: 512, alpha: true, char: true },
   boss: { w: 1536, h: 1536, ground: 1440, out: 768, alpha: true, char: true },
   portrait: { w: 1024, h: 1536, out: 720, alpha: true },
+  card: { w: 1024, h: 1536, out: 1080, alpha: false },
   icon: { w: 256, h: 256, out: 192, alpha: false },
   mapview: { w: 512, h: 512, ground: 480, out: 256, alpha: true, char: true },
   bg: { w: 2560, h: 1080, out: 1920, alpha: false }, bgAlpha: { w: 2560, h: 1080, out: 1920, alpha: true },
@@ -42,6 +43,10 @@ export function spec() {
   for (const u of UI) add(`ui/${u}`, /^(panel|button|logo|drum)/.test(u) ? 'ui' : 'small', 'Giao diện', 'ui', { m: 'A2' });
   for (const x of STORY) add(`story/${x}`, 'bg', 'Tranh truyện', x, { m: 'A4' });
   add('key/title', 'bg', 'Tranh bìa', 'key', { m: 'A2' }); add('key/summon_scene', 'bg', 'Cảnh triệu hồi', 'key', { m: 'A2' }); add('key/app_icon', 'app', 'Biểu tượng app', 'key', { m: 'A4' });
+  // Tall pictures with their own backdrop. Optional: the portrait stands in.
+  const card = (base, name, id) => add(`${base}/card`, 'card', name, id, { m: 'Thêm', optional: true });
+  for (const h of heroes) { card(`heroes/${h.id}`, h.name, h.id); card(`heroes/${h.id}_awakened`, h.awaken.name, h.id); }
+  card('heir/male', 'Hoàng tự nam', 'male'); for (const b of bosses) card(`bosses/${b.id}`, b.name, b.id);
   for (const n of npcs) add(`npcs/${n.id}/portrait`, 'portrait', n.name, n.id, { m: 'Thêm', optional: true });
   return out;
 }

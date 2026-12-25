@@ -2,7 +2,7 @@
 
 File này do `npm run art:list` tạo ra. Cột "Đã có" đếm ảnh thật trong `assets/art/`. Đừng sửa bảng bằng tay; ghi chú yêu cầu vẽ lại để ở cuối file `docs/ART_REWORK.md`.
 
-Tổng: 551 ảnh, cộng 6 chân dung NPC không bắt buộc.
+Tổng: 551 ảnh, cộng 59 ảnh không bắt buộc (đợt "Thêm").
 
 | Đợt | Thư mục trong assets/art/ | Nội dung | File | Kích thước | Đã có |
 |---|---|---|---|---|---|
@@ -97,6 +97,10 @@ Tổng: 551 ảnh, cộng 6 chân dung NPC không bắt buộc.
 | A4 | `heir/female/*` | Hoàng tự nữ | idle, ready, attack, cast, hit, down, portrait, icon, map_front, map_back | 1024×1024; 1024×1536; 256×256; 512×512 | 0/10 |
 | A4 | `story/*` | Tranh truyện | prologue_land, prologue_storehouse, nail_phong_chau, ancestors, nail_long_bien, nail_hai_mon, dai_la_fall, ending | 2560×1080 | 0/8 |
 | A4 | `key/*` | Biểu tượng app | app_icon | 1024×1024 | 0/1 |
+| Thêm | `heroes/<mã>/card` | Thẻ có nền | card | 1024×1536 | 0/24 |
+| Thêm | `heroes/<mã>_awakened/card` | Thẻ có nền | card | 1024×1536 | 0/24 |
+| Thêm | `heir/male/card` | Thẻ có nền | card | 1024×1536 | 0/1 |
+| Thêm | `bosses/<mã>/card` | Thẻ có nền | card | 1024×1536 | 0/4 |
 | Thêm | `npcs/ba_then/*` | Bà Then | portrait | 1024×1536 | 0/1 |
 | Thêm | `npcs/ly_dong/*` | Lý Đông | portrait | 1024×1536 | 0/1 |
 | Thêm | `npcs/co_sen/*` | Cô Sen | portrait | 1024×1536 | 0/1 |

@@ -25,6 +25,7 @@ Names use lowercase ASCII, digits and underscores. IDs come from document 02.
 assets/art/heroes/<id>/<pose>.png            idle ready attack cast hit down
 assets/art/heroes/<id>/portrait.png
 assets/art/heroes/<id>/icon.png
+assets/art/heroes/<id>/card.png                optional; also <id>_awakened/card.png, heir/male/card.png, bosses/<id>/card.png
 assets/art/heroes/<id>_awakened/...          same files, SSR only
 assets/art/heir/<male|female>/...            same files plus map_front.png map_back.png
 assets/art/enemies/<id>/<pose>.png           idle attack hit down
@@ -54,6 +55,7 @@ All master files are PNG, sRGB, 8 bits per channel.
 | Hero, Heir and enemy pose | 1024 × 1024 | Yes | Ground line y = 960, body centered near x = 512, 32 px clear margin elsewhere |
 | Boss pose | 1536 × 1536 | Yes | Ground line y = 1440, centered near x = 768 |
 | Portrait | 1024 × 1536 | Yes | Face in the upper third |
+| Card | 1024 × 1536 | No | Optional. Finished picture with its own backdrop, face in the upper third. The frame may trim the sides or the bottom |
 | Hero icon | 256 × 256 | No | Face fills about 70% |
 | Heir map view | 512 × 512 | Yes | Ground line y = 480 |
 | Battle background far | 2560 × 1080 | No | Key content in the central 1920 px |
@@ -116,7 +118,9 @@ For any missing key, Claude's `ArtRegistry` draws a simple stand-in with the
 correct size and pivot at runtime. Stand-ins are never saved in `assets/art/`.
 
 Partial sets work. A missing pose uses the nearest delivered pose, then `idle`.
-A missing portrait or icon is cropped from `idle`. An awakened hero without art
+A missing portrait or icon is cropped from `idle`.
+Hero lists, hero details, the drum altar and the Heir's profile look for `card`,
+then `portrait`, then `idle`. Skill cut-ins and dialogue always use `portrait`. An awakened hero without art
 uses the normal hero.
 
 The build also repairs common problems and reports them: wrong canvas size, feet
@@ -126,7 +130,13 @@ this contract. A name that is not in the art list is never used.
 
 Optional extra: `npcs/<npc_id>/portrait.png`, same format as a hero portrait.
 
+Character height: every figure is scaled to the same height, then multiplied by
+`data/art_scale.json`, keyed by art folder. A folder that is not listed uses 1.
+
 # 7. VALIDATION
+
+Open `/?art` on the running dev server to see every character at battle size, with
+real, borrowed and stand-in pictures marked.
 
 Claude provides `npm run art:check`, which checks names, sizes, alpha,
 ground line, manifest entries, missing files and files without entries. Art is

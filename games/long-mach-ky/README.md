@@ -31,6 +31,7 @@ Không phải sửa code. Có bao nhiêu ảnh thì game dùng bấy nhiêu, ph�
 | Lệnh | Việc |
 |---|---|
 | `npm run art:check` | Báo ảnh sai tên, sai kích thước, thiếu nền trong suốt |
+| Mở `/?art` khi đang `npm run dev` | Xem mọi nhân vật đúng cỡ trong trận, ô nào là ảnh thật, mượn hay hình tạm |
 | `npm run art:list` | Cập nhật danh sách và đếm ảnh đã có |
 
 Ảnh nên vẽ trước để thấy khác biệt nhanh nhất: `heroes/thach_sanh/idle`, `bosses/moc_tinh/idle`, ba lớp `battle_bg/phong_chau`, sáu ô `map/phong_chau/terrain`.
