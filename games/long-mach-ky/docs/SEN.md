@@ -123,7 +123,7 @@ Làm **ngay sau S00**. Boss đang chờ phiếu này để gắn ảnh. **Boss g
 
 **2. Thẻ tướng có nền**
 - Ảnh cũ của Boss là tranh dọc có sẵn cảnh nền. `portrait` bắt buộc nền trong suốt nên không nhận được.
-- Thêm loại ảnh `card`, 1024×1536, không cần trong suốt, không bắt buộc phải có: `heroes/<mã>/card`, `heroes/<mã>_awakened/card`, `heir/<male|female>/card`, `bosses/<mã>/card`.
+- Thêm loại ảnh `card`, 1024×1536, không cần trong suốt, không bắt buộc phải có: `heroes/<mã>/card`, `heroes/<mã>_awakened/card`, `heir/male/card`, `bosses/<mã>/card`.
 - Thứ tự tìm: `card`, `portrait`, rồi `idle`. Tướng bậc 3 tìm hết trong thư mục `_awakened` rồi mới lùi về thư mục thường.
 - Dùng `card` ở: thẻ trong danh sách tướng, màn hình chi tiết tướng, đài trống và kết quả quay, hồ sơ Long Hoàng. `card` phủ kín khung, giữ tỉ lệ, ưu tiên phần mặt ở trên.
 - Cảnh cắt tuyệt kỹ và khung thoại vẫn dùng `portrait` nền trong suốt.
@@ -155,9 +155,15 @@ Làm **ngay sau S00**. Boss đang chờ phiếu này để gắn ảnh. **Boss g
 **Save**
 - `SAVE_VERSION` lên 2. Save bản demo (version 1) **không nâng cấp**: giữ nguyên trong ô, hiện "Hành trình của bản demo", chỉ cho tải file gốc và xoá. Dùng tiếp cơ chế ô hỏng trong `readSlot`, không được ghi đè.
 
+**Chỉ làm nhân vật nam** (chủ dự án chốt ngày 2026-12-25)
+- Truyện Chương 1 viết cho nam. Ẩn lựa chọn "Công chúa" ở màn tạo nhân vật (`ui/title.ts`), chỉ còn ô nhập tên. Game mới luôn là `male`.
+- **Không xoá code:** giữ `gender` trong save, đường dẫn `heir/female` và cách lùi về ảnh nam, để sau này mở lại được. Bật tắt bằng một chỗ trong dữ liệu.
+- `tools/art-spec.mjs`: ảnh `heir/female/*` không còn bắt buộc, không tính vào số ảnh còn thiếu. Chạy lại `npm run art:list`, sửa số ảnh trong `data.test.ts` cho khớp.
+
 **File chính:** `core/game.ts`, `core/config.ts`, `core/save.ts`, `data/realms.json`, `data/economy.json`, `ui/heroes.ts`, `ui/world.ts`.
 
 **Xong khi**
+- Test: game mới luôn là nhân vật nam, màn tạo nhân vật không còn lựa chọn nữ.
 - Test: đổi `step` sang tên và ngược lại; trần của tướng khi Long Hoàng ở hai cảnh giới; save version 1 không bị ghi đè.
 - Mọi màn hình ghi "Dẫn Khí tầng 3", không còn chữ "cấp" của tướng hay sao.
 - `npm run sim` vẫn đi hết chiến dịch.
