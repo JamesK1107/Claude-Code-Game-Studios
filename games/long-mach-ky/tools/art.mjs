@@ -7,6 +7,7 @@ import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { KIND, spec } from './art-spec.mjs';
+sharp.cache(false); // The cache keeps files open, and Windows then refuses to replace or delete them.
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SRC = process.env.ART_SRC ?? join(ROOT, 'assets/art'), OUT = process.env.ART_OUT ?? join(ROOT, 'public/art');
@@ -85,7 +86,8 @@ export async function build({ quiet = false } = {}) {
   };
   for (let i = 0; i < files.length; i += 6) await Promise.all(files.slice(i, i + 6).map(work));
   // Characters off the contract canvas: one scale per folder, taken from idle, so poses stay consistent with each other.
-  for (const [key, e] of Object.entries(index)) { if (!e.fit) continue; const s = list.get(key), idle = index[key.replace(/[^/]+$/, 'idle')]; const ref = idle?.bh ? idle : e; if (['pose', 'boss'].includes(s.kind) && ref.bh) e.k = +((TARGET_H / ref.bh) * e.bh).toFixed(3); }
+  // Map views of one character stand equally tall. Sites and props keep the size they were drawn at, up to the contract's ground line.
+  for (const [key, e] of Object.entries(index)) { if (!e.fit) continue; const s = list.get(key), idle = index[key.replace(/[^/]+$/, 'idle')]; const ref = idle?.bh ? idle : e; if (['pose', 'boss'].includes(s.kind) && ref.bh) e.k = +((TARGET_H / ref.bh) * e.bh).toFixed(3); else if (s.kind === 'mapview') e.k = TARGET_H; else if (['site', 'prop'].includes(s.kind) && e.bh) e.k = +Math.min(e.bh, KIND[s.kind].ground / KIND[s.kind].h).toFixed(4); }
   for (const e of Object.values(index)) { delete e.fit; delete e.bh; }
   for (const a of man.keys()) if (!seen.has(a)) report.push({ key: a, lv: 'error', t: 'có trong manifest nhưng không thấy file' });
   const keep = new Set(Object.values(next).map((i) => join(OUT, i.e.u))); for (const f of walk(OUT)) if (f.endsWith('.webp') && !keep.has(f)) rmSync(f);

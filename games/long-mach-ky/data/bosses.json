@@ -1,5 +1,6 @@
 [
 {"id":"moc_tinh","name":"Mộc Tinh","region":"phong_chau","tags":["yeu"],"boss":true,"motion":"heavy","color":"#3B5323","glyph":"🌳","stats":{"hp":52000,"atk":2500,"def":420,"spd":104,"crit":0.05},
+ "roots":{"minion":"ma_cay","name":"Rễ","hp":0.6,"atk":0.55,"scale":0.72,"guard":0.25,"every":3,"regrow":3,"charge":"3"},
  "hint":"Khi còn Rễ, thân cây gần như không bị thương. Lúc nó gồng đòn Nghiền Nát, hãy phá chiếc Rễ đang phát sáng để chặn đòn.",
  "skills":[
  {"id":"1","name":"Cành Quét","cost":0,"target":"enemy","anim":"melee","effects":[{"t":"dmg","m":1.0}]},

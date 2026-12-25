@@ -20,13 +20,13 @@ function boardMaterial(s: Sprite, mask: THREE.Texture, n: number, always = false
       #include <colorspace_fragment>
     }` });
 }
-function boardGeo(s: Sprite, flip = false): THREE.BufferGeometry { const g = new THREE.PlaneGeometry(s.aspect, 1); g.translate(s.aspect * (0.5 - s.px), s.py - 0.5, 0); if (flip) g.scale(-1, 1, 1); return g; }
+function boardGeo(s: Sprite): THREE.BufferGeometry { const g = new THREE.PlaneGeometry(s.aspect, 1); g.translate(s.aspect * (0.5 - s.px), s.py - 0.5, 0); g.scale(s.k, s.k, 1); return g; }
 
 export class WorldScene implements View {
   scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(34, 16 / 9, 0.1, 80);
   target = new THREE.Vector3(); private look = new THREE.Vector3(); zoom = 0.86; follow = true; walking = false; moving = false;
   private m: WorldMap; private n: number; private mask: THREE.DataTexture; private cur: Float32Array; private goal: Float32Array; private wait: Float32Array; private busy = true; private tiles: THREE.DataTexture | null = null;
-  private ground!: THREE.Mesh; private mats: THREE.ShaderMaterial[] = []; private texs: THREE.Texture[] = []; private geos: THREE.BufferGeometry[] = []; private corner: Float32Array; private heir: THREE.InstancedMesh | null = null; private heirS: Partial<Record<'front' | 'back', Sprite>> = {}; heirPos = new THREE.Vector3(); private roam = new Map<number, { mesh: THREE.InstancedMesh; pos: THREE.Vector3; to: THREE.Vector3; k: number }>(); private path = new THREE.Group(); private dead = false; private leads = new Map<string, Promise<Sprite>>(); ready = false;
+  private ground!: THREE.Mesh; private mats: THREE.ShaderMaterial[] = []; private texs: THREE.Texture[] = []; private geos: THREE.BufferGeometry[] = []; private corner: Float32Array; private heir: THREE.InstancedMesh | null = null; private heirS: Partial<Record<'front' | 'back', { tex: THREE.Texture; geo: THREE.BufferGeometry }>> = {}; heirPos = new THREE.Vector3(); private roam = new Map<number, { mesh: THREE.InstancedMesh; pos: THREE.Vector3; to: THREE.Vector3; k: number }>(); private path = new THREE.Group(); private dead = false; private leads = new Map<string, Promise<Sprite>>(); ready = false;
   constructor(private s: GameState, public region = s.region) {
     this.m = mapOf(s, region); const n = (this.n = this.m.size); const pal = regionDef(region).palette; this.scene.background = new THREE.Color(pal.fog).lerp(new THREE.Color('#ffffff'), 0.25);
     this.cur = new Float32Array(n * n * 2); this.goal = new Float32Array(n * n * 2); this.wait = new Float32Array(n * n);
@@ -75,16 +75,17 @@ export class WorldScene implements View {
     await Promise.all(Object.entries(out).map(([k, l]) => this.board(`map/${this.region}/props/${k}`, l, k.startsWith('tree') ? 0.03 : k === 'grass' ? 0.06 : 0)));
   }
   private async sites(): Promise<void> { const by: Record<string, { x: number; y: number; s: number }[]> = {}; for (const q of this.m.sites) if (q.type !== 'event' && q.type !== 'npc') (by[q.type] ??= []).push({ x: q.x, y: q.y, s: q.type === 'nail' ? 2 : q.type === 'landmark' ? 1.7 : 1.35 }); await Promise.all(Object.entries(by).map(([k, l]) => this.board(`map/${this.region}/sites/${k}`, l))); }
-  private async hero(): Promise<void> { const [a, b] = await Promise.all([art.sprite(`heir/${this.s.gender}/map_front`), art.sprite(`heir/${this.s.gender}/map_back`)]); if (this.dead) { art.release(a.tex); art.release(b.tex); return; } this.heirS = { front: a, back: b }; this.texs.push(a.tex, b.tex); const g = boardGeo(a), m = boardMaterial(a, this.mask, this.n, true); this.geos.push(g); this.mats.push(m); this.heir = new THREE.InstancedMesh(g, m, 1); this.heir.frustumCulled = false; this.scene.add(this.heir); this.face('front', false); }
+  private async hero(): Promise<void> { const [a, b] = await Promise.all([art.sprite(`heir/${this.s.gender}/map_front`), art.sprite(`heir/${this.s.gender}/map_back`)]); if (this.dead) { art.release(a.tex); art.release(b.tex); return; } const g = boardGeo(a), gb = boardGeo(b), m = boardMaterial(a, this.mask, this.n, true); this.heirS = { front: { tex: a.tex, geo: g }, back: { tex: b.tex, geo: gb } }; this.texs.push(a.tex, b.tex); this.geos.push(g, gb); this.mats.push(m); this.heir = new THREE.InstancedMesh(g, m, 1); this.heir.frustumCulled = false; this.scene.add(this.heir); this.face('front', false); }
   private flip = false;
-  face(d: 'front' | 'back', flip: boolean): void { const s = this.heirS[d]; if (!this.heir || !s) return; (this.heir.material as THREE.ShaderMaterial).uniforms.map.value = s.tex; this.flip = flip; }
+  /** The two pictures may differ in shape, so each brings its own board. */
+  face(d: 'front' | 'back', flip: boolean): void { const s = this.heirS[d]; if (!this.heir || !s) return; this.heir.geometry = s.geo; (this.heir.material as THREE.ShaderMaterial).uniforms.map.value = s.tex; this.flip = flip; }
   /** Reads the land state from the save. A new bloom spreads out from its center. */
   sync(now = false, from?: { x: number; y: number }): void { const R = this.s.regions[this.region], n = this.n; for (let i = 0; i < n * n; i++) { const a = R.restored[i] === '1' ? 1 : 0, b = R.seen[i] === '1' ? 1 : 0; if (from && a !== this.goal[i * 2]) this.wait[i] = Math.hypot((i % n) - from.x, ((i / n) | 0) - from.y) * (n > 10 ? 0.14 : 0.1); this.goal[i * 2] = a; this.goal[i * 2 + 1] = b; if (now) { this.cur[i * 2] = a; this.cur[i * 2 + 1] = b; } } this.busy = true; }
   syncRoam(): void {
     const list = this.s.regions[this.region].roam, live = new Set(list.map((q) => q.id));
     for (const [id, o] of this.roam) if (!live.has(id)) { o.mesh.removeFromParent(); this.roam.delete(id); }
     for (const q of list) { const o = this.roam.get(q.id), p = this.at(q.x, q.y); if (o) { if (!o.to.equals(p)) { o.pos.copy(o.to); o.to.copy(p); o.k = 0; } continue; }
-      if (!this.leads.has(q.lead)) this.leads.set(q.lead, art.sprite(`enemies/${q.lead}/idle`).then((s) => { this.texs.push(s.tex); return s; }));
+      if (!this.leads.has(q.lead)) this.leads.set(q.lead, art.sprite(`enemies/${q.lead}/idle`).then((s) => { if (this.dead) art.release(s.tex); else this.texs.push(s.tex); return s; }));
       void this.leads.get(q.lead)!.then((s) => { if (this.dead || this.roam.has(q.id) || !this.s.regions[this.region].roam.includes(q)) return; const g = boardGeo(s), m = boardMaterial(s, this.mask, this.n); this.geos.push(g); this.mats.push(m); const mesh = new THREE.InstancedMesh(g, m, 1); mesh.frustumCulled = false; this.scene.add(mesh); this.roam.set(q.id, { mesh, pos: this.at(q.x, q.y), to: this.at(q.x, q.y), k: 1 }); }); }
   }
   async walk(x: number, y: number): Promise<void> { const a = this.heirPos.clone(), b = this.at(x, y), dx = b.x - a.x, dz = b.z - a.z; this.face(dz < -0.1 ? 'back' : 'front', dx < -0.1); this.moving = true; this.follow = true; await stage.tween(0.2, (k) => { this.heirPos.lerpVectors(a, b, k); this.heirPos.y += Math.sin(k * Math.PI) * 0.12; }, ease.line); this.moving = false; }

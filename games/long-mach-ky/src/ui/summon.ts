@@ -4,7 +4,7 @@ import { HEROES, heroDef } from '../core/content';
 import { art, drawDrum } from '../presentation/art';
 import { audio } from '../presentation/audio';
 import { settings } from '../platform/storage';
-import { app, dialog, mount, tabs, toast, touch } from './app';
+import { app, dialog, flush, mount, tabs, toast, touch } from './app';
 import { btn, costs, h, pic, type Kid } from './dom';
 import { header } from './world';
 
@@ -12,13 +12,15 @@ const GLOW = { SSR: '#FFD34D', SR: '#C084FC', R: '#7CC7FF', N: '#E5E7EB' };
 export function drumEl(cls = ''): HTMLElement { if (art.has('ui/drum')) return h('img', { src: art.url('ui/drum'), class: cls, alt: '' }); const c = h('canvas', { width: '420', height: '420', class: cls }); drawDrum(c.getContext('2d')!, 210, 210, 200); return c; }
 export function showSummon(): void {
   const s = app.s, f = heroDef(s.summon.featured), free = !s.flags.freeTen, left = ECO.summon.pity - s.summon.pity;
-  const pull = async (n: 1 | 10): Promise<void> => { const c = G.summonCost(s, n); if (!c) { toast('Thiếu Linh Ngọc. Nhận thêm ở mục Nhiệm vụ hoặc khôi phục đất.'); return; } const p = G.summon(s, n); if (!p) return; await touchNow(); await reveal(p); showSummon(); };
-  const touchNow = async (): Promise<void> => { touch(); };
+  // The result is on disk before it is shown, so reloading cannot undo a pull. One pull at a time: saving takes a moment.
+  let busy = false;
+  const show = async (p: G.Pull[]): Promise<void> => { busy = true; await flush(); await reveal(p); showSummon(); };
+  const pull = async (n: 1 | 10): Promise<void> => { if (busy) return; const c = G.summonCost(s, n); if (!c) { toast('Thiếu Linh Ngọc. Nhận thêm ở mục Nhiệm vụ hoặc khôi phục đất.'); return; } const p = G.summon(s, n); if (p) await show(p); };
   mount('page summon', null, h('div', { class: 'sbg', style: `background-image:url("${art.url('key/summon_scene')}")` }), header('Đài Trống'), h('div', { class: 'summonwrap' }, h('div', { class: 'feat', style: `--c:${f.color}` }, pic(`heroes/${f.id}/portrait`, 'big'), h('div', { class: 'featcap' }, h('span', { class: 'rar' }, 'SSR'), h('b', {}, f.name), h('small', {}, `Tỉ lệ cao: ${Math.round(ECO.summon.featuredShare * 100)}% khi ra SSR`))),
     h('div', { class: 'spanel panel' }, h('h2', {}, 'Gọi tên anh linh'), h('p', {}, 'Gõ trống để người xưa nghe thấy. Trùng tướng thì chiêu của tướng đó lên cấp.'), h('p', { class: 'note' }, s.summon.guaranteed ? h('b', {}, `SSR tới chắc chắn là ${f.name}. `) : '', `Còn tối đa ${left} lượt nữa chắc chắn có SSR.`),
       h('div', { class: 'row' }, h('div', { class: 'pullbox' }, btn('Gọi 1 lượt', () => void pull(1), 'ghost'), costs(G.summonCost(s, 1) ?? { ngoc: ECO.summon.cost }, s.bag)), h('div', { class: 'pullbox' }, btn(free ? 'Gọi 10 lượt miễn phí' : 'Gọi 10 lượt', () => void pull(10), `big ${free ? 'pulse' : ''}`), free ? h('small', { class: 'ok' }, 'Chỉ một lần') : costs(G.summonCost(s, 10) ?? { ngoc: ECO.summon.cost * 10 }, s.bag))),
       h('div', { class: 'row' }, btn('Đổi SSR tỉ lệ cao', () => void pickFeatured(), 'ghost sm'), btn('Tỉ lệ và luật', () => void rates(), 'ghost sm'), btn('Lịch sử', () => void history(), 'ghost sm')),
-      h('div', { class: 'box row' }, h('span', {}, 'Gọi thường (chỉ ra tướng N)'), costs({ coins: ECO.summon.commonCost }, s.bag), btn('Gọi', () => { const p = G.commonSummon(s); if (!p) { toast('Thiếu Đồng Tiền'); return; } touch(); void reveal([p]).then(showSummon); }, 'ghost sm')))));
+      h('div', { class: 'box row' }, h('span', {}, 'Gọi thường (chỉ ra tướng N)'), costs({ coins: ECO.summon.commonCost }, s.bag), btn('Gọi', () => { if (busy) return; const p = G.commonSummon(s); if (!p) { toast('Thiếu Đồng Tiền'); return; } void show([p]); }, 'ghost sm')))));
 }
 async function pickFeatured(): Promise<void> { await dialog('Chọn SSR tỉ lệ cao', (c) => h('div', { class: 'grid small' }, HEROES.filter((x) => x.rarity === 'SSR').map((x) => h('button', { class: `hcard r-SSR ${x.id === app.s.summon.featured ? 'on' : ''}`, click: () => { app.s.summon.featured = x.id; touch(); c(); showSummon(); } }, pic(`heroes/${x.id}/portrait`, 'por'), h('span', { class: 'nm' }, x.name)))), { cls: 'wide' }); }
 function rates(): Promise<unknown> { const r = ECO.summon.rates, p = (n: number): string => `${(n * 100).toFixed(3).replace(/0+$/, '').replace(/\.$/, '').replace('.', ',')}%`; const n = (k: string): number => HEROES.filter((x) => x.rarity === k).length;

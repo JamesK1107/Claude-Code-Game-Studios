@@ -1,13 +1,13 @@
 import { Rng } from '../rng';
 import { enemyDef } from '../content';
-import type { Effect, Motion, Passive, SealEffectKind, SkillDef, Stats, StatusId, TargetKind, Trigger } from '../types';
+import type { Effect, Motion, Passive, RootsDef, SealEffectKind, SkillDef, Stats, StatusId, TargetKind, Trigger } from '../types';
 
 export type Side = 'ally' | 'enemy';
 export interface Status { id: StatusId; turns: number; src: number; v: number }
 export interface UnitSetup {
   ref: string; name: string; art: string; level: number; stats: Stats; skills: SkillDef[]; skillLv?: number[];
   passives?: Passive[]; seals?: Partial<Record<SealEffectKind, number>>; tags?: string[]; motion: Motion; color: string; glyph: string;
-  boss?: boolean; heir?: boolean; scale?: number;
+  boss?: boolean; heir?: boolean; scale?: number; roots?: RootsDef;
 }
 export interface Unit extends UnitSetup {
   uid: number; side: Side; slot: number; hp: number; shield: number; gauge: number; dead: boolean; gone: boolean;
@@ -301,7 +301,7 @@ export class Battle {
     if (u.seals?.vsHealthy && v.hp / v.stats.hp > 0.7) m *= 1 + u.seals.vsHealthy;
     if (u.side === 'ally' && this.has('tran_yeu') && v.boss) m *= 1.12;
     if (u.role === 'illusion') m *= 0.08;
-    if (v.boss && v.ref === 'moc_tinh' && this.units.some((x) => x.role === 'root' && !x.dead)) m *= 0.25;
+    if (v.roots && this.units.some((x) => x.role === 'root' && !x.dead)) m *= v.roots.guard;
     const pierce = Math.min(0.9, (f.pierce ?? 0) + (u.seals?.pierce ?? 0));
     const def = this.def(v) * (1 - pierce);
     const crit = this.rng.chance(clamp01(u.stats.crit));
@@ -415,16 +415,16 @@ export class Battle {
       stats: { ...d.stats, hp: Math.round(d.stats.hp * f * k.hp), atk: Math.round(d.stats.atk * f * k.atk), def: Math.round(d.stats.def * f), critDmg: 1.5, hit: 0, res: 0 }, ...over }, 'enemy', slot);
     return u;
   }
-  private spawnRoots(b: Unit): void {
-    for (let i = 0; i < 2; i++) { const r = this.minion('ma_cay', b, { name: `Rễ ${i ? 'Phải' : 'Trái'}`, scale: 0.72 }, { hp: 0.6, atk: 0.55 }); r.role = 'root'; this.emit({ e: 'spawn', unit: structuredClone(r) }); }
+  private spawnRoots(b: Unit, k: RootsDef): void {
+    for (let i = 0; i < 2; i++) { const r = this.minion(k.minion, b, { name: `${k.name} ${i ? 'Phải' : 'Trái'}`, scale: k.scale }, { hp: k.hp, atk: k.atk }); r.role = 'root'; this.emit({ e: 'spawn', unit: structuredClone(r) }); }
   }
-  private bossSetup(b: Unit): void { if (b.ref === 'moc_tinh') this.spawnRoots(b); }
+  private bossSetup(b: Unit): void { if (b.roots) this.spawnRoots(b, b.roots); }
   private rootDown(r: Unit): void {
     const b = this.units.find((x) => x.boss && !x.dead);
     if (!b) return;
     if (r.core && b.charging) {
-      b.charging = undefined;
-      this.emit({ e: 'note', uid: b.uid, text: 'Rễ chính gãy! Nghiền Nát bị chặn.' });
+      const stopped = b.charging; b.charging = undefined;
+      this.emit({ e: 'note', uid: b.uid, text: `Rễ chính gãy! ${stopped} bị chặn.` });
       b.statuses.push({ id: 'stun', turns: 1, src: r.uid, v: 0 }, { id: 'defbreak', turns: 2, src: r.uid, v: 0 });
       this.emit({ e: 'status', uid: b.uid, s: 'stun', turns: 1 }); this.emit({ e: 'status', uid: b.uid, s: 'defbreak', turns: 2 });
     }
@@ -433,16 +433,17 @@ export class Battle {
   /** Boss-only behaviour before its normal skills. Returns true when it used up the turn. */
   private bossTurn(b: Unit): boolean {
     if (b.role === 'seed' && b.hatch) { if (--b.hatch <= 0) { this.hatchSeed(b, true); } else this.emit({ e: 'note', uid: b.uid, text: `Đang ủ (${b.hatch})` }); return true; }
-    if (b.ref === 'moc_tinh') {
-      if (b.charging) { const s = this.skillOf(b, '3'); b.charging = undefined; this.units.forEach((x) => { x.core = false; }); this.use(b, s, this.fighters('ally')[0]); return true; }
+    if (b.roots) {
+      const k = b.roots, s = this.skillOf(b, k.charge);
+      if (b.charging) { b.charging = undefined; this.units.forEach((x) => { x.core = false; }); this.use(b, s, this.fighters('ally')[0]); return true; }
       const roots = this.units.filter((x) => x.role === 'root' && !x.dead);
       b.stacks.beat = (b.stacks.beat ?? 0) + 1;
-      if (!roots.length) { b.stacks.regrow = (b.stacks.regrow ?? 0) + 1; if (b.stacks.regrow >= 3) { this.units = this.units.filter((x) => x.role !== 'root'); this.spawnRoots(b); this.emit({ e: 'note', uid: b.uid, text: 'Rễ mới mọc lên!' }); return true; } }
-      else if (b.stacks.beat % 3 === 0) {
-        b.charging = 'Nghiền Nát';
+      if (!roots.length) { b.stacks.regrow = (b.stacks.regrow ?? 0) + 1; if (b.stacks.regrow >= k.regrow) { this.units = this.units.filter((x) => x.role !== 'root'); this.spawnRoots(b, k); this.emit({ e: 'note', uid: b.uid, text: 'Rễ mới mọc lên!' }); return true; } }
+      else if (b.stacks.beat % k.every === 0) {
+        b.charging = s.name;
         roots.forEach((r) => { r.core = false; });
         const c = this.rng.pick(roots); c.core = true;
-        this.emit({ e: 'note', uid: b.uid, text: 'Mộc Tinh gồng Nghiền Nát! Phá rễ đang phát sáng.' });
+        this.emit({ e: 'note', uid: b.uid, text: `${b.name} gồng ${s.name}! Phá rễ đang phát sáng.` });
         this.emit({ e: 'note', uid: c.uid, text: 'RỄ CHÍNH' });
         return true;
       }

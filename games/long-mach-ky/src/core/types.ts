@@ -37,7 +37,9 @@ export interface HeroDef {
 }
 export interface EnemyDef {
   id: string; name: string; region: string; tags: string[]; boss?: boolean; motion: Motion; color: string; glyph: string;
-  stats: BaseStats; skills: SkillDef[]; hint?: string;
+  stats: BaseStats; skills: SkillDef[]; hint?: string; roots?: RootsDef;
 }
+/** A boss that grows two guards. While one stands, hits on the boss are multiplied by `guard`. Every `every` turns it winds up skill `charge`, which breaking the marked guard cancels. */
+export interface RootsDef { minion: string; name: string; hp: number; atk: number; scale: number; guard: number; every: number; regrow: number; charge: string }
 export type SealEffectKind = 'fireOnTurn' | 'startGauge' | 'vsHealthy' | 'startShield' | 'pierce' | 'healCleanse' | 'burnOnHit' | 'slowOnHit' | 'counter' | 'undying';
 export type SealStat = 'atk' | 'hp' | 'def' | 'atkp' | 'hpp' | 'defp' | 'spd' | 'crit' | 'critDmg' | 'hit' | 'res';

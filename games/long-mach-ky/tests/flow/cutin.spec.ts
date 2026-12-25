@@ -16,6 +16,6 @@ for (const real of [false, true]) test(`tranh cắt cảnh thấy rõ mặt (${r
   await page.evaluate(() => { const go = () => { if (document.querySelector('.cutin.ally')) return; const sk = [...document.querySelectorAll<HTMLElement>('.sk')], big = sk.find((x) => x.textContent!.includes('Trảm') && !x.classList.contains('off')) ?? sk[0]; if (big) { if (!big.classList.contains('on')) big.click(); else (document.querySelector<HTMLElement>('.ubar.pick') ?? big).click(); } setTimeout(go, 100); }; go(); });
   await page.locator('.cutin.ally .face').waitFor({ timeout: 20000 }); await page.waitForTimeout(250);
   const g = await page.evaluate(() => { const f = document.querySelector('.cutin.ally .face')!.getBoundingClientRect(), s = document.querySelector('.cutin.ally .slab')!.getBoundingClientRect(); return { x: f.left + f.width / 2, y: f.top + f.height * 0.22, w: f.width, h: f.height, s: [s.left, s.top, s.right, s.bottom], W: innerWidth, H: innerHeight }; });
-  await page.screenshot({ path: `test-results/shots/8-cutin-${real ? 'real' : 'temp'}.png` }); console.log(JSON.stringify(g)); rmSync(dir, { recursive: true, force: true });
+  await page.screenshot({ path: `test-results/shots/8-cutin-${real ? 'real' : 'temp'}.png` }); console.log(JSON.stringify(g)); rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   expect(g.x).toBeGreaterThan(g.W * 0.12); expect(g.x).toBeLessThan(g.W * 0.6); expect(g.y).toBeGreaterThan(g.H * 0.2); expect(g.y).toBeLessThan(g.H * 0.65);
 });

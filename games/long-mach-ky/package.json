@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "npm run art && vite --host",
-    "build": "npm run typecheck && npm run data:check && npm run art && vite build",
+    "build": "npm run typecheck && npm run data:check && npm run art:check && vite build",
     "preview": "vite preview --host",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
