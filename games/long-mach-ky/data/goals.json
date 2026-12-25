@@ -3,7 +3,7 @@
 {"id":"walk","text":"Đi 25 ô trên bản đồ","stat":"steps","n":25,"give":{"coins":800}},
 {"id":"seal","text":"Cường hóa Linh Ấn 3 lần","stat":"sealUps","n":3,"give":{"tinh_thach":3}},
 {"id":"event","text":"Gặp 2 sự kiện","stat":"events","n":2,"give":{"ngoc":30}},
-{"id":"level","text":"Nâng cấp tướng 5 lần","stat":"levelUps","n":5,"give":{"coins":1000}},
+{"id":"level","text":"Nâng tầng tu vi cho tướng 5 lần","stat":"levelUps","n":5,"give":{"coins":1000}},
 {"id":"dungeon","text":"Vượt 2 tầng bí cảnh","stat":"dungeons","n":2,"give":{"ngoc":40}}],
 "achievements":[
 {"id":"first_win","text":"Thắng trận đầu tiên","stat":"wins","n":1,"give":{"ngoc":50}},

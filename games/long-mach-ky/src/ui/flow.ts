@@ -1,5 +1,6 @@
 import * as G from '../core/game';
 import { TRAITS } from '../core/config';
+import { stepShort } from '../core/realm';
 import { audio } from '../presentation/audio';
 import { heroDef } from '../core/content';
 import { app, dialog, flush, touch } from './app';
@@ -30,5 +31,5 @@ async function afterWin(f: G.FightCtx): Promise<void> {
 export async function traitDialog(tier: number): Promise<void> { audio.fx('level'); const id = await dialog<string>('Chọn một nét của người đứng đầu', (c) => h('div', { class: 'cards3' }, TRAITS.filter((t) => t.tier === tier).map((t) => h('button', { class: 'card choice', click: () => c(t.id) }, h('b', {}, t.name), h('p', {}, t.text)))), { lock: true, cls: 'wide' }); if (id) { G.pickTrait(app.s, id); touch(); } }
 function results(f: G.FightCtx, r: G.Reward): Promise<unknown> {
   if (r.ups.length) setTimeout(() => audio.fx('level'), 350);
-  return dialog(h('span', { class: 'win' }, 'Chiến thắng'), (c) => [h('p', { class: 'muted' }, f.title), gives(r.give), h('div', { class: 'team' }, app.s.team.map((id) => { const x = app.s.heroes[id], u = r.ups.find((q) => q.id === id); return h('div', { class: `mini r-${heroDef(id).rarity}` }, pic(`heroes/${id}/icon`), h('small', {}, `Lv${x.lv}`), u ? h('b', { class: 'up' }, `+${u.to - u.from}`) : h('i', { class: 'xp', style: `--p:${x.lv >= G.levelCap(app.s, x) ? 1 : x.xp / G.xpNeed(x.lv)}` })); })), h('p', { class: 'muted' }, `Mỗi tướng nhận ${r.xp} kinh nghiệm.`), r.seals.length > 0 && h('div', { class: 'seals' }, r.seals.map((x) => sealChip(x))), h('div', { class: 'row end' }, btn('Tiếp tục', () => c()))], { lock: true });
+  return dialog(h('span', { class: 'win' }, 'Chiến thắng'), (c) => [h('p', { class: 'muted' }, f.title), gives(r.give), h('div', { class: 'team' }, app.s.team.map((id) => { const x = app.s.heroes[id], u = r.ups.find((q) => q.id === id); return h('div', { class: `mini r-${heroDef(id).rarity}` }, pic(`heroes/${id}/icon`), h('small', {}, stepShort(x.step)), u ? h('b', { class: 'up' }, `+${u.to - u.from}`) : h('i', { class: 'xp', style: `--p:${x.step >= G.stepCap(app.s) ? 1 : x.xp / G.xpNeed(id, x.step)}` })); })), h('p', { class: 'muted' }, `Mỗi tướng nhận ${r.xp} kinh nghiệm.`), r.seals.length > 0 && h('div', { class: 'seals' }, r.seals.map((x) => sealChip(x))), h('div', { class: 'row end' }, btn('Tiếp tục', () => c()))], { lock: true });
 }

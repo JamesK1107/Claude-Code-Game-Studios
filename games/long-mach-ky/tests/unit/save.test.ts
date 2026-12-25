@@ -12,7 +12,7 @@ describe('đọc ô save', () => {
   test('bản chính hỏng thì lấy bản dự phòng và giữ bản hỏng', () => { const m = damaged('A'); expect(readSlot({ main: m, bak: good('B') })).toMatchObject({ kind: 'ok', restored: true, s: { name: 'B' }, bad: [m] }); });
   test('hỏng cả hai bản thì báo hỏng, không báo trống', () => { const main = damaged('A'), bak = damaged('B'); expect(readSlot({ main, bak })).toEqual({ kind: 'broken', why: 'damaged', files: [main, bak] }); });
   test('bản chính mới hơn thì không lùi về bản dự phòng cũ', () => { const main = newer('A'); expect(readSlot({ main, bak: good('B') })).toEqual({ kind: 'broken', why: 'newer', files: [main] }); });
-  test('dữ liệu lạ hoặc rỗng ruột là hỏng, không làm sập', () => { for (const main of [null, 'x', 42, {}, pack({} as G.GameState), pack({ version: 1 } as G.GameState)]) expect(readSlot({ main })).toMatchObject({ kind: 'broken', why: 'damaged' }); });
+  test('dữ liệu lạ hoặc rỗng ruột là hỏng, không làm sập', () => { for (const main of [null, 'x', 42, {}, pack({} as G.GameState), pack({ version: 2 } as G.GameState)]) expect(readSlot({ main })).toMatchObject({ kind: 'broken', why: 'damaged' }); });
 });
 describe('ghi ô save', () => {
   const next = good('Mới');

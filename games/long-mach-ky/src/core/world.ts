@@ -5,9 +5,8 @@ export type SiteType = 'village' | 'market' | 'shrine' | 'altar' | 'dungeon' | '
 export interface Site { id: string; type: SiteType; x: number; y: number; ref?: string }
 export interface WorldMap { region: string; size: number; tiles: Terrain[]; height: number[]; sites: Site[]; start: { x: number; y: number }; attempts: number }
 export const COST: Record<Terrain, number> = { road: 1, plain: 1, forest: 2, hill: 2, river: 3, mountain: Infinity };
-export interface Travel { chanDat?: boolean; river?: number; flight?: boolean }
+export interface Travel { chanDat?: boolean; river?: number }
 export function tileCost(t: Terrain, tr: Travel = {}): number {
-  if (tr.flight) return 1;
   if (t === 'mountain') return Infinity;
   if (t === 'river') return tr.river ?? COST.river;
   return tr.chanDat && (t === 'forest' || t === 'hill') ? 1 : COST[t];

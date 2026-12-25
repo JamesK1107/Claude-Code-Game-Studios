@@ -1,9 +1,16 @@
 {"realms":[
-{"id":"bo_chinh","name":"Bồ Chính","cap":20},
-{"id":"lac_tuong","name":"Lạc Tướng","cap":25,"need":{"merit":100,"coins":2000,"mat":"linh_moc","n":10},"trial":{"level":15,"waves":[["ma_xo","ho_tinh_rung","ma_xo"],["ho_tinh_rung","binh_dau","ho_tinh_rung"]],"rule":"Vượt hai đợt quái liên tiếp"}},
-{"id":"lac_hau","name":"Lạc Hầu","cap":32,"need":{"merit":260,"coins":8000,"mat":"linh_thuy","n":12},"trial":{"level":26,"waves":[["ma_ga","cao_con","ma_da"],["quy_nhap_trang","ma_ga","quy_nhap_trang"]],"rule":"Kẻ địch dai và có độc"}},
-{"id":"quan_lang","name":"Quan Lang","cap":40,"need":{"merit":460,"coins":20000,"mat":"linh_hai","n":15},"trial":{"level":33,"waves":[["linh_cua","dai_bang_tinh","linh_cua"],["chan_tinh","thuong_luong","dai_bang_tinh"]],"rule":"Địch thủ dày và ra đòn nhanh"}},
-{"id":"hung_vuong","name":"Hùng Vương","cap":40}],
+{"id":"khai_tam","name":"Khai Tâm"},
+{"id":"dan_khi","name":"Dẫn Khí"},
+{"id":"thong_mach","name":"Thông Mạch"},
+{"id":"tu_linh","name":"Tụ Linh"},
+{"id":"ngu_hon","name":"Ngự Hồn"},
+{"id":"tran_quoc","name":"Trấn Quốc"},
+{"id":"hoa_rong","name":"Hoá Rồng"},
+{"id":"van_xuan","name":"Vạn Xuân"}],
+"cultivation":{"floors":9,"lead":2,"heirSteps":2,"heirMax":18,"retreatDays":3,"retreatMerit":10,
+ "merit":[14,18,22,26,30,34,38,42,0,50,58,66,74,82,90,98,106]},
+"trials":[
+{"to":1,"boss":"moc_tinh","after":"phong_chau","level":15,"waves":[["ma_xo","ho_tinh_rung","ma_xo"],["ho_tinh_rung","binh_dau","ho_tinh_rung"]],"rule":"Vượt hai đợt quái liên tiếp"}],
 "traits":[
 {"id":"nho_ten","tier":1,"name":"Người Nhớ Tên","text":"Khi một đồng đội ngã xuống, nhận 1 Linh Hỏa."},
 {"id":"trong_day","tier":1,"name":"Trống Đầy","text":"Vào trận với 6 Linh Hỏa."},
@@ -15,6 +22,6 @@
 {"id":"ben_bi","tier":3,"name":"Bền Bỉ","text":"Cả đội +12% máu."},
 {"id":"nhanh_nhay","tier":3,"name":"Nhanh Nhạy","text":"Cả đội +6 Tốc."}],
 "decrees":{
-"phong_chau":[{"id":"mo_kho","name":"Mở kho lương","good":"Thu nhập hằng tháng +50%","bad":"Quái lang thang nhiều hơn","coins":1.5,"roam":1.5},{"id":"tuyen_binh","name":"Tuyển trai tráng","good":"Kinh nghiệm trận đấu +20%","bad":"Thu nhập hằng tháng −25%","xp":1.2,"coins":0.75},{"id":"dung_den","name":"Dựng lại đền","good":"Nghỉ ở miếu không tốn ngày, công đức +10%","bad":"Giá hàng +10%","merit":1.1,"price":1.1,"rest":1}],
-"long_bien":[{"id":"mo_cho","name":"Mở chợ đêm","good":"Giá hàng −20%","bad":"Quái lang thang nhiều hơn","price":0.8,"roam":1.4},{"id":"dap_de","name":"Đắp đê","good":"Qua sông chỉ tốn 1 ngày","bad":"Thu nhập hằng tháng −20%","river":1,"coins":0.8},{"id":"tha_cao","name":"Tha cho bầy cáo","good":"Tỉ lệ rơi Linh Ấn +15%","bad":"Vài người dân bất bình, công đức −10%","seal":1.15,"merit":0.9}],
-"hai_mon":[{"id":"lap_doi_thuyen","name":"Lập đội thuyền","good":"Thu nhập hằng tháng +40%","bad":"Giá hàng +10%","coins":1.4,"price":1.1},{"id":"dan_xep","name":"Dàn xếp hai thần","good":"Công đức +20%","bad":"Kinh nghiệm trận đấu −10%","merit":1.2,"xp":0.9},{"id":"canh_bien","name":"Lập chòi canh biển","good":"Quái lang thang ít hẳn","bad":"Thu nhập hằng tháng −20%","roam":0.4,"coins":0.8}]}}
+"phong_chau":[{"id":"mo_kho","name":"Mở kho lương","good":"Thu nhập hằng tháng +50%","bad":"Quái lang thang nhiều hơn","coins":1.5,"roam":1.5},{"id":"tuyen_binh","name":"Tuyển trai tráng","good":"Kinh nghiệm trận đấu +20%","bad":"Thu nhập hằng tháng −25%","xp":1.2,"coins":0.75},{"id":"dung_den","name":"Dựng lại đền","good":"Nghỉ ở miếu không tốn ngày, tu vi Long Hoàng +10%","bad":"Giá hàng +10%","merit":1.1,"price":1.1,"rest":1}],
+"long_bien":[{"id":"mo_cho","name":"Mở chợ đêm","good":"Giá hàng −20%","bad":"Quái lang thang nhiều hơn","price":0.8,"roam":1.4},{"id":"dap_de","name":"Đắp đê","good":"Qua sông chỉ tốn 1 ngày","bad":"Thu nhập hằng tháng −20%","river":1,"coins":0.8},{"id":"tha_cao","name":"Tha cho bầy cáo","good":"Tỉ lệ rơi Linh Ấn +15%","bad":"Vài người dân bất bình, tu vi Long Hoàng −10%","seal":1.15,"merit":0.9}],
+"hai_mon":[{"id":"lap_doi_thuyen","name":"Lập đội thuyền","good":"Thu nhập hằng tháng +40%","bad":"Giá hàng +10%","coins":1.4,"price":1.1},{"id":"dan_xep","name":"Dàn xếp hai thần","good":"Tu vi Long Hoàng +20%","bad":"Kinh nghiệm trận đấu −10%","merit":1.2,"xp":0.9},{"id":"canh_bien","name":"Lập chòi canh biển","good":"Quái lang thang ít hẳn","bad":"Thu nhập hằng tháng −20%","roam":0.4,"coins":0.8}]}}

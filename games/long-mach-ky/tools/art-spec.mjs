@@ -23,7 +23,7 @@ export const KIND = {
   ui: { out: 512, alpha: true }, app: { w: 1024, h: 1024, out: 512, alpha: false },
 };
 export function spec() {
-  const heroes = read('heroes'), enemies = read('enemies'), bosses = read('bosses'), regions = read('regions').map((r) => r.id), seals = read('seals').sets, npcs = read('npcs');
+  const heroes = read('heroes'), enemies = read('enemies'), bosses = read('bosses'), regions = read('regions').map((r) => r.id), seals = read('seals').sets, npcs = read('npcs'), genders = read('heir').genders;
   const slice = new Set(['thach_sanh', 'cao_lo', 'mai_an_tiem', 'nghe_da', 'ma_troi', 'thanh_giong', 'ma_cay', 'ho_tinh_rung', 'binh_dau', 'moc_tinh', 'phong_chau', 'trong_dong', 'tre_nga', 'mai_rua']);
   const out = [];
   const add = (key, kind, name, id, extra = {}) => out.push({ key, kind, name, m: ['thach_sanh', 'moc_tinh'].includes(id) || (id === 'phong_chau' && key.startsWith('battle_bg')) ? 'A1' : slice.has(id) ? 'A2' : 'A3', ...extra });
@@ -33,7 +33,7 @@ export function spec() {
     for (const i of [1, 2, 3]) add(`icons/skills/${h.id}_${i}`, 'small', `${h.name}: ${h.skills[i - 1].name}`, h.id);
     if (h.rarity === 'SSR') { for (const p of POSES) add(`heroes/${h.id}_awakened/${p}`, 'pose', h.awaken.name, h.id, { m: 'A4', facing: 'right' }); add(`heroes/${h.id}_awakened/portrait`, 'portrait', h.awaken.name, h.id, { m: 'A4' }); add(`heroes/${h.id}_awakened/icon`, 'icon', h.awaken.name, h.id, { m: 'A4' }); }
   }
-  for (const g of ['male', 'female']) { const m = { m: g === 'male' ? 'A2' : 'A4' }, n = g === 'male' ? 'Hoàng tự nam' : 'Hoàng tự nữ'; for (const p of POSES) add(`heir/${g}/${p}`, 'pose', n, g, { ...m, facing: 'right' }); add(`heir/${g}/portrait`, 'portrait', n, g, m); add(`heir/${g}/icon`, 'icon', n, g, m); add(`heir/${g}/map_front`, 'mapview', n, g, m); add(`heir/${g}/map_back`, 'mapview', n, g, m); }
+  for (const g of ['male', 'female']) { const m = { m: g === 'male' ? 'A2' : 'A4', ...(genders.includes(g) ? {} : { m: 'Thêm', optional: true }) }, n = g === 'male' ? 'Hoàng tự nam' : 'Hoàng tự nữ'; for (const p of POSES) add(`heir/${g}/${p}`, 'pose', n, g, { ...m, facing: 'right' }); add(`heir/${g}/portrait`, 'portrait', n, g, m); add(`heir/${g}/icon`, 'icon', n, g, m); add(`heir/${g}/map_front`, 'mapview', n, g, m); add(`heir/${g}/map_back`, 'mapview', n, g, m); }
   for (const e of enemies) for (const p of ['idle', 'attack', 'hit', 'down']) add(`enemies/${e.id}/${p}`, 'pose', e.name, e.id, { facing: 'left' });
   for (const b of bosses) { for (const p of POSES) add(`bosses/${b.id}/${p}`, 'boss', b.name, b.id, { facing: 'left' }); add(`bosses/${b.id}/portrait`, 'portrait', b.name, b.id); }
   for (const r of [...regions, 'dai_la']) { add(`battle_bg/${r}/far`, 'bg', 'Nền xa', r); add(`battle_bg/${r}/mid`, 'bgAlpha', 'Nền giữa', r); add(`battle_bg/${r}/near`, 'bgAlpha', 'Nền gần', r); }

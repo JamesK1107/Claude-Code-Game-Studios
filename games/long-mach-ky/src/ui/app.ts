@@ -29,7 +29,7 @@ export function toast(...k: Kid[]): void { const e = h('div', { class: 'toast', 
 
 let timer = 0, chain: Promise<Saved> = Promise.resolve('ok'), warned: Saved = 'ok', since = performance.now();
 export function touch(): void { clearTimeout(timer); timer = window.setTimeout(() => void flush(), 500); }
-const WARN = { memory: 'Trình duyệt không lưu được. Hãy vào Cài đặt, bấm Xuất file save trước khi đóng trang.', newer: 'Ô này có save từ bản game mới hơn nên không lưu đè. Hãy xuất file save rồi tải lại trang.' };
+const WARN = { memory: 'Trình duyệt không lưu được. Hãy vào Cài đặt, bấm Xuất file save trước khi đóng trang.', kept: 'Ô này đang giữ một save của bản game khác nên không lưu đè. Hãy xuất file save rồi tải lại trang.' };
 /** Saves now. Resolves to how it went, and warns once each time saving starts to fail. */
 export function flush(): Promise<Saved> { clearTimeout(timer); if (!app.s) return Promise.resolve('ok'); const n = performance.now(); app.s.playMs += Math.min(n - since, 600000); since = n; const s = app.s, slot = app.slot; chain = chain.then(() => save(slot, s)).then((r) => { if (r !== 'ok' && r !== warned) toast(WARN[r]); warned = r; return r; }); return chain; }
 document.addEventListener('visibilitychange', () => { if (document.hidden) void flush(); else since = performance.now(); });

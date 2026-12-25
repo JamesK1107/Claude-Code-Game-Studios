@@ -3,6 +3,6 @@
  "terrain":{"forest":0.3,"hill":0.14,"river":0.07,"mountain":0.07},"palette":{"ground":"#7DB55B","forest":"#3F7D3A","hill":"#B07A45","river":"#4AA3C7","mountain":"#6B7280","road":"#D9B77E","sky":"#BFE6F2","fog":"#DDEFE3"},"sites":{"shrine":2,"den":3,"event":6}},
 {"id":"long_bien","name":"Đầm Long Biên","size":24,"level":[18,27],"boss":"ho_tinh","material":"linh_thuy","enemies":["ma_da","cao_con","quy_nhap_trang","ma_ga"],"realm":1,
  "terrain":{"forest":0.13,"hill":0.05,"river":0.3,"mountain":0.02},"palette":{"ground":"#8CC084","forest":"#2F855A","hill":"#C9A66B","river":"#3BA7A0","mountain":"#718096","road":"#E3C58F","sky":"#F9D8E4","fog":"#F3E1EA"},"sites":{"shrine":2,"den":4,"event":8}},
-{"id":"hai_mon","name":"Hải Môn","size":26,"level":[27,34],"boss":"ngu_tinh","material":"linh_hai","enemies":["thuong_luong","chan_tinh","dai_bang_tinh","linh_cua"],"realm":2,
+{"id":"hai_mon","name":"Hải Môn","size":26,"level":[27,34],"boss":"ngu_tinh","material":"linh_hai","enemies":["thuong_luong","chan_tinh","dai_bang_tinh","linh_cua"],"realm":1,
  "terrain":{"forest":0.1,"hill":0.1,"river":0.26,"mountain":0.1},"palette":{"ground":"#E8D9A8","forest":"#4C9F70","hill":"#C2A878","river":"#22A7C0","mountain":"#8A97A8","road":"#F2E4C0","sky":"#B5EAF0","fog":"#E2F5F7"},"sites":{"shrine":3,"den":4,"event":8}}
 ]

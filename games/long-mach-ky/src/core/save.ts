@@ -4,9 +4,12 @@ export function checksum(t: string): string { let a = 1, b = 0; for (let i = 0; 
 export function pack(s: GameState): SaveFile { const body = JSON.stringify(s); return { app: 'long-mach-ky', version: s.version, sum: checksum(body), body }; }
 /** The save was written by a newer build. It is healthy, so it must never be replaced by an older one. */
 export class NewerSaveError extends Error {}
+/** The save comes from the 0.1 demo. Its rules are gone, so it is kept as it is and never replaced. */
+export class DemoSaveError extends Error {}
+/** First save version of the chapter rules. Anything older is a demo save. */
+const FIRST = 2;
 /** Steps that bring an older save to the current version, keyed by the version they start from. */
 const MIGRATIONS: Record<number, (s: Record<string, unknown>) => void> = {
-  0: (s) => { s.month ??= { n: 0, bought: {}, stats: {}, claimed: [] }; s.achieved ??= []; },
 };
 export function unpack(f: unknown): GameState {
   const x = f as SaveFile;
@@ -15,6 +18,7 @@ export function unpack(f: unknown): GameState {
   const s = JSON.parse(x.body) as GameState;
   if (!Number.isInteger(s?.version) || !s.heir || !s.heroes) throw new Error('File save bị hỏng');
   if (s.version > SAVE_VERSION) throw new NewerSaveError('File save từ phiên bản mới hơn');
+  if (s.version < FIRST) throw new DemoSaveError('Save của bản demo không dùng được với luật mới');
   while (s.version < SAVE_VERSION) { MIGRATIONS[s.version]?.(s as unknown as Record<string, unknown>); s.version++; }
   return s;
 }
@@ -24,24 +28,27 @@ export interface SlotFiles { main?: unknown; bak?: unknown; bad?: unknown[] }
 export type SlotRead =
   | { kind: 'empty' }
   | { kind: 'ok'; s: GameState; restored: boolean; bad: unknown[] }
-  | { kind: 'broken'; why: 'newer' | 'damaged'; files: unknown[] };
-type Check = { kind: 'none' } | { kind: 'ok'; s: GameState } | { kind: 'newer' | 'damaged' };
-function check(f: unknown): Check { if (f === undefined) return { kind: 'none' }; try { return { kind: 'ok', s: unpack(f) }; } catch (e) { return { kind: e instanceof NewerSaveError ? 'newer' : 'damaged' }; } }
+  | { kind: 'broken'; why: Kept | 'damaged'; files: unknown[] };
+/** Healthy saves this build cannot play, and must not write over. */
+type Kept = 'newer' | 'demo';
+type Check = { kind: 'none' } | { kind: 'ok'; s: GameState } | { kind: Kept | 'damaged' };
+const kept = (k: Check['kind']): k is Kept => k === 'newer' || k === 'demo';
+function check(f: unknown): Check { if (f === undefined) return { kind: 'none' }; try { return { kind: 'ok', s: unpack(f) }; } catch (e) { return { kind: e instanceof NewerSaveError ? 'newer' : e instanceof DemoSaveError ? 'demo' : 'damaged' }; } }
 /** Decides what a slot holds. Only a slot with nothing stored counts as empty. */
 export function readSlot(d: SlotFiles): SlotRead {
   const main = check(d.main), bak = check(d.bak), bad = d.bad ?? [];
   if (main.kind === 'ok') return { kind: 'ok', s: main.s, restored: false, bad };
-  if (main.kind === 'newer') return { kind: 'broken', why: 'newer', files: [d.main] };
+  if (kept(main.kind)) return { kind: 'broken', why: main.kind, files: [d.main] };
   if (bak.kind === 'ok') return { kind: 'ok', s: bak.s, restored: true, bad: main.kind === 'damaged' ? [...bad, d.main] : bad };
   const files = [d.main, d.bak, ...bad].filter((f) => f !== undefined);
-  return files.length ? { kind: 'broken', why: bak.kind === 'newer' ? 'newer' : 'damaged', files } : { kind: 'empty' };
+  return files.length ? { kind: 'broken', why: kept(bak.kind) ? bak.kind : 'damaged', files } : { kind: 'empty' };
 }
-/** Plans one write without losing anything: unreadable saves move to `bad`, a good backup stays, and a newer save blocks the write (null). */
+/** Plans one write without losing anything: unreadable saves move to `bad`, a good backup stays, and a newer or demo save blocks the write (null). */
 export function planWrite(d: SlotFiles, next: SaveFile): SlotFiles | null {
   const main = check(d.main).kind, bak = check(d.bak).kind, bad = [...(d.bad ?? [])];
-  if (main === 'newer') return null;
+  if (kept(main)) return null;
   if (main === 'damaged') bad.push(d.main);
-  if (bak === 'newer' || bak === 'damaged') bad.push(d.bak);
+  if (kept(bak) || bak === 'damaged') bad.push(d.bak);
   const out: SlotFiles = { main: next, bad };
   if (main === 'ok') out.bak = d.main; else if (bak === 'ok') out.bak = d.bak;
   return out;

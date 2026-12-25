@@ -1,5 +1,6 @@
 import * as G from '../core/game';
-import { ECO, REALMS } from '../core/config';
+import { CULTIVATION, ECO, REALMS } from '../core/config';
+import { FLOORS, realmOf, stepName, stepShort } from '../core/realm';
 import { HEROES, SEALS, enemyDef, heroDef, sealSet } from '../core/content';
 import { audio } from '../presentation/audio';
 import { app, confirmBox, dialog, mount, toast, touch } from './app';
@@ -9,14 +10,13 @@ import { skillGlyph, skillKey } from './battle';
 import { header } from './world';
 import { art } from '../presentation/art';
 
-export const stars = (n: number): HTMLElement => h('span', { class: 'stars', 'aria-label': `${n} sao` }, '★'.repeat(n));
 const RANK = { SSR: 4, SR: 3, R: 2, N: 1 };
 export const artId = (id: string): string => (app.s.heroes[id]?.awake && heroDef(id).rarity === 'SSR' ? `${id}_awakened` : id);
 export function heroCard(id: string, o: { click?: () => void; on?: boolean; locked?: boolean; badge?: Kid } = {}): HTMLElement {
   const d = heroDef(id), x = app.s.heroes[id], fr = `ui/frame_${d.rarity.toLowerCase()}`;
-  return h('button', { class: `hcard r-${d.rarity} ${o.on ? 'on' : ''} ${o.locked ? 'locked' : ''}`, click: o.click, 'aria-label': `${d.name}, ${d.rarity}${x ? `, cấp ${x.lv}` : ''}` }, pic(`heroes/${artId(id)}/card`, 'por'), art.has(fr) && h('img', { class: 'frame', src: art.url(fr), alt: '' }), h('span', { class: 'rar' }, d.rarity), x && h('span', { class: 'lv' }, `Lv${x.lv}`), o.badge && h('span', { class: 'badge' }, o.badge), h('span', { class: 'nm' }, d.name, x && stars(x.star)));
+  return h('button', { class: `hcard r-${d.rarity} ${o.on ? 'on' : ''} ${o.locked ? 'locked' : ''}`, click: o.click, 'aria-label': `${d.name}, ${d.rarity}${x ? `, ${stepName(x.step)}` : ''}` }, pic(`heroes/${artId(id)}/card`, 'por'), art.has(fr) && h('img', { class: 'frame', src: art.url(fr), alt: '' }), h('span', { class: 'rar' }, d.rarity), x && h('span', { class: 'lv' }, stepShort(x.step)), o.badge && h('span', { class: 'badge' }, o.badge), h('span', { class: 'nm' }, d.name));
 }
-const owned = (): string[] => Object.keys(app.s.heroes).sort((a, b) => RANK[heroDef(b).rarity] - RANK[heroDef(a).rarity] || app.s.heroes[b].lv - app.s.heroes[a].lv);
+const owned = (): string[] => Object.keys(app.s.heroes).sort((a, b) => RANK[heroDef(b).rarity] - RANK[heroDef(a).rarity] || app.s.heroes[b].step - app.s.heroes[a].step);
 
 // ---------- team ----------
 export function teamPicker(changed: () => void): HTMLElement {
@@ -26,7 +26,7 @@ export function teamPicker(changed: () => void): HTMLElement {
 }
 export async function prepare(f: G.FightCtx): Promise<boolean> {
   return !!(await dialog<boolean>(f.title, (c) => { const pw = h('b', {}), upd = (): void => { pw.textContent = num(G.teamPower(app.s)); }; upd(); const ids = [...new Set(f.waves.flat())];
-    return [h('div', { class: 'prep' }, h('div', {}, h('p', {}, `Địch cấp ${f.level}`, f.waves.length > 1 && `, ${f.waves.length} đợt`), h('div', { class: 'foes' }, ids.map((id) => h('span', { class: 'foe' }, pic(`${enemyDef(id).boss ? 'bosses' : 'enemies'}/${id}/idle`, 'crop'), enemyDef(id).name)))), h('p', {}, 'Lực chiến đội: ', pw)), f.hint && h('p', { class: 'note' }, f.hint), teamPicker(upd), h('div', { class: 'row end sticky' }, btn('Để sau', () => c(false), 'ghost'), btn('Vào trận', () => c(true), 'big'))]; }, { cls: 'wide' }));
+    return [h('div', { class: 'prep' }, h('div', {}, h('p', {}, `Địch: ${stepName(f.level)}`, f.waves.length > 1 && `, ${f.waves.length} đợt`), h('div', { class: 'foes' }, ids.map((id) => h('span', { class: 'foe' }, pic(`${enemyDef(id).boss ? 'bosses' : 'enemies'}/${id}/idle`, 'crop'), enemyDef(id).name)))), h('p', {}, 'Lực chiến đội: ', pw)), f.hint && h('p', { class: 'note' }, f.hint), teamPicker(upd), h('div', { class: 'row end sticky' }, btn('Để sau', () => c(false), 'ghost'), btn('Vào trận', () => c(true), 'big'))]; }, { cls: 'wide' }));
 }
 
 // ---------- list and detail ----------
@@ -36,19 +36,18 @@ export function showHeroes(): void {
   draw(); mount('page', null, header('Tướng'), h('div', { class: 'scroll' }, bar, grid));
 }
 export function showHero(id: string, tab = 0): void {
-  const s = app.s, d = heroDef(id), x = s.heroes[id], list = owned(), st = G.heroStats(s, x), cap = G.levelCap(s, x), go = (n: number): void => showHero(list[(list.indexOf(id) + n + list.length) % list.length], tab);
+  const s = app.s, d = heroDef(id), x = s.heroes[id], list = owned(), st = G.heroStats(s, x), cap = G.stepCap(s), need = G.xpNeed(id, x.step), go = (n: number): void => showHero(list[(list.indexOf(id) + n + list.length) % list.length], tab);
   const act = (e: string | null, ok = 'level'): void => { if (e) { toast(e); return; } audio.fx(ok as 'level'); touch(); showHero(id, tab); };
   const upMany = (): void => { let n = 0, e: string | null = null; while (n < 5 && !(e = G.levelUp(s, id))) n++; if (n) { audio.fx('level'); touch(); showHero(id, tab); } else toast(e ?? ''); };
   const rows: [string, string][] = [['Máu', num(st.hp)], ['Công', num(st.atk)], ['Giáp', num(st.def)], ['Tốc', String(st.spd)], ['Tỉ lệ bạo', statVal('crit', st.crit)], ['Sát thương bạo', statVal('critDmg', st.critDmg)], ['Chính xác', statVal('hit', st.hit)], ['Kháng', statVal('res', st.res)]];
-  const star = ECO.starCost[String(x.star + 1)], panels: { name: string; body: () => Kid }[] = [
-    { name: 'Chỉ số', body: () => [h('div', { class: 'stats' }, rows.map(([a, b]) => h('div', {}, h('span', {}, a), h('b', {}, b)))), h('div', { class: 'box' }, h('b', {}, `Cấp ${x.lv}/${cap}`), h('div', { class: 'track' }, h('i', { class: 'hp gold', style: `transform:scaleX(${x.lv >= cap ? 1 : x.xp / G.xpNeed(x.lv)})` })), x.lv >= cap ? h('p', { class: 'muted' }, x.lv >= ECO.levelCap[String(x.star)] ? 'Đã tới giới hạn sao. Nâng sao để lên tiếp.' : `Cảnh giới ${REALMS[s.heir.realm].name} giới hạn cấp ${REALMS[s.heir.realm].cap}.`) : h('div', { class: 'row' }, costs({ coins: G.levelCost(x.lv) }, s.bag), btn('Lên cấp', () => act(G.levelUp(s, id))), btn('+5', upMany, 'ghost'))),
-      h('div', { class: 'box' }, h('b', {}, 'Nâng sao ', stars(x.star)), star ? h('div', { class: 'row' }, costs({ ...star }, s.bag), btn('Nâng sao', () => act(G.starUp(s, id)), x.lv < ECO.levelCap[String(x.star)] ? 'off' : '')) : h('p', { class: 'muted' }, 'Đã đủ 6 sao.'), star && x.lv < ECO.levelCap[String(x.star)] && h('p', { class: 'muted' }, `Cần cấp ${ECO.levelCap[String(x.star)]} trước.`))] },
+  const panels: { name: string; body: () => Kid }[] = [
+    { name: 'Chỉ số', body: () => [h('div', { class: 'stats' }, rows.map(([a, b]) => h('div', {}, h('span', {}, a), h('b', {}, b)))), h('div', { class: 'box' }, h('b', {}, `Tu vi: ${stepName(x.step)}`), h('div', { class: 'track' }, h('i', { class: 'hp gold', style: `transform:scaleX(${x.step >= cap ? 1 : x.xp / need})` })), x.step >= cap ? h('p', { class: 'muted' }, `Đã chạm trần. Tướng chỉ được hơn Long Hoàng ${CULTIVATION.lead} cảnh giới: Long Hoàng ở ${REALMS[realmOf(s.heir.step)].name} thì tối đa ${REALMS[realmOf(cap)].name} tầng ${FLOORS}.`) : h('div', { class: 'row' }, costs({ coins: G.levelCost(x.step) }, s.bag), btn('Lên tầng', () => act(G.levelUp(s, id))), btn('+5', upMany, 'ghost')))] },
     { name: 'Chiêu', body: () => [d.skills.map((k, i) => h('div', { class: 'box skill' }, icon(skillKey({ ref: id }, k, d.skills), skillGlyph(k, d.glyph), 'ski'), h('div', {}, h('b', {}, k.name), h('span', { class: 'tag' }, k.effects ? ((k.cost ?? 0) ? `${k.cost} Linh Hỏa` : 'Đòn thường') : 'Nội tại'), h('span', { class: 'tag' }, `Cấp ${x.sk[i]}`), h('p', {}, skillText(k))))), h('p', { class: 'muted' }, 'Gọi trùng tướng để nâng cấp chiêu.')] },
     { name: 'Linh Ấn', body: () => { const b = G.sealBonus(s, x); return [h('div', { class: 'seal6' }, x.seals.map((u, i) => { const q = s.seals.find((z) => z.uid === u); return h('button', { class: 'slot', click: () => void pickSeal(id, i + 1).then(() => showHero(id, 2)) }, q ? sealChip(q) : h('span', { class: 'none' }, `Ô ${i + 1}`)); })), h('div', { class: 'row' }, btn('Gắn nhanh', () => { const n = G.autoEquip(s, id); touch(); toast(n ? `Đã đổi ${n} ấn` : 'Không có ấn nào tốt hơn'); showHero(id, 2); }), btn('Túi Linh Ấn', () => showSeals(), 'ghost')), b.sets.filter((q) => q.n >= 2).map((q) => { const z = sealSet(q.id); return h('p', { class: 'note' }, h('b', {}, `${z.glyph} ${z.name} (${q.n}) `), z.two_text, q.n >= 4 && `. ${z.four_text}`); })]; } },
-    { name: 'Thức tỉnh', body: () => [h('div', { class: 'box' }, h('b', {}, d.awaken.name), h('p', {}, 'Tăng 8% chỉ số gốc. ', d.awaken.stats && Object.entries(d.awaken.stats).map(([k, v]) => `+${k === 'spd' ? v : `${Math.round(v * 100)}%`} ${STAT[k as keyof typeof STAT]}`).join(', '), ' ', d.awaken.passive?.map(passiveText).join(' '), ' ', d.awaken.skill && Object.entries(d.awaken.skill).map(([k, e]) => `Chiêu ${k} thêm: ${effectsText(e)}`).join(' ')), x.awake ? h('p', { class: 'ok' }, 'Đã thức tỉnh.') : h('div', { class: 'row' }, costs(G.awakenCost(id), s.bag), btn('Thức tỉnh', () => act(G.awaken(s, id), 'bloom'), x.star < 4 ? 'off' : '')), !x.awake && x.star < 4 && h('p', { class: 'muted' }, 'Cần 4 sao.'))] },
+    { name: 'Thức tỉnh', body: () => [h('div', { class: 'box' }, h('b', {}, d.awaken.name), h('p', {}, 'Tăng 8% chỉ số gốc. ', d.awaken.stats && Object.entries(d.awaken.stats).map(([k, v]) => `+${k === 'spd' ? v : `${Math.round(v * 100)}%`} ${STAT[k as keyof typeof STAT]}`).join(', '), ' ', d.awaken.passive?.map(passiveText).join(' '), ' ', d.awaken.skill && Object.entries(d.awaken.skill).map(([k, e]) => `Chiêu ${k} thêm: ${effectsText(e)}`).join(' ')), x.awake ? h('p', { class: 'ok' }, 'Đã thức tỉnh.') : h('div', { class: 'row' }, costs(G.awakenCost(id), s.bag), btn('Thức tỉnh', () => act(G.awaken(s, id), 'bloom'))))] },
     { name: 'Tích truyện', body: () => [h('div', { class: 'box' }, h('span', { class: 'tag' }, d.lore.mark), h('p', {}, d.lore.text), h('small', { class: 'muted' }, `Nguồn gợi ý: ${d.lore.src}`)), d.voice.map((v) => h('p', { class: 'quote' }, `“${v}”`))] }];
   const body = h('div', { class: 'tabbody' }), bar = h('nav', { class: 'tabs', role: 'tablist' }, panels.map((p, i) => h('button', { role: 'tab', class: i === tab ? 'on' : '', 'aria-selected': String(i === tab), click: () => showHero(id, i) }, p.name))); put(body, panels[tab].body());
-  mount('page hero', null, header(x.awake ? d.awaken.name : d.name, showHeroes), h('div', { class: 'herowrap' }, h('div', { class: `herofig r-${d.rarity}`, style: `--c:${d.color}` }, pic(`heroes/${artId(id)}/card`, 'big'), h('button', { class: 'arrow l', 'aria-label': 'Tướng trước', click: () => go(-1) }, '‹'), h('button', { class: 'arrow r', 'aria-label': 'Tướng sau', click: () => go(1) }, '›'), h('div', { class: 'figcap' }, h('span', { class: 'rar' }, d.rarity), stars(x.star), h('small', {}, d.role), h('b', {}, `Lực chiến ${num(G.power(st))}`))), h('div', { class: 'tabwrap' }, bar, body)));
+  mount('page hero', null, header(x.awake ? d.awaken.name : d.name, showHeroes), h('div', { class: 'herowrap' }, h('div', { class: `herofig r-${d.rarity}`, style: `--c:${d.color}` }, pic(`heroes/${artId(id)}/card`, 'big'), h('button', { class: 'arrow l', 'aria-label': 'Tướng trước', click: () => go(-1) }, '‹'), h('button', { class: 'arrow r', 'aria-label': 'Tướng sau', click: () => go(1) }, '›'), h('div', { class: 'figcap' }, h('span', { class: 'rar' }, d.rarity), h('small', {}, d.role), h('b', {}, `Lực chiến ${num(G.power(st))}`))), h('div', { class: 'tabwrap' }, bar, body)));
 }
 
 // ---------- seals ----------

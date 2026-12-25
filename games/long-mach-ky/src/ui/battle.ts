@@ -1,6 +1,7 @@
 import { Battle, isBad, type BattleEvent, type Unit } from '../core/battle/battle';
 import * as G from '../core/game';
 import type { SkillDef, StatusId } from '../core/types';
+import { stepName, stepShort } from '../core/realm';
 import { art } from '../presentation/art';
 import { audio } from '../presentation/audio';
 import { stage } from '../presentation/stage';
@@ -29,7 +30,7 @@ export async function playBattle(f: G.FightCtx, o: { tutorial?: boolean } = {}):
 
   // ---------- unit bars ----------
   const addBar = (u: Unit): void => {
-    const hp = h('i', { class: 'hp' }), ghost = h('i', { class: 'ghost' }), sh = h('i', { class: 'sh' }), st = h('div', { class: 'sts' }), tx = h('b', {}), stack = h('em', {}); const el = h('button', { class: `ubar ${u.side}${u.boss ? ' boss' : ''}`, 'aria-label': u.name, on: { click: () => tap(u.uid) } }, h('div', { class: 'bars' }, h('small', {}, `Lv${u.level}`), h('div', { class: 'track' }, ghost, hp, sh), tx, stack), st);
+    const hp = h('i', { class: 'hp' }), ghost = h('i', { class: 'ghost' }), sh = h('i', { class: 'sh' }), st = h('div', { class: 'sts' }), tx = h('b', {}), stack = h('em', {}); const el = h('button', { class: `ubar ${u.side}${u.boss ? ' boss' : ''}`, 'aria-label': u.name, on: { click: () => tap(u.uid) } }, h('div', { class: 'bars' }, h('small', {}, stepShort(u.level)), h('div', { class: 'track' }, ghost, hp, sh), tx, stack), st);
     if (u.heir) el.classList.add('heir'); field.append(el); const bar: Bar = { el, hp, ghost, sh, st, tx, stack, v: { hp: u.hp, sh: u.shield, max: u.stats.hp, st: new Map(u.statuses.map((q) => [q.id, q.turns])), stacks: { ...u.stacks }, name: u.name, art: u.art, masked: false } }; bars.set(u.uid, bar); draw(u.uid);
   };
   const draw = (uid: number): void => {
@@ -108,7 +109,7 @@ export async function playBattle(f: G.FightCtx, o: { tutorial?: boolean } = {}):
     for (const [uid, v] of scene.units) v.u.rim.value = legal.has(uid) ? 1 : 0; info.replaceChildren(h('b', {}, k.name), h('span', { class: 'who' }, u.name), h('span', {}, skillText(k)), h('em', {}, kind === 'enemy' || kind === 'ally' ? `Chạm ${kindText(kind)} để dùng` : 'Chạm mục tiêu hoặc bấm lại chiêu để dùng')); drawFire(b.fire, b.ring, b.cap, k.cost ?? 0); skillButtons(u);
   };
   const tap = (uid: number): void => { if (choosing && pick) { const l = b.targets(choosing.u, choosing.skill); if (l.some((x) => x.uid === uid)) { audio.fx('tap'); pick({ skill: choosing.skill.id, target: uid }); } else inspect(uid); } else if (auto && bars.has(uid) && b.units.find((x) => x.uid === uid)?.side === 'enemy') { focus = focus === uid ? undefined : uid; for (const [k, q] of bars) q.el.classList.toggle('focus', k === focus); } else inspect(uid); };
-  const inspect = (uid: number): void => { const u = b.units.find((x) => x.uid === uid), v = bars.get(uid)?.v; if (!u || !v) return; info.replaceChildren(h('b', {}, v.name), h('span', { class: 'who' }, `Cấp ${u.level}`), h('span', {}, v.masked ? 'Không rõ thật giả.' : `Máu ${u.hp}/${u.stats.hp} · Công ${Math.round(b.atk(u))} · Giáp ${Math.round(b.def(u))} · Tốc ${Math.round(b.spd(u))}. ${u.statuses.map((x) => `${STATUS[x.id].n} (${STATUS[x.id].d})`).join(', ')}`)); };
+  const inspect = (uid: number): void => { const u = b.units.find((x) => x.uid === uid), v = bars.get(uid)?.v; if (!u || !v) return; info.replaceChildren(h('b', {}, v.name), h('span', { class: 'who' }, stepName(u.level)), h('span', {}, v.masked ? 'Không rõ thật giả.' : `Máu ${u.hp}/${u.stats.hp} · Công ${Math.round(b.atk(u))} · Giáp ${Math.round(b.def(u))} · Tốc ${Math.round(b.spd(u))}. ${u.statuses.map((x) => `${STATUS[x.id].n} (${STATUS[x.id].d})`).join(', ')}`)); };
   const command = (u: Unit): Promise<{ skill: string; target: number } | null> => new Promise((ok) => { pick = (c): void => { pick = null; choosing = null; skills.replaceChildren(); info.replaceChildren(); for (const q of bars.values()) q.el.classList.remove('pick'); for (const v of scene.units.values()) v.u.rim.value = 0; ok(c); }; select(u, u.skills.find((k) => k.effects && !b.blocked(u, k))!); });
   const keys = (e: KeyboardEvent): void => { if (dialogsOpen() || !choosing || !pick) return; const n = Number(e.key); if (n >= 1 && n <= choosing.u.skills.length) (skills.children[n - 1] as HTMLElement).click(); else if ((e.key === 'Enter' || e.key === ' ') && !(e.target as HTMLElement).closest?.('button')) { e.preventDefault(); pick({ skill: choosing.skill.id, target: b.targets(choosing.u, choosing.skill)[0].uid }); } };
   window.addEventListener('keydown', keys);
