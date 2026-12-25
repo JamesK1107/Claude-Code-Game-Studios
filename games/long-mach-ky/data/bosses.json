@@ -1,24 +1,24 @@
 [
-{"id":"moc_tinh","name":"Mộc Tinh","region":"phong_chau","tags":["yeu"],"boss":true,"motion":"heavy","color":"#3B5323","glyph":"🌳","stats":{"hp":52000,"atk":2500,"def":420,"spd":104,"crit":0.05},
+{"id":"moc_tinh","name":"Mộc Tinh","region":"phong_chau","tags":["yeu"],"boss":true,"motion":"heavy","color":"#3B5323","glyph":"🌳","stats":{"hp":59000,"atk":2800,"def":420,"spd":104,"crit":0.05},
  "roots":{"minion":"ma_cay","name":"Rễ","hp":0.6,"atk":0.55,"scale":0.72,"guard":0.25,"every":3,"regrow":3,"charge":"3"},
  "hint":"Khi còn Rễ, thân cây gần như không bị thương. Lúc nó gồng đòn Nghiền Nát, hãy phá chiếc Rễ đang phát sáng để chặn đòn.",
  "skills":[
  {"id":"1","name":"Cành Quét","cost":0,"target":"enemy","anim":"melee","effects":[{"t":"dmg","m":1.0}]},
  {"id":"2","name":"Bụi Phấn Độc","cost":0,"cd":3,"target":"enemies","anim":"cast","effects":[{"t":"dmg","m":0.55},{"t":"status","s":"poison","ch":0.5,"turns":2}]},
  {"id":"3","name":"Nghiền Nát","cost":0,"cd":99,"target":"enemies","anim":"smash","sfx":"RẮC RẮC... ẦM!","effects":[{"t":"dmg","m":1.9}]}]},
-{"id":"ho_tinh","name":"Hồ Tinh Chín Đuôi","region":"long_bien","tags":["yeu"],"boss":true,"motion":"floating","color":"#B83280","glyph":"🦊","stats":{"hp":50000,"atk":2700,"def":390,"spd":112,"crit":0.1},
+{"id":"ho_tinh","name":"Hồ Tinh Chín Đuôi","region":"long_bien","tags":["yeu"],"boss":true,"motion":"floating","color":"#B83280","glyph":"🦊","stats":{"hp":80000,"atk":4300,"def":390,"spd":112,"crit":0.1},
  "hint":"Hồ Tinh giả dạng một người trong đội cùng hai bóng ảo. Bóng ảo đánh gần như không đau; kẻ gây sát thương thật chính là cáo.",
  "skills":[
  {"id":"1","name":"Vuốt Hồ Ly","cost":0,"target":"enemy","anim":"melee","effects":[{"t":"dmg","m":1.0}]},
  {"id":"2","name":"Lửa Hồ","cost":0,"cd":3,"target":"enemies","anim":"cast","effects":[{"t":"dmg","m":0.7},{"t":"status","s":"burn","ch":0.6,"turns":2}]},
  {"id":"3","name":"Mê Hồn","cost":0,"cd":4,"target":"enemy","anim":"cast","sfx":"HÍ HÍ...","effects":[{"t":"status","s":"sleep","ch":0.8,"turns":1}]}]},
-{"id":"ngu_tinh","name":"Ngư Tinh","region":"hai_mon","tags":["yeu"],"boss":true,"motion":"floating","color":"#2C5282","glyph":"🐋","stats":{"hp":70000,"atk":2800,"def":430,"spd":103,"crit":0.05},
+{"id":"ngu_tinh","name":"Ngư Tinh","region":"hai_mon","tags":["yeu"],"boss":true,"motion":"floating","color":"#2C5282","glyph":"🐋","stats":{"hp":101000,"atk":4050,"def":430,"spd":103,"crit":0.05},
  "hint":"Ngư Tinh nuốt một tướng. Gây đủ sát thương trong ba lượt của nó để cứu, nếu không tướng ấy mất lượt cả trận.",
  "skills":[
  {"id":"1","name":"Quẫy Đuôi","cost":0,"target":"enemy","anim":"melee","effects":[{"t":"dmg","m":1.05}]},
  {"id":"2","name":"Sóng Thần","cost":0,"cd":3,"target":"enemies","anim":"smash","sfx":"ẦM ẦM!","effects":[{"t":"dmg","m":0.85},{"t":"gauge","v":-0.12}]},
  {"id":"3","name":"Nuốt Chửng","cost":0,"cd":5,"target":"enemy","anim":"smash","sfx":"ỰC!","effects":[{"t":"swallow","m":0.1,"turns":3}]}]},
-{"id":"cao_bien","name":"Bóng Cao Biền","region":"dai_la","tags":["nguoi"],"boss":true,"motion":"floating","color":"#553C9A","erase":{"at":0.5,"away":2},"glyph":"🪧","stats":{"hp":78000,"atk":2900,"def":420,"spd":114,"crit":0.08},
+{"id":"cao_bien","name":"Bóng Cao Biền","region":"dai_la","tags":["nguoi"],"boss":true,"motion":"floating","color":"#553C9A","erase":{"at":0.5,"away":2},"glyph":"🪧","stats":{"hp":84000,"atk":3150,"def":420,"spd":114,"crit":0.08},
  "hint":"Đinh trấn khóa ô Linh Hỏa của trống. Hạt đậu đang ủ sẽ thành binh rất mạnh; đánh sớm thì chúng tỉnh non và yếu hẳn.",
  "skills":[
  {"id":"1","name":"Bùa Trấn","cost":0,"target":"enemy","anim":"ranged","effects":[{"t":"dmg","m":1.0}]},

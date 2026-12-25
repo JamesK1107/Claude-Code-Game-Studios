@@ -19,4 +19,4 @@ Hai trang chỉ có khi chạy `npm run dev`: `?art` xem ảnh, `?story` xem t�
 
 ## Độ khó
 
-Đo bằng máy tự chơi (`npm run sim`), chưa phải người thật. Vùng 1 và 2 còn dễ, vùng 3 và trận cuối bắt phải nâng cấp. Không gọi tướng ngoài 10 lượt miễn phí vẫn đi hết truyện.
+Đo bằng máy tự chơi (`npm run sim`), chưa phải người thật. Để tự động, trận thường gần như luôn thắng, bốn trùm thắng lần đầu 36 tới 47%. Không mua lượt gọi nào vẫn đi hết chương. Bảng số ở `docs/BALANCE_CHAPTER_1.md`.
