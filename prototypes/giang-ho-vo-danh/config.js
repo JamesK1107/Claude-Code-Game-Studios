@@ -50,6 +50,33 @@ globalThis.CONFIG = {
     hitstop: n(0.11, 0, 0.4, 0.01, 'giây'),
   },
 
+  energy: { // Thế và chấm khí
+    perDot: n(100, 10, 500, 5, 'Thế'), // bấy nhiêu Thế đổi thành một chấm khí
+    maxDots: n(3, 1, 6, 1, 'chấm'),
+    perHit: n(6, 0, 100, 1, 'Thế'), // mỗi địch trúng đòn thường
+    perSwing: n(18, 0, 300, 1, 'Thế'), // trần của mỗi nhát
+    counter: n(40, 0, 300, 5, 'Thế'), // phản kích trúng ít nhất một địch
+    gift: n(1, 0, 6, 1, 'chấm'), // Kiều Phong tặng khi truyền chưởng
+  },
+
+  palm: { // Giáng Long
+    cost: n(1, 0, 6, 1, 'chấm'),
+    windup: n(0.25, 0.05, 2, 0.01, 'giây'),
+    recover: n(0.35, 0, 2, 0.01, 'giây'), // thu chưởng, chưa làm gì khác được
+    length: n(12, 2, 30, 0.5, 'm'),
+    width: n(3, 0.5, 12, 0.1, 'm'),
+    damage: n(60, 1, 500, 5, 'máu'),
+    knockback: n(6, 0, 20, 0.5, 'm'),
+    knockTime: n(0.3, 0.05, 2, 0.01, 'giây'),
+    wallDamage: n(20, 0, 200, 5, 'máu'),
+    hitstop: n(0.16, 0, 0.6, 0.01, 'giây'),
+    hintLead: n(0.1, 0, 0.5, 0.01, 'giây'), // hiệu ứng nổ chạy trước lúc chưởng ra
+  },
+
+  story: {
+    kieuPhongAfterWave: n(1, 1, 10, 1, 'đợt'),
+  },
+
   combo: {
     keep: n(2.5, 0.5, 10, 0.1, 'giây'), // không trúng ai trong bấy lâu thì mất combo
   },
@@ -103,10 +130,11 @@ globalThis.CONFIG = {
   waves: {
     list: [
       { dao: n(5, 0, 40, 1, 'lính'), cung: n(0, 0, 20, 1, 'lính') },
-      { dao: n(6, 0, 40, 1, 'lính'), cung: n(2, 0, 20, 1, 'lính') },
+      { dao: n(16, 0, 40, 1, 'lính'), cung: n(0, 0, 20, 1, 'lính'), oneSide: n(1, 0, 1, 1, '1 là ập vào từ một phía') },
       { dao: n(9, 0, 40, 1, 'lính'), cung: n(3, 0, 20, 1, 'lính') },
     ],
     gap: n(1.2, 0, 10, 0.1, 'giây'), // nghỉ trước mỗi đợt
+    rowsPerSide: n(4, 1, 12, 1, 'hàng'), // đội hình khi ập vào từ một phía
     spawnDistance: n(7, 2, 14, 0.5, 'm'), // lính ra cách người chơi ít nhất
   },
 
@@ -126,6 +154,8 @@ globalThis.CONFIG = {
     heavy: n(0.15, 0, 1, 0.01, 'm'),
     counter: n(0.24, 0, 1, 0.01, 'm'),
     hurt: n(0.18, 0, 1, 0.01, 'm'),
+    palm: n(0.55, 0, 2, 0.01, 'm'),
+    slam: n(0.2, 0, 1, 0.01, 'm'),
     decay: n(9, 1, 40, 0.5, '1/giây'),
     frequency: n(26, 5, 80, 1, 'Hz'),
   },
@@ -143,6 +173,12 @@ globalThis.CONFIG = {
     hitScale: n(0.22, 0.05, 2, 0.05, 'lần'),
     counterHitScale: n(0.35, 0.05, 2, 0.05, 'lần'),
     hitHeight: n(1.5, 0.5, 3, 0.1, 'm'),
+    palmHitScale: n(0.25, 0.05, 2, 0.05, 'lần'),
+    dragonTime: n(0.55, 0.1, 3, 0.05, 'giây'),
+    dragonSize: n(1.5, 0.3, 5, 0.1, 'm'),
+    dimTime: n(0.2, 0, 2, 0.05, 'giây'), // nền tối đi cho rồng nổi bật
+    dimLevel: n(0.35, 0, 1, 0.05, 'lần độ sáng'),
+    skillNameTime: n(0.8, 0.1, 0.8, 0.05, 'giây'),
     maxHitEffects: n(6, 0, 30, 1, 'hiệu ứng'),
     rain: n(700, 0, 4000, 50, 'giọt'), // đổi số này phải tải lại trang
     pixelRatio: n(1.5, 0.5, 3, 0.25, 'lần'), // đổi số này phải tải lại trang

@@ -1,11 +1,12 @@
 // PROTOTYPE - NOT FOR PRODUCTION
-import { EPS, circleInSector, clampToArena } from './geometry.js';
-import { addHitstop, hurtEnemy } from './combat.js';
+import { EPS, circleInSector, circleInStrip, clampToArena } from './geometry.js';
+import { addHitstop, dropPalm, gainForce, hurtEnemy } from './combat.js';
 
 /** Ghi lại nút vừa bấm. Gọi cả khi đang khựng hình để không nuốt phím. */
 export function rememberInput(p, input) {
   if (input.dash) p.dashAge = 0;
   if (input.attack) p.attackAge = 0;
+  if (input.skill && p.skill) p.skillAge = 0;
 }
 
 /** Lính nằm trong vùng đánh của đòn hiện tại, tính từ chỗ (x, z). */
@@ -28,6 +29,7 @@ function startDash(s, cfg, input) {
     if (!p.attack.landed) s.events.push({ type: 'cancel' });
     p.attack = null;
   }
+  dropPalm(s, cfg);
   p.mode = 'dash';
   p.t = 0;
   p.dashFrom = { x: p.x, z: p.z };
@@ -35,6 +37,7 @@ function startDash(s, cfg, input) {
   p.invuln = cfg.dash.invuln.value;
   p.dashAge = null;
   p.attackAge = null;
+  p.skillAge = null;
   s.events.push({ type: 'dash', x: p.x, z: p.z });
 }
 
@@ -66,7 +69,56 @@ function land(s, cfg) {
   const damage = b.damage.value * (a.counter ? cfg.counter.multiplier.value : 1);
   const push = a.counter ? cfg.counter.knockback.value : b.knockback.value;
   for (const e of hit) hurtEnemy(s, cfg, e, damage, push, { counter: a.counter, beat: a.beat });
-  if (hit.length) addHitstop(s, a.counter ? cfg.counter.hitstop.value : b.hitstop.value);
+  if (!hit.length) return;
+  addHitstop(s, a.counter ? cfg.counter.hitstop.value : b.hitstop.value);
+  gainForce(s, cfg, a.counter ? cfg.energy.counter.value : Math.min(cfg.energy.perSwing.value, hit.length * cfg.energy.perHit.value));
+}
+
+function startPalm(s, cfg) {
+  const p = s.player;
+  p.skillAge = null;
+  if (p.dots < cfg.palm.cost.value) {
+    s.events.push({ type: 'empty' });
+    return;
+  }
+  p.dots -= cfg.palm.cost.value;
+  p.attack = null;
+  p.attackAge = null;
+  p.mode = 'palm';
+  p.t = 0;
+  p.palm = { dir: p.facing, out: false, hinted: false };
+  s.events.push({ type: 'palmStart', x: p.x, z: p.z });
+}
+
+/** Lính nằm trên đường chưởng. */
+function palmTargets(s, cfg) {
+  const p = s.player;
+  const c = cfg.palm;
+  return s.enemies.filter((e) => e.mode !== 'dead'
+    && circleInStrip(p.x, p.z, p.palm.dir, c.length.value, c.width.value, e.x, e.z, cfg[e.kind].radius.value));
+}
+
+function stepPalm(s, cfg, dt) {
+  const p = s.player;
+  const c = cfg.palm;
+  p.t += dt;
+  if (!p.palm.out) {
+    p.palm.dir = p.facing; // còn lấy đà thì còn chỉnh được hướng
+    if (!p.palm.hinted && p.t >= c.windup.value - c.hintLead.value - EPS) {
+      p.palm.hinted = true;
+      s.events.push({ type: 'palmSoon', soon: palmTargets(s, cfg).map((e) => e.id) });
+    }
+    if (p.t < c.windup.value - EPS) return;
+    p.palm.out = true;
+    const hit = palmTargets(s, cfg);
+    s.events.push({ type: 'palm', x: p.x, z: p.z, dir: p.palm.dir, count: hit.length });
+    for (const e of hit) hurtEnemy(s, cfg, e, c.damage.value, c.knockback.value, { palm: true }, { dir: p.palm.dir, time: c.knockTime.value });
+    if (hit.length) addHitstop(s, c.hitstop.value);
+  }
+  if (p.t >= c.windup.value + c.recover.value - EPS) {
+    p.mode = 'free';
+    p.palm = null;
+  }
 }
 
 /** Người chơi đi một bước luật chơi. */
@@ -81,15 +133,18 @@ export function stepPlayer(s, cfg, input, dt) {
   if (p.mode !== 'attack') p.beatTimer = Math.max(0, p.beatTimer - dt);
   if (p.dashAge !== null && (p.dashAge += dt) > cfg.player.buffer.value + EPS) p.dashAge = null;
   if (p.attackAge !== null && (p.attackAge += dt) > cfg.player.buffer.value + EPS) p.attackAge = null;
+  if (p.skillAge !== null && (p.skillAge += dt) > cfg.player.buffer.value + EPS) p.skillAge = null;
   rememberInput(p, input);
 
   const ax = input.aimX - p.x;
   const az = input.aimZ - p.z;
-  if (p.mode !== 'attack' && p.mode !== 'dash' && Math.hypot(ax, az) > EPS) p.facing = Math.atan2(az, ax);
+  if (p.mode !== 'attack' && p.mode !== 'dash' && !p.palm?.out && Math.hypot(ax, az) > EPS) p.facing = Math.atan2(az, ax);
 
-  if (p.dashAge !== null && p.dashCooldown <= EPS && p.mode !== 'dash') {
+  if (p.dashAge !== null && p.dashCooldown <= EPS && p.mode !== 'dash' && !p.palm?.out) {
     if (Math.hypot(ax, az) > EPS) p.facing = Math.atan2(az, ax);
     startDash(s, cfg, input);
+  } else if (p.skillAge !== null && (p.mode === 'free' || p.attack?.landed)) {
+    startPalm(s, cfg);
   } else if (p.attackAge !== null && p.mode === 'free') {
     startAttack(s, cfg);
   }
@@ -124,7 +179,7 @@ export function stepPlayer(s, cfg, input, dt) {
     glide(cfg.attack.lunge.value, cfg.attack.lungeTime.value);
     run(cfg.attack.moveFactor.value);
     p.t += dt;
-  }
+  } else if (p.mode === 'palm') stepPalm(s, cfg, dt);
   clampToArena(p, cfg.player.radius.value, cfg);
 
   if (p.mode === 'attack') {

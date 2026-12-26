@@ -7,10 +7,12 @@ export function createState(cfg, seed = cfg.seed) {
   return {
     rng: createRng(seed),
     time: 0,
-    phase: 'fight', // fight | win | lose
+    phase: 'fight', // fight | talk | win | lose
     wave: 0, // số đợt đã ra
     waveTimer: cfg.waves.gap.value,
     hitstop: 0,
+    line: 0, // câu thoại đang đọc
+    guest: null, // Kiều Phong đang đứng ở đâu
     combo: 0,
     comboTimer: 0,
     nextId: 1,
@@ -21,19 +23,24 @@ export function createState(cfg, seed = cfg.seed) {
       x: 0, z: 0, px: 0, pz: 0,
       hp: cfg.player.hp.value,
       facing: 0,
-      mode: 'free', // free | dash | attack | hurt | dead
+      mode: 'free', // free | dash | attack | palm | hurt | dead
       moving: false,
       t: 0,
       dirX: 1, dirZ: 0,
       beat: 0, // nhịp sắp tới
       beatTimer: 0,
       attack: null, // {beat, dir, counter, landed}
+      palm: null, // {dir, out, hinted}
+      skill: false, // đã học Giáng Long chưa
+      dots: 0,
+      force: 0, // Thế
       dashFrom: null,
       dashCooldown: 0,
       invuln: 0,
       counter: 0, // còn bao nhiêu giây được phản kích
       dashAge: null, // đã nhớ nút bấm bao lâu; null là không có
       attackAge: null,
+      skillAge: null,
     },
   };
 }
@@ -42,9 +49,10 @@ export function createState(cfg, seed = cfg.seed) {
 export const between = (s, a, b) => a.value + (b.value - a.value) * s.rng();
 
 /** Thả n lính loại `kind` ('dao' hoặc 'cung') quanh sân, cách xa người chơi. */
-export function spawn(s, cfg, kind, n = 1) {
+export function spawn(s, cfg, kind, n = 1, oneSide = false) {
   if (kind !== 'dao' && kind !== 'cung') throw new Error(`Không có loại lính "${kind}", chỉ có dao và cung`);
   const p = s.player;
+  const side = p.x > 0 ? -1 : 1; // phía xa người chơi hơn
   for (let i = 0; i < n; i++) {
     const e = {
       id: s.nextId++, kind,
@@ -58,9 +66,19 @@ export function spawn(s, cfg, kind, n = 1) {
       wait: between(s, cfg.enemies.firstWaitMin, cfg.enemies.firstWaitMax),
       drift: s.rng() < 0.5 ? -1 : 1,
       knockX: 0, knockZ: 0, knockT: 0,
+      stun: 0,
+      slam: false, // đang bay vì Giáng Long, đập tường sẽ đau thêm
     };
+    if (oneSide) {
+      e.drift = 0; // giữ nguyên phía, không xoay vòng vây quanh
+      const rows = cfg.waves.rowsPerSide.value;
+      const gap = cfg.enemies.spacing.value;
+      e.x = side * (cfg.arena.width.value / 2 - Math.floor(i / rows) * gap);
+      e.z = p.z + ((i % rows) - (rows - 1) / 2) * gap;
+      clampToArena(e, cfg[kind].radius.value, cfg);
+    }
     let best = -1;
-    for (let k = 0; k < 24; k++) {
+    for (let k = 0; k < 24 && !oneSide; k++) {
       const c = { x: (s.rng() - 0.5) * cfg.arena.width.value, z: (s.rng() - 0.5) * cfg.arena.depth.value };
       clampToArena(c, cfg[kind].radius.value, cfg);
       const d = Math.hypot(c.x - p.x, c.z - p.z);

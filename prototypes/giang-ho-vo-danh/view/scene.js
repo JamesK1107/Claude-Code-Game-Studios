@@ -170,7 +170,18 @@ export function buildScene(scene, cfg) {
 
   const drops = rain(cfg, rng);
   scene.add(drops);
-  return (time, x, zz) => {
+  const base = new THREE.Color('#ffffff');
+  const lit = [ground.material, mud.material].map((m) => ({ m, color: m.color.clone() }));
+  const lights = scene.children.filter((o) => o.isLight).map((l) => ({ l, power: l.intensity }));
+  let shade = 1;
+  /** bright: 1 là sáng thường, thấp hơn thì nền tối đi, nhân vật giữ nguyên. */
+  return (time, x, zz, bright = 1) => {
+    if (bright !== shade) {
+      shade = bright;
+      base.setScalar(bright);
+      for (const { m, color } of lit) m.color.copy(color).multiply(base);
+      for (const { l, power } of lights) l.intensity = power * bright;
+    }
     drops.material.uniforms.time.value = time;
     drops.material.uniforms.center.value.set(x, zz);
     lanterns.forEach((m, i) => { m.rotation.z = Math.sin(time * 1.6 + i) * 0.12; });

@@ -46,6 +46,17 @@ export function createAudio(cfg) {
     arrow: () => { tone({ type: 'sawtooth', from: 330, to: 110, time: 0.1, gain: 0.16 }); burst({ from: 3600, to: 1500, q: 2, time: 0.16, gain: 0.2 }); },
     chop: () => burst({ from: 600, to: 1900, q: 1.1, time: 0.13, gain: 0.18 }),
     hurt: () => { tone({ type: 'square', from: 130, to: 48, time: 0.2, gain: 0.35 }); burst({ type: 'lowpass', from: 1500, to: 200, time: 0.17, gain: 0.7 }); },
+    palmStart: () => { burst({ from: 200, to: 1500, q: 2.5, time: 0.27, gain: 0.45 }); tone({ type: 'sawtooth', from: 60, to: 190, time: 0.26, gain: 0.2 }); },
+    palm: () => {
+      burst({ type: 'lowpass', from: 6000, to: 110, time: 0.75, gain: 1.1 });
+      tone({ from: 125, to: 27, time: 0.75, gain: 1.2 });
+      tone({ type: 'sawtooth', from: 340, to: 85, time: 0.65, gain: 0.26 }); // tiếng rồng gầm
+      tone({ type: 'sawtooth', from: 353, to: 91, time: 0.65, gain: 0.26 });
+    },
+    slam: () => { burst({ type: 'lowpass', from: 1900, to: 90, time: 0.24, gain: 0.8 }); tone({ from: 95, to: 32, time: 0.24, gain: 0.8 }); },
+    empty: () => { tone({ type: 'square', from: 220, to: 196, time: 0.09, gain: 0.16 }); tone({ type: 'square', from: 165, to: 147, time: 0.13, gain: 0.16, delay: 0.1 }); },
+    dot: () => { for (const [i, f] of [660, 990].entries()) tone({ type: 'triangle', from: f, to: f, time: 0.3, gain: 0.26, delay: i * 0.07 }); },
+    talk: () => { for (const [i, f] of [294, 392].entries()) tone({ type: 'triangle', from: f, to: f, time: 0.6, gain: 0.26, delay: i * 0.15 }); },
     lose: () => { for (const [i, f] of [220, 165, 110].entries()) tone({ from: f, to: f * 0.97, time: 0.9, gain: 0.4, delay: i * 0.22 }); },
     win: () => { for (const [i, f] of [392, 523, 659].entries()) tone({ type: 'triangle', from: f, to: f, time: 0.7, gain: 0.35, delay: i * 0.13 }); },
   };

@@ -28,3 +28,17 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #10161d; col
 #screen h1 { margin: 0; font-size: clamp(56px, 10vw, 128px); line-height: 1.15; font-weight: 700; text-shadow: 0 4px 24px #000; }
 #screen.lose h1 { color: #ff7a63; }
 #screen p { margin: 12px 0 0; font-size: 22px; }
+#energy { left: 24px; top: 54px; display: flex; align-items: center; gap: 12px; font-size: 16px; }
+#energy .bar { width: 130px; height: 9px; }
+#forceFill { background: #ffcf5a; transform: scaleX(0); }
+#dots { display: flex; gap: 8px; padding: 4px; }
+#dots i { width: 17px; height: 17px; transform: rotate(45deg); border: 2px solid #ffcf5a; background: #0b0f14cc; }
+#dots i.on { background: #ffcf5a; box-shadow: 0 0 12px #ffb52e; }
+#energy.empty #dots i { animation: empty .45s; }
+@keyframes empty { 0%, 50% { background: #fff; border-color: #fff; } 25%, 75% { background: #0b0f14; border-color: #ffcf5a; } }
+#skillName { will-change: opacity; position: fixed; left: 0; right: 0; top: 9%; text-align: center; pointer-events: none; opacity: 0; font-size: clamp(44px, 6.6vw, 92px); font-weight: bold; font-style: italic; color: #ffe08a; text-shadow: 0 0 28px #ff9a1f, 0 3px 6px #000; }
+#talk { position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); width: min(760px, 90vw); padding: 22px 28px; background: #10161dee; border: 1px solid #e0c078; font-size: 22px; line-height: 1.5; }
+#talk b { color: #ffd98a; }
+#talk p { margin: 4px 0 8px; }
+#talk span { display: block; text-align: right; font-size: 16px; opacity: .8; }
+#talk.learned p { font-style: italic; color: #ffe08a; }

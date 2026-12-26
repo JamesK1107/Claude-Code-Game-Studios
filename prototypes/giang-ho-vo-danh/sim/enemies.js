@@ -89,6 +89,21 @@ function windup(s, cfg, e, dt) {
   strikePlayer(s, cfg, (x, z) => circleInSector(e.x, e.z, e.dir, c.reach.value, c.arc.value, x, z, r), c.damage.value, e.x, e.z);
 }
 
+/** Đang bay vì Giáng Long mà chạm tường thì đau thêm, mỗi chưởng một lần. */
+function slam(s, cfg, e) {
+  const { x, z } = e;
+  clampToArena(e, cfg[e.kind].radius.value, cfg);
+  if (e.x === x && e.z === z) {
+    if (e.knockT <= EPS) e.slam = false;
+    return;
+  }
+  e.slam = false;
+  e.knockT = 0;
+  e.hp -= cfg.palm.wallDamage.value;
+  if (e.hp <= 0 && e.mode !== 'dead') { e.mode = 'dead'; e.t = 0; }
+  s.events.push({ type: 'slam', id: e.id, x: e.x, z: e.z, damage: cfg.palm.wallDamage.value });
+}
+
 /** Lính bị hất vẫn trượt và ngã nốt, cả khi trận đã xong. */
 function settle(s, cfg, e, dt) {
   if (e.knockT > EPS) {
@@ -96,6 +111,7 @@ function settle(s, cfg, e, dt) {
     e.x += e.knockX * k;
     e.z += e.knockZ * k;
     e.knockT -= dt;
+    if (e.slam) slam(s, cfg, e);
   }
   if (e.mode === 'dead') e.t += dt;
 }
@@ -165,7 +181,7 @@ export function stepEnemies(s, cfg, dt) {
       if (e.t >= cfg[e.kind].recover.value - EPS) { e.mode = 'move'; endTurn(s, cfg, e); }
     } else if (e.mode === 'stun') {
       e.t += dt;
-      if (e.t >= cfg.enemies.hitStun.value - EPS) { e.mode = 'move'; endTurn(s, cfg, e); }
+      if (e.t >= e.stun - EPS) { e.mode = 'move'; endTurn(s, cfg, e); }
     }
   }
   if (active) {

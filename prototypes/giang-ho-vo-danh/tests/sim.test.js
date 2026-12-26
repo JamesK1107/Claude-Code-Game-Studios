@@ -250,11 +250,22 @@ test('đứng yên thì trúng đủ 10 và 8 sát thương', () => {
   }
 });
 
-test('ba đợt 5 / 6+2 / 9+3 rồi thắng', () => {
+test('ba đợt 5 / 16 / 9+3, Kiều Phong truyền chưởng sau đợt 1', () => {
   const { cfg, s } = fresh();
   s.waveTimer = cfg.waves.gap.value;
   const counts = [];
-  for (let i = 0; i < 60 * 20 && s.phase === 'fight'; i++) {
+  let talks = 0;
+  for (let i = 0; i < 60 * 20 && s.phase !== 'win'; i++) {
+    if (s.phase === 'talk') {
+      assert.equal(s.wave, 1);
+      const { time } = s;
+      step(s, cfg, NO_INPUT); // không bấm thì cứ đứng yên
+      assert.equal(s.time, time);
+      talks++;
+      step(s, cfg, press({ next: true }));
+      if (s.phase === 'fight') assert.equal(s.player.dots, 1);
+      continue;
+    }
     step(s, cfg, NO_INPUT);
     for (const ev of s.events.splice(0)) {
       if (ev.type !== 'wave') continue;
@@ -262,8 +273,164 @@ test('ba đợt 5 / 6+2 / 9+3 rồi thắng', () => {
       s.enemies.forEach((e) => { e.mode = 'dead'; e.t = 0; });
     }
   }
-  assert.deepEqual(counts, [[5, 0], [6, 2], [9, 3]]);
+  assert.deepEqual(counts, [[5, 0], [16, 0], [9, 3]]);
+  assert.equal(talks, 2);
   assert.equal(s.phase, 'win');
+});
+
+// ---- Phần 2: Thế, chấm khí, Giáng Long ----
+
+/** Đã học Giáng Long và có sẵn chấm khí. */
+const learned = (dots = 1) => {
+  const o = fresh();
+  o.s.player.skill = true;
+  o.s.player.dots = dots;
+  return o;
+};
+const swing = (s, cfg) => {
+  step(s, cfg, press({ attack: true }));
+  while (!s.player.attack?.landed) step(s, cfg, press());
+};
+const cast = (s, cfg, input = {}) => {
+  step(s, cfg, press({ skill: true, ...input }));
+  while (s.player.palm && !s.player.palm.out) step(s, cfg, press(input));
+};
+
+test('nạp Thế: +6 mỗi địch, trần +18 mỗi nhát, phản kích +40', () => {
+  for (const [count, counter, expected] of [[0, 0, 0], [1, 0, 6], [2, 0, 12], [3, 0, 18], [5, 0, 18], [1, 1, 40], [5, 1, 40], [0, 1, 0]]) {
+    const { cfg, s } = learned(0);
+    for (let i = 0; i < count; i++) put(s, cfg, 'dao', 1.7, (i - (count - 1) / 2) * 0.3);
+    s.player.counter = counter;
+    swing(s, cfg);
+    assert.equal(s.player.force, expected, `${count} địch, phản kích ${counter}`);
+  }
+});
+
+test('chưa học thì không nạp Thế và bấm Q không ra gì', () => {
+  const { cfg, s } = fresh();
+  put(s, cfg, 'dao', 1.7);
+  swing(s, cfg);
+  assert.equal(s.player.force, 0);
+  step(s, cfg, press({ skill: true }));
+  run(s, cfg, 1, press());
+  assert.ok(!s.events.some((e) => e.type === 'palmStart' || e.type === 'empty'));
+});
+
+test('100 Thế đổi thành 1 chấm, phần dư giữ lại, không vượt 3 chấm', () => {
+  const { cfg, s } = learned(0);
+  s.player.force = 90;
+  put(s, cfg, 'dao', 1.7).hp = 1e6;
+  s.player.counter = 1;
+  swing(s, cfg);
+  assert.deepEqual([s.player.dots, s.player.force], [1, 30]);
+  for (let i = 0; i < 20; i++) {
+    run(s, cfg, 0.6, press());
+    Object.assign(s.enemies[0], { x: s.player.x + 1.5, z: s.player.z, wait: Infinity });
+    s.player.counter = 1;
+    swing(s, cfg);
+    assert.ok(s.player.dots <= 3);
+    if (s.player.x > 8) s.player.x = 0;
+  }
+  assert.deepEqual([s.player.dots, s.player.force], [3, 0]);
+});
+
+test('lướt lúc lấy đà được trả chấm khí; chưởng ra rồi thì không huỷ được', () => {
+  const a = learned(1);
+  step(a.s, a.cfg, press({ skill: true }));
+  assert.equal(a.s.player.dots, 0);
+  run(a.s, a.cfg, 0.15, press());
+  step(a.s, a.cfg, press({ dash: true }));
+  assert.equal(a.s.player.mode, 'dash');
+  assert.equal(a.s.player.dots, 1);
+  run(a.s, a.cfg, 1, press());
+  assert.ok(!a.s.events.some((e) => e.type === 'palm'));
+
+  const b = learned(1);
+  cast(b.s, b.cfg);
+  step(b.s, b.cfg, press({ dash: true }));
+  assert.equal(b.s.player.mode, 'palm');
+  assert.equal(b.s.player.dots, 0);
+});
+
+test('chưởng: 60 sát thương, thẳng 12 m rộng 3 m, đẩy 6 m, khựng một lần, không nạp Thế', () => {
+  const { cfg, s } = learned(1);
+  const near = put(s, cfg, 'dao', 2);
+  const far = put(s, cfg, 'dao', 7, 1.4);
+  const side = put(s, cfg, 'dao', 5, 2.5);
+  const back = put(s, cfg, 'dao', -1.5);
+  const all = [near, far, side, back];
+  all.forEach((e) => { e.hp = 1000; });
+  s.player.palm = null;
+  step(s, cfg, press({ skill: true }));
+  let at = near.x;
+  let steps = 1;
+  while (!s.player.palm.out) { at = near.x; step(s, cfg, press()); steps++; }
+  assert.ok(Math.abs(steps * STEP - cfg.palm.windup.value) < STEP);
+  assert.deepEqual(all.map((e) => 1000 - e.hp), [60, 60, 0, 0]);
+  assert.equal(s.hitstop, cfg.palm.hitstop.value);
+  assert.equal(s.player.force, 0);
+  run(s, cfg, 0.5, press());
+  assert.ok(Math.abs(near.x - at - cfg.palm.knockback.value) < 0.1);
+});
+
+test('còn lấy đà thì vẫn chỉnh được hướng', () => {
+  const { cfg, s } = learned(1);
+  step(s, cfg, press({ skill: true }));
+  while (!s.player.palm.out) step(s, cfg, { ...NO_INPUT, aimX: 0, aimZ: 100 });
+  assert.ok(Math.abs(s.player.palm.dir - Math.PI / 2) < 1e-6);
+});
+
+test('đập tường cộng đúng 20, mỗi địch một lần mỗi chưởng', () => {
+  const { cfg, s } = learned(2);
+  s.player.x = 8;
+  const wall = put(s, cfg, 'dao', 12);
+  const open = put(s, cfg, 'dao', 6);
+  wall.hp = open.hp = 1000;
+  cast(s, cfg);
+  run(s, cfg, 1, press());
+  assert.equal(wall.hp, 1000 - 60 - 20);
+  assert.equal(open.hp, 1000);
+  assert.equal(s.events.filter((e) => e.type === 'slam').length, 1);
+  Object.assign(wall, { x: 12, z: 0, wait: Infinity });
+  cast(s, cfg);
+  run(s, cfg, 1, press());
+  assert.equal(wall.hp, 1000 - 2 * (60 + 20));
+});
+
+test('hết khí mà bấm Q thì có báo', () => {
+  const { cfg, s } = learned(0);
+  step(s, cfg, press({ skill: true }));
+  assert.ok(s.events.some((e) => e.type === 'empty'));
+  assert.equal(s.player.mode, 'free');
+});
+
+test('chưởng đầu tiên trúng ít nhất 8 lính khi nhắm vào giữa đám', () => {
+  for (const [x, z] of [[0, 0], [6, 8], [-13, -9], [12, 3]]) {
+    for (const wait of [1, 2, 3]) {
+      const { cfg, s } = learned(1);
+      Object.assign(s.player, { x, z });
+      s.wave = 1;
+      s.waveTimer = 0.01;
+      run(s, cfg, wait, NO_INPUT);
+      s.player.hp = 100;
+      const live = s.enemies;
+      assert.equal(live.length, 16);
+      const aim = {
+        aimX: live.reduce((a, e) => a + e.x, 0) / 16,
+        aimZ: live.reduce((a, e) => a + e.z, 0) / 16,
+      };
+      // Đám đông ở xa quá tầm thì người chơi tiến lại trước đã.
+      while (Math.hypot(aim.aimX - s.player.x, aim.aimZ - s.player.z) > 9) {
+        step(s, cfg, { ...press(aim), moveX: aim.aimX - s.player.x, moveZ: aim.aimZ - s.player.z });
+        aim.aimX = live.reduce((a, e) => a + e.x, 0) / 16;
+        aim.aimZ = live.reduce((a, e) => a + e.z, 0) / 16;
+      }
+      // Bị chém trúng lúc lấy đà thì chấm khí được trả, bấm lại.
+      while (!s.events.some((e) => e.type === 'palm')) { s.player.hp = 100; cast(s, cfg, aim); }
+      const hits = s.events.find((e) => e.type === 'palm')?.count;
+      assert.ok(hits >= 8, `đứng ${x},${z}, chờ ${wait} giây: trúng ${hits}`);
+    }
+  }
 });
 
 test('hết máu thì thua', () => {

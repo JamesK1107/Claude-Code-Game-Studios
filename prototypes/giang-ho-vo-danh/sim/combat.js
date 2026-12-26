@@ -8,18 +8,47 @@ export function addHitstop(s, seconds) {
   s.hitstop = Math.max(s.hitstop, seconds);
 }
 
-/** Gây sát thương cho một lính: trừ máu, cắt đòn, đẩy lùi, khựng lại. */
-export function hurtEnemy(s, cfg, e, damage, knockback, info) {
+/** Nạp Thế; đủ thì đổi thành chấm khí, đầy chấm thì thôi. */
+export function gainForce(s, cfg, amount) {
+  const p = s.player;
+  if (!p.skill) return;
+  p.force += amount;
+  while (p.force >= cfg.energy.perDot.value && p.dots < cfg.energy.maxDots.value) {
+    p.force -= cfg.energy.perDot.value;
+    p.dots++;
+    s.events.push({ type: 'dot' });
+  }
+  if (p.dots >= cfg.energy.maxDots.value) p.force = 0;
+}
+
+/** Bỏ dở lúc lấy đà thì trả lại chấm khí; chưởng đã ra thì không. */
+export function dropPalm(s, cfg) {
+  const p = s.player;
+  if (p.palm && !p.palm.out) {
+    p.dots = Math.min(cfg.energy.maxDots.value, p.dots + cfg.palm.cost.value);
+    s.events.push({ type: 'cancel' });
+  }
+  p.palm = null;
+}
+
+/**
+ * Gây sát thương cho một lính: trừ máu, cắt đòn, đẩy lùi, khựng lại.
+ * `fling` = {dir, time}: hất theo một hướng cố định và đập tường thì đau thêm (Giáng Long).
+ */
+export function hurtEnemy(s, cfg, e, damage, knockback, info, fling = null) {
   const p = s.player;
   let dx = e.x - p.x;
   let dz = e.z - p.z;
   const d = Math.hypot(dx, dz);
   if (d < EPS) { dx = Math.cos(p.facing); dz = Math.sin(p.facing); } else { dx /= d; dz /= d; }
+  if (fling) { dx = Math.cos(fling.dir); dz = Math.sin(fling.dir); }
   e.hp -= damage;
   e.turn = false;
   e.mode = e.hp <= 0 ? 'dead' : 'stun';
   e.t = 0;
-  e.knockT = cfg.enemies.knockTime.value;
+  e.knockT = fling?.time ?? cfg.enemies.knockTime.value;
+  e.slam = !!fling;
+  e.stun = cfg.enemies.hitStun.value + (fling?.time ?? 0);
   e.knockX = (dx * knockback) / e.knockT;
   e.knockZ = (dz * knockback) / e.knockT;
   s.combo++;
@@ -50,6 +79,7 @@ export function strikePlayer(s, cfg, covers, damage, fromX, fromZ) {
   p.hp = Math.max(0, p.hp - damage);
   s.events.push({ type: 'playerHit', x: p.x, z: p.z, damage });
   p.attack = null;
+  dropPalm(s, cfg);
   p.t = 0;
   if (p.hp <= 0) {
     p.mode = 'dead';
