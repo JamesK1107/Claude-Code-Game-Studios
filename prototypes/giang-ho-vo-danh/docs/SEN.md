@@ -1,7 +1,7 @@
 <!-- PROTOTYPE - NOT FOR PRODUCTION -->
 # Đề bài cho sen: trận thử Giang Hồ Vô Danh
 
-Game kiếm hiệp roguelike, nhìn nghiêng từ trên xuống, chơi trên trình duyệt máy tính, chỉ một người chơi. Đề bài này chỉ làm **một trận thử** để trả lời một câu: đánh có "đã" không?
+Game kiếm hiệp nhập vai hành động, nhìn nghiêng từ trên xuống, chơi trên trình duyệt máy tính, chỉ một người chơi. Đề bài này chỉ làm **một trận thử** để trả lời một câu: đánh có "đã" không?
 
 Đọc thêm: `brief.md` (bản sao của `design/game-brief.md`), mục Look and references và Core loop. Chưa làm gì khác trong đó.
 
@@ -94,7 +94,7 @@ renderer.resetState();   // thiếu dòng này thì khung sau Three.js vẽ sai
 
 ### Hình
 
-Boss chưa có hình thật. Dùng bóng người vẽ bằng canvas: người chơi đội nón lá, lính cầm đao, lính cầm cung, trùm cầm vòng. Nhìn bóng phải phân biệt được ngay. Không dùng emoji hay hình tròn trơn thay người.
+Boss chưa có hình thật. Dùng bóng người vẽ bằng canvas: người chơi đội nón lá, lính cầm đao, lính cầm cung, trùm là nhà sư Thổ Phồn đầu trọc, cao gầy, áo cà sa rộng nâu đỏ sẫm, đeo chuỗi hạt, tay không, hai bàn tay bốc lửa. Nhìn bóng phải phân biệt được ngay. Không dùng emoji hay hình tròn trơn thay người.
 
 Mỗi nhân vật có 4 tư thế: đứng, lấy đà, đánh, trúng đòn. Người **nghiêng cả khối**, không uốn cong thân. Tách phần nạp hình ra một chỗ để sau này thay bằng ảnh.
 
@@ -183,25 +183,26 @@ Người chơi nhận ngay 1 chấm khí. Đợt 2 đổi thành 16 đao khách 
 
 ---
 
-## Phần 3: Kim Luân Pháp Vương
+## Phần 3: Cưu Ma Trí
 
 **Mục tiêu:** trùm khó nhưng công bằng. Thua thì biết vì sao, và muốn đánh lại ngay.
 
-Sau đợt 3, trùm xuất hiện: bóng lớn chiếm nửa màn hình cùng tên "Kim Luân Pháp Vương", khoảng 1.5 giây, bấm phím bất kỳ để bỏ qua.
+Sau đợt 3, trùm xuất hiện: bóng lớn chiếm nửa màn hình cùng tên "Cưu Ma Trí", khoảng 1.5 giây, bấm phím bất kỳ để bỏ qua.
 
-Máu 2000. Một trận nên dài 60–120 giây. Trùm không bị đẩy lùi, chỉ chớp sáng khi trúng đòn.
+Máu 2000. Một trận nên dài 60–120 giây. Trùm không bị đẩy lùi, chỉ chớp sáng khi trúng đòn. Lúc nghỉ trùm đứng thẳng, chắp tay; dưới 50% máu thì áo tung lên và lửa ở tay cháy lớn hơn.
 
 | Chiêu | Báo trước | Đòn |
 |---|---|---|
-| Phi luân | vạch thẳng 0.7 giây | Vòng vàng bay 12 m rồi quay về, trúng cả hai lượt, 15 sát thương mỗi lượt |
-| Song luân quét | vòng tròn 4 m quanh trùm, 0.8 giây | 20 sát thương |
-| Long Tượng chưởng | vạch thẳng 6 m, 0.6 giây | Lao tới đánh, 25 sát thương |
-| Ngũ luân loạn vũ (máu dưới 50%) | 5 vòng tròn 2 m, 1 giây, một vòng nhắm vào người chơi | 5 vòng rơi lần lượt cách nhau 0.25 giây, 20 sát thương mỗi vòng |
+| Hỏa Diễm Đao | vạch thẳng 0.7 giây | Đao lửa bay 12 m rồi vòng về tay, trúng cả hai lượt, 15 sát thương mỗi lượt |
+| Bát Nhã Chưởng | vòng tròn 4 m quanh trùm, 0.8 giây | Vỗ chưởng xuống đất, vòng lửa bung ra, 20 sát thương |
+| Đại Kim Cương Quyền | vạch thẳng 6 m, 0.6 giây | Lao tới đấm, 25 sát thương |
+| Ngũ Hỏa Liên Trảm (máu dưới 50%) | 5 vòng tròn 2 m, 1 giây, một vòng nhắm vào người chơi | 5 đao lửa bổ xuống lần lượt cách nhau 0.25 giây, 20 sát thương mỗi đao |
 
 **Luật:**
 - Sau mỗi chiêu, trùm đứng nghỉ 1.2 giây để người chơi đánh. Dưới 50% máu còn 0.9 giây.
 - Không lặp một chiêu quá 2 lần liền. Chọn chiêu theo khoảng cách, bằng bộ sinh số có seed.
-- Màu báo trước chỉ dùng cho nguy hiểm, không trùng màu hiệu ứng của người chơi. Vùng báo đầy dần để thấy khi nào đòn rơi.
+- Màu báo trước chỉ dùng cho nguy hiểm, không trùng màu hiệu ứng của người chơi. Vùng báo đầy dần để thấy khi nào đòn rơi, và có viền trắng để không lẫn với lửa của trùm.
+- Lửa của trùm màu đỏ cam đậm, không lẫn với rồng vàng của người chơi. Lửa tắt ngay khi đòn xong, không cháy lại trên sân và không gây thiêu đốt.
 - Hạ trùm: chậm lại 1 giây, hiện "Thắng" cùng thời gian, combo cao nhất, số lần phản kích.
 - Thua ở trùm: bấm R đánh lại **từ đầu trận trùm**, đầy máu, 1 chấm khí. Bấm T chơi lại từ đầu.
 
@@ -217,7 +218,7 @@ Máu 2000. Một trận nên dài 60–120 giây. Trùm không bị đẩy lùi,
 
 ## Chưa làm trong trận thử
 
-Ám khí, đỡ đòn, hệ khắc nhau, chỉ điểm, tuyệt kỹ khác, nhiều thời kì, lưu tiến trình, điện thoại, tay cầm. Thấy nên có thì ghi vào pull request, đừng tự thêm.
+Ám khí, đỡ đòn, ngũ hành, tuyệt kỹ khác, map và nhiệm vụ, lưu tiến trình, điện thoại, tay cầm. Thấy nên có thì ghi vào pull request, đừng tự thêm.
 
 ## Nguồn thư viện
 
