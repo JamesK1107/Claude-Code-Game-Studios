@@ -1,0 +1,30 @@
+/* PROTOTYPE - NOT FOR PRODUCTION */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #10161d; color: #f1ead9; font-family: "Palatino Linotype", Georgia, "Times New Roman", serif; user-select: none; -webkit-user-select: none; }
+#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+#hud > *, #banner, #hurt { position: fixed; pointer-events: none; text-shadow: 0 1px 4px #000c; }
+[hidden] { display: none !important; }
+#health { left: 24px; top: 20px; display: flex; align-items: center; gap: 12px; font-size: 18px; }
+.bar { position: relative; width: 280px; height: 16px; background: #0b0f14cc; border: 1px solid #e8dcc088; }
+.bar i { position: absolute; inset: 0; transform-origin: left; }
+#hpFill { background: #cfe6d8; }
+#hpLag { background: #b8863b; transition: transform .5s .15s; }
+#wave { left: 50%; top: 18px; transform: translateX(-50%); font-size: 20px; white-space: nowrap; }
+#combo { right: 32px; top: 34%; text-align: right; opacity: 0; transition: opacity .25s; }
+#combo.on { opacity: 1; }
+#hpText, #wave, #combo b { font-family: "Times New Roman", serif; }
+#combo b { display: block; font-size: 68px; line-height: 1; color: #ffe3a1; font-variant-numeric: tabular-nums; }
+#combo span { font-size: 18px; }
+#combo.pop b { animation: pop .16s ease-out; }
+@keyframes pop { from { transform: scale(1.35); } to { transform: none; } }
+#counterReady { left: 50%; bottom: 72px; transform: translateX(-50%); font-size: 28px; font-weight: bold; color: #ffd76a; opacity: 0; }
+#counterReady.on { opacity: 1; }
+#keys { left: 50%; bottom: 20px; transform: translateX(-50%); font-size: 15px; opacity: .8; white-space: nowrap; }
+#shake { position: fixed; right: 24px; top: 18px; padding: 8px 16px; font: inherit; font-size: 17px; color: #f1ead9; background: #0b0f14cc; border: 1px solid #e8dcc088; cursor: pointer; }
+#shake:hover { background: #26323d; }
+#banner { left: 0; right: 0; top: 20%; text-align: center; font-size: 52px; opacity: 0; }
+#hurt { inset: 0; opacity: 0; box-shadow: inset 0 0 110px 0 #a3201aaa; }
+#screen { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; background: #0a0e13b8; pointer-events: none; }
+#screen h1 { margin: 0; font-size: clamp(56px, 10vw, 128px); line-height: 1.15; font-weight: 700; text-shadow: 0 4px 24px #000; }
+#screen.lose h1 { color: #ff7a63; }
+#screen p { margin: 12px 0 0; font-size: 22px; }
