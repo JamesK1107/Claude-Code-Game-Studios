@@ -15,7 +15,8 @@ hud.screen('Giang Hồ Vô Danh', 'Đang tải…');
 
 const keys = new Set();
 const mouse = { x: innerWidth / 2 + 100, y: innerHeight / 2 };
-let pressed = { dash: false, attack: false };
+const noPress = () => ({ dash: false, attack: false, skill: false, next: false });
+let pressed = noPress();
 let state = createState(cfg);
 let started = false;
 let ended = false;
@@ -32,7 +33,7 @@ function restart() {
   state = createState(cfg);
   ended = false;
   acc = 0;
-  pressed = { dash: false, attack: false };
+  pressed = noPress();
   hud.screen(null);
   hud.reset();
   view.reset(state);
@@ -42,13 +43,13 @@ function readInput() {
   const aim = view.aimAt(mouse.x, mouse.y);
   const axis = (a, b) => (keys.has(a) ? 1 : 0) - (keys.has(b) ? 1 : 0);
   const input = { moveX: axis('KeyD', 'KeyA'), moveZ: axis('KeyS', 'KeyW'), aimX: aim.x, aimZ: aim.z, ...pressed };
-  pressed = { dash: false, attack: false };
+  pressed = noPress();
   return input;
 }
 
 function tick() {
   step(state, cfg, readInput());
-  if (ended || state.phase === 'fight') return;
+  if (ended || (state.phase !== 'win' && state.phase !== 'lose')) return;
   ended = true;
   if (state.phase === 'lose') hud.screen('Bại', 'Bấm R để đánh lại', 'lose');
   else hud.screen('Sạch sân', 'Bấm R để đánh lại');
@@ -79,7 +80,8 @@ addEventListener('keydown', (e) => {
   if (e.repeat || e.ctrlKey || e.metaKey) return;
   keys.add(e.code);
   if (!started) return;
-  if (e.code === 'Space') pressed.dash = true;
+  if (e.code === 'Space') pressed[state.phase === 'talk' ? 'next' : 'dash'] = true;
+  if (e.code === 'KeyQ') pressed.skill = true;
   if (e.code === 'KeyR' && ended) restart();
 });
 addEventListener('keyup', (e) => keys.delete(e.code));

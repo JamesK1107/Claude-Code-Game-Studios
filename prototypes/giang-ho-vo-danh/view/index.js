@@ -1,12 +1,13 @@
 // PROTOTYPE - NOT FOR PRODUCTION
 // Vẽ trạng thái luật chơi. Chỉ đọc state, không sửa.
 import * as THREE from 'three';
-import { loadSprites } from './sprites.js';
+import { loadDragonHead, loadSprites } from './sprites.js';
 import { Figure } from './figures.js';
 import { buildScene } from './scene.js';
 import { COLORS, ShapePool } from './shapes.js';
 import { createEffects } from './effects.js';
 import { createNumbers } from './numbers.js';
+import { Dragon } from './dragon.js';
 
 const RAD = Math.PI / 180;
 
@@ -19,7 +20,12 @@ export async function createView(canvas, cfg, hud, audio) {
   const updateScene = buildScene(scene, cfg);
   const sprites = await loadSprites();
   const shapes = new ShapePool(scene);
-  const numbers = createNumbers(scene, cfg);
+  const numbers = createNumbers(scene, cfg, renderer);
+  const dragon = new Dragon(scene, cfg, await loadDragonHead());
+  const guest = new Figure(scene, sprites);
+  guest.hide();
+  let guestWalk = 0;
+  let dim = 0;
   const arrows = [];
   const arrowGeometry = new THREE.BoxGeometry(1, 0.06, 0.06);
   const arrowMaterial = new THREE.MeshBasicMaterial({ color: '#ffe9d2' });
@@ -61,28 +67,66 @@ export async function createView(canvas, cfg, hud, audio) {
   shapes.line({ x: 0, y: 0.05, z: 0, dir: 0, length: 1, width: 0.1, k: 0, color: COLORS.danger });
   numbers.add(0, 0, 10, '#fff6e2', 0.6);
   numbers.update(0);
+  for (const v of [cfg.palm.damage, cfg.palm.wallDamage]) numbers.prepare(v.value, COLORS.counter);
+  for (const b of cfg.attack.beats) {
+    numbers.prepare(b.damage.value, '#fff6e2');
+    numbers.prepare(b.damage.value * cfg.counter.multiplier.value, COLORS.counter);
+  }
+  dragon.fire(0, 0, 0);
+  dragon.update(0.01, camera);
   const effects = await createEffects(renderer, scene, camera);
   numbers.clear();
+  dragon.clear();
 
   const bump = (amount) => { shake = Math.max(shake, amount.value); };
   const flash = (figure) => { if (figure) figure.flash = 1; };
   const boom = (x, z, scale) => effects.play('ToonHit', x, cfg.view.hitHeight.value, z, scale.value);
+
+  /** Phát hiệu ứng nổ sớm ở những lính sắp trúng, vì hiệu ứng thư viện phình ra chậm. */
+  function foresee(s, ids, scale) {
+    predicted = new Map();
+    for (const id of ids.slice(0, cfg.view.maxHitEffects.value)) {
+      const target = s.enemies.find((o) => o.id === id);
+      if (target) predicted.set(id, boom(target.x, target.z, scale));
+    }
+  }
 
   const on = {
     swing(e, s) {
       audio.play('swing');
       const range = e.counter ? cfg.counter.radius.value : cfg.attack.range.value + cfg.player.radius.value;
       slashes.push({ dir: e.dir, range, beat: e.beat, counter: e.counter, t: 0 });
-      // Hiệu ứng thư viện phình ra chậm, nên phát ngay lúc vung thay vì lúc chạm.
-      predicted = new Map();
-      for (const id of e.soon.slice(0, cfg.view.maxHitEffects.value)) {
-        const target = s.enemies.find((o) => o.id === id);
-        if (target) predicted.set(id, boom(target.x, target.z, e.counter ? cfg.view.counterHitScale : cfg.view.hitScale));
-      }
+      foresee(s, e.soon, e.counter ? cfg.view.counterHitScale : cfg.view.hitScale);
     },
+    palmStart(e) {
+      audio.play('palmStart');
+      predicted = new Map();
+      predicted.set('feet', effects.play('Light', e.x, 0.1, e.z, 0.7));
+    },
+    palmSoon(e, s) {
+      const feet = predicted.get('feet');
+      foresee(s, e.soon, cfg.view.palmHitScale);
+      if (feet) predicted.set('feet', feet);
+    },
+    palm(e) {
+      audio.play('palm');
+      dragon.fire(e.x, e.z, e.dir);
+      hud.skillName();
+      dim = 1;
+      bump(cfg.shake.palm);
+    },
+    slam(e) { flash(enemies.get(e.id)); numbers.add(e.x, e.z, e.damage, COLORS.counter, 0.7); bump(cfg.shake.slam); return 'slam'; },
+    empty() { audio.play('empty'); hud.empty(); },
+    dot() { audio.play('dot'); },
+    talk() { audio.play('talk'); guestWalk = 1; },
+    learned() { audio.play('dot'); },
     cancel() { for (const h of predicted.values()) h?.stop(); predicted = new Map(); slashes = []; },
     hit(e) {
       flash(enemies.get(e.id));
+      if (e.palm) {
+        numbers.add(e.x, e.z, e.damage, COLORS.counter, 0.75);
+        return null;
+      }
       numbers.add(e.x, e.z, e.damage, e.counter ? COLORS.counter : '#fff6e2', e.counter ? 0.95 : e.beat === 2 ? 0.8 : 0.62);
       if (!predicted.has(e.id) && predicted.size < cfg.view.maxHitEffects.value) {
         predicted.set(e.id, boom(e.x, e.z, e.counter ? cfg.view.counterHitScale : cfg.view.hitScale));
@@ -114,6 +158,7 @@ export async function createView(canvas, cfg, hud, audio) {
   const heroPose = (p) => {
     if (p.mode === 'dead' || p.mode === 'hurt') return 'trung';
     if (p.mode === 'dash') return 'da';
+    if (p.mode === 'palm') return p.palm.out ? 'danh' : 'da';
     if (p.mode === 'attack') return p.attack.landed ? 'danh' : 'da';
     return 'dung';
   };
@@ -123,12 +168,16 @@ export async function createView(canvas, cfg, hud, audio) {
     const p = s.player;
     const o = {
       kind: 'hiep', pose: heroPose(p), tilt, x: at(p, 'x'), z: at(p, 'z'),
-      dir: p.mode === 'dash' ? Math.atan2(p.dirZ, p.dirX) : p.attack?.dir ?? p.facing,
+      dir: p.mode === 'dash' ? Math.atan2(p.dirZ, p.dirX) : p.attack?.dir ?? p.palm?.dir ?? p.facing,
       lean: p.mode === 'dead' ? 1.15 : p.mode === 'dash' ? -0.42 : p.moving ? -0.12 : 0,
       bob: p.mode === 'dead' ? 0.45 : p.moving ? Math.abs(Math.sin(clock * 13)) * 0.09 : 0,
-      glow: p.counter > 0 ? 0.38 + 0.2 * Math.sin(clock * 16) : 0,
+      glow: p.mode === 'palm' && !p.palm.out ? 0.25 + 0.5 * Math.min(1, p.t / cfg.palm.windup.value) : p.counter > 0 ? 0.38 + 0.2 * Math.sin(clock * 16) : 0,
     };
     hero.show(o);
+    if (p.mode === 'palm' && !p.palm.out) { // vạch vàng cho thấy chưởng sẽ đi đâu
+      const c = cfg.palm;
+      shapes.line({ x: o.x, y: 0.04, z: o.z, dir: p.palm.dir, length: Math.min(c.length.value, toWall(o.x, o.z, p.palm.dir)), width: c.width.value, k: p.t / c.windup.value, color: COLORS.counter, alpha: 0.4 });
+    }
     ghostTimer -= dt;
     if (p.mode === 'dash' && ghostTimer <= 0 && cfg.view.ghostTime.value > 0) {
       ghostTimer = cfg.view.ghostEvery.value;
@@ -230,6 +279,9 @@ export async function createView(canvas, cfg, hud, audio) {
       ghosts.forEach((g) => { g.left = 0; });
       slashes = [];
       shake = 0;
+      dim = 0;
+      dragon.clear();
+      guest.hide();
       numbers.clear();
       effects.stopAll();
       focus.set(s.player.x, 0, s.player.z);
@@ -244,6 +296,10 @@ export async function createView(canvas, cfg, hud, audio) {
       drawHero(s, at, dt, tilt);
       drawEnemies(s, at, tilt);
       drawArrows(s, at);
+      if (s.guest) {
+        guestWalk = Math.max(0, guestWalk - dt * 1.6); // bước ra từ phía quán
+        guest.show({ kind: 'kieu', pose: 'dung', size: 1.18, tilt, x: s.guest.x, z: s.guest.z - guestWalk * 4, dir: s.player.x < s.guest.x ? Math.PI : 0, alpha: 1 - guestWalk, bob: guestWalk > 0 ? Math.abs(Math.sin(clock * 11)) * 0.08 : 0 });
+      } else guest.hide();
       drawSlashes(s, at, dt);
       shapes.end();
       numbers.update(dt);
@@ -253,7 +309,9 @@ export async function createView(canvas, cfg, hud, audio) {
       focus.z += (at(s.player, 'z') - focus.z) * follow;
       shake *= Math.exp(-cfg.shake.decay.value * dt);
       placeCamera();
-      updateScene(clock, focus.x, focus.z);
+      dragon.update(dt, camera);
+      dim = cfg.view.dimTime.value > 0 ? Math.max(0, dim - dt / cfg.view.dimTime.value) : 0;
+      updateScene(clock, focus.x, focus.z, 1 - (1 - cfg.view.dimLevel.value) * Math.min(1, dim * 4));
       effects.render(dt);
     },
   };

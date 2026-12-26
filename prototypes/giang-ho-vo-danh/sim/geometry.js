@@ -19,6 +19,15 @@ export function circleInSector(ox, oz, dir, range, arc, x, z, r) {
   return angleGap(Math.atan2(dz, dx), dir) <= (arc * RAD) / 2 + Math.asin(r / d) + EPS;
 }
 
+/** Hình tròn (x, z, r) có chạm dải chữ nhật dài `length`, rộng `width` chạy từ (ox, oz) theo hướng dir không. */
+export function circleInStrip(ox, oz, dir, length, width, x, z, r) {
+  const dx = x - ox;
+  const dz = z - oz;
+  const along = dx * Math.cos(dir) + dz * Math.sin(dir);
+  const across = Math.abs(dz * Math.cos(dir) - dx * Math.sin(dir));
+  return along >= -r && along <= length + r + EPS && across <= width / 2 + r + EPS;
+}
+
 /** Khoảng cách từ điểm (x, z) tới đoạn thẳng a-b. */
 export function pointToSegment(x, z, ax, az, bx, bz) {
   const dx = bx - ax;

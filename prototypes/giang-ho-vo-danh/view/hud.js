@@ -1,4 +1,6 @@
 // PROTOTYPE - NOT FOR PRODUCTION
+import { TALK } from '../sim/index.js';
+
 const $ = (id) => document.getElementById(id);
 const LEVELS = { strong: 'Mạnh', medium: 'Vừa', off: 'Tắt' };
 const KEY = 'ghvd.shake';
@@ -7,6 +9,7 @@ const KEY = 'ghvd.shake';
 export function createHud(cfg) {
   let bannerLeft = 0;
   let hurt = 0;
+  let skillLeft = 0;
   let last = {};
   let level = 'strong';
   try { level = LEVELS[localStorage.getItem(KEY)] ? localStorage.getItem(KEY) : 'strong'; } catch { /* trình duyệt chặn lưu thì dùng mặc định */ }
@@ -34,8 +37,16 @@ export function createHud(cfg) {
       $('screen').lastElementChild.textContent = text;
     },
     banner(text) { $('banner').textContent = text; bannerLeft = cfg.view.bannerTime.value; },
+    skillName() { skillLeft = cfg.view.skillNameTime.value; },
+    /** Bấm Q mà hết khí: chấm khí nháy. */
+    empty() {
+      const el = $('energy');
+      el.classList.remove('empty');
+      void el.offsetWidth;
+      el.classList.add('empty');
+    },
     hurt() { hurt = 1; },
-    reset() { last = {}; hurt = 0; bannerLeft = 0; },
+    reset() { last = {}; hurt = 0; bannerLeft = 0; skillLeft = 0; },
     update(s, dt) {
       $('hud').hidden = false;
       const hp = Math.max(0, s.player.hp / cfg.player.hp.value);
@@ -55,6 +66,26 @@ export function createHud(cfg) {
         void el.offsetWidth; // chạy lại hoạt cảnh
         el.classList.add('pop');
       });
+      const p = s.player;
+      set('skill', p.skill, (v) => { $('energy').hidden = !v; });
+      set('dots', `${p.dots}/${cfg.energy.maxDots.value}`, () => {
+        $('dots').replaceChildren(...Array.from({ length: cfg.energy.maxDots.value }, (_, i) => {
+          const dot = document.createElement('i');
+          dot.className = i < p.dots ? 'on' : '';
+          return dot;
+        }));
+      });
+      set('force', p.force / cfg.energy.perDot.value, (v) => { $('forceFill').style.transform = `scaleX(${Math.min(1, v)})`; });
+      set('talk', s.phase === 'talk' ? s.line : -1, (v) => {
+        $('talk').hidden = v < 0;
+        $('hud').lastElementChild.hidden = v >= 0;
+        if (v < 0) return;
+        $('talk').className = TALK[v].who ? '' : 'learned';
+        $('talk').children[0].textContent = TALK[v].who && `${TALK[v].who}:`;
+        $('talk').children[1].textContent = TALK[v].text;
+      });
+      skillLeft = Math.max(0, skillLeft - dt);
+      set('skillName', Math.min(1, skillLeft * 5).toFixed(2), (v) => { $('skillName').style.opacity = v; });
       bannerLeft = Math.max(0, bannerLeft - dt);
       hurt = Math.max(0, hurt - dt * 3);
       set('banner', Math.min(1, bannerLeft * 4).toFixed(2), (v) => { $('banner').style.opacity = v; });

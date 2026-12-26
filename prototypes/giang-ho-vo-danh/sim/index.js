@@ -11,10 +11,42 @@ export { attackers } from './enemies.js';
 export const STEP = 1 / 60;
 
 /** Không bấm gì. `aimX`, `aimZ` là điểm chuột trên sân. */
-export const NO_INPUT = Object.freeze({ moveX: 0, moveZ: 0, aimX: 0, aimZ: 0, dash: false, attack: false });
+export const NO_INPUT = Object.freeze({ moveX: 0, moveZ: 0, aimX: 0, aimZ: 0, dash: false, attack: false, skill: false, next: false });
+
+/** Lời Kiều Phong. Luật chơi dừng, bấm Space đi tiếp. */
+export const TALK = [
+  { who: 'Kiều Phong', text: 'Một mình giữa vòng vây mà không lùi nửa bước. Khá lắm! Cạn bát này, ta dạy ngươi một chưởng.' },
+  { who: '', text: 'Học được: Giáng Long Thập Bát Chưởng, Kháng Long Hữu Hối (Q)' },
+];
+
+function startTalk(s, cfg) {
+  const p = s.player;
+  s.phase = 'talk';
+  s.line = 0;
+  s.arrows = [];
+  s.enemies = [];
+  Object.assign(p, { mode: 'free', attack: null, t: 0, moving: false });
+  s.guest = { x: p.x + (p.x > cfg.arena.width.value / 4 ? -2.4 : 2.4), z: p.z };
+  s.events.push({ type: 'talk' });
+}
+
+function stepTalk(s, cfg, input) {
+  if (!input.next || ++s.line < TALK.length) return;
+  const p = s.player;
+  p.skill = true;
+  p.dots = Math.min(cfg.energy.maxDots.value, p.dots + cfg.energy.gift.value);
+  p.dashAge = p.attackAge = p.skillAge = null;
+  s.guest = null;
+  s.phase = 'fight';
+  s.events.push({ type: 'learned' });
+}
 
 function stepWaves(s, cfg, dt) {
   if (s.phase !== 'fight' || s.enemies.some((e) => e.mode !== 'dead')) return;
+  if (!s.player.skill && s.wave === cfg.story.kieuPhongAfterWave.value) {
+    startTalk(s, cfg);
+    return;
+  }
   const next = cfg.waves.list[s.wave];
   if (!next) {
     s.phase = 'win';
@@ -23,7 +55,7 @@ function stepWaves(s, cfg, dt) {
   }
   s.waveTimer -= dt;
   if (s.waveTimer > EPS) return;
-  spawn(s, cfg, 'dao', next.dao.value);
+  spawn(s, cfg, 'dao', next.dao.value, !!next.oneSide?.value);
   spawn(s, cfg, 'cung', next.cung.value);
   s.wave++;
   s.waveTimer = cfg.waves.gap.value;
@@ -33,6 +65,7 @@ function stepWaves(s, cfg, dt) {
 /** Tiến luật chơi đúng một bước STEP. */
 export function step(s, cfg, input = NO_INPUT) {
   for (const o of [s.player, ...s.enemies, ...s.arrows]) { o.px = o.x; o.pz = o.z; }
+  if (s.phase === 'talk') { stepTalk(s, cfg, input); return; }
   if (s.hitstop > EPS) {
     s.hitstop -= STEP;
     rememberInput(s.player, input);

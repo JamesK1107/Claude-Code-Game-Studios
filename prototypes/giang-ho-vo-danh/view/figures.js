@@ -39,7 +39,7 @@ export class Figure {
     this.flash = 0;
   }
 
-  /** @param o {kind, pose, x, z, dir, lean, alpha, glow, tilt, bob} */
+  /** @param o {kind, pose, x, z, dir, lean, alpha, glow, tilt, bob, size} */
   show(o) {
     const u = this.card.material.uniforms;
     const left = Math.cos(o.dir) < -0.05 ? true : Math.cos(o.dir) > 0.05 ? false : this.left ?? false;
@@ -51,7 +51,9 @@ export class Figure {
     this.root.position.set(o.x, 0, o.z);
     this.card.position.y = 0.04 + (o.bob ?? 0);
     this.card.rotation.set(-o.tilt, 0, (o.lean ?? 0) * (left ? -1 : 1));
-    this.card.scale.x = left ? -1 : 1;
+    const size = o.size ?? 1;
+    this.card.scale.set(left ? -size : size, size, 1);
+    this.shadow.scale.setScalar(size);
     this.shadow.visible = !o.ghost;
     this.root.visible = true;
   }

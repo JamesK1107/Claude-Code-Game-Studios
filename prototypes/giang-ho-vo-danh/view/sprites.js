@@ -17,8 +17,11 @@ export const FRAME = { width: W / SCALE, height: H / SCALE, foot: FOOT / SCALE }
 const LOOK = {
   hiep: { body: '#26414a', dark: '#152830', trim: '#8fb7ad', skin: '#d9b28c', rim: '#d8fff2' },
   dao: { body: '#4a3a34', dark: '#251d1b', trim: '#92705a', skin: '#c99872', rim: '#f0cda4' },
+  kieu: { body: '#6b5334', dark: '#35281a', trim: '#c9a35f', skin: '#d0a07a', rim: '#ffe2a6' },
   cung: { body: '#403d5c', dark: '#211f35', trim: '#7d78ab', skin: '#c99872', rim: '#c8c0ff' },
 };
+
+const STAND = { lean: 0, hand: [0.46, 1.3], aim: 0, step: 0.24 };
 
 // lean: nghiêng cả khối (dương là ngả ra sau); hand: bàn tay cầm vũ khí; aim: góc vũ khí, độ.
 const MOVES = {
@@ -34,6 +37,7 @@ const MOVES = {
     danh: { lean: -20, hand: [0.62, 0.95], aim: -28, step: 0.44 },
     trung: { lean: 23, hand: [-0.44, 1.1], aim: 165, step: 0.24 },
   },
+  kieu: { dung: STAND, da: STAND, danh: STAND, trung: STAND }, // chỉ đứng trò chuyện
   cung: {
     dung: { lean: 0, hand: [0.4, 0.98], aim: 75, step: 0.16, pull: 0 },
     da: { lean: 5, hand: [0.62, 1.36], aim: 90, step: 0.28, pull: 0.5 },
@@ -66,6 +70,12 @@ function weapon(c, kind, m) {
     shape(c, '#eef8f4', [[0.06, -0.035], [1.02, -0.02], [1.12, 0], [1.02, 0.02], [0.06, 0.035]]);
     limb(c, '#c79a4a', 0.07, [[-0.16, 0], [0.05, 0]]);
     limb(c, '#c79a4a', 0.05, [[0.06, -0.1], [0.06, 0.1]]);
+  } else if (kind === 'kieu') { // bát rượu
+    c.fillStyle = '#efe6d2';
+    c.beginPath();
+    c.arc(0.08, 0.1, 0.17, Math.PI, 0);
+    c.fill();
+    limb(c, '#8a3f24', 0.05, [[-0.07, 0.1], [0.23, 0.1]]);
   } else if (kind === 'dao') {
     c.fillStyle = '#d9d6cc';
     c.beginPath();
@@ -94,7 +104,7 @@ function weapon(c, kind, m) {
 
 function person(c, kind, m) {
   const k = LOOK[kind];
-  const wide = kind === 'dao' ? 1.22 : 1;
+  const wide = { dao: 1.22, kieu: 1.5 }[kind] ?? 1;
   c.rotate((m.lean * Math.PI) / 180);
   // chân
   limb(c, k.dark, 0.15, [[-0.08, 0.6], [-m.step, 0.08]]);
@@ -124,6 +134,10 @@ function person(c, kind, m) {
     shape(c, '#1c1512', [[-0.16, 1.7], [-0.1, 1.86], [0.12, 1.86], [0.18, 1.74]]);
     limb(c, '#1c1512', 0.12, [[-0.03, 1.88], [-0.05, 1.96]]);
     limb(c, '#b5633b', 0.06, [[0.17, 1.74], [-0.15, 1.72], [-0.4, 1.6]]);
+  } else if (kind === 'kieu') { // tóc xoã, râu quai nón, khăn vai lông
+    shape(c, '#17110d', [[-0.2, 1.42], [-0.22, 1.76], [-0.06, 1.94], [0.14, 1.9], [0.19, 1.76], [0.0, 1.76], [-0.05, 1.5]]);
+    shape(c, '#17110d', [[-0.04, 1.62], [0.17, 1.62], [0.1, 1.49], [0.0, 1.5]]);
+    limb(c, '#a88f6b', 0.17, [[-0.36, 1.44], [-0.05, 1.5], [0.34, 1.43]]);
   } else { // mũ trùm nhọn
     shape(c, k.body, [[0.2, 1.82], [-0.06, 2.08], [-0.24, 1.66], [-0.2, 1.44], [0.04, 1.52], [-0.03, 1.72]]);
   }
@@ -161,6 +175,29 @@ function draw(kind, pose) {
   for (let i = 0; i < 16; i++) o.drawImage(tint, Math.cos((i * Math.PI) / 8) * 3.5, Math.sin((i * Math.PI) / 8) * 3.5);
   o.drawImage(figure, 0, 0);
   return out;
+}
+
+/** Nạp hình đầu rồng (tạm), quay mặt sang phải. Có hình thật thì trả về texture từ file ở đây. */
+export async function loadDragonHead() {
+  const el = document.createElement('canvas');
+  el.width = 300;
+  el.height = 240;
+  const c = el.getContext('2d');
+  c.translate(130, 125);
+  c.scale(100, -100);
+  c.shadowColor = '#ffb52e';
+  c.shadowBlur = 18;
+  for (const y of [0.1, 0.34]) limb(c, '#fff1b8', 0.07, [[-0.15, 0.4 + y * 0.3], [-0.55, 0.62 + y], [-0.95, 0.5 + y]]); // sừng
+  shape(c, '#ff9d1f', [[-0.3, 0.5], [-1.1, 0.35], [-0.75, 0.15], [-1.2, -0.05], [-0.75, -0.2], [-1.0, -0.55], [-0.3, -0.42]]); // bờm
+  shape(c, '#ffd257', [[-0.45, 0.42], [0.1, 0.5], [0.5, 0.28], [1.25, 0.24], [1.36, 0.06], [1.2, -0.02], [0.45, -0.04], [0.3, -0.16], [-0.45, -0.3]]); // hàm trên
+  shape(c, '#f3a92c', [[-0.35, -0.22], [0.25, -0.2], [0.95, -0.42], [1.05, -0.3], [1.12, -0.5], [0.85, -0.62], [0.15, -0.52], [-0.35, -0.42]]); // hàm dưới
+  c.shadowBlur = 0;
+  for (const x of [0.6, 0.85, 1.1]) shape(c, '#fffbe8', [[x - 0.07, -0.01], [x + 0.07, 0], [x, -0.19]]);
+  shape(c, '#7a1d05', [[0.02, 0.3], [0.3, 0.24], [0.1, 0.15]]); // mắt
+  limb(c, '#fff1b8', 0.045, [[1.15, 0.2], [1.4, 0.55], [1.15, 0.8]]); // râu
+  const t = new THREE.CanvasTexture(el);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
 }
 
 /** Nạp hình mọi nhân vật. Hình luôn vẽ quay mặt sang phải. */

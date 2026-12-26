@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 
 /** Số sát thương bay lên. */
-export function createNumbers(scene, cfg) {
+export function createNumbers(scene, cfg, renderer) {
   const textures = new Map();
   const pool = [];
   function texture(text, color) {
@@ -19,11 +19,14 @@ export function createNumbers(scene, cfg) {
       c.fillText(text, 64, 34);
       const t = new THREE.CanvasTexture(el);
       t.colorSpace = THREE.SRGBColorSpace;
+      renderer.initTexture(t);
       textures.set(key, t);
     }
     return textures.get(key);
   }
   return {
+    /** Vẽ sẵn một con số để lần hiện đầu không giật. */
+    prepare(value, color) { texture(String(Math.round(value)), color); },
     add(x, z, value, color, size) {
       let n = pool.find((p) => p.left <= 0);
       if (!n) {
