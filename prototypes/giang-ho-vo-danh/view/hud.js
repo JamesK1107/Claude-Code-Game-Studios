@@ -30,11 +30,13 @@ export function createHud(cfg) {
 
   return {
     shakeFactor: () => (level === 'off' ? 0 : cfg.shake[level].value),
-    screen(title, text = '', kind = '') {
+    portrait(image) { $('portrait').replaceChildren(image); },
+    screen(title, text = '', kind = '', stats = '') {
       $('screen').hidden = !title;
       $('screen').className = kind;
       $('screen').firstElementChild.textContent = title ?? '';
-      $('screen').lastElementChild.textContent = text;
+      $('hint').textContent = text;
+      $('stats').textContent = stats;
     },
     banner(text) { $('banner').textContent = text; bannerLeft = cfg.view.bannerTime.value; },
     skillName() { skillLeft = cfg.view.skillNameTime.value; },
@@ -55,6 +57,12 @@ export function createHud(cfg) {
         $('hpText').textContent = Math.ceil(s.player.hp);
       });
       const live = s.enemies.reduce((n, e) => n + (e.mode !== 'dead'), 0);
+      set('intro', s.phase === 'intro', (v) => { $('intro').hidden = !v; });
+      set('bossOn', !!s.boss, (v) => { $('boss').hidden = !v; $('wave').hidden = v; });
+      if (s.boss) {
+        set('bossHp', Math.max(0, s.boss.hp / cfg.boss.hp.value), (v) => { $('bossFill').style.transform = $('bossLag').style.transform = `scaleX(${Math.min(1, v)})`; });
+        set('bossLow', cfg.boss.lowAt.value, (v) => { $('boss').querySelector('u').style.left = `${v * 100}%`; });
+      }
       set('wave', s.wave ? `Đợt ${s.wave} / ${cfg.waves.list.length} · còn ${live}` : '', (v) => { $('wave').textContent = v; });
       set('counter', s.player.counter > 0, (v) => $('counterReady').classList.toggle('on', v));
       set('combo', s.combo, (v) => {

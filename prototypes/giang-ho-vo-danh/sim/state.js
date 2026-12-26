@@ -4,10 +4,11 @@ import { clampToArena } from './geometry.js';
 
 /** Trạng thái đầu trận. */
 export function createState(cfg, seed = cfg.seed) {
+  // `phase` đi theo thứ tự: fight → talk → fight → intro → fight → finish → win, hoặc lose bất cứ lúc nào.
   return {
     rng: createRng(seed),
     time: 0,
-    phase: 'fight', // fight | talk | win | lose
+    phase: 'fight', // fight | talk | intro | finish | win | lose
     wave: 0, // số đợt đã ra
     waveTimer: cfg.waves.gap.value,
     hitstop: 0,
@@ -18,6 +19,11 @@ export function createState(cfg, seed = cfg.seed) {
     nextId: 1,
     enemies: [],
     arrows: [],
+    boss: null,
+    rings: [], // vòng vàng đang bay
+    circles: [], // vòng sắp rơi
+    phaseTimer: 0,
+    stats: { time: 0, maxCombo: 0, counters: 0 }, // tính lại từ đầu khi trùm vào
     events: [], // phần hình đọc rồi xoá
     player: {
       x: 0, z: 0, px: 0, pz: 0,

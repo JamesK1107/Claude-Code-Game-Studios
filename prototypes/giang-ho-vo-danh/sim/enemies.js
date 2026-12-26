@@ -131,8 +131,9 @@ function separate(s, cfg) {
       const ux = d < EPS ? 1 : dx / d;
       const uz = d < EPS ? 0 : dz / d;
       // Lính đang giơ đao đứng yên để vùng báo đỏ không trôi.
-      const wa = a.mode === 'windup' ? 0 : b.mode === 'windup' ? 1 : 0.5;
-      const wb = b.mode === 'windup' ? 0 : a.mode === 'windup' ? 1 : 0.5;
+      const fixed = (e) => e.boss || e.mode === 'windup';
+      const wa = fixed(a) ? 0 : fixed(b) ? 1 : 0.5;
+      const wb = fixed(b) ? 0 : fixed(a) ? 1 : 0.5;
       a.x -= ux * (gap - d) * wa; a.z -= uz * (gap - d) * wa;
       b.x += ux * (gap - d) * wb; b.z += uz * (gap - d) * wb;
     }
@@ -142,6 +143,12 @@ function separate(s, cfg) {
     const dz = a.z - p.z;
     const d = Math.hypot(dx, dz);
     if (d >= min) continue;
+    if (a.boss) { // không ai xô được trùm, người chơi phải tránh ra
+      p.x = a.x - (d < EPS ? 1 : dx / d) * min;
+      p.z = a.z - (d < EPS ? 0 : dz / d) * min;
+      clampToArena(p, cfg.player.radius.value, cfg);
+      continue;
+    }
     a.x = p.x + (d < EPS ? 1 : dx / d) * min;
     a.z = p.z + (d < EPS ? 0 : dz / d) * min;
   }
@@ -169,11 +176,11 @@ function stepArrows(s, cfg, dt) {
 
 /** Lính và tên đi một bước luật chơi. */
 export function stepEnemies(s, cfg, dt) {
-  const active = s.phase !== 'lose';
+  const active = s.phase === 'fight';
   if (active) giveTurns(s, cfg);
   for (const e of s.enemies) {
     settle(s, cfg, e, dt);
-    if (s.phase === 'lose') continue;
+    if (!active || e.boss) continue;
     if (e.mode === 'move') move(s, cfg, e, dt);
     else if (e.mode === 'windup') windup(s, cfg, e, dt);
     else if (e.mode === 'recover') {
@@ -189,5 +196,5 @@ export function stepEnemies(s, cfg, dt) {
     stepArrows(s, cfg, dt);
   }
   for (const e of s.enemies) clampToArena(e, cfg[e.kind].radius.value, cfg);
-  s.enemies = s.enemies.filter((e) => e.mode !== 'dead' || e.t < cfg.enemies.deathTime.value);
+  s.enemies = s.enemies.filter((e) => e.boss || e.mode !== 'dead' || e.t < cfg.enemies.deathTime.value);
 }

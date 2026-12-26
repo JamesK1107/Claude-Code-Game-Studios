@@ -1,7 +1,7 @@
 // PROTOTYPE - NOT FOR PRODUCTION
 // Nối luật chơi, hình và phím bấm.
 import './config.js';
-import { createState, spawn, step, STEP } from './sim/index.js';
+import { createBossState, createState, spawn, step, STEP } from './sim/index.js';
 import { createView } from './view/index.js';
 import { createHud } from './view/hud.js';
 import { createAudio } from './view/audio.js';
@@ -15,7 +15,7 @@ hud.screen('Giang Hồ Vô Danh', 'Đang tải…');
 
 const keys = new Set();
 const mouse = { x: innerWidth / 2 + 100, y: innerHeight / 2 };
-const noPress = () => ({ dash: false, attack: false, skill: false, next: false });
+const noPress = () => ({ dash: false, attack: false, skill: false, next: false, any: false });
 let pressed = noPress();
 let state = createState(cfg);
 let started = false;
@@ -29,8 +29,9 @@ function begin() {
   started = true;
   hud.screen(null);
 }
-function restart() {
-  state = createState(cfg);
+/** fromBoss: vào thẳng trận trùm, không xem lại màn giới thiệu. */
+function restart(fromBoss) {
+  state = fromBoss ? createBossState(cfg) : createState(cfg);
   ended = false;
   acc = 0;
   pressed = noPress();
@@ -51,8 +52,12 @@ function tick() {
   step(state, cfg, readInput());
   if (ended || (state.phase !== 'win' && state.phase !== 'lose')) return;
   ended = true;
-  if (state.phase === 'lose') hud.screen('Bại', 'Bấm R để đánh lại', 'lose');
-  else hud.screen('Sạch sân', 'Bấm R để đánh lại');
+  const again = state.boss ? 'R đánh lại trùm · T chơi lại từ đầu' : 'Bấm R để đánh lại';
+  if (state.phase === 'lose') hud.screen('Bại', again, 'lose');
+  else {
+    const { time, maxCombo, counters } = state.stats;
+    hud.screen('Thắng', again, 'win', `Hạ trùm trong ${time.toFixed(1)} giây · Liên trảm cao nhất ${maxCombo} · Phản kích ${counters} lần`);
+  }
 }
 
 function draw(alpha, dt) {
@@ -65,7 +70,7 @@ function frame(now) {
   const dt = Math.min(MAX_FRAME, Math.max(0, (now - last) / 1000));
   last = now;
   if (started) {
-    acc += dt;
+    acc += dt * (state.phase === 'finish' ? cfg.boss.slowRate.value : 1);
     // Vừa bấm lướt thì khung này chắc chắn chạy một bước và vẽ đúng vị trí mới, không chờ nội suy.
     const rush = pressed.dash;
     if (rush) acc = Math.max(acc, STEP);
@@ -80,9 +85,11 @@ addEventListener('keydown', (e) => {
   if (e.repeat || e.ctrlKey || e.metaKey) return;
   keys.add(e.code);
   if (!started) return;
+  pressed.any = true;
   if (e.code === 'Space') pressed[state.phase === 'talk' ? 'next' : 'dash'] = true;
   if (e.code === 'KeyQ') pressed.skill = true;
-  if (e.code === 'KeyR' && ended) restart();
+  if (e.code === 'KeyR' && ended) restart(!!state.boss);
+  if (e.code === 'KeyT' && ended && state.boss) restart(false);
 });
 addEventListener('keyup', (e) => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
@@ -93,7 +100,7 @@ document.getElementById('game').addEventListener('mousedown', (e) => {
   mouse.y = e.clientY;
   if (e.button !== 0) return;
   audio.unlock();
-  if (started) pressed.attack = true;
+  if (started) pressed.attack = pressed.any = true;
   else begin();
 });
 

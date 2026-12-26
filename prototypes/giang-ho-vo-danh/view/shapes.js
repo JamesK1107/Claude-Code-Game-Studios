@@ -2,8 +2,8 @@
 // Hình quạt, vòng tròn và vạch vẽ bằng shader: vùng báo đỏ, vệt kiếm, vòng phản kích, đường ngắm.
 import * as THREE from 'three';
 
-/** Đỏ chỉ dành cho nguy hiểm; ngọc và vàng là của người chơi. */
-export const COLORS = { danger: '#ff4a35', slash: '#c9fff0', counter: '#ffcf5a' };
+/** Hồng đỏ chỉ dành cho nguy hiểm; ngọc, vàng và cam là của người chơi. */
+export const COLORS = { danger: '#ff2a68', slash: '#c9fff0', counter: '#ffcf5a' };
 
 const quad = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2); // uv.x theo +x, uv.y theo -z
 const bar = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0.5, 0, 0);
@@ -15,7 +15,7 @@ const FAN = `uniform vec3 color; uniform float half_, k, mode, alpha; varying ve
     float a = atan(p.y, p.x); float side = half_ - abs(a); if (side < 0.0) discard;
     float o;
     if (mode < 0.5) { // vùng báo: đầy dần từ trong ra
-      float edge = max(smoothstep(0.93, 0.98, r), 1.0 - smoothstep(0.0, 0.05, side * r));
+      float edge = max(smoothstep(0.93, 0.98, r), half_ > 3.14 ? 0.0 : 1.0 - smoothstep(0.0, 0.05, side * r)); // tròn đủ vòng thì không có mép
       o = 0.13 + 0.45 * step(r, k) + 0.5 * edge;
     } else if (mode < 1.5) { // vệt kiếm quét
       float along = (a + half_) / (2.0 * half_); float head = k * 1.7;

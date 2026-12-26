@@ -2,7 +2,8 @@
 import { EPS } from './geometry.js';
 import { rememberInput, stepPlayer } from './player.js';
 import { stepEnemies } from './enemies.js';
-import { spawn } from './state.js';
+import { createState, spawn } from './state.js';
+import { spawnBoss, stepBoss } from './boss.js';
 
 export { createState, spawn } from './state.js';
 export { attackers } from './enemies.js';
@@ -11,7 +12,7 @@ export { attackers } from './enemies.js';
 export const STEP = 1 / 60;
 
 /** Không bấm gì. `aimX`, `aimZ` là điểm chuột trên sân. */
-export const NO_INPUT = Object.freeze({ moveX: 0, moveZ: 0, aimX: 0, aimZ: 0, dash: false, attack: false, skill: false, next: false });
+export const NO_INPUT = Object.freeze({ moveX: 0, moveZ: 0, aimX: 0, aimZ: 0, dash: false, attack: false, skill: false, next: false, any: false });
 
 /** Lời Kiều Phong. Luật chơi dừng, bấm Space đi tiếp. */
 export const TALK = [
@@ -48,13 +49,16 @@ function stepWaves(s, cfg, dt) {
     return;
   }
   const next = cfg.waves.list[s.wave];
-  if (!next) {
-    s.phase = 'win';
-    s.events.push({ type: 'win' });
-    return;
-  }
   s.waveTimer -= dt;
   if (s.waveTimer > EPS) return;
+  if (!next) {
+    s.arrows = [];
+    spawnBoss(s, cfg);
+    s.phase = 'intro';
+    s.phaseTimer = cfg.boss.introTime.value;
+    s.events.push({ type: 'intro' });
+    return;
+  }
   spawn(s, cfg, 'dao', next.dao.value, !!next.oneSide?.value);
   spawn(s, cfg, 'cung', next.cung.value);
   s.wave++;
@@ -62,10 +66,27 @@ function stepWaves(s, cfg, dt) {
   s.events.push({ type: 'wave', wave: s.wave });
 }
 
+/** Vào thẳng trận trùm: đầy máu, đã học chưởng, có sẵn chấm khí. */
+export function createBossState(cfg, seed = cfg.seed) {
+  const s = createState(cfg, seed);
+  s.wave = cfg.waves.list.length;
+  s.player.skill = true;
+  s.player.dots = cfg.boss.retryDots.value;
+  s.player.x = s.player.px = -cfg.boss.enterDistance.value / 2;
+  spawnBoss(s, cfg);
+  return s;
+}
+
 /** Tiến luật chơi đúng một bước STEP. */
 export function step(s, cfg, input = NO_INPUT) {
-  for (const o of [s.player, ...s.enemies, ...s.arrows]) { o.px = o.x; o.pz = o.z; }
+  for (const o of [s.player, ...s.enemies, ...s.arrows, ...s.rings]) { o.px = o.x; o.pz = o.z; }
   if (s.phase === 'talk') { stepTalk(s, cfg, input); return; }
+  if (s.phase === 'intro') {
+    s.phaseTimer -= STEP;
+    if (input.any || s.phaseTimer <= EPS) { s.phase = 'fight'; s.events.push({ type: 'bossStart' }); }
+    return;
+  }
+  if (s.boss && s.phase === 'fight') s.stats.time += STEP;
   if (s.hitstop > EPS) {
     s.hitstop -= STEP;
     rememberInput(s.player, input);
@@ -77,5 +98,10 @@ export function step(s, cfg, input = NO_INPUT) {
   if (s.comboTimer <= EPS) s.combo = 0;
   stepPlayer(s, cfg, input, STEP);
   stepEnemies(s, cfg, STEP);
+  stepBoss(s, cfg, STEP);
   stepWaves(s, cfg, STEP);
+  if (s.phase === 'finish' && (s.phaseTimer -= STEP) <= EPS) {
+    s.phase = 'win';
+    s.events.push({ type: 'win' });
+  }
 }
