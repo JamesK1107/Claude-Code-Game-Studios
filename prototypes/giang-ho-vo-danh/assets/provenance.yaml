@@ -1,0 +1,261 @@
+# PROTOTYPE - NOT FOR PRODUCTION
+# Where each file in assets/, vendor/ and effects/ came from, one entry per file.
+- path: effects/Cure1.efkefc
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/Light.efkefc
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/Parts/Aura.png
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/Parts/AuraTube.efkmat
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/Parts/AuraTubeModel.efkmodel
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/Parts/Aura_2.png
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/Parts/ColorNoise.png
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/Parts/Gradient_2.png
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/Parts/Gradient__1.png
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/Parts/Gradient__3.png
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/Parts/Impact.efkmodel
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/Parts/Noise2.png
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/Parts/Noise3.png
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/Parts/Noise4.png
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/Parts/Noise_Distortion.efkmat
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/Parts/Null.png
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/Parts/Particle1.png
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/Parts/ParticleCore.png
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/Parts/RadiarNoise.efkmat
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/Parts/Ring.png
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/Parts/Ring2.png
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/Parts/Round.efkmodel
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/Parts/ToonBase.efkmat
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/Parts/ToonImpact.efkmat
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/Parts/ToonWater.efkmat
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/Parts/ToonWaterTube.efkmat
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/Texture/Particle01.png
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/Texture/Particle02.png
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/Texture/star.png
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/ToonHit.efkefc
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: effects/ToonWater.efkefc
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL tests/Resources", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: vendor/effekseer-LICENSE.txt
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL 170e", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: vendor/effekseer.min.js
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL 170e", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: vendor/effekseer.wasm
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "Effekseer", product: "EffekseerForWebGL 170e", url: "https://github.com/effekseer/EffekseerForWebGL"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: vendor/three-LICENSE.txt
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "mrdoob and contributors", product: "three.js", url: "https://github.com/mrdoob/three.js"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: vendor/three.core.js
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "mrdoob and contributors", product: "three.js", url: "https://github.com/mrdoob/three.js"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
+- path: vendor/three.module.js
+  origin: licensed
+  tool: "copied from prototypes/long-mach-ky-chuyen-dong"
+  source: {vendor: "mrdoob and contributors", product: "three.js", url: "https://github.com/mrdoob/three.js"}
+  licence: {id: MIT}
+  date: 2026-12-26
+  ships: true
