@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Giang Hồ Vô Danh: trận thử</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="view/style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud" hidden>
+  <div id="health"><span>Máu</span><div class="bar"><i id="hpLag"></i><i id="hpFill"></i></div><b id="hpText"></b></div>
+  <div id="wave"></div>
+  <div id="counterReady">Phản kích!</div>
+  <div id="combo"><b></b><span>liên trảm</span></div>
+  <div id="keys">WASD chạy &nbsp; Chuột ngắm &nbsp; Chuột trái đánh &nbsp; Space lướt</div>
+</div>
+<button id="shake" type="button" tabindex="-1"></button>
+<div id="banner"></div>
+<div id="hurt"></div>
+<div id="screen"><h1></h1><p></p></div>
+<script src="vendor/effekseer.min.js"></script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
