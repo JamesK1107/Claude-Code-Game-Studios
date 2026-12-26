@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Giang Hồ Vô Danh: trận thử</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="view/style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud" hidden>
+  <div id="health"><span>Máu</span><div class="bar"><i id="hpLag"></i><i id="hpFill"></i></div><b id="hpText"></b></div>
+  <div id="energy" hidden><span id="dots"></span><div class="bar"><i id="forceFill"></i></div><span>Q Giáng Long</span></div>
+  <div id="wave"></div>
+  <div id="counterReady">Phản kích!</div>
+  <div id="boss" hidden><span>Kim Luân Pháp Vương</span><div class="bar"><i id="bossLag"></i><i id="bossFill"></i><u></u></div></div>
+  <div id="combo"><b></b><span>liên trảm</span></div>
+  <div id="keys">WASD chạy &nbsp; Chuột ngắm &nbsp; Chuột trái đánh &nbsp; Space lướt</div>
+</div>
+<button id="shake" type="button" tabindex="-1"></button>
+<div id="banner"></div>
+<div id="skillName">Kháng Long Hữu Hối</div>
+<div id="intro" hidden><div id="portrait"></div><h2>Kim Luân<br>Pháp Vương</h2></div>
+<div id="talk" hidden><b></b><p></p><span>Space đi tiếp</span></div>
+<div id="hurt"></div>
+<div id="screen"><h1></h1><p id="stats"></p><p id="hint"></p></div>
+<script src="vendor/effekseer.min.js"></script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
