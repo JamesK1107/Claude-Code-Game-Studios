@@ -8,7 +8,7 @@ Game kiếm hiệp nhập vai hành động, nhìn nghiêng từ trên xuống, 
 ## Ai làm gì
 
 - **Sen:** toàn bộ code trong `prototypes/giang-ho-vo-danh/`.
-- **Boss:** thiết kế, con số, hình, duyệt code. Muốn đổi luật chơi thì hỏi Boss trước.
+- **Boss:** thiết kế, con số, duyệt code, vẽ hình và gắn hình, tiếng thật sau khi code thô xong. Muốn đổi luật chơi thì hỏi Boss trước.
 - **Người chơi:** chấm cảm giác sau phần 3.
 
 Không sửa file ngoài `prototypes/giang-ho-vo-danh/`. Không sửa `vendor/` và `effects/`.
@@ -96,7 +96,7 @@ renderer.resetState();   // thiếu dòng này thì khung sau Three.js vẽ sai
 
 Boss chưa có hình thật. Dùng bóng người vẽ bằng canvas: người chơi đội nón lá, lính cầm đao, lính cầm cung, trùm là nhà sư Thổ Phồn đầu trọc, cao gầy, áo cà sa rộng nâu đỏ sẫm, đeo chuỗi hạt, tay không, hai bàn tay bốc lửa. Nhìn bóng phải phân biệt được ngay. Không dùng emoji hay hình tròn trơn thay người.
 
-Mỗi nhân vật có 4 tư thế: đứng, lấy đà, đánh, trúng đòn. Người **nghiêng cả khối**, không uốn cong thân. Tách phần nạp hình ra một chỗ để sau này thay bằng ảnh.
+Mỗi nhân vật có 4 tư thế: đứng, lấy đà, đánh, trúng đòn. Người **nghiêng cả khối**, không uốn cong thân. Sen làm code thô với hình tạm, Boss gắn hình và tiếng thật sau. Khai báo mọi hình và tiếng trong `assets/art.json`, xem `docs/TASKS.md`; `id` theo `docs/ART.md`.
 
 ---
 
