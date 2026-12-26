@@ -1,7 +1,7 @@
 // PROTOTYPE - NOT FOR PRODUCTION
 // Vẽ trạng thái luật chơi. Chỉ đọc state, không sửa.
 import * as THREE from 'three';
-import { loadDragonHead, loadSprites } from './sprites.js';
+import { loadDragonHead, loadPortrait, loadSprites } from './sprites.js';
 import { Figure } from './figures.js';
 import { buildScene } from './scene.js';
 import { COLORS, ShapePool } from './shapes.js';
@@ -26,6 +26,11 @@ export async function createView(canvas, cfg, hud, audio) {
   guest.hide();
   let guestWalk = 0;
   let dim = 0;
+  hud.portrait(loadPortrait());
+  const ringGeometry = new THREE.TorusGeometry(1, 0.17, 8, 28).rotateX(Math.PI / 2);
+  const ringMaterial = new THREE.MeshBasicMaterial({ color: '#ffd35e' });
+  const wheels = [];
+  let bursts = []; // vòng nổ khi đòn trùm rơi xuống
   const arrows = [];
   const arrowGeometry = new THREE.BoxGeometry(1, 0.06, 0.06);
   const arrowMaterial = new THREE.MeshBasicMaterial({ color: '#ffe9d2' });
@@ -120,6 +125,15 @@ export async function createView(canvas, cfg, hud, audio) {
     dot() { audio.play('dot'); },
     talk() { audio.play('talk'); guestWalk = 1; },
     learned() { audio.play('dot'); },
+    intro() { audio.play('gong'); },
+    tell() { audio.play('tell'); },
+    bossHit(e) {
+      if (e.move === 'phiLuan') audio.play('ring');
+      if (e.move === 'quet' || e.move === 'tuong') { audio.play('quake'); bump(cfg.shake.boss); }
+      if (e.move === 'quet') bursts.push({ x: e.x, z: e.z, range: cfg.quet.radius.value, t: 0 });
+    },
+    circleFall(e) { audio.play('quake'); bump(cfg.shake.boss); bursts.push({ x: e.x, z: e.z, range: e.r, t: 0 }); },
+    bossDead(e) { audio.play('gong'); dim = 1; bump(cfg.shake.palm); boom(e.x, e.z, cfg.view.bossSize); },
     cancel() { for (const h of predicted.values()) h?.stop(); predicted = new Map(); slashes = []; },
     hit(e) {
       flash(enemies.get(e.id));
@@ -162,6 +176,11 @@ export async function createView(canvas, cfg, hud, audio) {
     if (p.mode === 'attack') return p.attack.landed ? 'danh' : 'da';
     return 'dung';
   };
+  function bossPose(e) {
+    if (e.mode === 'dead') return 'trung';
+    if (e.mode === 'tell') return 'da';
+    return e.mode === 'act' || (e.mode === 'rest' && e.last && e.t < 0.3) ? 'danh' : 'dung';
+  }
   const enemyPose = (e) => ({ windup: 'da', recover: 'danh', stun: 'trung', dead: 'trung' })[e.mode] ?? 'dung';
 
   function drawHero(s, at, dt, tilt) {
@@ -204,6 +223,7 @@ export async function createView(canvas, cfg, hud, audio) {
       seen.add(e.id);
       if (!enemies.has(e.id)) enemies.set(e.id, new Figure(scene, sprites));
       const f = enemies.get(e.id);
+      if (e.boss) { drawBoss(e, f, at, tilt); continue; }
       const dead = e.mode === 'dead' ? Math.min(1, e.t / cfg.enemies.deathTime.value) : 0;
       const x = at(e, 'x');
       const z = at(e, 'z');
@@ -223,6 +243,59 @@ export async function createView(canvas, cfg, hud, audio) {
       }
     }
     for (const [id, f] of enemies) if (!seen.has(id)) { f.dispose(); enemies.delete(id); }
+  }
+
+  function drawBoss(e, f, at, tilt) {
+    const x = at(e, 'x');
+    const z = at(e, 'z');
+    const dead = e.mode === 'dead' ? Math.min(1, clock - (f.deadAt ??= clock)) : 0;
+    f.show({
+      kind: 'boss', pose: bossPose(e), x, z, dir: e.dir, tilt, size: cfg.view.bossSize.value,
+      lean: dead * 1.4, bob: dead ? dead * 0.6 : e.mode === 'walk' ? Math.abs(Math.sin(clock * 8)) * 0.1 : 0,
+    });
+    if (e.mode === 'tell' && e.move !== 'loanVu') {
+      const c = cfg[e.move];
+      const k = Math.min(1, e.t / c.tell.value);
+      if (e.move === 'quet') shapes.fan({ x, y: 0.05, z, dir: 0, range: c.radius.value, arc: 360, k, color: COLORS.danger });
+      else shapes.line({ x, y: 0.05, z, dir: e.dir, length: Math.min(c.length.value, toWall(x, z, e.dir)), width: c.width?.value ?? c.radius.value * 2, k, color: COLORS.danger });
+    }
+  }
+
+  /** Vòng vàng: vòng đang bay, và năm vòng sắp rơi của loạn vũ. */
+  function drawWheels(s, at) {
+    let used = 0;
+    const wheel = (x, y, z, r) => {
+      if (used === wheels.length) {
+        const m = new THREE.Mesh(ringGeometry, ringMaterial);
+        scene.add(m);
+        wheels.push(m);
+      }
+      const m = wheels[used++];
+      m.visible = true;
+      m.position.set(x, y, z);
+      m.scale.setScalar(r);
+      m.rotation.set(Math.sin(clock * 19) * 0.35, 0, Math.cos(clock * 19) * 0.35);
+    };
+    for (const r of s.rings) {
+      const c = cfg.phiLuan;
+      wheel(at(r, 'x'), 1, at(r, 'z'), c.radius.value);
+      // Còn quay về nên vạch báo vẫn nằm đó cho tới khi vòng về tay trùm.
+      shapes.line({ x: s.boss.x, y: 0.05, z: s.boss.z, dir: r.dir, length: Math.min(c.length.value, toWall(s.boss.x, s.boss.z, r.dir)), width: c.radius.value * 2, k: 1, color: COLORS.danger, alpha: 0.5 });
+    }
+    for (const c of s.circles) {
+      shapes.fan({ x: c.x, y: 0.05, z: c.z, dir: 0, range: c.r, arc: 360, k: Math.min(1, c.t / c.fall), color: COLORS.danger });
+      const left = c.fall - c.t;
+      if (left < 0.3) wheel(c.x, 0.4 + left * 14, c.z, c.r * 0.75);
+    }
+    for (let i = used; i < wheels.length; i++) wheels[i].visible = false;
+  }
+
+  function drawBursts(dt) {
+    for (const b of bursts) {
+      b.t += dt / cfg.view.ringTime.value;
+      if (b.t < 1) shapes.fan({ x: b.x, y: 0.3, z: b.z, dir: 0, range: b.range, arc: 360, mode: 2, k: b.t, color: COLORS.danger });
+    }
+    bursts = bursts.filter((b) => b.t < 1);
   }
 
   function drawArrows(s, at) {
@@ -280,6 +353,7 @@ export async function createView(canvas, cfg, hud, audio) {
       slashes = [];
       shake = 0;
       dim = 0;
+      bursts = [];
       dragon.clear();
       guest.hide();
       numbers.clear();
@@ -300,6 +374,8 @@ export async function createView(canvas, cfg, hud, audio) {
         guestWalk = Math.max(0, guestWalk - dt * 1.6); // bước ra từ phía quán
         guest.show({ kind: 'kieu', pose: 'dung', size: 1.18, tilt, x: s.guest.x, z: s.guest.z - guestWalk * 4, dir: s.player.x < s.guest.x ? Math.PI : 0, alpha: 1 - guestWalk, bob: guestWalk > 0 ? Math.abs(Math.sin(clock * 11)) * 0.08 : 0 });
       } else guest.hide();
+      drawWheels(s, at);
+      drawBursts(dt);
       drawSlashes(s, at, dt);
       shapes.end();
       numbers.update(dt);

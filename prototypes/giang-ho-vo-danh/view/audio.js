@@ -57,6 +57,10 @@ export function createAudio(cfg) {
     empty: () => { tone({ type: 'square', from: 220, to: 196, time: 0.09, gain: 0.16 }); tone({ type: 'square', from: 165, to: 147, time: 0.13, gain: 0.16, delay: 0.1 }); },
     dot: () => { for (const [i, f] of [660, 990].entries()) tone({ type: 'triangle', from: f, to: f, time: 0.3, gain: 0.26, delay: i * 0.07 }); },
     talk: () => { for (const [i, f] of [294, 392].entries()) tone({ type: 'triangle', from: f, to: f, time: 0.6, gain: 0.26, delay: i * 0.15 }); },
+    tell: () => { tone({ type: 'triangle', from: 520, to: 780, time: 0.16, gain: 0.3 }); tone({ type: 'triangle', from: 526, to: 790, time: 0.16, gain: 0.2 }); },
+    ring: () => { for (const f of [940, 1410]) tone({ type: 'triangle', from: f, to: f * 1.25, time: 0.6, gain: 0.16 }); burst({ from: 1400, to: 3600, q: 3, time: 0.5, gain: 0.25 }); },
+    quake: () => { burst({ type: 'lowpass', from: 2600, to: 90, time: 0.32, gain: 0.9 }); tone({ from: 110, to: 30, time: 0.34, gain: 0.95 }); },
+    gong: () => { for (const [f, g] of [[98, 0.7], [147, 0.4], [233, 0.25], [311, 0.14]]) tone({ from: f, to: f * 0.985, time: 1.8, gain: g }); burst({ type: 'lowpass', from: 3200, to: 200, time: 0.5, gain: 0.4 }); },
     lose: () => { for (const [i, f] of [220, 165, 110].entries()) tone({ from: f, to: f * 0.97, time: 0.9, gain: 0.4, delay: i * 0.22 }); },
     win: () => { for (const [i, f] of [392, 523, 659].entries()) tone({ type: 'triangle', from: f, to: f, time: 0.7, gain: 0.35, delay: i * 0.13 }); },
   };

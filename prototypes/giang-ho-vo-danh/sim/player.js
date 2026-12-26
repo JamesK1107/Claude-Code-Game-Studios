@@ -63,6 +63,7 @@ function land(s, cfg) {
   a.landed = true;
   if (a.counter) {
     p.counter = 0;
+    if (targets(s, cfg, a, p.x, p.z).length) s.stats.counters++;
     s.events.push({ type: 'counter', x: p.x, z: p.z });
   }
   const hit = targets(s, cfg, a, p.x, p.z);

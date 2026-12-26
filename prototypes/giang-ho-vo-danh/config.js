@@ -127,6 +127,58 @@ globalThis.CONFIG = {
     arrowRange: n(18, 4, 40, 1, 'm'),
   },
 
+  boss: { // Kim Luân Pháp Vương
+    hp: n(2000, 100, 10000, 50, 'máu'),
+    radius: n(0.8, 0.3, 3, 0.1, 'm'),
+    speed: n(3.6, 0, 12, 0.1, 'm/giây'),
+    walkTime: n(0.8, 0, 5, 0.1, 'giây'), // nghỉ xong, ở xa thì bước tới tối đa bấy lâu rồi ra chiêu
+    enterDistance: n(8, 2, 14, 0.5, 'm'),
+    rest: n(1.2, 0, 5, 0.1, 'giây'), // đứng nghỉ sau mỗi chiêu
+    restLow: n(0.9, 0, 5, 0.1, 'giây'), // khi máu đã thấp
+    lowAt: n(0.5, 0, 1, 0.05, 'phần máu'),
+    maxRepeat: n(2, 1, 10, 1, 'lần liền'),
+    near: n(4, 1, 10, 0.5, 'm'), // gần hơn thế này là "near"
+    far: n(7.5, 2, 20, 0.5, 'm'), // xa hơn thế này là "far"
+    introTime: n(1.5, 0, 6, 0.1, 'giây'),
+    retryDots: n(1, 0, 6, 1, 'chấm'), // thua ở trùm rồi đánh lại thì có sẵn
+    slowTime: n(1, 0, 5, 0.1, 'giây'), // hạ trùm thì chậm lại bấy lâu
+    slowRate: n(0.25, 0.05, 1, 0.05, 'lần'),
+  },
+  // near / mid / far: chiêu này hay ra tới mức nào ở từng khoảng cách, 0 là không bao giờ.
+  phiLuan: {
+    tell: n(0.7, 0.1, 3, 0.05, 'giây'),
+    aimLock: n(0.3, 0, 2, 0.05, 'giây'), // trước khi ra đòn bấy lâu thì khoá hướng
+    length: n(12, 2, 30, 0.5, 'm'),
+    speed: n(17, 3, 60, 1, 'm/giây'),
+    radius: n(0.5, 0.1, 3, 0.1, 'm'),
+    damage: n(15, 0, 100, 1, 'máu'), // mỗi lượt đi và về
+    near: n(1, 0, 10, 0.5, 'phần'), mid: n(3, 0, 10, 0.5, 'phần'), far: n(4, 0, 10, 0.5, 'phần'),
+  },
+  quet: { // song luân quét
+    tell: n(0.8, 0.1, 3, 0.05, 'giây'),
+    radius: n(4, 0.5, 12, 0.1, 'm'),
+    damage: n(20, 0, 100, 1, 'máu'),
+    near: n(4, 0, 10, 0.5, 'phần'), mid: n(1, 0, 10, 0.5, 'phần'), far: n(0, 0, 10, 0.5, 'phần'),
+  },
+  tuong: { // Long Tượng chưởng
+    tell: n(0.6, 0.1, 3, 0.05, 'giây'),
+    aimLock: n(0.25, 0, 2, 0.05, 'giây'),
+    length: n(6, 1, 20, 0.5, 'm'),
+    width: n(2, 0.3, 8, 0.1, 'm'),
+    lungeTime: n(0.16, 0.03, 1, 0.01, 'giây'),
+    damage: n(25, 0, 100, 1, 'máu'),
+    near: n(2.5, 0, 10, 0.5, 'phần'), mid: n(4, 0, 10, 0.5, 'phần'), far: n(1, 0, 10, 0.5, 'phần'),
+  },
+  loanVu: { // Ngũ luân loạn vũ, chỉ khi máu thấp
+    tell: n(1, 0.1, 4, 0.05, 'giây'),
+    gap: n(0.25, 0, 2, 0.05, 'giây'),
+    count: n(5, 1, 20, 1, 'vòng'),
+    radius: n(2, 0.3, 8, 0.1, 'm'),
+    spread: n(4, 0, 12, 0.5, 'm'),
+    damage: n(20, 0, 100, 1, 'máu'),
+    near: n(3, 0, 10, 0.5, 'phần'), mid: n(4, 0, 10, 0.5, 'phần'), far: n(4, 0, 10, 0.5, 'phần'),
+  },
+
   waves: {
     list: [
       { dao: n(5, 0, 40, 1, 'lính'), cung: n(0, 0, 20, 1, 'lính') },
@@ -156,11 +208,13 @@ globalThis.CONFIG = {
     hurt: n(0.18, 0, 1, 0.01, 'm'),
     palm: n(0.55, 0, 2, 0.01, 'm'),
     slam: n(0.2, 0, 1, 0.01, 'm'),
+    boss: n(0.28, 0, 1, 0.01, 'm'),
     decay: n(9, 1, 40, 0.5, '1/giây'),
     frequency: n(26, 5, 80, 1, 'Hz'),
   },
 
   view: {
+    bossSize: n(1.6, 0.5, 4, 0.1, 'lần'),
     tilt: n(36, 0, 54, 1, 'độ'), // hình người ngả về phía máy quay
     flash: n(0.13, 0.02, 1, 0.01, 'giây'),
     slashTime: n(0.2, 0.05, 1, 0.01, 'giây'),

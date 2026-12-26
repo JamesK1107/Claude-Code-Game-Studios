@@ -4,7 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import '../config.js';
-import { attackers, createState, NO_INPUT, spawn, step, STEP } from '../sim/index.js';
+import { MOVES, restTime, startMove } from '../sim/boss.js';
+import { attackers, createBossState, createState, NO_INPUT, spawn, step, STEP } from '../sim/index.js';
 
 const fresh = () => {
   const cfg = structuredClone(globalThis.CONFIG);
@@ -250,12 +251,12 @@ test('đứng yên thì trúng đủ 10 và 8 sát thương', () => {
   }
 });
 
-test('ba đợt 5 / 16 / 9+3, Kiều Phong truyền chưởng sau đợt 1', () => {
+test('ba đợt 5 / 16 / 9+3, Kiều Phong sau đợt 1, trùm sau đợt 3', () => {
   const { cfg, s } = fresh();
   s.waveTimer = cfg.waves.gap.value;
   const counts = [];
   let talks = 0;
-  for (let i = 0; i < 60 * 20 && s.phase !== 'win'; i++) {
+  for (let i = 0; i < 60 * 20 && s.phase !== 'intro'; i++) {
     if (s.phase === 'talk') {
       assert.equal(s.wave, 1);
       const { time } = s;
@@ -275,7 +276,7 @@ test('ba đợt 5 / 16 / 9+3, Kiều Phong truyền chưởng sau đợt 1', () 
   }
   assert.deepEqual(counts, [[5, 0], [16, 0], [9, 3]]);
   assert.equal(talks, 2);
-  assert.equal(s.phase, 'win');
+  assert.equal(s.phase, 'intro');
 });
 
 // ---- Phần 2: Thế, chấm khí, Giáng Long ----
@@ -431,6 +432,164 @@ test('chưởng đầu tiên trúng ít nhất 8 lính khi nhắm vào giữa đ
       assert.ok(hits >= 8, `đứng ${x},${z}, chờ ${wait} giây: trúng ${hits}`);
     }
   }
+});
+
+// ---- Phần 3: Kim Luân Pháp Vương ----
+
+/** Trận trùm, trùm đứng ở gốc sân và chỉ ra chiêu khi test bảo. */
+const bossFight = (x = 0, z = 0) => {
+  const cfg = structuredClone(globalThis.CONFIG);
+  const s = createBossState(cfg);
+  Object.assign(s.boss, { x: 0, z: 0, px: 0, pz: 0, mode: 'rest', t: -1e6 });
+  Object.assign(s.player, { x, z, px: x, pz: z });
+  return { cfg, s, boss: s.boss };
+};
+
+test('màn giới thiệu trùm dài 1.5 giây, bấm phím thì bỏ qua', () => {
+  for (const skip of [false, true]) {
+    const { cfg, s } = bossFight();
+    s.phase = 'intro';
+    s.phaseTimer = cfg.boss.introTime.value;
+    let steps = 0;
+    while (s.phase === 'intro') { step(s, cfg, press({ any: skip })); steps++; }
+    assert.ok(skip ? steps === 1 : Math.abs(steps * STEP - 1.5) <= STEP);
+  }
+});
+
+/** Cho trùm tự đánh `seconds` giây với lượng máu cố định, ghi lại chiêu, thời gian báo và nghỉ. */
+const watch = (hpShare, seconds, seed) => {
+  const cfg = structuredClone(globalThis.CONFIG);
+  const s = createBossState(cfg, seed);
+  const log = { moves: [], tells: [], rests: [] };
+  let since = 0;
+  let mode = s.boss.mode;
+  for (let i = 0; i < seconds * 60; i++) {
+    s.player.hp = 1e9;
+    s.boss.hp = cfg.boss.hp.value * hpShare;
+    const move = s.boss.move;
+    const a = i / 240;
+    if (i % 720 > 480) Object.assign(s.player, { x: s.boss.x > 0 ? s.boss.x - 2.5 : s.boss.x + 2.5, z: s.boss.z }); // lúc xa lúc gần
+    step(s, cfg, press({ moveX: Math.cos(a), moveZ: Math.sin(a) }));
+    if (s.boss.mode === mode && !(mode === 'tell' && s.boss.move !== move)) continue;
+    if (mode === 'tell') { log.moves.push(move); log.tells.push([move, s.time - since]); }
+    if (mode === 'rest') log.rests.push(s.time - since);
+    since = s.time;
+    mode = s.boss.mode;
+  }
+  return { cfg, log };
+};
+
+test('đủ 4 chiêu, chiêu thứ tư chỉ khi máu dưới 50%, không lặp quá 2 lần liền', () => {
+  for (const [share, expected] of [[1, 3], [0.5, 3], [0.49, 4]]) {
+    for (const seed of [1, 2, 3]) {
+      const { log } = watch(share, 240, seed);
+      assert.equal(new Set(log.moves).size, expected, `máu ${share}: ${[...new Set(log.moves)]}`);
+      if (expected === 3) assert.ok(!log.moves.includes('loanVu'));
+      log.moves.forEach((m, i) => assert.ok(i < 2 || !(m === log.moves[i - 1] && m === log.moves[i - 2])));
+    }
+  }
+});
+
+test('thời gian báo và nghỉ đúng config', () => {
+  for (const [share, rest] of [[1, 1.2], [0.4, 0.9]]) {
+    const { cfg, log } = watch(share, 120, 5);
+    assert.deepEqual([cfg.phiLuan, cfg.quet, cfg.tuong, cfg.loanVu].map((c) => c.tell.value), [0.7, 0.8, 0.6, 1]);
+    for (const [move, t] of log.tells) assert.ok(Math.abs(t - cfg[move].tell.value) <= STEP + 1e-6, `${move} ${t}`);
+    assert.equal(restTime(cfg, { hp: cfg.boss.hp.value * share }), rest);
+    for (const t of log.rests) assert.ok(Math.abs(t - rest) <= STEP + 1e-6, `nghỉ ${t}`);
+  }
+});
+
+test('đứng yên thì ăn đủ sát thương từng chiêu', () => {
+  for (const [move, x, damage] of [['phiLuan', 6, 15], ['quet', 3, 20], ['tuong', 4, 25], ['loanVu', 6, 20]]) {
+    const { cfg, s, boss } = bossFight(x);
+    startMove(s, cfg, boss, move);
+    if (move === 'loanVu') s.circles.length = 1;
+    if (move === 'phiLuan') while (!s.rings[0]?.back) step(s, cfg, press());
+    else run(s, cfg, 1.5, press());
+    assert.equal(s.player.hp, cfg.player.hp.value - damage, move);
+  }
+});
+
+test('phi luân trúng cả lượt đi lẫn lượt về', () => {
+  const { cfg, s, boss } = bossFight(6);
+  cfg.player.hurtPush.value = 0;
+  startMove(s, cfg, boss, 'phiLuan');
+  run(s, cfg, 3, press());
+  assert.equal(s.player.hp, cfg.player.hp.value - 30);
+  assert.equal(boss.mode, 'rest');
+});
+
+test('loạn vũ: 5 vòng, vòng đầu nhắm người chơi, rơi cách nhau 0.25 giây', () => {
+  const { cfg, s, boss } = bossFight(6, 3);
+  startMove(s, cfg, boss, 'loanVu');
+  assert.equal(s.circles.length, 5);
+  assert.deepEqual([s.circles[0].x, s.circles[0].z], [6, 3]);
+  const falls = [];
+  s.player.hp = 1e9;
+  for (let i = 0; i < 180; i++) {
+    step(s, cfg, press());
+    for (const e of s.events.splice(0)) if (e.type === 'circleFall') falls.push((i + 1) * STEP);
+  }
+  falls.forEach((t, i) => assert.ok(Math.abs(t - (1 + i * 0.25)) <= STEP + 1e-6));
+  assert.equal(falls.length, 5);
+});
+
+test('mọi chiêu né được bằng lướt và bật được phản kích', () => {
+  for (const [name, move, x, ready] of [
+    ['phi luân lượt đi', 'phiLuan', 6, (s) => s.rings[0] && s.rings[0].gone > 4],
+    ['phi luân lượt về', 'phiLuan', 6, (s) => s.rings[0]?.back && s.rings[0].gone < 8],
+    ['quét', 'quet', 3, (s, cfg) => s.boss.t > cfg.quet.tell.value - 0.1],
+    ['Long Tượng', 'tuong', 4, (s, cfg) => s.boss.t > cfg.tuong.tell.value - 0.1],
+    ['loạn vũ', 'loanVu', 6, (s) => s.circles[0]?.t > s.circles[0]?.fall - 0.1],
+  ]) {
+    const { cfg, s, boss } = bossFight(x);
+    startMove(s, cfg, boss, move);
+    if (move === 'loanVu') s.circles.length = 1;
+    if (name === 'phi luân lượt về') {
+      while (!s.rings.length) step(s, cfg, press());
+      s.player.z = 4;
+      while (!s.rings[0]?.back) step(s, cfg, press());
+      s.player.z = 0;
+    }
+    let guard = 0;
+    while (!ready(s, cfg) && guard++ < 200) step(s, cfg, press());
+    const hp = s.player.hp;
+    step(s, cfg, press({ dash: true, moveZ: 1 }));
+    run(s, cfg, 0.5, press());
+    assert.equal(s.player.hp, hp, `${name}: vẫn trúng đòn`);
+    assert.ok(s.player.counter > 0, `${name}: không bật phản kích`);
+  }
+});
+
+test('trùm không bị đẩy lùi hay khựng, Giáng Long cũng vậy', () => {
+  const { cfg, s, boss } = bossFight(-2);
+  startMove(s, cfg, boss, 'quet');
+  s.player.dots = 1;
+  step(s, cfg, press({ skill: true }));
+  while (!s.player.palm.out) step(s, cfg, press());
+  run(s, cfg, 0.3, press());
+  assert.equal(boss.hp, cfg.boss.hp.value - 60);
+  assert.deepEqual([boss.x, boss.z, boss.mode], [0, 0, 'tell']);
+});
+
+test('hạ trùm thì chậm lại rồi thắng, có đủ số liệu', () => {
+  const { cfg, s, boss } = bossFight(-1.5);
+  boss.hp = 5;
+  s.player.counter = 1;
+  run(s, cfg, 0.5, press());
+  swing(s, cfg);
+  assert.equal(s.phase, 'finish');
+  run(s, cfg, 0.6, press());
+  assert.equal(s.phase, 'win');
+  assert.ok(s.stats.time > 0.4);
+  assert.deepEqual([s.stats.maxCombo, s.stats.counters], [1, 1]);
+});
+
+test('đánh lại trùm: đầy máu, 1 chấm khí, đã học chưởng', () => {
+  const s = createBossState(globalThis.CONFIG);
+  assert.deepEqual([s.phase, s.player.hp, s.player.dots, s.player.skill, s.boss.hp], ['fight', 100, 1, true, 2000]);
+  assert.equal(MOVES.length, 4);
 });
 
 test('hết máu thì thua', () => {

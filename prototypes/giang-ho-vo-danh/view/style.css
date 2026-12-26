@@ -42,3 +42,15 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #10161d; col
 #talk p { margin: 4px 0 8px; }
 #talk span { display: block; text-align: right; font-size: 16px; opacity: .8; }
 #talk.learned p { font-style: italic; color: #ffe08a; }
+#boss { left: 50%; top: 14px; transform: translateX(-50%); text-align: center; font-size: 20px; }
+#boss .bar { width: min(560px, 44vw); height: 14px; margin-top: 6px; }
+#bossFill { background: #d8a13c; }
+#bossLag { background: #f7e6bb; transition: transform .5s .15s; }
+#boss u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #f1ead9; } /* mốc trùm nổi giận */
+#intro { position: fixed; inset: 0; overflow: hidden; pointer-events: none; background: linear-gradient(100deg, #1a0a14f2 0 52%, #1a0a1499 70%, #1a0a1440); }
+#portrait { position: absolute; left: -2vw; bottom: -6vh; height: 112vh; animation: enter .35s cubic-bezier(.1, .8, .2, 1); }
+#portrait > * { height: 100%; width: auto; display: block; }
+#intro h2 { position: absolute; right: 6vw; top: 34%; margin: 0; text-align: right; font-size: clamp(52px, 8.4vw, 124px); line-height: 1.1; font-style: italic; color: #ffe08a; text-shadow: 0 0 30px #b3661a, 0 4px 8px #000; animation: name .45s .1s cubic-bezier(.1, .8, .2, 1) backwards; }
+@keyframes enter { from { transform: translateX(-40vw); opacity: 0; } }
+@keyframes name { from { transform: translateX(20vw); opacity: 0; } }
+#screen.win h1 { color: #ffe08a; }

@@ -8,6 +8,12 @@ export function addHitstop(s, seconds) {
   s.hitstop = Math.max(s.hitstop, seconds);
 }
 
+function countCombo(s, cfg) {
+  s.combo++;
+  s.comboTimer = cfg.combo.keep.value;
+  s.stats.maxCombo = Math.max(s.stats.maxCombo, s.combo);
+}
+
 /** Nạp Thế; đủ thì đổi thành chấm khí, đầy chấm thì thôi. */
 export function gainForce(s, cfg, amount) {
   const p = s.player;
@@ -37,6 +43,21 @@ export function dropPalm(s, cfg) {
  */
 export function hurtEnemy(s, cfg, e, damage, knockback, info, fling = null) {
   const p = s.player;
+  if (e.boss) { // trùm không bị đẩy lùi, không khựng
+    e.hp = Math.max(0, e.hp - damage);
+    countCombo(s, cfg);
+    s.events.push({ type: 'hit', id: e.id, x: e.x, z: e.z, damage, killed: e.hp <= 0, boss: true, ...info });
+    if (e.hp <= 0) {
+      e.mode = 'dead';
+      e.t = 0;
+      s.rings = [];
+      s.circles = [];
+      s.phase = 'finish';
+      s.phaseTimer = cfg.boss.slowTime.value * cfg.boss.slowRate.value;
+      s.events.push({ type: 'bossDead', x: e.x, z: e.z });
+    }
+    return;
+  }
   let dx = e.x - p.x;
   let dz = e.z - p.z;
   const d = Math.hypot(dx, dz);
@@ -51,8 +72,7 @@ export function hurtEnemy(s, cfg, e, damage, knockback, info, fling = null) {
   e.stun = cfg.enemies.hitStun.value + (fling?.time ?? 0);
   e.knockX = (dx * knockback) / e.knockT;
   e.knockZ = (dz * knockback) / e.knockT;
-  s.combo++;
-  s.comboTimer = cfg.combo.keep.value;
+  countCombo(s, cfg);
   s.events.push({ type: 'hit', id: e.id, x: e.x, z: e.z, damage, killed: e.hp <= 0, ...info });
 }
 

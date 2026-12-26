@@ -17,6 +17,7 @@ export const FRAME = { width: W / SCALE, height: H / SCALE, foot: FOOT / SCALE }
 const LOOK = {
   hiep: { body: '#26414a', dark: '#152830', trim: '#8fb7ad', skin: '#d9b28c', rim: '#d8fff2' },
   dao: { body: '#4a3a34', dark: '#251d1b', trim: '#92705a', skin: '#c99872', rim: '#f0cda4' },
+  boss: { body: '#5a2f45', dark: '#2b1524', trim: '#e0b04a', skin: '#c08c62', rim: '#ffd9e6' },
   kieu: { body: '#6b5334', dark: '#35281a', trim: '#c9a35f', skin: '#d0a07a', rim: '#ffe2a6' },
   cung: { body: '#403d5c', dark: '#211f35', trim: '#7d78ab', skin: '#c99872', rim: '#c8c0ff' },
 };
@@ -36,6 +37,12 @@ const MOVES = {
     da: { lean: 10, hand: [-0.12, 1.86], aim: 118, step: 0.3 },
     danh: { lean: -20, hand: [0.62, 0.95], aim: -28, step: 0.44 },
     trung: { lean: 23, hand: [-0.44, 1.1], aim: 165, step: 0.24 },
+  },
+  boss: {
+    dung: { lean: 0, hand: [0.5, 1.1], aim: 0, step: 0.26 },
+    da: { lean: 11, hand: [-0.3, 1.95], aim: 0, step: 0.34 },
+    danh: { lean: -19, hand: [0.78, 1.25], aim: 0, step: 0.48 },
+    trung: { lean: 20, hand: [-0.45, 1.0], aim: 0, step: 0.28 },
   },
   kieu: { dung: STAND, da: STAND, danh: STAND, trung: STAND }, // chỉ đứng trò chuyện
   cung: {
@@ -66,7 +73,19 @@ function weapon(c, kind, m) {
   c.save();
   c.translate(...m.hand);
   c.rotate((m.aim * Math.PI) / 180);
-  if (kind === 'hiep') {
+  if (kind === 'boss') { // kim luân: vòng vàng có răng
+    c.lineWidth = 0.09;
+    c.strokeStyle = '#f2c14e';
+    c.beginPath();
+    c.arc(0, 0, 0.31, 0, Math.PI * 2);
+    c.stroke();
+    for (let i = 0; i < 10; i++) {
+      const a = (i * Math.PI) / 5;
+      const at = (r, d) => [Math.cos(a + d) * r, Math.sin(a + d) * r];
+      shape(c, '#ffe08a', [at(0.33, -0.12), at(0.48, 0.1), at(0.33, 0.16)]);
+    }
+    limb(c, '#8a5a1c', 0.06, [[-0.28, 0], [0.28, 0]]);
+  } else if (kind === 'hiep') {
     shape(c, '#eef8f4', [[0.06, -0.035], [1.02, -0.02], [1.12, 0], [1.02, 0.02], [0.06, 0.035]]);
     limb(c, '#c79a4a', 0.07, [[-0.16, 0], [0.05, 0]]);
     limb(c, '#c79a4a', 0.05, [[0.06, -0.1], [0.06, 0.1]]);
@@ -104,7 +123,7 @@ function weapon(c, kind, m) {
 
 function person(c, kind, m) {
   const k = LOOK[kind];
-  const wide = { dao: 1.22, kieu: 1.5 }[kind] ?? 1;
+  const wide = { dao: 1.22, kieu: 1.5, boss: 1.6 }[kind] ?? 1;
   c.rotate((m.lean * Math.PI) / 180);
   // chân
   limb(c, k.dark, 0.15, [[-0.08, 0.6], [-m.step, 0.08]]);
@@ -134,6 +153,18 @@ function person(c, kind, m) {
     shape(c, '#1c1512', [[-0.16, 1.7], [-0.1, 1.86], [0.12, 1.86], [0.18, 1.74]]);
     limb(c, '#1c1512', 0.12, [[-0.03, 1.88], [-0.05, 1.96]]);
     limb(c, '#b5633b', 0.06, [[0.17, 1.74], [-0.15, 1.72], [-0.4, 1.6]]);
+  } else if (kind === 'boss') { // mũ pháp vương năm cánh, cà sa chéo vai, tràng hạt
+    for (const [x, h] of [[-0.17, 0.16], [-0.08, 0.24], [0.02, 0.31], [0.12, 0.24], [0.21, 0.16]]) {
+      shape(c, k.trim, [[x - 0.065, 1.77], [x, 1.8 + h], [x + 0.065, 1.77]]);
+    }
+    limb(c, '#8f2f4d', 0.07, [[-0.15, 1.77], [0.19, 1.77]]);
+    shape(c, k.trim, [[-0.36, 1.5], [-0.2, 1.52], [0.32, 1.06], [0.24, 0.94]]);
+    for (let i = 0; i < 7; i++) {
+      c.fillStyle = '#f3dfb0';
+      c.beginPath();
+      c.arc(-0.18 + i * 0.066, 1.42 - Math.sin((i / 6) * Math.PI) * 0.2, 0.035, 0, Math.PI * 2);
+      c.fill();
+    }
   } else if (kind === 'kieu') { // tóc xoã, râu quai nón, khăn vai lông
     shape(c, '#17110d', [[-0.2, 1.42], [-0.22, 1.76], [-0.06, 1.94], [0.14, 1.9], [0.19, 1.76], [0.0, 1.76], [-0.05, 1.5]]);
     shape(c, '#17110d', [[-0.04, 1.62], [0.17, 1.62], [0.1, 1.49], [0.0, 1.5]]);
@@ -149,33 +180,38 @@ function person(c, kind, m) {
   c.fill();
 }
 
-function canvas() {
+function canvas(zoom) {
   const el = document.createElement('canvas');
-  el.width = W;
-  el.height = H;
+  el.width = W * zoom;
+  el.height = H * zoom;
   return el;
 }
 
-function draw(kind, pose) {
-  const figure = canvas();
+function draw(kind, pose, zoom = 1) {
+  const figure = canvas(zoom);
   const c = figure.getContext('2d');
+  c.scale(zoom, zoom);
   c.translate(W / 2, H - FOOT);
   c.scale(SCALE, -SCALE);
   person(c, kind, MOVES[kind][pose]);
 
-  const tint = canvas();
+  const tint = canvas(zoom);
   const t = tint.getContext('2d');
   t.drawImage(figure, 0, 0);
   t.globalCompositeOperation = 'source-in';
   t.fillStyle = LOOK[kind].rim;
-  t.fillRect(0, 0, W, H);
+  t.fillRect(0, 0, W * zoom, H * zoom);
 
-  const out = canvas();
+  const out = canvas(zoom);
   const o = out.getContext('2d');
-  for (let i = 0; i < 16; i++) o.drawImage(tint, Math.cos((i * Math.PI) / 8) * 3.5, Math.sin((i * Math.PI) / 8) * 3.5);
+  const turns = 16 * zoom;
+  for (let i = 0; i < turns; i++) o.drawImage(tint, Math.cos((i / turns) * Math.PI * 2) * 3.5 * zoom, Math.sin((i / turns) * Math.PI * 2) * 3.5 * zoom);
   o.drawImage(figure, 0, 0);
   return out;
 }
+
+/** Hình lớn cho màn giới thiệu trùm. Có hình thật thì trả về một thẻ <img>. */
+export const loadPortrait = () => draw('boss', 'da', 3);
 
 /** Nạp hình đầu rồng (tạm), quay mặt sang phải. Có hình thật thì trả về texture từ file ở đây. */
 export async function loadDragonHead() {
