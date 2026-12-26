@@ -96,7 +96,7 @@ renderer.resetState();   // thiếu dòng này thì khung sau Three.js vẽ sai
 
 Boss chưa có hình thật. Dùng bóng người vẽ bằng canvas: người chơi đội nón lá, lính cầm đao, lính cầm cung, trùm là nhà sư Thổ Phồn đầu trọc, cao gầy, áo cà sa rộng nâu đỏ sẫm, đeo chuỗi hạt, tay không, hai bàn tay bốc lửa. Nhìn bóng phải phân biệt được ngay. Không dùng emoji hay hình tròn trơn thay người.
 
-Mỗi nhân vật có 4 tư thế: đứng, lấy đà, đánh, trúng đòn. Người **nghiêng cả khối**, không uốn cong thân. Sen làm code thô với hình tạm, Boss gắn hình và tiếng thật sau. Khai báo mọi hình và tiếng trong `assets/art.json`, xem `docs/TASKS.md`; `id` theo `docs/ART.md`.
+Mỗi nhân vật có 5 tư thế: đứng, chạy, lấy đà, đánh, trúng đòn. Người **nghiêng cả khối**, không uốn cong thân. Sen làm code thô với hình tạm, Boss gắn hình và tiếng thật sau. Khai báo mọi hình và tiếng trong `assets/art.json`, xem `docs/TASKS.md`; `id` theo `docs/ART.md`.
 
 ---
 
@@ -213,6 +213,48 @@ Máu 2000. Một trận nên dài 60–120 giây. Trùm không bị đẩy lùi,
 - [ ] Từ lúc thua đến lúc đánh lại dưới 1 giây.
 - [ ] Chơi trọn từ đầu đến thắng và đến thua, console không có lỗi.
 - [ ] Ảnh: trùm xuất hiện, mỗi chiêu một ảnh lúc đang báo, lúc thắng.
+
+---
+
+## Phần 3B: Sửa sau khi người chơi thử
+
+Nhánh `sen/ghvd-3b`, lấy từ `main` mới nhất. Phần 1 đến 3 đã gộp và chạy tốt. Người chơi thử xong nói: **chưa thấy rõ phản kích** và **chưa thấy nhân vật di chuyển**.
+
+**Mục tiêu:** chơi lần đầu, không đọc gì, vẫn hiểu và tung được phản kích; nhìn là biết ai đang chạy.
+
+### Phản kích
+
+| Lúc | Thấy gì |
+|---|---|
+| Địch sắp chém | Lưỡi đao lóe trắng 0.15 giây trước khi đòn chạm; với trùm là hai bàn tay lóe trắng |
+| Né đúng | Khựng 0.08 giây, vòng xanh ngọc nổ ra quanh người, chữ "Né!" ngay trên đầu |
+| Đang có phản kích | Vòng vàng dưới chân thu nhỏ dần cho tới khi hết 2 giây, kiếm rực sáng. Bỏ chữ "Phản kích!" ở mép dưới |
+| Tung phản kích | Chữ lớn "PHẢN KÍCH" trên đầu, không quá 0.6 giây; khựng 0.11 → 0.16 giây; đẩy lùi 2 → 3.5 m |
+
+**Dạy trong đợt 1:** mở đầu chỉ có 1 đao khách. Khi hắn giơ đao, hiện "Đao sắp chém: bấm Space!". Né đúng thì hiện "Đánh ngay!". Tung được 1 lần phản kích thì thả 4 đao khách còn lại. Lính tập này không chết trước khi người chơi làm được, và đòn của nó không trừ máu. Sau 3 lần hụt thì cho qua, không bắt làm mãi. Bấm T chơi lại từ đầu thì bỏ qua phần dạy nếu đã làm được.
+
+### Di chuyển
+
+- Thêm tư thế **chạy** cho người chơi, hai loại lính và trùm. Khi chạy thì đổi qua lại giữa "chạy" và "đứng" theo nhịp bước, khoảng 7 lần mỗi giây; nhịp nhanh chậm theo tốc độ thật.
+- Nhún cao gấp đôi hiện nay. Cả khối nghiêng về hướng chạy, lính cũng vậy. Không uốn cong thân.
+- Mỗi bước có nước bắn nhỏ dưới chân, lướt thì để lại vệt nước dài.
+- Không đổi tốc độ, vùng đánh hay thời gian đòn.
+
+### Việc kèm theo
+
+- Đổi trùm Kim Luân Pháp Vương sang **Cưu Ma Trí** theo phần 3 ở trên: tên, hình tạm, 4 chiêu, màu lửa. Số và nhịp giữ nguyên.
+- Thêm `assets/art.json` theo `docs/TASKS.md`; nhân vật dùng `id` trong `docs/ART.md` (`nguoi-choi`, `kieu-phong`, `cuu-ma-tri`, `cuop-dao`, `cuop-cung`, `dau-rong`).
+- Chữ "Đợt 1 / 3" đang đè lên bảng hiệu "Quán Rượu" khi đứng gần quán. Cho nó một nền tối hoặc dời chỗ.
+- Hồi đầy máu ngay trước khi trùm xuất hiện.
+
+**Xong khi:**
+- [ ] Test: đợt 1 chỉ thả thêm lính sau khi phản kích được hoặc hụt 3 lần; lính tập không trừ máu.
+- [ ] Test: né đúng thì khựng, lướt suông thì không; máu đầy khi trùm xuất hiện.
+- [ ] Mọi số mới nằm trong `config.js`. Các test cũ vẫn đạt.
+- [ ] Xóa một dòng trong `art.json` thì game vẫn chạy bằng hình tạm.
+- [ ] `window.game.spawn('dao', 30)` vẫn giữ 60 khung hình/giây.
+- [ ] Không còn chữ "Kim Luân" trong code.
+- [ ] Ảnh: đao lóe sáng, né đúng, vòng vàng đang đếm, tung phản kích, đang chạy, 4 chiêu của Cưu Ma Trí.
 
 ---
 

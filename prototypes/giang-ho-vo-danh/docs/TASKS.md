@@ -22,9 +22,10 @@ Quy tắc kỹ thuật, nhánh và pull request: theo `docs/SEN.md`. Mỗi mã m
 
 | Mã | Ai | Việc |
 |---|---|---|
-| GHVD-1 | Sen | Di chuyển, lướt, đánh thường, lính (`docs/SEN.md`, phần 1) |
-| GHVD-2 | Sen | Thế, chấm khí, Giáng Long (phần 2) |
-| GHVD-3 | Sen | Trùm Cưu Ma Trí (phần 3) |
+| GHVD-1 | Sen, **xong** | Di chuyển, lướt, đánh thường, lính (`docs/SEN.md`, phần 1) |
+| GHVD-2 | Sen, **xong** | Thế, chấm khí, Giáng Long (phần 2) |
+| GHVD-3 | Sen, **xong** | Trùm (phần 3), đang là Kim Luân theo đề bài cũ |
+| GHVD-3B | Sen, **làm tiếp** | Phản kích dễ thấy, tư thế chạy, đổi sang Cưu Ma Trí, `art.json` (phần 3B) |
 | Chấm | Người chơi | Đánh có "đã" không? **Chưa đạt thì không làm tiếp bên dưới.** |
 | GAN-1 | Boss | Gắn hình đợt 1 và tiếng đánh vào trận thử |
 
