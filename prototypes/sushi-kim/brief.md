@@ -20,6 +20,7 @@ After play: Bản này vui hơn rồi: 1. Phần khách vãn lai idle đang bị
 After play: game đang quá ít thứ để làm và nâng cấp tìm giải pháp (chọn: thực đơn lên cấp, nhân viên lên cấp, đơn đặt tiệc và thử thách, bộ sưu tập và quán mở rộng; có thể mở rộng sang loại hình khác như quán nhậu izakaya)
 After play: làm tiếp các phần tiếp theo
 After play: Các phần toast và thông báo đang chiếm vị trí và che char quá
+After play: "Trước khi duyệt thì ban lãnh đạo chơi thử sao đó đưa ra review và các phần cần sửa hoặc phát triển thêm đi, dùng logic test chạy ngầm"; "Làm bước 1"
 
 (Từ Quán Sushi Nhỏ, cùng người: "Tôi thích lối chơi của phần phục vụ sushi trong dave diver"; "Kết hợp: 1. Phục vụ, dọn dẹp là giải đố 2. Khu băng chuyền là idle 3. Omakase là phần phục vụ")
 
@@ -81,6 +82,8 @@ Từ ngày 2 có hai ghế cùng lúc và khách mới chưa có trong sổ; kh�
 - [x] Thay tầng hai bằng phòng riêng kaiseki cuối quầy (nâng cấp cũ giữ cấp): mỗi cấp +1 khách đặt trước mỗi tối; khách ăn theo thực đơn 4 món, mỗi món đòi một vị, nhẹ tới đậm, không lặp; đúng thì trả gấp 3 và khách vui hơn, sai thì mất điểm hài lòng; đủ cả thực đơn được thưởng thêm; chọn món ở khay thì thẻ thực đơn báo ✓ hay ✗; AUTO cũng theo thực đơn; đồ trang trí chuyển vào phòng riêng (3 ô: treo trần, treo tường, trên quầy) và làm khách kaiseki trả đậm hơn
 - [ ] Sau: vẽ quán izakaya ngoài phố ban đêm; cân tiền phòng riêng (cấp 3 đủ trang trí, ca AUTO ngày 6: kaiseki 703 trên 1369 xu tip); thông báo ở chợ cũng nên rời khỏi khay đá; cân lại độ khó (ca AUTO ngày 6 giờ được khen 2/4 khách)
 - [x] Đọc khách: chạm khách để mở màn xem kỹ; đồ của khách (gói kẹo, cuốn sổ, bình lắc…) bày to hai bên, viền vàng lấp lánh; chạm một món hiện thẻ to có hình và ý nghĩa; sổ khẩu vị ghi lại
+- [x] Đọc khách mới được khen: hài lòng dừng ở 85 (có vạch trên thanh) tới khi mời trúng món khách đang thèm; cấp món chỉ làm khách vui hơn khi món hợp vị; Nhà phê bình luôn cần 80 và phải do người chơi tự chọn món, AUTO mời thì chưa chấm sao
+- [x] Khay món chia trang 8 món, nút ▶ để lật; bỏ dở ca thì ca đó chơi lại từ đầu, xu trở về lúc đầu ca; để game chạy nền vẫn có xu băng chuyền
 - [x] Chợ cá buổi sáng: một dãy 3-4 sạp, mỗi sạp một người bán hài hước (Bà Năm Loa la hét, Chú Tư Ngủ Gật phải gọi dậy, Ông Sáu Lươn, kho lạnh của Anh Đá từ ngày 3) và 8 món vẽ to trên đá; vuốt ngang qua sạp; chạm cá để soi mắt, mang, thớ thịt rồi chọn con tươi; người bán có dấu ! kể tin đồn; chú Tám ló đầu ở một sạp; người bán phản ứng khi chạm nhầm hoặc mua; gợi ý dẫn tới đúng sạp
 - [x] 5 khách quen có vị thích, món kỵ, câu thoại và phản ứng riêng: Bà Tư Kính Dày, Anh Tạ, Chị Lấp Lánh, Ông Ba Lưới, Ngài Bông (mèo mặc vest); và Nhà phê bình ngày 5
 - [x] Hài hước: cận mặt khách khi nếm, co giãn, mồ hôi, sao, rung màn hình, chữ "NGON!!"; chú bạch tuộc Tám trốn mỗi ngày một chỗ

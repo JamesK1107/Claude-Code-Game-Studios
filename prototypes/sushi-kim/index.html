@@ -849,7 +849,7 @@ function freshState() {
   return { t: 0, coins: 0, earned: 0, score: 0, gained: '', day: 1, phase: 'market', star: false, starDay: 0,
     beltLv: 1, knife: 0, lens: 0, fridge: 0, book, plan: null, found: {}, leftover: {}, hintCd: 0,
     auto: false, today: null, served: 0, criticBest: 0, letter: true, away: null, tut: 0, jar: 0,
-    resto: { seats: 0, decor: 0, plates: 0, kitchen: 0, staff: 0, floor2: 0 }, deco: { place: {}, own: {} }, ad: null, menu: {}, crew: { nhu: 0, kien: 0, tomo: 0, hau: 0, tam: 0 }, party: null, dex: { dishes: {}, super: 0, parties: 0, iz: 0 }, ach: {}, iz: { open: false, menu: 0, seats: 0, karaoke: 0, day: 0 }, goals: [], goalsDay: 0, lastLogin: '', streak: 0, gift: null };
+    resto: { seats: 0, decor: 0, plates: 0, kitchen: 0, staff: 0, floor2: 0 }, deco: { place: {}, own: {} }, ad: null, menu: {}, crew: { nhu: 0, kien: 0, tomo: 0, hau: 0, tam: 0 }, party: null, dex: { dishes: {}, super: 0, parties: 0, iz: 0 }, ach: {}, iz: { open: false, menu: 0, seats: 0, karaoke: 0, day: 0 }, goals: [], goalsDay: 0, lastLogin: '', streak: 0, gift: null, shot: null, beltSum: 0 };
 }
 function resetVis() { vis = { floats: [], rings: [], fx: [], toast: '', toastT: 0, shake: 0, confirm: 0, beltX: 0, hops: [], fly: [], walkT: 0, walkI: 0 }; }
 function reset() { seed = Number(params.get('seed')) || CONFIG.seed; state = freshState(); resetVis(); eve = null; market = null; }
@@ -857,11 +857,19 @@ function save() {
   if (NOSAVE) return;
   try { localStorage.setItem(SAVE_KEY, JSON.stringify({ ...state, away: null, savedAt: Date.now(), seedNow: seed })); } catch (_) { /* storage off */ }
 }
-function load() { // the only wall-clock read: how long the player was away
+function takeShot(phase) { // the state as a shift starts: a shift left halfway starts again from here, with nothing paid twice
+  state.shot = null; state.shot = JSON.parse(JSON.stringify({ ...state, phase, seedNow: seed }));
+}
+function fromShot(s) { // a save made mid-shift goes back to the shift's start; what the belt earned since, and the settings, stay
+  if (!s.shot) return s;
+  const b = s.shot;
+  return { ...b, shot: null, savedAt: s.savedAt, jar: (b.jar || 0) + Math.max(0, (s.beltSum || 0) - (b.beltSum || 0)), beltSum: s.beltSum, ad: s.ad, auto: s.auto, gmOn: s.gmOn, lastLogin: s.lastLogin, streak: s.streak };
+}
+function load() { // reads the wall clock: how long the player was away
   if (NOSAVE) return false;
   try {
     const raw = localStorage.getItem(SAVE_KEY); if (!raw) return false;
-    const s = JSON.parse(raw), base = freshState();
+    const s = fromShot(JSON.parse(raw)), base = freshState();
     state = { ...base, ...s, book: { ...base.book, ...s.book }, resto: { ...base.resto, ...s.resto }, menu: { ...base.menu, ...s.menu }, crew: { ...base.crew, ...s.crew }, dex: { ...base.dex, ...s.dex }, ach: { ...s.ach }, iz: { ...base.iz, ...s.iz }, deco: { place: { ...(s.deco || {}).place }, own: { ...(s.deco || {}).own } }, away: null };
     if (s.seedNow) seed = s.seedNow;
     const secs = Math.max(0, Math.min((Date.now() - (s.savedAt || Date.now())) / 1000, tune.away_max_hours * 3600));
@@ -876,7 +884,7 @@ function beltRate() {
   const base = tune.belt_income + tune.belt_step * (state.beltLv - 1), r = state.resto || {};
   return base * (1 + tune.plates_mult * (r.plates || 0)) * (adOn('flyer') ? tune.flyer_mult : 1) + (state.iz ? izRate() : 0);
 }
-function criticNeed() { return Math.max(50, tune.critic_need - tune.decor_sat * ((state.resto && state.resto.decor) || 0)); }
+function criticNeed() { return tune.critic_need; }
 function earn(n) { state.coins += n; state.earned += n; state.score = Math.floor(state.earned); }
 function toast(s, t = 2.6) {
   if ((scene === 'play' || scene === 'morning') && W === LW) return news(s);
@@ -1143,6 +1151,7 @@ function marketDrag(d) { // a sideways swipe walks to the next stall
 // ---- Evening: the omakase counter --------------------------------------------------------
 let eve = null;
 function startEvening() {
+  takeShot('market-done');
   const stock = {};
   for (const k of Object.keys(DISHES)) if (DISHES[k].always) stock[k] = Infinity;
   for (const tg of state.plan.targets) if (tg.dish && state.found[tg.id]) stock[tg.dish] = (stock[tg.dish] || 0) + tune.portions + tune.kitchen_portions * state.resto.kitchen;
@@ -1162,7 +1171,11 @@ function startEvening() {
   events.push({ type: 'evening', day: state.day });
   SFX.chime();
 }
-function trayKeys() { return Object.keys(eve.stock).filter(k => eve.stock[k] > 0 || DISHES[k].always).sort((a, b) => DISHES[a].w - DISHES[b].w || (DISHES[b].always ? 1 : 0) - (DISHES[a].always ? 1 : 0)).slice(0, 12); }
+const TRAY_N = 8; // dishes on one page of the tray
+function trayAll() { return Object.keys(eve.stock).filter(k => eve.stock[k] > 0 || DISHES[k].always).sort((a, b) => DISHES[a].w - DISHES[b].w || (DISHES[b].always ? 1 : 0) - (DISHES[a].always ? 1 : 0)); }
+function trayPages() { return Math.max(1, Math.ceil(trayAll().length / TRAY_N)); }
+function trayKeys() { eve.page = Math.min(eve.page || 0, trayPages() - 1); return trayAll().slice(eve.page * TRAY_N, (eve.page + 1) * TRAY_N); } // the page in view
+function flipTray() { if (trayPages() < 2) return; eve.page = ((eve.page || 0) + 1) % trayPages(); SFX.tap(); }
 function makeResv(n) { // tonight's bookings for the booth: guests the notebook knows, the critic never
   const met = Object.keys(GUESTS).filter(k => !GUESTS[k].critic && state.book[k] && state.book[k].met), all = Object.keys(GUESTS).filter(k => !GUESTS[k].critic);
   return Array.from({ length: n }, () => ({ kind: pick(met.length ? met : all), craving: null, vip: false, cravingKnown: false, kaiBook: true }));
@@ -1175,7 +1188,14 @@ function kaiPlan() { // the set menu: a taste for each course, picked from what 
 }
 function kaiFits(gu, dk) { const d = DISHES[dk]; return d.tags.includes(gu.kai.plan[gu.course]) && (gu.lastW === null || d.w >= gu.lastW) && !gu.served.includes(dk); }
 function seatGuest(i) {
-  const st = eve.seats[i], q = st.booth ? st.resv.shift() : eve.queue[eve.qi++], G0 = GUESTS[q.kind], plan = st.booth ? kaiPlan() : null;
+  const st = eve.seats[i], here = k => eve.seats.some(s => s.g && s.g.kind === k);
+  if (st.booth) { // somebody already at the counter does not also sit in the booth
+    if (here(st.resv[0].kind)) { const o = Object.keys(GUESTS).filter(k => !GUESTS[k].critic && !here(k)), met = o.filter(k => state.book[k].met); if (o.length) st.resv[0].kind = pick(met.length ? met : o); }
+  } else if (here(eve.queue[eve.qi].kind)) { // the same regular twice in line: whoever is not inside yet goes first
+    const j = eve.queue.findIndex((q, n) => n > eve.qi && !GUESTS[q.kind].critic && !here(q.kind));
+    if (j > 0) [eve.queue[eve.qi], eve.queue[j]] = [eve.queue[j], eve.queue[eve.qi]];
+  }
+  const q = st.booth ? st.resv.shift() : eve.queue[eve.qi++], G0 = GUESTS[q.kind], plan = st.booth ? kaiPlan() : null;
   st.g = { ...q, st: 'in', t: 0, x: DOOR_X, course: 0, courses: plan ? plan.length : coursesToday(), kai: plan ? { plan, hits: 0 } : null, sat: Math.min(100, tune.sat_start + tune.decor_sat * state.resto.decor + tune.charm_sat * charm()), lastW: null, served: [], found: {}, waitT: 0, foodT: 0, order: null, expr: 'idle', exprT: 0, fake: [], said: G0.say.in, sayT: 0 };
   state.book[q.kind].met = true; SFX.tap();
   const greeter = eve.staff.find(s => !s.carry) || eve.kim; sayTo(greeter, 'Irasshaimase~!', 1.6);
@@ -1220,6 +1240,11 @@ function updateEvening(dt) {
   });
   if (e.qi >= e.queue.length && e.seats.every(s => !s.g && !(s.resv && s.resv.length))) { e.endT += dt; if (e.endT > 1.2) endEvening(); }
 }
+function satCap(gu) { // a regular stops at sat_cap until a dish has tonight's craving; a booked guest, until all but one course fits
+  if (gu.kai) return gu.kai.hits >= gu.courses - 1 ? 100 : tune.sat_cap;
+  return gu.craving && !gu.craved ? tune.sat_cap : 100;
+}
+function pleased(gu, n) { gu.sat = Math.max(gu.sat, Math.min(satCap(gu), gu.sat + n)); }
 function judge(gu, dk) {
   const G0 = GUESTS[gu.kind], d = DISHES[dk];
   let like = [], dis = [], crave = false;
@@ -1240,7 +1265,11 @@ function serve(i, dk, sup) { // the dish reaches the guest: they taste it
   const j = judge(gu, dk), G0 = GUESTS[gu.kind];
   const kai = gu.kai ? { want: gu.kai.plan[gu.course], hit: kaiFits(gu, dk) } : null;
   if (kai) { j.delta += kai.hit ? tune.kai_hit : -tune.kai_miss; if (kai.hit) gu.kai.hits++; }
-  gu.sat = Math.max(0, Math.min(100, gu.sat + j.delta)); gu.course++; gu.lastW = DISHES[dk].w; gu.served.push(dk); gu.ate = dk;
+  const sat0 = gu.sat, match = j.like.length || j.crave || kai && kai.hit; // a dish's level only pleases when the dish suits the guest
+  if (j.crave) gu.craved = true;
+  j.delta += (match ? dishLv(dk) * tune.dish_lv_sat : 0) + (sup ? 6 : 0);
+  if (j.delta >= 0) pleased(gu, j.delta); else gu.sat = Math.max(0, gu.sat + j.delta);
+  gu.course++; gu.lastW = DISHES[dk].w; gu.served.push(dk); gu.ate = dk;
   gu.order = null;
   // what the reaction teaches: tastes go into the notebook
   const bk = state.book[gu.kind];
@@ -1249,7 +1278,7 @@ function serve(i, dk, sup) { // the dish reaches the guest: they taste it
   if (j.crave) gu.cravingKnown = true;
   let line = kai ? (kai.hit ? pick(['Subarashii… đúng thực đơn.', 'Mm… tinh tế lắm.', 'Đúng vị "' + kai.want + '", hoàn hảo.']) : `Món này phải là "${kai.want}" chứ…`) : G0.say[j.grade];
   if (G0.critic && j.dis.includes('ngọt')) { line = G0.fakeLine; gu.fake = gu.fake.filter(t => t !== 'ngọt'); }
-  if (sup || dishLv(dk)) gu.sat = Math.min(100, gu.sat + dishLv(dk) * tune.dish_lv_sat + (sup ? 6 : 0));
+  const stuck = !gu.kai && gu.sat >= satCap(gu) && gu.sat < 100; // full marks need the craving
   const pay = tune.course_pay * { wow: 3, happy: 2, ok: 1, bad: 0 }[j.grade] * (gu.vip ? tune.vip_mult : 1) * (1 + dishLv(dk) * tune.dish_lv_pay) * (sup ? 2 : 1) * (kai ? (kai.hit ? tune.kai_pay_mult : 0.3) * (1 + tune.charm_pay * charm()) : 1);
   if (sup) state.dex.super++;
   state.dex.dishes[dk] = 1;
@@ -1258,11 +1287,11 @@ function serve(i, dk, sup) { // the dish reaches the guest: they taste it
   gu.st = 'eat'; gu.t = 0; gu.expr = j.grade === 'ok' ? 'idle' : j.grade; gu.exprT = 1.6;
   const big = j.grade === 'wow' || j.grade === 'bad' && !state.auto || G0.critic;
   if (big) e.cut = { kind: gu.kind, vip: gu.vip, grade: j.grade, line, t: 0, delta: Math.round(j.delta), tags: j, seat: i };
-  else { gu.said = line; gu.sayT = 2.2; }
+  else { gu.said = stuck ? 'Ngon… mà vẫn thèm món gì đó…' : line; gu.sayT = 2.2; }
   if (j.grade === 'bad') { vis.shake = 0.25; SFX.bad(); } else if (j.grade === 'wow') { vis.shake = 0.15; SFX.wow(); } else if (j.grade === 'happy') SFX.happy(); else SFX.serve();
-  const bits = []; if (j.pace) bits.push('Đúng nhịp'); if (!j.order) bits.push('Đậm trước nhạt sau…'); if (j.rep) bits.push('Lại món này?');
+  const bits = []; if (j.pace) bits.push('Đúng nhịp'); if (!j.order) bits.push('Đậm trước nhạt sau…'); if (j.rep) bits.push('Lại món này?'); if (stuck) bits.push(`còn thèm món khác nên dừng ở ${tune.sat_cap}`);
   const word = { happy: 'UMAI!', ok: 'Maa maa…', bad: 'MAZUI…', wow: 'OISHII!!' }[j.grade];
-  gu.flash = { s: `${sup ? '✨' : ''}${j.delta >= 0 ? '+' : ''}${Math.round(j.delta)}`, c: j.delta >= 0 ? '#7cff9a' : '#ff8a7a', until: state.t + 1.4 }; // the change shows in the badge, not over the face
+  gu.flash = { s: `${sup ? '✨' : ''}${stuck && gu.sat - sat0 < 0.5 ? 'còn thèm' : (gu.sat >= sat0 ? '+' : '') + Math.round(gu.sat - sat0)}`, c: j.delta >= 0 ? '#7cff9a' : '#ff8a7a', until: state.t + 1.4 }; // the change shows in the badge, not over the face
   news(`${kai ? '🏮 ' + (kai.hit ? 'Đúng thực đơn · ' : `Sai thực đơn (cần "${kai.want}") · `) : ''}${G0.name}: ${DISHES[dk].name} → ${word}${sup ? ' (siêu phẩm x2)' : ''}${bits.length ? ' · ' + bits.join(' · ') : ''}`);
   state.served++; events.push({ type: 'serve', kind: gu.kind, dish: dk, grade: j.grade, sat: Math.round(gu.sat) });
   if (state.tut < 4) state.tut = 4;
@@ -1282,21 +1311,23 @@ function leaveGuest(i) {
   befriend(gu.kind, gu.sat, praise);
   e.seats[i].dirty = true; gu.x = seatX(i);
   gu.st = 'out'; gu.t = 0; gu.said = G0.say.out; gu.sayT = 2; gu.expr = gu.sat >= 50 ? 'happy' : 'sweat';
-  if (G0.critic) { state.criticBest = Math.max(state.criticBest, Math.round(gu.sat)); state.today.crit = Math.round(gu.sat); if (gu.sat >= criticNeed() && !state.star) { state.star = true; state.starDay = state.day; } }
+  if (G0.critic) { state.criticBest = Math.max(state.criticBest, Math.round(gu.sat)); state.today.crit = Math.round(gu.sat); state.today.critAuto = !!gu.byAuto; if (gu.byAuto && gu.sat >= criticNeed()) news('Nhà phê bình: ngon, nhưng ông muốn chính bạn chọn món. Mai ông quay lại'); if (gu.sat >= criticNeed() && !gu.byAuto && !state.star) { state.star = true; state.starDay = state.day; } }
   events.push({ type: 'leave', kind: gu.kind, sat: Math.round(gu.sat), tip });
 }
 function endEvening() {
   const e = eve;
   state.today.tips = e.tips + e.coursePay; state.today.kai = e.kaiDone ? { n: e.kaiDone, pay: e.kaiPay } : null; state.today.incFixed = e.incFixed || 0; vis.deco = null; state.today.guests = e.guests; state.today.praised = e.praised;
   if (state.fridge) for (const k in e.stock) if (e.stock[k] !== Infinity && e.stock[k] > 0) state.leftover[k] = Math.min(e.stock[k], tune.portions);
-  state.phase = 'night'; eve = null;
+  state.phase = 'night'; state.shot = null; eve = null;
   if (state.star && state.starDay === state.day && !state.gained) { state.gained = `Sushi Kim nhận ngôi sao đầu tiên sau ${state.day} ngày!`; scene = 'results'; vis.resT = 0; SFX.fanfare(); }
   else scene = 'night';
   save(); events.push({ type: 'night', day: state.day });
 }
 function eveTap(lx, ly) {
   const e = eve, b = btnAt(lx, ly);
-  if (e.cut) { e.cut.t = Math.max(e.cut.t, tune.cut_secs); return; }
+  if (e.cut) { // any tap ends the close-up; one on the close-up itself does only that, unless a dish is in hand
+    e.cut = null; if (!e.sel && ly > 28 * PX && ly < 116 * PX) return;
+  }
   if (e.book) { if (b && b.id === 'close') e.book = false; return; }
   if (e.read !== null) return readTap(lx, ly, b);
   if (b && b.id === 'seat') return shopSeat(b.data);
@@ -1438,7 +1469,7 @@ const RESTO = [
   { id: 'decor', name: 'Trang trí', max: 4, desc: lv => `${['Rèm noren', 'Đèn lồng đỏ', 'Chậu bonsai', 'Mèo thần tài', 'Đủ bộ'][lv]} · khách vui hơn +${tune.decor_sat}`, need: () => '' },
   { id: 'plates', name: 'Đĩa băng chuyền', max: 4, desc: lv => `Đĩa ${['xanh', 'đỏ', 'vàng', 'cầu vồng', 'cầu vồng'][lv]} · băng chuyền +${Math.round(tune.plates_mult * 100)}% xu`, need: () => '' },
   { id: 'staff', name: 'Thuê nhân viên', max: 3, desc: lv => ['Kiên-kun: phục vụ thứ hai, bưng món và rót trà', 'Hậu-san: đầu bếp thứ hai, nấu song song', 'Tam-kun: đầu bếp thứ ba (học việc, ganbarimasu)'][lv], need: () => '' },
-  { id: 'floor2', name: 'Phòng riêng kaiseki', max: 3, desc: lv => lv ? `+1 khách đặt phòng riêng mỗi tối (đang ${lv})` : 'Gian riêng cuối quầy: khách đặt trước ăn theo thực đơn kaiseki, trả rất đậm; tự trang trí', need: () => state.resto.decor >= 1 ? '' : 'Cần Trang trí cấp 1' },
+  { id: 'floor2', name: 'Phòng riêng kaiseki', max: 3, desc: lv => lv ? `+1 khách đặt phòng riêng mỗi tối (đang ${lv})` : 'Khách đặt trước, ăn theo thực đơn, trả rất đậm', need: () => state.resto.decor >= 1 ? '' : 'Cần Trang trí cấp 1' },
   { id: 'kitchen', name: 'Bếp sau', max: 3, desc: lv => `+${tune.kitchen_portions} phần mỗi nguyên liệu (đang +${lv * tune.kitchen_portions})`, need: () => '' },
 ];
 function restoCost(r) { return Math.ceil(tune['resto_' + r.id + '_cost'] * Math.pow(tune.resto_growth, state.resto[r.id])); }
@@ -1605,7 +1636,7 @@ function drawShopText() { // ctx labels for drawShopExtras; call after present()
 let pauseFrom = 'play', titleT = 0, hasSave = false;
 function tickWorld(dt) { // the belt earns in every scene but the title
   state.t += dt; trackGoals(); if (adOn('flyer')) state.ad.secs = Math.max(0, state.ad.secs - dt);
-  const b = beltRate() * dt; state.jar = (state.jar || 0) + b; if (state.today) state.today.belt += b; // the belt fills the jar; a tap empties it
+  const b = beltRate() * dt; state.jar = (state.jar || 0) + b; state.beltSum = (state.beltSum || 0) + b; if (state.today) state.today.belt += b; // the belt fills the jar; a tap empties it
   vis.walkT += dt; if (vis.walkT >= tune.walkin_secs) { vis.walkT -= tune.walkin_secs; vis.walkI = (vis.walkI + 1) % 3; vis.hops.push({ i: vis.walkI, t: 0 }); }
   for (const h of vis.hops) h.t += dt; vis.hops = vis.hops.filter(h => h.t < 0.7);
   for (const f of vis.fly) f.t += dt; vis.fly = vis.fly.filter(f => f.t < f.d + 0.6);
@@ -1622,10 +1653,11 @@ function tickWorld(dt) { // the belt earns in every scene but the title
 }
 function begin() { // from the title: the day's phase, where the save left it
   if (state.away) { state.jar = (state.jar || 0) + state.away.coins; state.away = null; } // waiting in the jar
+  const gift = state.gift; if (gift) { earn(gift.n); state.gift = null; } // before a shift opens, so its snapshot has it
   if (state.phase === 'night') scene = 'night';
   else if (state.phase === 'market-done' && state.plan) { startEvening(); }
   else startMorning();
-  if (state.gift) { earn(state.gift.n); toast(`Quà ngày ${state.gift.d}/7: +${fmt(state.gift.n)} xu`, 3); SFX.coin(); state.gift = null; save(); }
+  if (gift) { toast(`Quà ngày ${gift.d}/7: +${fmt(gift.n)} xu`, 3); SFX.coin(); save(); }
   SFX.serve();
 }
 const scenes = {
@@ -1691,6 +1723,7 @@ const scenes = {
       else {
         const keys = trayKeys();
         for (let k = 0; k < 8; k++) if (pressed('Digit' + (k + 1)) && keys[k]) { eve.sel = eve.sel === keys[k] ? null : keys[k]; if (state.tut === 2 && eve.sel) state.tut = 3; }
+        if (pressed('Digit9')) flipTray();
         ['KeyQ', 'KeyW', 'KeyE'].forEach((c, i) => { if (pressed(c) && eve.seats[i]) shopSeat(i); });
         if (pressed('KeyB')) eve.book = !eve.book;
       }
@@ -1954,7 +1987,7 @@ function drawMarket() {
     tip('Chạm con cá để soi xem có tươi không', (cy - 4) * PX);
   } else if (state.day === 1 && state.tut === 1 && !state.scrolled && !market.inspect) tip('Bấm ▶ để sang sạp khác', (cy - 4) * PX);
   else if (state.day === 1 && state.tut === 1 && nFound < 3 && !market.inspect) tip('Người bán có dấu ! đang biết tin đồn: chạm họ', (cy - 4) * PX);
-  drawToast(920);
+  drawToast(160); // over the stall's name board, clear of the fish and the vendor
   if (market.inspect) drawInspect();
   if (state.letter) drawLetter();
 }
@@ -2058,12 +2091,12 @@ function kimDo(a) {
     s.dirty = false; s.claim = null; SFX.tap(); vis.fx.push({ kind: 'find', x: scrX(seatX(a.i)), y: 380, t: 0 }); sayTo(k, 'Pika pika! Sạch bong!', 1.2);
   }
 }
-function placeOrder(i, dk) {
+function placeOrder(i, dk, auto = false) {
   const e = eve, gu = e.seats[i].g;
   if (!gu || gu.st !== 'wait') return;
   if (!(e.stock[dk] > 0)) { SFX.deny(); toast('Hết món này rồi', 1.4); return; }
   if (e.stock[dk] !== Infinity) { e.stock[dk]--; if (e.stock[dk] <= 0) delete e.stock[dk]; }
-  e.sel = null; gu.st = 'order'; gu.order = dk; gu.foodT = 0;
+  e.sel = null; gu.st = 'order'; gu.order = dk; gu.foodT = 0; if (auto) gu.byAuto = true;
   e.cookQ.push({ dk, i });
   const c = nearChef(e, i); e.kim.face = seatX(i) < e.kim.x ? -1 : 1;
   sayTo(e.kim, `Hai! ${SHORT[dk] || DISHES[dk].name} ichi! ${STAFF_INFO[c.id].name}, onegai!`, 1.8); sayTo(c, 'Hai!!', 1.2); SFX.tap();
@@ -2087,12 +2120,14 @@ function updateKim(dt) {
   if (walk(k, tune.kim_speed * slipAt(k.x), dt) && k.act) { const a = k.act; k.act = null; kimDo(a); }
   if (!k.act && !eve.inc.some(i => i.st === 'on')) k.tx = KIM_POST; // back to her stand
 }
-function nearChef(o, i) { // the free chef closest to seat i (any chef when all are busy)
-  const free = o.chefs.filter(c => !c.cur), pool = free.length ? free : o.chefs, x = seatX(i);
+function nearChef(o, i) { // the free chef closest to seat i (any chef when all are busy; one at a burning stove last)
+  const ok = o.chefs.filter(c => !chefOnFire(c.id)), free = ok.filter(c => !c.cur), pool = free.length ? free : ok.length ? ok : o.chefs, x = seatX(i);
   return pool.reduce((a, c) => Math.abs(c.x - x) < Math.abs(a.x - x) ? c : a);
 }
 function updateChefs(dt) {
-  while (eve.cookQ.length && eve.chefs.some(c => !c.cur)) { const q = eve.cookQ.shift(), c = nearChef(eve, q.i); c.cur = q; c.t = 0; }
+  const canCook = c => !c.cur && !chefOnFire(c.id);
+  for (const c of eve.chefs) if (c.cur && chefOnFire(c.id) && eve.chefs.some(canCook)) { eve.cookQ.unshift(c.cur); c.cur = null; c.t = 0; } // a free chef takes over the burning stove's order
+  while (eve.cookQ.length && eve.chefs.some(canCook)) { const q = eve.cookQ.shift(), c = nearChef(eve, q.i); c.cur = q; c.t = 0; }
   eve.pass.forEach((p, k) => { // a finished plate slides along the kitchen counter to the pass, in a row with the others
     const to = PASS_X - k * 12; p.x += Math.sign(to - p.x) * Math.min(Math.abs(to - p.x), tune.slide_speed * dt);
     p.ready = Math.abs(to - p.x) < 0.5;
@@ -2127,13 +2162,13 @@ function updateStaff(s, dt) {
   if (tk.kind === 'greet') { // waits by the seat and pulls the chair out as the guest arrives
     const gu = tk.g; if (e.seats[tk.i].g !== gu || gu.st === 'out') { s.task = null; return; }
     if (gu.st === 'in') return;
-    if (gu.waitT <= tune.greet_window) { gu.sat = Math.min(100, gu.sat + tune.greet_sat); gu.flash = { s: `+${tune.greet_sat}`, c: '#7cff9a', until: state.t + 1.2 }; sayTo(s, pick(['Dozo, kochira e~', 'Mời ngồi, dozo!', 'Irasshai, chỗ này nha!']), 1.4); }
+    if (gu.waitT <= tune.greet_window) { pleased(gu, tune.greet_sat); gu.flash = { s: `+${tune.greet_sat}`, c: '#7cff9a', until: state.t + 1.2 }; sayTo(s, pick(['Dozo, kochira e~', 'Mời ngồi, dozo!', 'Irasshai, chỗ này nha!']), 1.4); }
     s.task = null; return;
   }
   if (tk.kind === 'pour') { // tea or sake, poured at the seat
     const gu = tk.g; if (e.seats[tk.i].g !== gu || !gu.thirst) { s.task = null; return; }
     s.pourT = state.t; tk.t += dt * fast;
-    if (tk.t >= tune.pour_secs) { gu.thirst = null; gu.sat = Math.min(100, gu.sat + tune.drink_sat); earn(tune.drink_tip); e.tips += tune.drink_tip; gu.flash = { s: `🍵+${tune.drink_sat}`, c: '#7cff9a', until: state.t + 1.2 }; s.task = null; SFX.coin(); }
+    if (tk.t >= tune.pour_secs) { gu.thirst = null; pleased(gu, tune.drink_sat); earn(tune.drink_tip); e.tips += tune.drink_tip; gu.flash = { s: `🍵+${tune.drink_sat}`, c: '#7cff9a', until: state.t + 1.2 }; s.task = null; SFX.coin(); }
     return;
   }
   if (tk.kind === 'clean') { tk.t += dt * fast * (s.id === 'nhu' && crewLv('nhu') >= 3 ? 2 : 1); if (tk.t >= tune.clean_secs) { e.seats[tk.i].dirty = false; e.seats[tk.i].claim = null; s.task = null; SFX.tap(); } }
@@ -2162,6 +2197,7 @@ function shopTap(lx, ly, b) {
   if (decoTap(lx, ly, b)) return;
   if (b) {
     if (b.id === 'dish') { e.sel = e.sel === b.data ? null : b.data; SFX.tap(); if (state.tut === 2 && e.sel) state.tut = 3; return; }
+    if (b.id === 'tpage') return flipTray();
     if (b.id === 'book') { e.book = true; SFX.tap(); return; }
     if (b.id === 'log') { vis.logOpen = (vis.logOpen || 0) > state.t ? 0 : state.t + 4; SFX.tap(); return; }
     if (b.id === 'party') { vis.partyUntil = (vis.partyUntil || 0) > state.t ? 0 : state.t + 4; SFX.tap(); return; }
@@ -2615,11 +2651,11 @@ function drawBooth() { // walk-in diners at the belt outside; each in turn takes
 function toggleAuto() {
   if (state.day < tune.auto_day) { SFX.deny(); toast(`Tự động mở từ ngày ${tune.auto_day}`, 1.6); return; }
   state.auto = !state.auto; SFX.chime(); save();
-  toast(state.auto ? 'AUTO: Kim-san tự gọi món, cả quán tự chạy! (Không đọc manh mối nên khách ít khi "oishii" hết cỡ)' : 'Tắt auto: Kim-san chờ lệnh của bạn, hai!', 2.8);
+  toast(state.auto ? 'AUTO: Kim-san tự gọi món, cả quán tự chạy! (Riêng nhà phê bình: bạn phải tự chọn món mới được sao)' : 'Tắt auto: Kim-san chờ lệnh của bạn, hai!', 2.8);
 }
 function autoPick(gu) { // what Kim chooses on her own: what the notebook says they like, light to rich, nothing twice
   const bk = state.book[gu.kind]; let best = null, bs = -1e9;
-  for (const k of trayKeys()) {
+  for (const k of trayAll()) {
     if (!(eve.stock[k] > 0)) continue;
     const d = DISHES[k]; let sc = gu.kai ? (kaiFits(gu, k) ? 20 : -20) : 0;
     for (const tg of d.tags) { if (bk.likes.includes(tg)) sc += 3; if (bk.dislikes.includes(tg)) sc -= 5; if (gu.cravingKnown && gu.craving === tg) sc += 3; }
@@ -2694,6 +2730,7 @@ function updateIncidents(dt) {
   for (const inc of e.inc) {
     inc.t += dt;
     if (inc.kind === 'fire' && inc.st === 'on') {
+      if (inc.t >= tune.fire_out) { inc.st = 'gone'; news('🔥 Lửa tự tắt, bếp nấu lại được rồi'); events.push({ type: 'missed', kind: 'fire' }); continue; }
       inc.burnT += dt; const c = e.chefs.find(q => q.id === inc.chef);
       if (inc.burnT >= tune.fire_burn && c && c.cur) { // the dish on the stove burns: start it again, the guest waits longer
         inc.burnT = 0; c.t = 0; const gu = e.seats[c.cur.i] && e.seats[c.cur.i].g; if (gu) gu.sat = Math.max(0, gu.sat - tune.fire_sat);
@@ -2728,8 +2765,8 @@ function autoRun() { // the shop runs itself: from her stand, Kim orders for who
   if (!state.auto || state.day < tune.auto_day || k.act) return;
   if (e.inc.some(i => i.st === 'on') && !k.carry) return; // trouble first
   let bi = -1;
-  e.seats.forEach((s, i) => { const gu = s.g; if (gu && gu.st === 'wait' && gu.waitT >= tune.auto_delay && (bi < 0 || gu.waitT > e.seats[bi].g.waitT)) bi = i; });
-  if (bi >= 0) { const dk = autoPick(e.seats[bi].g); if (dk) placeOrder(bi, dk); }
+  e.seats.forEach((s, i) => { const gu = s.g; if (gu && gu.st === 'wait' && gu.waitT >= (GUESTS[gu.kind].critic ? tune.auto_critic : tune.auto_delay) && (bi < 0 || gu.waitT > e.seats[bi].g.waitT)) bi = i; });
+  if (bi >= 0) { const dk = autoPick(e.seats[bi].g); if (dk) placeOrder(bi, dk, true); }
 }
 function bubble(s, x, y, maxW = 260) {
   const fs = W === LW ? 14 : 18, lh = W === LW ? 18 : 24; // the landscape shop speaks smaller
@@ -2847,7 +2884,8 @@ function drawShop() {
     const f = gu.sat / 100, bw2 = BW - 14; ctx.fillStyle = '#3a2f52'; ctx.fillRect(cx + 7, cy + 29, bw2, 6);
     ctx.fillStyle = f >= 0.8 ? '#7cff9a' : f >= 0.5 ? C.star : f >= 0.3 ? '#ffb347' : '#ff6a5a'; ctx.fillRect(cx + 7, cy + 29, Math.round(bw2 * f / 2) * 2, 6);
     if (e.sel && waitNow) { const kc = knownChips(gu); box(cx, cy + 44, BW, 24, '#3a2f52'); text(`♥${kc.likes} ✗${kc.dislikes}`, lx, cy + 57, 13, '#e8dcc8', 'center', 900); }
-    if (G0.critic) text(`cần ${criticNeed()}`, lx, cy - 8, 13, C.star);
+    if (G0.critic) text(gu.byAuto ? 'AUTO mời: mai chấm lại' : `cần ${criticNeed()}${state.auto ? ' · bạn tự mời nhé' : ''}`, lx, cy - 8, 13, C.star);
+    if (satCap(gu) < 100) { ctx.fillStyle = '#fff6e0'; ctx.fillRect(cx + 7 + Math.round(bw2 * satCap(gu) / 100), cy + 27, 2, 10); } // the mark they stop at until the craving is met
     if (gu.kai && gu.course < gu.courses) { // the set menu: the taste this course asks for
       const want = gu.kai.plan[gu.course], fit = e.sel && waitNow ? kaiFits(gu, e.sel) : null;
       box(cx, cy - 26, BW, 24, fit === null ? '#5a2440' : fit ? '#2f8a3a' : '#8a3a2a');
@@ -2857,19 +2895,24 @@ function drawShop() {
   });
   drawIncLabels(e); staffLabels(e); decoSlotsL();
   // the tray: today's dishes, light to rich
-  const keys = trayKeys();
+  const keys = trayKeys(), pages = trayPages(), slot = pages > 1 ? 106 : Math.min(114, 916 / keys.length);
   if (vis.deco) decoBand(); else keys.forEach((k, i) => {
-    const slot = Math.min(114, 916 / keys.length), sel = e.sel === k, w = slot - 6, h = BAND_H, x = 12 + i * slot, y = BAND_Y - (sel ? 6 : 0);
+    const sel = e.sel === k, w = slot - 6, h = BAND_H, x = 12 + i * slot, y = BAND_Y - (sel ? 6 : 0);
     box(x, y, w, h, sel ? '#ffe9a0' : '#fff6e0', sel ? '#d9412b' : C.ink);
     const s = dishSpr(k), sk = 2.8 * Math.min(1, w / 104); ctx.drawImage(s.c, x + w / 2 - s.w * sk / 2, y + 3 + (2.8 - sk) * 9, s.w * sk, s.h * sk);
     if (dishLv(k)) text('★' + dishLv(k), x + w - 16, y + 16, 15, '#d9412b', 'center', 900, null);
-    fitText(w < 90 ? SHORT[k] || DISHES[k].name : DISHES[k].name, x + w / 2, y + 68, w < 90 ? 14 : 16, '#2b1d14', w - 10, 'center', 800, null);
+    fitText(w < 104 ? SHORT[k] || DISHES[k].name : DISHES[k].name, x + w / 2, y + 68, w < 90 ? 14 : 16, '#2b1d14', w - 10, 'center', 800, null);
     for (let d = 0; d < 3; d++) { ctx.fillStyle = d < DISHES[k].w ? '#d9412b' : '#d8ccb8'; ctx.fillRect(x + 8 + d * (w < 90 ? 9 : 13), y + h - 22, w < 90 ? 7 : 9, 9); }
     text(e.stock[k] === Infinity ? '∞' : `×${e.stock[k]}`, x + w - (w < 90 ? 16 : 22), y + h - 18, 18, '#2b1d14', 'center', 900, null);
     const ql = state.plan && state.plan.quality ? state.plan.quality[k] : null;
     if (ql) text(ql === 'fresh' ? 'tươi' : 'ôi', x + 22, y + 14, 15, ql === 'fresh' ? '#2f8a3a' : '#8a7a3a', 'center', 900, null);
     addBtn(x, BAND_Y - 4, w, h + 6, 'dish', k);
   });
+  if (!vis.deco && pages > 1) { // turn to the rest of the tray; lit when the chosen dish is on another page
+    const x = 12 + TRAY_N * slot, off = e.sel && !keys.includes(e.sel);
+    box(x, BAND_Y, 60, BAND_H, off ? '#d9412b' : '#2b6bd0'); text('▶', x + 30, BAND_Y + 38, 30, C.paper, 'center', 900); text(`${e.page + 1}/${pages}`, x + 30, BAND_Y + 78, 18, C.star, 'center', 900);
+    addBtn(x, BAND_Y - 4, 62, BAND_H + 6, 'tpage');
+  }
   if (!vis.deco) jarBand(12 + 8 * 114 + 4);
   // the first evening, step by step
   if (state.day === 1 && e.read === null && !e.cut && !e.book) {
@@ -3085,7 +3128,7 @@ const IZ_ITEMS = [
 const IZ_UPG = [
   { id: 'menu', name: 'Món nhậu', max: 3, desc: lv => `Thêm ${['Đậu nành', 'Xiên nướng', 'Sake nóng'][lv]} vào thực đơn` },
   { id: 'seats', name: 'Thêm ghế nhậu', max: 2, desc: lv => `${3 + lv + 1} khách cùng lúc` },
-  { id: 'karaoke', name: 'Góc karaoke', max: 3, desc: lv => `Khách hát hò: xu ca khuya +${(lv + 1) * 20}%, thu nhập vắng +${(lv + 1) * 25}%` },
+  { id: 'karaoke', name: 'Góc karaoke', max: 3, desc: lv => `Xu ca khuya +${(lv + 1) * 20}%, thu nhập vắng +${(lv + 1) * 25}%` },
 ];
 function izCost(u) { return Math.ceil(tune.iz_up_cost * Math.pow(tune.resto_growth, state.iz[u.id]) * (u.id === 'menu' ? 1.4 : 1)); }
 function izRate() { return state.iz.open ? tune.iz_idle * (1 + 0.25 * state.iz.karaoke) : 0; }
@@ -3103,7 +3146,7 @@ const IZ_KINDS = ['anhta', 'ongba', 'batu', 'laplanh'];
 const IZ_SAY = { ok: ['Kanpai!!', 'Umai~! Thêm nữa!', 'Saikou da ne!', 'Uống mừng Kim-san!'], bad: ['Kore janai yo!', 'Ơ, tui gọi cái khác mà!'], late: ['Osoi… về đây!', 'Chờ mỏi cổ luôn, mata ne…'] };
 function startIzakaya() {
   if (!state.iz.open || state.iz.day === state.day) return;
-  state.iz.day = state.day;
+  takeShot('night'); state.iz.day = state.day;
   const n = 3 + state.iz.seats, r = makeRng(seed * 13 + state.day * 5);
   iz = { t: 0, dur: tune.iz_secs, r, seats: Array.from({ length: n }, (_, i) => ({ g: null, gap: 0.6 + i * 1.4 })), sel: null, coins: 0, combo: 0, best: 0, served: 0, done: false, kim: newKim(60, 60) };
   scene = 'izakaya'; vis.floats = []; SFX.chime(); events.push({ type: 'izakaya', day: state.day });
@@ -3136,7 +3179,7 @@ function izServe(i) {
   if (g.left > 0) { g.want = izWant(); g.pat = tune.iz_patience; } else { g.out = 1.2; state.dex.iz++; }
 }
 function endIzakaya() {
-  const z = iz; z.done = true;
+  const z = iz; z.done = true; state.shot = null;
   toast(`Hết ca khuya: ${z.served} lượt · +${z.coins} xu · combo cao nhất x${z.best}. Otsukaresama!`, 3.4);
   events.push({ type: 'izend', coins: z.coins, served: z.served }); save(); scene = 'night';
 }
@@ -3242,7 +3285,7 @@ function drawNight(under = false) {
   const td = state.today || { tips: 0, belt: 0, guests: 0, praised: 0, crit: null };
   box(24, 540, 672, 110, '#2a2140');
   fitText(`Hôm nay: ${td.guests} khách · tip ${fmt(td.tips)} xu · băng chuyền ${fmt(td.belt)} xu${td.incFixed ? ` · dẹp ${td.incFixed} sự cố` : ''}${td.kai ? ` · kaiseki ${td.kai.n} khách ${fmt(td.kai.pay)} xu` : ''}`, 360, 576, 21, C.paper, 640);
-  fitText(td.crit !== null ? `Nhà phê bình: ${td.crit}/100 (cần ${criticNeed()})` : td.praised ? `Được khen ${td.praised} lần!` : state.star ? 'Quán đã có 1 sao. Khách quen vẫn đợi.' : `Nhà phê bình sẽ tới ngày ${tune.critic_day}`, 360, 616, 21, C.star, 640);
+  fitText(td.crit !== null ? `Nhà phê bình: ${td.crit}/100 (cần ${criticNeed()})${td.critAuto ? ' · AUTO mời nên chưa chấm sao' : ''}` : td.praised ? `Được khen ${td.praised} lần!` : state.star ? 'Quán đã có 1 sao. Khách quen vẫn đợi.' : `Nhà phê bình sẽ tới ngày ${tune.critic_day}`, 360, 616, 21, C.star, 640);
   drawShopText();
   // the night card: four tabs
   const TABS = [['tools', 'Dụng cụ'], ['resto', 'Quán'], ['menu', 'Thực đơn'], ['crew', 'Nhân viên'], ['iz', 'Izakaya'], ['dex', 'Sưu tập'], ['ads', 'Quảng cáo'], ['goals', 'Nhiệm vụ']], tab = vis.tab || 'tools';
@@ -3371,7 +3414,8 @@ const GM = [
   ['Kết thúc ca tối', () => { if (pauseFrom === 'play' && eve) { endEvening(); return 'stay'; } vis.gmMsg = 'Chỉ dùng được trong ca tối'; vis.gmT = 2; return 'none'; }],
 ];
 function gmRun(i) {
-  const [name, f] = GM[i], r = f(); SFX.coin();
+  const [name, f] = GM[i], shot = state.shot, r = f(); SFX.coin();
+  if (shot && r !== 'none' && r !== 'stay') { const cur = state; state = shot; f(); state = cur; } // a cheat used mid-shift also holds after a reload
   if (r === 'none') return;
   if (r === 'stay') { pauseFrom = scene; scene = 'pause'; } // the evening ended: its night screen waits behind the pause
   if (pauseFrom === 'morning') { startMorning(); scene = 'pause'; } // the morning shop is rebuilt with what was unlocked
@@ -3459,7 +3503,18 @@ function drawFrame() {
 }
 function frame() { tick(); syncMusic(); requestAnimationFrame(frame); }
 function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) { tick(); syncMusic(); } }
-addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && scene !== 'title') save(); });
+let hiddenAt = 0; // wall clock when the page went out of sight
+function comeBack(secs) { // the belt kept earning while the app was in the background, at the away rate
+  secs = Math.max(0, Math.min(secs, tune.away_max_hours * 3600)); if (secs < 5 || scene === 'title') return;
+  const n = beltRate() * secs * tune.away_rate; state.jar = (state.jar || 0) + n; state.beltSum = (state.beltSum || 0) + n;
+  if (state.ad && state.ad.id === 'flyer') state.ad.secs = Math.max(0, state.ad.secs - secs);
+  if (secs >= 60) toast(`Bạn vắng ${secs >= 3600 ? Math.floor(secs / 3600) + ' giờ ' : ''}${Math.floor(secs % 3600 / 60)} phút: +${fmt(n)} xu vào hũ`, 3.4);
+  save();
+}
+addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); if (scene !== 'title') save(); }
+  else if (hiddenAt) { const secs = (Date.now() - hiddenAt) / 1000; hiddenAt = 0; comeBack(secs); }
+});
 addEventListener('pagehide', () => { if (scene !== 'title') save(); });
 
 // ---- What a check can read and drive (?manual=1 stops the loop; players never see it) ----

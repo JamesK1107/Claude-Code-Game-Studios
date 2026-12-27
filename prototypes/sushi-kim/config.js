@@ -43,6 +43,7 @@ window.CONFIG = {
   sat_order: { value: 3, min: 0, max: 20, step: 1 },          // as rich or richer than the last course: light to rich
   sat_pace: { value: 2, min: 0, max: 20, step: 1 },           // served on the beat
   sat_repeat: { value: 10, min: 0, max: 30, step: 1 },         // the same dish twice to one guest
+  sat_cap: { value: 85, min: 50, max: 100, step: 5 },         // satisfaction stops here until a dish has the guest's craving (kaiseki: until all but one course fits)
   praise_at: { value: 90, min: 50, max: 100, step: 5 },       // "Khen bếp trưởng!" and a bonus
 
   // Money
@@ -111,7 +112,7 @@ window.CONFIG = {
   dish_up_growth: { value: 1.7, min: 1.1, max: 3, step: 0.1 },
   dish_max: { value: 5, min: 1, max: 10, step: 1 },
   dish_lv_pay: { value: 0.25, min: 0, max: 1, step: 0.05 },        // course pay per dish level
-  dish_lv_sat: { value: 2, min: 0, max: 10, step: 1 },             // guest happiness per dish level
+  dish_lv_sat: { value: 2, min: 0, max: 10, step: 1 },             // guest happiness per dish level, when the dish suits the guest
   train_cost: { value: 50, min: 5, max: 500, step: 5 },            // a crew level (chefs cost 1.3x)
   train_growth: { value: 1.8, min: 1.1, max: 3, step: 0.1 },
   tam_rookie: { value: 0.75, min: 0.3, max: 1, step: 0.05 },        // Tam-kun's cooking speed before level 3
@@ -125,8 +126,9 @@ window.CONFIG = {
   iz_pay: { value: 6, min: 1, max: 50, step: 1 },                  // coins for a beer (snacks pay more)
   auto_day: { value: 2, min: 1, max: 10, step: 1 },               // the first day the AUTO switch works
   auto_delay: { value: 1.2, min: 0, max: 6, step: 0.2 },           // seconds a guest waits before auto Kim orders for them
+  auto_critic: { value: 4, min: 0, max: 20, step: 0.5 },           // seconds AUTO leaves the critic to the player; a critic AUTO served gives no star
   resto_growth: { value: 1.8, min: 1.1, max: 3, step: 0.1 },       // each level costs this much more
-  decor_sat: { value: 4, min: 0, max: 20, step: 1 },               // start satisfaction per decor level; the critic needs this much less
+  decor_sat: { value: 4, min: 0, max: 20, step: 1 },               // start satisfaction per decor level
   plates_mult: { value: 0.25, min: 0, max: 1, step: 0.05 },        // belt income share per plates level
   kitchen_portions: { value: 1, min: 0, max: 4, step: 1 },         // extra portions per found ingredient, per kitchen level
 
@@ -151,6 +153,7 @@ window.CONFIG = {
   incident_gap: { value: 30, min: 5, max: 120, step: 1 },       // seconds between troubles (plus up to 15)
   incident_reward: { value: 8, min: 0, max: 100, step: 1 },     // xu for putting one right
   fire_burn: { value: 12, min: 3, max: 60, step: 1 },           // seconds a fire takes to burn the dish on the stove
+  fire_out: { value: 25, min: 5, max: 120, step: 1 },           // seconds before a fire nobody tends dies down by itself
   fire_sat: { value: 10, min: 0, max: 50, step: 1 },            // satisfaction the waiting guest loses to a burnt dish
   cat_speed: { value: 16, min: 4, max: 60, step: 1 },           // world units a second the cat creeps toward the pass
   dark_drain: { value: 1.2, min: 0, max: 10, step: 0.1 },       // satisfaction a second each waiting guest loses in the dark
