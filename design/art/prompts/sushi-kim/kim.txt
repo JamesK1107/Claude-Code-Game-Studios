@@ -1,0 +1,40 @@
+Create one high-quality pixel art character sprite: Kim, the cheerful, bossy young manager of a small, warm sushi bar in a cosy comedy game. Hand-placed pixels, the finish of a polished modern indie game sprite.
+
+REFERENCE IMAGE
+The attached image is the previous drawing of this same character. EDIT it: change ONLY her body proportions. Keep her face, eyes, raised brow, open smile, hair, side ponytail, red round clip, indigo jacket, white shirt, red tie, gold badge, clipboard, hand on hip, trousers, loafers, colours and pixel style exactly as they are.
+THE ONE CHANGE: she is far too tall and long-legged. Make her a squat, cute super-deformed chibi, only 2.5 heads tall in total. The head with hair fills the top 40 percent of the figure and is wider than her shoulders. The legs are very short and stubby: from the jacket hem to the soles is only about 20 percent of the total height. Short small torso, short arms, small hands. The ponytail and clipboard stay big and readable.
+
+PIXEL GRID
+- True low-resolution pixel art. The whole figure is about 64 art pixels wide (including ponytail and clipboard) by 96 art pixels tall, from the top of her hair to the soles of her shoes.
+- Show every art pixel as one large, equal, sharp-edged square, about 12x12 image pixels, all aligned to a single grid. One pixel size everywhere, including the face and the clipboard.
+- No detail smaller than one art pixel. No rotated, stretched or half-size pixels.
+
+POSE AND FRAMING
+- Portrait canvas, 1024x1536. Exactly one figure, centred, with clear empty margin on all sides. Full body, both feet fully visible and level.
+- Standing idle, weight settled, body turned three-quarter toward the viewer, facing slightly to the viewer's right. Face clearly visible.
+- Chibi proportions, most important rule: 2.5 heads tall. Of 96 art pixels, head with hair about 39, torso and jacket about 37, legs and shoes together only about 20. Never long legs.
+- The arm on the viewer's right is bent and holds the clipboard against her side at chest-to-waist height, order sheet facing the viewer, fingers visibly gripping its edge.
+- The hand on the viewer's left rests on her hip with the elbow out, leaving a clear empty gap between arm and waist. Exactly two arms and two simple, well-formed hands.
+
+IDENTITY
+- Young Vietnamese woman in her mid-twenties, clearly an adult despite the chibi proportions.
+- Dark brown hair with a full soft fringe and short locks framing the cheeks. One high side ponytail on the VIEWER'S RIGHT, with a rounded top and a tapered tip. One round, glossy red hair clip on the VIEWER'S LEFT.
+- Large warm brown eyes, open and lively, one highlight pixel each; short expressive eyebrows, one slightly raised. Tiny nose, rosy pink cheeks. A confident, bright, slightly bossy smile: she has everything under control and is about to give an order.
+- Indigo tailored jacket, worn open at the front, with neat lapels and long sleeves, over a white collared shirt. Slim straight red tie. Small plain gold name badge on the jacket chest, on the viewer's right, completely blank.
+- Brown wooden clipboard with a small silver clip and a cream order sheet. The sheet has only three or four short plain horizontal strokes, not writing.
+- Straight, ankle-length, warm charcoal-brown trousers with a clear gap between the legs, and simple reddish-brown flat loafers. Trousers clearly different in colour from the indigo jacket.
+
+SHADING AND COLOUR
+- Light from the top-left. Three to four clear flat tones per material: deep shadow, shadow, base, light. Hue-shift them: shadows lean cooler or redder, lights lean warmer; never just add black or white.
+- Clean, deliberate pixel clusters. Hair in a few large shapely locks with one simple highlight band. A few purposeful cloth folds at elbow, waist and knee. No stray single pixels, except the eye highlights and a tiny glint on the hair clip.
+- Outer outline 1 art pixel thick in dark brown #2b1d14, never pure black. Selective outline inside: separate shapes with the darkest tone of the local colour.
+- Limited palette of about 24 solid colours in total, built around: outline #2b1d14; hair #2b1d14, #4a2d22, #7a4a3a; skin #f2c79b, shadow #c98a63; blush #ff9fbf; jacket #3a4a8a, shadow #2c3f73, light #4f6aa8; shirt #fff6e0 with a cool pale shadow; red #d9412b; badge #ffe14d; clipboard #8a5530, light #c48a4a; trousers around #4a3a3f.
+
+READABILITY
+She must be recognisable when shown only about 90 pixels tall on a phone: strong simple silhouette, ponytail and clipboard clearly breaking the outline, big readable face, strong contrast between shirt, tie and jacket. Prefer clear shapes to extra detail.
+
+BACKGROUND
+Fully transparent: nothing behind, around or under her.
+
+AVOID
+Anti-aliasing, blur, semi-transparent edge pixels, gradients, airbrush or soft shading, glow, dithering, noise, mixed pixel sizes, smooth vector or painted illustration with a pixel filter, 3D render, photorealism. No apron, hair bun, notebook, kimono or other traditional costume. No text, letters, numbers, logos, watermark or signature. No cast shadow, floor, scenery, frame or grid lines. No extra figures, alternate poses, sprite sheet, extra limbs or cropped body parts. An original character: no resemblance to any character from an existing game, anime or brand.

@@ -9,3 +9,10 @@
 #   date: 2026-01-31
 #   ships: true               # false for a file only the build uses
 #   placeholder: true         # until it is replaced; leave the line out otherwise
+- path: art.js                # every person in the game; cut by tools/art/sushi_kim_pack.py
+  origin: ai
+  tool: "Codex image_gen; cut to size with Pillow (Tomo's moustache copied between frames)"
+  model: gpt-6.2-sol
+  prompts: design/art/prompts/sushi-kim/{kim-poses,waiters,chefs,guest-*}.txt
+  date: 2026-12-27
+  ships: true

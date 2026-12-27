@@ -730,3 +730,10 @@
   prompt: design/art/prompts/dai-viet-trieu-than/thanh-giong-sealed-anim-guc.txt
   date: 2026-12-25
   ships: false
+- path: assets/sushi-kim/heroes/kim.png
+  origin: ai
+  tool: "Codex image_gen"
+  model: gpt-6.2-sol
+  prompt: design/art/prompts/sushi-kim/kim-black-uniform.txt
+  date: 2026-12-27
+  ships: false

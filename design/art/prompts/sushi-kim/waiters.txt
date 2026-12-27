@@ -1,0 +1,25 @@
+Create a pixel art pose sheet of TWO waiters of a cosy sushi bar, in the same style as the attached Kim (style only: do not draw Kim).
+
+STYLE (must match the attached reference of Kim exactly)
+- The attached image is the approved style anchor, Kim. Match its look: true low-resolution pixel art, big equal square pixels on one grid, dark brown 1-pixel outline #2b1d14, 3 to 4 flat tones per material, light from the top-left, chibi with a very large head, big lively brown eyes with one white highlight, simple pink cheek patches, clean large clusters. Polished modern indie game sprite with strong comic expressions.
+- Each head is about 40 art pixels wide. One pixel size everywhere.
+
+LAYOUT
+- One landscape image, 1536x1024, an invisible grid of 4 columns by 2 rows of equal cells, exactly 8 drawings, one centred in each cell with clear empty space on all sides.
+- Row 1 is always the waitress Nhu. Row 2 is always the waiter Kien. Full body, both feet visible, facing slightly to the viewer's right, same squat big-headed proportions and height as Kim.
+- Every drawing of a character is the SAME person at the SAME size, same clothes, colours, hair and props, on the same level in its row; only the expression and arms change as listed.
+
+NHU (row 1): lively young Vietnamese woman, chestnut brown hair in two round buns high on the left and right sides, soft fringe, red headband; white short-sleeved shirt, bright red waist apron, dark trousers, white sneakers.
+KIEN (row 2): slightly dreamy young Vietnamese man, tanned skin, short black hair, white cap worn sideways; blue shirt with rolled sleeves, dark navy waist apron, dark trousers, white sneakers, no blush.
+
+POSES for each row, left to right
+1. Idle: relaxed, hands at the sides, friendly (Nhu smiles brightly, Kien has a small absent-minded smile).
+2. Walking to the right, step A, legs apart, both forearms held forward at chest height with palms up as if carrying a tray. Draw NO tray and no plate: hands empty.
+3. Walking to the right, step B, legs passing close together, the same empty carrying arms.
+4. Hurrying and flustered: wide surprised eyes, open mouth, one big blue sweat drop on the temple.
+
+BACKGROUND
+Fully transparent everywhere: no floor, no shadow, no glow, no counter, no panels, no grid lines, no labels.
+
+AVOID
+Anti-aliasing, blur, gradients, glow or halo around figures, dithering, noise, mixed pixel sizes, painted or vector look, 3D. No text, letters, numbers, logos or watermark. No extra figures, extra limbs, cropped heads. Figures must never touch or overlap each other or the image edge. Original characters only, no resemblance to any existing game, anime or brand.

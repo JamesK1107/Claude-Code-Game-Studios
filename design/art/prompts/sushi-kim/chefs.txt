@@ -1,0 +1,25 @@
+Create a pixel art expression sheet of THREE sushi chefs, in the same style as the attached Kim (style only: do not draw Kim).
+
+STYLE (must match the attached reference of Kim exactly)
+- The attached image is the approved style anchor, Kim. Match its look: true low-resolution pixel art, big equal square pixels on one grid, dark brown 1-pixel outline #2b1d14, 3 to 4 flat tones per material, light from the top-left, chibi with a very large head, big lively brown eyes with one white highlight, simple pink cheek patches, clean large clusters. Polished modern indie game sprite with strong comic expressions.
+- Each head is about 40 art pixels wide. One pixel size everywhere.
+
+LAYOUT
+- One landscape image, 1536x1024, an invisible grid of 3 columns by 3 rows of equal cells, exactly 9 drawings, one centred in each cell with clear empty space on all sides.
+- Row 1 is always Tomo, row 2 always Hau, row 3 always Tam. Each drawing is a front view from the top of the head down to the hips, ending in a straight flat horizontal cut (they stand behind a counter). Both forearms are held forward and low in front of the belly, hands empty, as if working on a cutting board.
+- Every drawing of a character is the SAME person at the SAME size, same clothes, colours, hair and props, on the same level in its row; only the expression and arms change as listed.
+
+TOMO (row 1): stern middle-aged Japanese head chef, short black hair, white twisted headband with a red dot, thick angled eyebrows, small neat moustache, white chef jacket, navy apron.
+HAU (row 2): sturdy, big-hearted Vietnamese woman chef in her thirties, reddish-brown chin-length hair, pink headband, strong eyebrows, white chef jacket, navy apron.
+TAM (row 3): nervous young male trainee, spiky black hair, blue headband, big round black glasses, slightly oversized white chef jacket, navy apron.
+
+EXPRESSIONS for each row, left to right
+1. Focused: serious, concentrated, mouth closed, determined eyebrows, eyes open.
+2. Proud and happy: eyes as happy upward arcs, big open smile, pink cheeks.
+3. Sneezing: eyes squeezed shut, mouth wide open, two small blue droplets beside the mouth.
+
+BACKGROUND
+Fully transparent everywhere: no floor, no shadow, no glow, no counter, no panels, no grid lines, no labels.
+
+AVOID
+Anti-aliasing, blur, gradients, glow or halo around figures, dithering, noise, mixed pixel sizes, painted or vector look, 3D. No text, letters, numbers, logos or watermark. No extra figures, extra limbs, cropped heads. Figures must never touch or overlap each other or the image edge. Original characters only, no resemblance to any existing game, anime or brand.

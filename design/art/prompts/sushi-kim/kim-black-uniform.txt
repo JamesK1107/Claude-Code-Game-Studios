@@ -1,0 +1,43 @@
+Create one high-quality pixel art character sprite: Kim, the cheerful, bossy young manager of a small, warm sushi bar in a cosy comedy game. Hand-placed pixels, the finish of a polished modern indie game sprite.
+
+REFERENCE IMAGE
+The attached image is the previous drawing of this same character. EDIT it: change ONLY the four things below. Keep her face shape, blunt straight fringe, open smile, blush, hair colour, gold badge, clipboard, hand on hip, pose, squat chibi proportions, size and pixel style exactly as they are.
+CHANGE 1, HAIR: remove the side ponytail completely. All her long hair is gathered into ONE neat, round, full top bun (a high bun) sitting centred high on the crown, clearly above the head outline, about a third of the head's width, with a simple swirl of two or three shades and the round glossy red clip at the viewer's left side of its base. No loose tail anywhere. The blunt fringe and the straight cheek locks stay.
+CHANGE 2, OUTFIT: a full all-black uniform, head to toe: black tailored jacket, black shirt underneath buttoned to a small neat closed collar, black straight ankle-length trousers, black socks and black flat loafers. NO tie, no bow, no scarf, no white shirt, no red on the clothes, no bare ankles. Only the small gold badge is not black.
+CHANGE 3, EYES: both eyes clean, matching and fully visible below the fringe: same size, same shape, same brown iris, one white highlight pixel each at the same place.
+CHANGE 4, HANDS: clean even skin on both hands, no stray brown specks or dark dots.
+
+PIXEL GRID
+- True low-resolution pixel art. The whole figure is about 64 art pixels wide (including clipboard) by 96 art pixels tall, from the top of her bun to the soles of her shoes.
+- Show every art pixel as one large, equal, sharp-edged square, about 12x12 image pixels, all aligned to a single grid. One pixel size everywhere, including the face and the clipboard.
+- No detail smaller than one art pixel. No rotated, stretched or half-size pixels.
+
+POSE AND FRAMING
+- Portrait canvas, 1024x1536. Exactly one figure, centred, with clear empty margin on all sides. Full body, both feet fully visible and level.
+- Standing idle, weight settled, body turned three-quarter toward the viewer, facing slightly to the viewer's right. Face clearly visible.
+- Chibi proportions, most important rule: 2.5 heads tall. Of 96 art pixels, head with hair about 39, torso and jacket about 37, legs and shoes together only about 20. Never long legs.
+- The arm on the viewer's right is bent and holds the clipboard against her side at chest-to-waist height, order sheet facing the viewer, fingers visibly gripping its edge.
+- The hand on the viewer's left rests on her hip with the elbow out, leaving a clear empty gap between arm and waist. Exactly two arms and two simple, well-formed hands.
+
+IDENTITY
+- Young Vietnamese woman in her mid-twenties, clearly an adult despite the chibi proportions.
+- Dark brown hair with thick, blunt, perfectly straight-cut bangs just above the eyes, short straight locks framing the cheeks, and one round high bun centred on top of her head. One round, glossy red hair clip at the base of the bun, on the VIEWER'S LEFT.
+- Large warm brown eyes, open and lively, one highlight pixel each, fully visible below the fringe; eyebrows hidden by the fringe. Tiny nose, rosy pink cheeks. A confident, bright, slightly bossy smile: she has everything under control and is about to give an order.
+- All-black uniform: tailored jacket with neat lapels and long sleeves, worn open over a plain black shirt buttoned to the neck, no tie. Small plain gold name badge on the jacket chest, on the viewer's right, completely blank.
+- Brown wooden clipboard with a small silver clip and a cream order sheet. The sheet has only three or four short plain horizontal strokes, not writing.
+- Straight, ankle-length black trousers matching the jacket, with a clear gap between the legs, black socks and simple black flat loafers with one lighter grey highlight so the feet stay readable on a brown floor.
+
+SHADING AND COLOUR
+- Light from the top-left. Three to four clear flat tones per material: deep shadow, shadow, base, light. Hue-shift them: shadows lean cooler or redder, lights lean warmer; never just add black or white.
+- Clean, deliberate pixel clusters. Hair in a few large shapely locks with one simple highlight band. A few purposeful cloth folds at elbow, waist and knee. No stray single pixels, except the eye highlights and a tiny glint on the hair clip.
+- Outer outline 1 art pixel thick in dark brown #2b1d14, never pure black. Selective outline inside: separate shapes with the darkest tone of the local colour.
+- Limited palette of about 24 solid colours in total, built around: outline #2b1d14; hair #2b1d14, #4a2d22, #7a4a3a; skin #f2c79b, shadow #c98a63; blush #ff9fbf; black suit base #26262e, shadow #17171d, light #44444f on lapel edges, sleeve folds, pocket and trouser creases so its shapes stay readable against the dark outline; black shirt one step lighter, #34343e, so it separates from the jacket; hair clip red #d9412b; order sheet #fff6e0; badge #ffe14d; clipboard #8a5530, light #c48a4a.
+
+READABILITY
+She must be recognisable when shown only about 90 pixels tall on a phone: strong simple silhouette, high bun and clipboard clearly breaking the outline, big readable face, jacket, shirt, sleeves and trousers told apart by lighter grey edge pixels. Prefer clear shapes to extra detail.
+
+BACKGROUND
+Fully transparent: nothing behind, around or under her.
+
+AVOID
+Anti-aliasing, blur, semi-transparent edge pixels, gradients, airbrush or soft shading, glow, dithering, noise, mixed pixel sizes, smooth vector or painted illustration with a pixel filter, 3D render, photorealism. No apron, ponytail, second bun, tie, white shirt, notebook, kimono or other traditional costume. No text, letters, numbers, logos, watermark or signature. No cast shadow, floor, scenery, frame or grid lines. No extra figures, alternate poses, sprite sheet, extra limbs or cropped body parts. An original character: no resemblance to any character from an existing game, anime or brand.

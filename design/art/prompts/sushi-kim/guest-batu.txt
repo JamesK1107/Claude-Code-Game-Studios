@@ -1,0 +1,27 @@
+Create a pixel art expression sheet of ONE character, a regular guest of a cosy comedy sushi bar, in the same style as the attached Kim (Kim shows style only: do not draw her).
+
+CHARACTER: Ba Tu, a sharp-eyed, dignified old Vietnamese lady who grades every dish.
+LOOK: silver-lavender hair in one large round bun on top, very thick round brown-rimmed glasses, purple silk blouse with small pearls and a gold brooch, small red handbag with a pink candy peeking out hanging on her arm on the viewer's right, a small cream score notebook in the hand on the viewer's left (no writing, one red cross stroke).
+
+STYLE (must match the attached reference of Kim exactly)
+- The attached image is the approved style anchor, Kim. Match its look: true low-resolution pixel art, big equal square pixels on one grid, dark brown 1-pixel outline #2b1d14, 3 to 4 flat tones per material, light from the top-left, chibi with a very large head, big lively brown eyes with one white highlight, simple pink cheek patches, clean large clusters. Polished modern indie game sprite with strong comic expressions.
+- Each head is about 40 art pixels wide. One pixel size everywhere.
+
+LAYOUT
+- One landscape image, 1536x1024, an invisible grid of 3 columns by 2 rows of equal cells, exactly 6 drawings, one centred in each cell with clear empty space on all sides.
+- Front view from the top of the head or hat down to the hips, ending in a straight flat horizontal cut (seated behind a counter, legs never shown). The props stay in every drawing.
+- Every drawing of a character is the SAME person at the SAME size, same clothes, colours, hair and props, on the same level in its row; only the expression and arms change as listed.
+
+EXPRESSIONS, left to right, top row then bottom row; push each one so it reads instantly at small size
+1. Calm: waiting politely, eyes open, small closed mouth.
+2. Happy: eyes as happy upward arcs, open smile.
+3. Amazed by delicious food: huge sparkling eyes with star-shaped highlights, wide open mouth, pink cheeks.
+4. Disgusted: face tinted slightly green, eyes squeezed, wavy closed mouth.
+5. Impatient and worried: uneasy eyes, tight mouth, one big blue sweat drop on the temple.
+6. Eating: eyes closed in pleasure, cheeks puffed full, small closed chewing mouth. No food or chopsticks drawn.
+
+BACKGROUND
+Fully transparent everywhere: no floor, no shadow, no glow, no counter, no panels, no grid lines, no labels.
+
+AVOID
+Anti-aliasing, blur, gradients, glow or halo around figures, dithering, noise, mixed pixel sizes, painted or vector look, 3D. No text, letters, numbers, logos or watermark. No extra figures, extra limbs, cropped heads. Figures must never touch or overlap each other or the image edge. Original characters only, no resemblance to any existing game, anime or brand.

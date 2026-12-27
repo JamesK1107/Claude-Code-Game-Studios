@@ -1,0 +1,24 @@
+Create a pixel art pose sheet of ONE character, Kim, the young manager of a cosy sushi bar, exactly as in the attached image: high round bun with a red round clip, blunt straight fringe, all-black uniform, no tie, gold badge, black shoes, brown clipboard.
+
+STYLE (must match the attached reference of Kim exactly)
+- The attached image is the approved style anchor, Kim. Match its look: true low-resolution pixel art, big equal square pixels on one grid, dark brown 1-pixel outline #2b1d14, 3 to 4 flat tones per material, light from the top-left, chibi with a very large head, big lively brown eyes with one white highlight, simple pink cheek patches, clean large clusters. Polished modern indie game sprite with strong comic expressions.
+- Each head is about 40 art pixels wide. One pixel size everywhere.
+
+LAYOUT
+- One landscape image, 1536x1024, an invisible grid of 3 columns by 2 rows of equal cells, exactly 6 drawings, one centred in each cell with clear empty space on all sides.
+- Full body, both feet visible, facing slightly to the viewer's right, same squat proportions as the reference.
+- Every drawing of a character is the SAME person at the SAME size, same clothes, colours, hair and props, on the same level in its row; only the expression and arms change as listed.
+
+POSES, left to right, top row then bottom row
+1. Idle: the reference pose, bright open smile, eyes wide open.
+2. Blink: the same as pose 1, but both eyes closed as short calm curved lines.
+3. Talking happily: eyes squeezed into happy upward arcs, big open laugh, free hand raised with one finger pointing up, clipboard still held.
+4. Walking to the right, step A: front leg forward, back leg behind, clipboard held at her chest, cheerful.
+5. Walking to the right, step B: legs passing close together, clipboard at her chest, cheerful.
+6. Giving an order: free arm stretched out to the viewer's right, pointing, confident bossy grin.
+
+BACKGROUND
+Fully transparent everywhere: no floor, no shadow, no glow, no counter, no panels, no grid lines, no labels.
+
+AVOID
+Anti-aliasing, blur, gradients, glow or halo around figures, dithering, noise, mixed pixel sizes, painted or vector look, 3D. No text, letters, numbers, logos or watermark. No extra figures, extra limbs, cropped heads. Figures must never touch or overlap each other or the image edge. Original characters only, no resemblance to any existing game, anime or brand.
