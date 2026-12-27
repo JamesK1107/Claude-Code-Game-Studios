@@ -1,0 +1,1005 @@
+[
+  {
+    "name": "bieu-tuong-do_bo",
+    "id": "bieu-tuong-do",
+    "priority": 1,
+    "prompt": "design/art/prompts/giang-ho-vo-danh/bieu-tuong-do_bo.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/hieu-ung/bieu-tuong-do_bo.png",
+    "refs": [],
+    "model": "gpt-6.2-sol",
+    "kind": "icons",
+    "size": "1024x1024",
+    "grid": [
+      3,
+      3
+    ],
+    "cells": [
+      "dao-0",
+      "dao-1",
+      "dao-2",
+      "quyen-0",
+      "quyen-1",
+      "quyen-2",
+      "giap-0",
+      "giap-1",
+      "giap-2"
+    ],
+    "check": [
+      "Đủ 9 món, không món nào chạm nhau",
+      "Nền trong suốt",
+      "Đọc được ở cỡ 48 điểm ảnh"
+    ],
+    "use": "Biểu tượng 9 món đồ"
+  },
+  {
+    "name": "bieu-tuong-chieu_bo",
+    "id": "bieu-tuong-chieu",
+    "priority": 1,
+    "prompt": "design/art/prompts/giang-ho-vo-danh/bieu-tuong-chieu_bo.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/hieu-ung/bieu-tuong-chieu_bo.png",
+    "refs": [],
+    "model": "gpt-6.2-sol",
+    "kind": "icons",
+    "size": "1024x1024",
+    "grid": [
+      4,
+      4
+    ],
+    "cells": [
+      "khang-long",
+      "ly-suong",
+      "cam-long",
+      "thai-to",
+      "ngu-ho",
+      "bac",
+      "sat",
+      "thao-duoc",
+      "tan-trang",
+      "ngu-hanh-thach",
+      "binh-thuoc",
+      "kim",
+      "moc",
+      "thuy",
+      "hoa",
+      "tho"
+    ],
+    "check": [
+      "Đủ 16 hình đúng thứ tự, không chạm nhau",
+      "Nền trong suốt",
+      "Đọc được ở cỡ 32 điểm ảnh"
+    ],
+    "use": "Biểu tượng chiêu, tài nguyên, ngũ hành"
+  },
+  {
+    "name": "khang-long_hieu-ung",
+    "id": "khang-long",
+    "priority": 1,
+    "prompt": "design/art/prompts/giang-ho-vo-danh/khang-long_hieu-ung.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/hieu-ung/khang-long_hieu-ung.png",
+    "refs": [],
+    "model": "gpt-6.2-sol",
+    "kind": "fx",
+    "size": "1536x1024",
+    "grid": [
+      4,
+      3
+    ],
+    "check": [
+      "12 khung rõ ràng, không khung nào bị cắt",
+      "Nền đen tuyền, không ám xám",
+      "Khung sáng nhất đúng nhịp, tan dần tới gần hết",
+      "Không người, không chữ"
+    ],
+    "use": "Hiệu ứng khang-long"
+  },
+  {
+    "name": "ly-suong_hieu-ung",
+    "id": "ly-suong",
+    "priority": 1,
+    "prompt": "design/art/prompts/giang-ho-vo-danh/ly-suong_hieu-ung.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/hieu-ung/ly-suong_hieu-ung.png",
+    "refs": [],
+    "model": "gpt-6.2-sol",
+    "kind": "fx",
+    "size": "1536x1024",
+    "grid": [
+      4,
+      3
+    ],
+    "check": [
+      "12 khung rõ ràng, không khung nào bị cắt",
+      "Nền đen tuyền, không ám xám",
+      "Khung sáng nhất đúng nhịp, tan dần tới gần hết",
+      "Không người, không chữ"
+    ],
+    "use": "Hiệu ứng ly-suong"
+  },
+  {
+    "name": "cam-long_hieu-ung",
+    "id": "cam-long",
+    "priority": 1,
+    "prompt": "design/art/prompts/giang-ho-vo-danh/cam-long_hieu-ung.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/hieu-ung/cam-long_hieu-ung.png",
+    "refs": [],
+    "model": "gpt-6.2-sol",
+    "kind": "fx",
+    "size": "1536x1024",
+    "grid": [
+      4,
+      3
+    ],
+    "check": [
+      "12 khung rõ ràng, không khung nào bị cắt",
+      "Nền đen tuyền, không ám xám",
+      "Khung sáng nhất đúng nhịp, tan dần tới gần hết",
+      "Không người, không chữ"
+    ],
+    "use": "Hiệu ứng cam-long"
+  },
+  {
+    "name": "thai-to_hieu-ung",
+    "id": "thai-to",
+    "priority": 1,
+    "prompt": "design/art/prompts/giang-ho-vo-danh/thai-to_hieu-ung.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/hieu-ung/thai-to_hieu-ung.png",
+    "refs": [],
+    "model": "gpt-6.2-sol",
+    "kind": "fx",
+    "size": "1536x1024",
+    "grid": [
+      4,
+      3
+    ],
+    "check": [
+      "12 khung rõ ràng, không khung nào bị cắt",
+      "Nền đen tuyền, không ám xám",
+      "Khung sáng nhất đúng nhịp, tan dần tới gần hết",
+      "Không người, không chữ"
+    ],
+    "use": "Hiệu ứng thai-to"
+  },
+  {
+    "name": "ngu-ho_hieu-ung",
+    "id": "ngu-ho",
+    "priority": 1,
+    "prompt": "design/art/prompts/giang-ho-vo-danh/ngu-ho_hieu-ung.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/hieu-ung/ngu-ho_hieu-ung.png",
+    "refs": [],
+    "model": "gpt-6.2-sol",
+    "kind": "fx",
+    "size": "1536x1024",
+    "grid": [
+      4,
+      3
+    ],
+    "check": [
+      "12 khung rõ ràng, không khung nào bị cắt",
+      "Nền đen tuyền, không ám xám",
+      "Khung sáng nhất đúng nhịp, tan dần tới gần hết",
+      "Không người, không chữ"
+    ],
+    "use": "Hiệu ứng ngu-ho"
+  },
+  {
+    "name": "no-don_hieu-ung",
+    "id": "no-don",
+    "priority": 1,
+    "prompt": "design/art/prompts/giang-ho-vo-danh/no-don_hieu-ung.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/hieu-ung/no-don_hieu-ung.png",
+    "refs": [],
+    "model": "gpt-6.2-sol",
+    "kind": "fx",
+    "size": "1536x1024",
+    "grid": [
+      4,
+      3
+    ],
+    "check": [
+      "12 khung rõ ràng, không khung nào bị cắt",
+      "Nền đen tuyền, không ám xám",
+      "Khung sáng nhất đúng nhịp, tan dần tới gần hết",
+      "Không người, không chữ"
+    ],
+    "use": "Hiệu ứng no-don"
+  },
+  {
+    "name": "van-suc_hieu-ung",
+    "id": "van-suc",
+    "priority": 1,
+    "prompt": "design/art/prompts/giang-ho-vo-danh/van-suc_hieu-ung.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/hieu-ung/van-suc_hieu-ung.png",
+    "refs": [],
+    "model": "gpt-6.2-sol",
+    "kind": "fx",
+    "size": "1536x1024",
+    "grid": [
+      4,
+      3
+    ],
+    "check": [
+      "12 khung rõ ràng, không khung nào bị cắt",
+      "Nền đen tuyền, không ám xám",
+      "Khung sáng nhất đúng nhịp, tan dần tới gần hết",
+      "Không người, không chữ"
+    ],
+    "use": "Hiệu ứng van-suc"
+  },
+  {
+    "name": "kieu-phong_chan-dung-buon",
+    "id": "kieu-phong",
+    "priority": 1,
+    "kind": "portrait",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/kieu-phong_chan-dung-buon.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/kieu-phong/kieu-phong_chan-dung-buon.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/kieu-phong/kieu-phong_chan-dung.png",
+      "assets/candidates/giang-ho-vo-danh/kieu-phong/kieu-phong_dung.png"
+    ],
+    "model": "gpt-6.2-sol",
+    "size": "1254x1254",
+    "check": [
+      "Đúng mặt, tóc, áo của chân dung hiện tại",
+      "Đầu cùng cỡ, cùng chỗ với chân dung hiện tại, đổi hình không bị giật",
+      "Buồn nén lại, miệng ngậm, không có nước mắt",
+      "Nền trong suốt, viền sạch, không chữ"
+    ],
+    "use": "Chân dung hội thoại Kiều Phong ở các câu buồn: Rừng Hạnh, trước tỷ thí, câu cuối hồi 1"
+  },
+  {
+    "name": "kieu-phong_chan-dung-gian",
+    "id": "kieu-phong",
+    "priority": 1,
+    "kind": "portrait",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/kieu-phong_chan-dung-gian.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/kieu-phong/kieu-phong_chan-dung-gian.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/kieu-phong/kieu-phong_chan-dung.png",
+      "assets/candidates/giang-ho-vo-danh/kieu-phong/kieu-phong_dung.png"
+    ],
+    "model": "gpt-6.2-sol",
+    "size": "1254x1254",
+    "check": [
+      "Đúng mặt, tóc, áo của chân dung hiện tại",
+      "Đầu cùng cỡ, cùng chỗ với chân dung hiện tại, đổi hình không bị giật",
+      "Giận nén, miệng ngậm, không gào, mắt không phát sáng",
+      "Nền trong suốt, viền sạch, không chữ"
+    ],
+    "use": "Chân dung hội thoại Kiều Phong ở các câu giận: Tụ Hiền Trang, rượu tuyệt giao"
+  },
+  {
+    "name": "uong-ruou_tranh",
+    "id": "uong-ruou",
+    "priority": 1,
+    "kind": "illustration",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/uong-ruou_tranh.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/uong-ruou/uong-ruou_tranh.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/kieu-phong/kieu-phong_dung.png",
+      "assets/candidates/giang-ho-vo-danh/nguoi-choi/nguoi-choi_chan-dung.png",
+      "assets/candidates/giang-ho-vo-danh/mo-dau/mo-dau_tranh.png"
+    ],
+    "model": "gpt-6.2-sol",
+    "size": "1536x1024",
+    "check": [
+      "Đúng hai người, Kiều Phong bên trái to hơn hẳn",
+      "Người chơi tóc ngắn, áo xanh cổ vịt, khăn ngọc nhạt, nón để bên cạnh",
+      "Hai bát rượu gần chạm nhau ở giữa, bàn tay đủ năm ngón",
+      "Một phần năm phía dưới tối và trống để đặt thoại",
+      "Không chữ, không giống diễn viên thật"
+    ],
+    "use": "Tranh nền cảnh thoại truyen-chuong: cạn bát với Kiều Phong rồi học Kháng Long Hữu Hối"
+  },
+  {
+    "name": "ket-hoi-1_tranh",
+    "id": "ket-hoi-1",
+    "priority": 1,
+    "kind": "illustration",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/ket-hoi-1_tranh.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/ket-hoi-1/ket-hoi-1_tranh.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/kieu-phong/kieu-phong_dung.png",
+      "assets/candidates/giang-ho-vo-danh/doan-du/doan-du_dung.png",
+      "assets/candidates/giang-ho-vo-danh/nguoi-choi/nguoi-choi_dung.png",
+      "assets/candidates/giang-ho-vo-danh/bia/bia_tranh.png"
+    ],
+    "model": "gpt-6.2-sol",
+    "size": "1536x1024",
+    "check": [
+      "Đúng ba người: Đoàn Dự trái, Kiều Phong giữa, người chơi phải",
+      "Mặt, tóc, áo khớp hình mẫu; người chơi tóc ngắn",
+      "Bình minh vàng nhạt, đường núi dẫn tới cửa ải nhỏ ở xa",
+      "Một phần năm phía dưới trống để đặt chữ",
+      "Không chữ, không mưa, không người thứ tư"
+    ],
+    "use": "Tranh màn Hết hồi 1, sau cảnh thoại cuu-ma-tri-bai"
+  },
+  {
+    "name": "nguoi-choi_s-nga-dao",
+    "id": "nguoi-choi",
+    "priority": 2,
+    "kind": "sheet",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/nguoi-choi_s-nga-dao.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/nguoi-choi/nguoi-choi_s-nga-dao.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/nguoi-choi/nguoi-choi_s-khac.png",
+      "assets/candidates/giang-ho-vo-danh/nguoi-choi/nguoi-choi_s-danh-dao.png"
+    ],
+    "model": "gpt-6-luna",
+    "size": "1536x1024",
+    "grid": [
+      4,
+      3
+    ],
+    "check": [
+      "Đủ 12 khung, mỗi khung nằm trọn trong ô 384x341",
+      "Cùng người, cùng tỉ lệ thân với tấm _s-khac, quay mặt sang phải",
+      "Khung 8 nằm yên hẳn trên đường đất, đầu bên trái, không bị phóng to",
+      "Khung 12 đứng thủ giống khung 4",
+      "Nón còn trên đầu ở mọi khung",
+      "Đao còn trong tay ở mọi khung; không máu, không chữ, nền trong suốt"
+    ],
+    "use": "Người chơi: hàng 1 trúng đòn, hàng 2 ngã và chết, hàng 3 đứng dậy. Gắn xong chạy tools/tach-mau.py"
+  },
+  {
+    "name": "nguoi-choi_s-nga-quyen",
+    "id": "nguoi-choi",
+    "priority": 2,
+    "kind": "sheet",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/nguoi-choi_s-nga-quyen.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/nguoi-choi/nguoi-choi_s-nga-quyen.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/nguoi-choi/nguoi-choi_s-khac.png",
+      "assets/candidates/giang-ho-vo-danh/nguoi-choi/nguoi-choi_s-danh-quyen.png"
+    ],
+    "model": "gpt-6-luna",
+    "size": "1536x1024",
+    "grid": [
+      4,
+      3
+    ],
+    "check": [
+      "Đủ 12 khung, mỗi khung nằm trọn trong ô 384x341",
+      "Cùng người, cùng tỉ lệ thân với tấm _s-khac, quay mặt sang phải",
+      "Khung 8 nằm yên hẳn trên đường đất, đầu bên trái, không bị phóng to",
+      "Khung 12 đứng thủ giống khung 4",
+      "Nón còn trên đầu ở mọi khung",
+      "Tay không, không có vũ khí ở mọi khung; không máu, không chữ, nền trong suốt"
+    ],
+    "use": "Người chơi: hàng 1 trúng đòn, hàng 2 ngã và chết, hàng 3 đứng dậy. Gắn xong chạy tools/tach-mau.py"
+  },
+  {
+    "name": "cuop-dao_s-nga",
+    "id": "cuop-dao",
+    "priority": 2,
+    "kind": "sheet",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/cuop-dao_s-nga.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/cuop-dao/cuop-dao_s-nga.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/cuop-dao/cuop-dao_s-bo.png",
+      "assets/candidates/giang-ho-vo-danh/cuop-dao/cuop-dao_dung.png"
+    ],
+    "model": "gpt-6-luna",
+    "size": "1536x1024",
+    "grid": [
+      4,
+      3
+    ],
+    "check": [
+      "Đủ 12 khung, mỗi khung nằm trọn trong ô 384x341",
+      "Cùng người, cùng tỉ lệ thân với tấm _s-bo, quay mặt sang phải",
+      "Khung 8 nằm yên hẳn trên đường đất, đầu bên trái, không bị phóng to",
+      "Khung 12 đứng thủ giống khung 4",
+      "Đao còn trong tay ở mọi khung; không máu, không chữ, nền trong suốt"
+    ],
+    "use": "Cướp đao: hàng 1 trúng đòn, hàng 2 ngã và chết (giữ khung 8), hàng 3 đứng dậy"
+  },
+  {
+    "name": "cuop-cung_s-nga",
+    "id": "cuop-cung",
+    "priority": 2,
+    "kind": "sheet",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/cuop-cung_s-nga.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/cuop-cung/cuop-cung_s-nga.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/cuop-cung/cuop-cung_s-bo.png",
+      "assets/candidates/giang-ho-vo-danh/cuop-cung/cuop-cung_dung.png"
+    ],
+    "model": "gpt-6-luna",
+    "size": "1536x1024",
+    "grid": [
+      4,
+      3
+    ],
+    "check": [
+      "Đủ 12 khung, mỗi khung nằm trọn trong ô 384x341",
+      "Cùng người, cùng tỉ lệ thân với tấm _s-bo, quay mặt sang phải, khăn che miệng",
+      "Khung 8 nằm yên hẳn trên đường đất, đầu bên trái, không bị phóng to",
+      "Khung 12 đứng thủ giống khung 4",
+      "Cung không gãy, không rời tay, không rơi tên; không máu, không chữ, nền trong suốt"
+    ],
+    "use": "Cướp cung: hàng 1 trúng đòn, hàng 2 ngã và chết (giữ khung 8), hàng 3 đứng dậy"
+  },
+  {
+    "name": "de-tu-cai-bang_s-nga",
+    "id": "de-tu-cai-bang",
+    "priority": 2,
+    "kind": "sheet",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/de-tu-cai-bang_s-nga.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/de-tu-cai-bang/de-tu-cai-bang_s-nga.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/de-tu-cai-bang/de-tu-cai-bang_s-bo.png",
+      "assets/candidates/giang-ho-vo-danh/de-tu-cai-bang/de-tu-cai-bang_dung.png"
+    ],
+    "model": "gpt-6-luna",
+    "size": "1536x1024",
+    "grid": [
+      4,
+      3
+    ],
+    "check": [
+      "Đủ 12 khung, mỗi khung nằm trọn trong ô 384x341, kể cả đầu gậy",
+      "Cùng người, cùng tỉ lệ thân với tấm _s-bo, quay mặt sang phải, chân trần",
+      "Khung 8 nằm yên hẳn trên đường đất, đầu bên trái, không bị phóng to",
+      "Khung 12 đứng thủ giống khung 4",
+      "Gậy trúc dài bằng nhau, thẳng, không rời tay; không máu, không chữ, nền trong suốt"
+    ],
+    "use": "Đệ tử Cái Bang: hàng 1 trúng đòn, hàng 2 ngã (giữ khung 8), hàng 3 đứng dậy"
+  },
+  {
+    "name": "hao-khach_s-nga",
+    "id": "hao-khach",
+    "priority": 2,
+    "kind": "sheet",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/hao-khach_s-nga.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/hao-khach/hao-khach_s-nga.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/hao-khach/hao-khach_s-bo.png",
+      "assets/candidates/giang-ho-vo-danh/hao-khach/hao-khach_dung.png"
+    ],
+    "model": "gpt-6-luna",
+    "size": "1536x1024",
+    "grid": [
+      4,
+      3
+    ],
+    "check": [
+      "Đủ 12 khung, mỗi khung nằm trọn trong ô 384x341",
+      "Cùng người, cùng tỉ lệ thân với tấm _s-bo, quay mặt sang phải",
+      "Khung 8 nằm yên hẳn trên đường đất, đầu bên trái, không bị phóng to",
+      "Khung 12 đứng thủ giống khung 4",
+      "Kiếm thẳng còn trong tay ở mọi khung; không máu, không chữ, nền trong suốt"
+    ],
+    "use": "Hào khách: hàng 1 trúng đòn, hàng 2 ngã (giữ khung 8), hàng 3 đứng dậy"
+  },
+  {
+    "name": "nha-dan_vat",
+    "id": "nha-dan",
+    "priority": 2,
+    "kind": "object",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/nha-dan_vat.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/nha-dan/nha-dan_vat.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/quan-ruou/quan-ruou_vat.png",
+      "assets/candidates/giang-ho-vo-danh/cong-trang/cong-trang_vat.png"
+    ],
+    "model": "gpt-6-luna",
+    "size": "1536x1024",
+    "check": [
+      "Nhìn thẳng từ trước, cạnh dưới phẳng, không bị cắt",
+      "Mái rơm, nghèo hơn quán rượu, chỉ cửa sổ có ánh ấm",
+      "Không vệt mưa vẽ sẵn, không chữ, không đèn lồng",
+      "Nền trong suốt, viền sạch"
+    ],
+    "use": "Nhà dân ở Trấn Vô Tích, đứng hai bên quán rượu",
+    "width": 9
+  },
+  {
+    "name": "hang-rao_vat",
+    "id": "hang-rao",
+    "priority": 2,
+    "kind": "object",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/hang-rao_vat.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/hang-rao/hang-rao_vat.png",
+    "keyWhite": true,
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/ban-ghe/ban-ghe_vat.png",
+      "assets/candidates/giang-ho-vo-danh/quan-ruou/quan-ruou_vat.png"
+    ],
+    "model": "gpt-6-luna",
+    "size": "1536x1024",
+    "check": [
+      "Nhìn thẳng, ngang bằng, chân cột trên một đường",
+      "Hai đầu là cột nguyên cao bằng nhau, đặt cạnh nhau thành hàng dài được",
+      "Khe giữa các nan trong suốt",
+      "Không cỏ, không vệt mưa, không chữ"
+    ],
+    "use": "Hàng rào quanh nhà dân ở Trấn Vô Tích và mép đường, xếp nối nhau",
+    "width": 5
+  },
+  {
+    "name": "bui-co_vat",
+    "id": "bui-co",
+    "priority": 2,
+    "kind": "object",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/bui-co_vat.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/bui-co/bui-co_vat.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/thong-da/thong-da_vat.png",
+      "assets/candidates/giang-ho-vo-danh/cong-trang/cong-trang_vat.png"
+    ],
+    "model": "gpt-6-luna",
+    "size": "1536x1024",
+    "check": [
+      "Một bụi duy nhất, thu còn 60 px vẫn rõ hình",
+      "Màu xanh xám như lá thông, không xanh tươi",
+      "Không đất, không đá, không chậu, không vệt mưa",
+      "Nền trong suốt cả giữa các lá, không lá nào bị cắt"
+    ],
+    "use": "Bụi cỏ rải ở Đường núi, Rừng Hạnh và mép các map",
+    "width": 2.2
+  },
+  {
+    "name": "tang-da_vat",
+    "id": "tang-da",
+    "priority": 2,
+    "kind": "object",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/tang-da_vat.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/tang-da/tang-da_vat.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/thong-da/thong-da_vat.png",
+      "assets/candidates/giang-ho-vo-danh/cong-trang/cong-trang_vat.png"
+    ],
+    "model": "gpt-6-luna",
+    "size": "1536x1024",
+    "check": [
+      "Cùng chất đá xanh xám với đá dưới gốc thông",
+      "Không cây, không rễ, không chữ khắc, không vệt mưa",
+      "Cạnh dưới gần phẳng, không bị cắt",
+      "Nền trong suốt, viền sạch"
+    ],
+    "use": "Tảng đá chắn đường ở Đường núi và Rừng Hạnh",
+    "width": 2.6
+  },
+  {
+    "name": "xe-do_vat",
+    "id": "xe-do",
+    "priority": 2,
+    "kind": "object",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/xe-do_vat.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/xe-do/xe-do_vat.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/ban-ghe/ban-ghe_vat.png",
+      "assets/candidates/giang-ho-vo-danh/vo-ruou/vo-ruou_vat.png"
+    ],
+    "model": "gpt-6-luna",
+    "size": "1536x1024",
+    "check": [
+      "Nhìn ngang, bánh trước tròn đều, càng xe không bị cắt",
+      "Khe nan hoa trong suốt",
+      "Không ngựa, không người, không chữ trên vò, không vệt mưa",
+      "Bánh và càng xe chạm cùng một đường đất"
+    ],
+    "use": "Xe chở rượu bị cướp bỏ lại ở Đường núi, và ở sân Trấn Vô Tích",
+    "width": 4
+  },
+  {
+    "name": "bia-da_vat",
+    "id": "bia-da",
+    "priority": 2,
+    "kind": "object",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/bia-da_vat.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/bia-da/bia-da_vat.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/cong-trang/cong-trang_vat.png",
+      "assets/candidates/giang-ho-vo-danh/thong-da/thong-da_vat.png"
+    ],
+    "model": "gpt-6-luna",
+    "size": "1024x1536",
+    "check": [
+      "Mặt bia trống hoàn toàn, không nét nào giống chữ",
+      "Nhìn thẳng từ trước, cạnh dưới phẳng",
+      "Cùng chất đá với bệ sư tử của cổng trang",
+      "Nền trong suốt, không vệt mưa, không bị cắt"
+    ],
+    "use": "Bia đá bên đường ở Đường núi và trước Tụ Hiền Trang",
+    "width": 1.4
+  },
+  {
+    "name": "dau-linh-cuop_s-bo",
+    "id": "dau-linh-cuop",
+    "priority": 3,
+    "kind": "sheet",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/dau-linh-cuop_s-bo.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/dau-linh-cuop/dau-linh-cuop_s-bo.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/cuop-dao/cuop-dao_s-bo.png"
+    ],
+    "model": "gpt-6.2-sol",
+    "size": "1536x1024",
+    "grid": [
+      4,
+      3
+    ],
+    "check": [
+      "Người mới: đầu trọc, râu rậm, da sói, rìu; không giống cướp đao",
+      "Tô đen toàn hình vẫn phân biệt được với cướp đao",
+      "Đủ 12 khung cùng một người, nằm trọn trong ô, chân cùng đường đất, quay phải",
+      "Khung 1-8 chạy, 9-12 đánh, khung 11 là lúc chạm",
+      "Không chữ, không máu, nền trong suốt"
+    ],
+    "use": "Đầu lĩnh cướp, địch mạnh ở Đường núi: khung 1-8 chạy, 9-12 đánh, khung 12 dùng tạm làm dáng đứng",
+    "height": 2.3
+  },
+  {
+    "name": "dau-linh-kiem_s-bo",
+    "id": "dau-linh-kiem",
+    "priority": 3,
+    "kind": "sheet",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/dau-linh-kiem_s-bo.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/dau-linh-kiem/dau-linh-kiem_s-bo.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/hao-khach/hao-khach_s-bo.png"
+    ],
+    "model": "gpt-6.2-sol",
+    "size": "1536x1024",
+    "grid": [
+      4,
+      3
+    ],
+    "check": [
+      "Người mới: mũ sa đen cao, râu xám dài, áo đen, áo choàng đỏ sẫm; không giống hào khách",
+      "Tô đen toàn hình vẫn phân biệt được với hào khách",
+      "Đủ 12 khung cùng một người, mũi kiếm và áo choàng nằm trọn trong ô, chân cùng đường đất, quay phải",
+      "Khung 1-8 chạy, 9-12 đánh, khung 11 là lúc chạm",
+      "Không chữ, không máu, nền trong suốt"
+    ],
+    "use": "Đầu lĩnh kiếm, địch mạnh ở Tụ Hiền Trang: khung 1-8 chạy, 9-12 đánh, khung 12 dùng tạm làm dáng đứng",
+    "height": 2.3
+  },
+  {
+    "name": "tieu-thao_s-bo",
+    "id": "tieu-thao",
+    "priority": 1,
+    "kind": "sheet",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/tieu-thao_s-bo.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/tieu-thao/tieu-thao_s-bo.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/hao-khach/hao-khach_s-bo.png"
+    ],
+    "model": "gpt-6.2-sol",
+    "size": "1536x1024",
+    "grid": [
+      4,
+      3
+    ],
+    "height": 1.75,
+    "check": [
+      "12 khung cùng một người, trọn trong ô, quay phải",
+      "1-8 chạy, 9-11 ngồi ôm đầu, 12 đứng",
+      "Không chữ, không máu, nền trong suốt"
+    ],
+    "use": "Cô hái thuốc trong việc phụ hộ tống"
+  },
+  {
+    "name": "thach-luc_s-bo",
+    "id": "thach-luc",
+    "priority": 1,
+    "kind": "sheet",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/thach-luc_s-bo.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/thach-luc/thach-luc_s-bo.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/de-tu-cai-bang/de-tu-cai-bang_s-bo.png"
+    ],
+    "model": "gpt-6.2-sol",
+    "size": "1536x1024",
+    "grid": [
+      4,
+      3
+    ],
+    "height": 2.05,
+    "check": [
+      "12 khung cùng một người, gậy trọn trong ô, quay phải",
+      "1-8 chạy, 9-11 đánh, 12 đứng",
+      "Không chữ, không máu, nền trong suốt"
+    ],
+    "use": "Đệ tử Cái Bang trong việc phụ tha hay hạ"
+  },
+  {
+    "name": "tieu-thao_chan-dung",
+    "id": "tieu-thao",
+    "priority": 1,
+    "kind": "portrait",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/tieu-thao_chan-dung.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/tieu-thao/tieu-thao_chan-dung.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/tieu-thao/tieu-thao_s-bo.png"
+    ],
+    "model": "gpt-6-luna",
+    "size": "1254x1254",
+    "check": [
+      "Không chữ, không máu, nền trong suốt",
+      "Cùng mặt, tóc, áo với tờ s-bo"
+    ],
+    "use": "Chân dung hội thoại"
+  },
+  {
+    "name": "thach-luc_chan-dung",
+    "id": "thach-luc",
+    "priority": 1,
+    "kind": "portrait",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/thach-luc_chan-dung.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/thach-luc/thach-luc_chan-dung.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/thach-luc/thach-luc_s-bo.png"
+    ],
+    "model": "gpt-6-luna",
+    "size": "1254x1254",
+    "check": [
+      "Không chữ, không máu, nền trong suốt",
+      "Cùng mặt, tóc, áo với tờ s-bo"
+    ],
+    "use": "Chân dung hội thoại"
+  },
+  {
+    "name": "thach-luc_quy",
+    "id": "thach-luc",
+    "priority": 1,
+    "kind": "pose",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/thach-luc_quy.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/thach-luc/thach-luc_quy.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/thach-luc/thach-luc_s-bo.png"
+    ],
+    "model": "gpt-6-luna",
+    "size": "1254x1254",
+    "height": 1.25,
+    "check": [
+      "Không chữ, không máu, nền trong suốt",
+      "Cùng mặt, tóc, áo với tờ s-bo"
+    ],
+    "use": "Dáng quỳ sau khi thua"
+  },
+  {
+    "name": "da-lon_vat",
+    "id": "da-lon",
+    "priority": 1,
+    "kind": "object",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/da-lon_vat.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/da-lon/da-lon_vat.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/thong-da/thong-da_vat.png"
+    ],
+    "model": "gpt-6-luna",
+    "size": "1536x1024",
+    "width": 3.4,
+    "use": "Đá trong sân, thay khối đá xám",
+    "check": [
+      "Không chữ, không khung",
+      "Cùng nét mực với hình tham chiếu",
+      "Trọn hình, không bị cắt"
+    ]
+  },
+  {
+    "name": "cay-hanh-co_vat",
+    "id": "cay-hanh-co",
+    "priority": 1,
+    "kind": "object",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/cay-hanh-co_vat.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/cay-hanh-co/cay-hanh-co_vat.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/cay-hanh/cay-hanh_vat.png"
+    ],
+    "model": "gpt-6.2-sol",
+    "size": "1536x1024",
+    "width": 15,
+    "use": "Cây hạnh cổ thụ giữa Rừng Hạnh",
+    "check": [
+      "Không chữ, không khung",
+      "Cùng nét mực với hình tham chiếu",
+      "Trọn hình, không bị cắt"
+    ]
+  },
+  {
+    "name": "chua-thieu-lam_vat",
+    "id": "chua-thieu-lam",
+    "priority": 1,
+    "kind": "object",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/chua-thieu-lam_vat.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/chua-thieu-lam/chua-thieu-lam_vat.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/quan-ruou/quan-ruou_vat.png"
+    ],
+    "model": "gpt-6.2-sol",
+    "size": "1536x1024",
+    "width": 21,
+    "use": "Đại hùng bảo điện ở Thiếu Lâm",
+    "check": [
+      "Không chữ, không khung",
+      "Cùng nét mực với hình tham chiếu",
+      "Trọn hình, không bị cắt"
+    ]
+  },
+  {
+    "name": "nha-tranh_vat",
+    "id": "nha-tranh",
+    "priority": 1,
+    "kind": "object",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/nha-tranh_vat.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/nha-tranh/nha-tranh_vat.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/quan-ruou/quan-ruou_vat.png"
+    ],
+    "model": "gpt-6-luna",
+    "size": "1536x1024",
+    "width": 10,
+    "use": "Nhà ông bà Kiều dưới núi Thiếu Thất",
+    "check": [
+      "Không chữ, không khung",
+      "Cùng nét mực với hình tham chiếu",
+      "Trọn hình, không bị cắt"
+    ]
+  },
+  {
+    "name": "cay-lieu_vat",
+    "id": "cay-lieu",
+    "priority": 1,
+    "kind": "object",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/cay-lieu_vat.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/cay-lieu/cay-lieu_vat.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/cay-hanh/cay-hanh_vat.png"
+    ],
+    "model": "gpt-6-luna",
+    "size": "1536x1024",
+    "width": 7.5,
+    "use": "Liễu Giang Nam ở Vô Tích",
+    "check": [
+      "Không chữ, không khung",
+      "Cùng nét mực với hình tham chiếu",
+      "Trọn hình, không bị cắt"
+    ]
+  },
+  {
+    "name": "bui-truc_vat",
+    "id": "bui-truc",
+    "priority": 1,
+    "kind": "object",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/bui-truc_vat.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/bui-truc/bui-truc_vat.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/thong-da/thong-da_vat.png"
+    ],
+    "model": "gpt-6-luna",
+    "size": "1024x1536",
+    "width": 4.6,
+    "use": "Rừng trúc dưới núi Thiếu Thất",
+    "check": [
+      "Không chữ, không khung",
+      "Cùng nét mực với hình tham chiếu",
+      "Trọn hình, không bị cắt"
+    ]
+  },
+  {
+    "name": "lu-huong_vat",
+    "id": "lu-huong",
+    "priority": 1,
+    "kind": "object",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/lu-huong_vat.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/lu-huong/lu-huong_vat.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/quan-ruou/quan-ruou_vat.png"
+    ],
+    "model": "gpt-6-luna",
+    "size": "1024x1024",
+    "width": 2.8,
+    "use": "Lư hương giữa sân Thiếu Lâm",
+    "check": [
+      "Không chữ, không khung",
+      "Cùng nét mực với hình tham chiếu",
+      "Trọn hình, không bị cắt"
+    ]
+  },
+  {
+    "name": "vo-tang_s-bo",
+    "id": "vo-tang",
+    "priority": 1,
+    "kind": "sheet",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/vo-tang_s-bo.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/vo-tang/vo-tang_s-bo.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/de-tu-cai-bang/de-tu-cai-bang_s-bo.png"
+    ],
+    "model": "gpt-6.2-sol",
+    "size": "1536x1024",
+    "grid": [
+      4,
+      3
+    ],
+    "height": 2.2,
+    "use": "Võ tăng Thiếu Lâm: khung 1-8 chạy, 9-12 đánh",
+    "check": [
+      "Không chữ, không khung",
+      "Cùng nét mực với hình tham chiếu",
+      "Trọn hình, không bị cắt"
+    ]
+  },
+  {
+    "name": "huyen-kho_dung",
+    "id": "huyen-kho",
+    "priority": 1,
+    "kind": "pose",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/huyen-kho_dung.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/huyen-kho/huyen-kho_dung.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/thay-thuoc/thay-thuoc_dung.png"
+    ],
+    "model": "gpt-6-luna",
+    "size": "1254x1254",
+    "height": 2.1,
+    "use": "Huyền Khổ đứng trong sân chùa",
+    "check": [
+      "Không chữ, không khung",
+      "Cùng nét mực với hình tham chiếu",
+      "Trọn hình, không bị cắt"
+    ]
+  },
+  {
+    "name": "huyen-kho_chan-dung",
+    "id": "huyen-kho",
+    "priority": 1,
+    "kind": "portrait",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/huyen-kho_chan-dung.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/huyen-kho/huyen-kho_chan-dung.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/kieu-phong/kieu-phong_chan-dung.png"
+    ],
+    "model": "gpt-6-luna",
+    "size": "1254x1254",
+    "use": "Chân dung Huyền Khổ",
+    "check": [
+      "Không chữ, không khung",
+      "Cùng nét mực với hình tham chiếu",
+      "Trọn hình, không bị cắt"
+    ]
+  },
+  {
+    "name": "thieu-lam_tranh",
+    "id": "thieu-lam",
+    "priority": 1,
+    "kind": "illustration",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/thieu-lam_tranh.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/thieu-lam/thieu-lam_tranh.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/kieu-phong/kieu-phong_dung.png",
+      "assets/candidates/giang-ho-vo-danh/quan-ruou/quan-ruou_vat.png"
+    ],
+    "model": "gpt-6.2-sol",
+    "size": "1536x1024",
+    "use": "Cảnh Kiều Phong gặp lại sư phụ Huyền Khổ",
+    "check": [
+      "Không chữ, không khung",
+      "Cùng nét mực với hình tham chiếu",
+      "Trọn hình, không bị cắt"
+    ]
+  },
+  {
+    "name": "doan-giao_tranh",
+    "id": "doan-giao",
+    "priority": 1,
+    "kind": "illustration",
+    "prompt": "design/art/prompts/giang-ho-vo-danh/doan-giao_tranh.txt",
+    "out": "assets/candidates/giang-ho-vo-danh/doan-giao/doan-giao_tranh.png",
+    "refs": [
+      "assets/candidates/giang-ho-vo-danh/kieu-phong/kieu-phong_dung.png",
+      "assets/candidates/giang-ho-vo-danh/cong-trang/cong-trang_vat.png"
+    ],
+    "model": "gpt-6.2-sol",
+    "size": "1536x1024",
+    "use": "Tụ Hiền Trang: cạn bát đoạn giao",
+    "check": [
+      "Không chữ, không khung",
+      "Cùng nét mực với hình tham chiếu",
+      "Trọn hình, không bị cắt"
+    ]
+  }
+]

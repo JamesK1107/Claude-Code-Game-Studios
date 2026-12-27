@@ -1,0 +1,5 @@
+STYLE: Chinese ink wash painting (shuimo) for a wuxia game: confident dark ink outlines of varying width, dry-brush texture, two or three flat tones per area, muted ink black, cold blue-grey and weathered wood, warm lantern light as the only strong colour. Same line and rendering as the reference image. Northern Song China, 11th century.
+SUBJECT: a dense grove of tall slender green-grey bamboo, about fifteen stalks, layered ink leaves, a few stones at the foot.
+CANVAS: one single object, complete, filling the canvas with a small margin. Fully transparent background with a clean hard edge, no ground, no shadow, no mist.
+Portrait 1024x1536, seen straight from the front, flat lower edge.
+AVOID: any text, letters, signboard writing, seal, logo, frame, people, animals, modern items, Japanese architecture, photo or 3D render look.

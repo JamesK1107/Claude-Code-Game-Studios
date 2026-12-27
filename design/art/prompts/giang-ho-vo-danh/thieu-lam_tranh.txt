@@ -1,0 +1,4 @@
+STYLE: Chinese ink wash painting (shuimo) for a wuxia novel, same line, faces and rendering as the reference images: confident dark ink outlines, dry brush, muted blue-grey night, warm firelight as the only strong colour. Northern Song China.
+SUBJECT: night in a small Shaolin meditation room. The big hero from the reference image kneels on the floor with his head bowed and both fists on his knees, grieving. Before him an old monk with long white eyebrows, white beard and a red kasaya sits cross-legged with closed eyes, at peace. One candle between them. In the dark open doorway behind, silhouettes of many monks with staffs and torches arrive.
+CANVAS: landscape 1536x1024, one full painting to the edges; keep the lower quarter calm and dark because a dialogue box covers it.
+AVOID: any text, letters, seal, frame, blood, modern items, Japanese dress or architecture, photo or 3D look, resemblance to any real actor.

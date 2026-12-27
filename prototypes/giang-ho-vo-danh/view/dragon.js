@@ -45,14 +45,14 @@ function ribbon(flat) {
   return m;
 }
 
-/** headTexture: hình đầu rồng quay mặt sang phải, nạp ở sprites.js. */
+/** head: { texture, width, height } đầu rồng quay mặt sang phải, cỡ bằng mét. */
 export class Dragon {
-  constructor(scene, cfg, headTexture) {
+  constructor(scene, cfg, head) {
     this.cfg = cfg;
     this.root = new THREE.Group();
     this.parts = [ribbon(1), ribbon(0)];
-    this.head = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.2), new THREE.MeshBasicMaterial({
-      map: headTexture, transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide,
+    this.head = new THREE.Mesh(new THREE.PlaneGeometry(head.width, head.height), new THREE.MeshBasicMaterial({
+      map: head.texture, transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide,
     }));
     this.head.renderOrder = 10;
     this.root.add(...this.parts);
@@ -97,7 +97,7 @@ export class Dragon {
     const pitch = Math.sin(Math.atan2(camera.position.y, this.cfg.camera.z.value));
     const angle = Math.atan2(-s * pitch, c);
     this.head.quaternion.copy(camera.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), angle));
-    const big = size * 1.45;
+    const big = size / 1.5; // cỡ khai báo ứng với dragonSize mặc định
     this.head.scale.set(big, c < 0 ? -big : big, 1);
     this.head.material.opacity = alpha;
     this.k += dt / this.cfg.view.dragonTime.value;

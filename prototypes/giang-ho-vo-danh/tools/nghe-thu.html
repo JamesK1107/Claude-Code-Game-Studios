@@ -1,0 +1,12 @@
+<!doctype html><!-- PROTOTYPE - NOT FOR PRODUCTION --><html lang="vi"><meta charset="utf-8"><link rel="icon" href="data:,"><title>Nghe thử tiếng</title>
+<style>body{background:#12181d;color:#e8dcc0;font:17px "Segoe UI",sans-serif;margin:24px;max-width:900px}button{font:inherit;margin:4px;padding:8px 14px;background:#22303a;color:inherit;border:1px solid #6b6048;cursor:pointer}h2{font-size:20px;margin:22px 0 4px}</style>
+<h1>Nghe thử tiếng</h1><p>Bấm để nghe. Tiếng nào chưa hợp thì ghi lại tên. Bấm nhiều lần sẽ nghe các biến thể.</p><div id="o"></div>
+<script type="module">
+const art = await (await fetch('../assets/art.json')).json(); const at = {}; let song;
+for (const [k, v] of Object.entries(art.audio)) (at[k.replace(/-\d+$/, '')] ??= []).push('../' + v.src);
+for (const k of ['nhac-em', 'nhac-danh', 'nhac-trum']) at[k] = [`../assets/audio/${k}.ogg`];
+const groups = { 'Đao': /^dao-/, 'Quyền': /^quyen-/, 'Kháng Long Hữu Hối': /^khang-long/, 'Lý Sương Băng Chí': /^ly-suong/, 'Cầm Long Công': /^cam-long/, 'Thái Tổ Trường Quyền': /^thai-to/, 'Ngũ Hổ Đoạn Môn Đao': /^ngu-ho/, 'Nhạc': /^nhac-/, 'Khác': /./ };
+const left = new Set(Object.keys(at)); let turn = 0;
+for (const [name, test] of Object.entries(groups)) { const h = document.createElement('h2'); h.textContent = name; o.append(h);
+  for (const k of [...left].filter((x) => test.test(x))) { left.delete(k); const b = document.createElement('button'); b.textContent = k; b.onclick = () => { if (k.startsWith('nhac-')) { const same = song?.k === k; song?.pause(); song = null; if (same) return; } const a = new Audio(at[k][turn++ % at[k].length]); a.volume = 0.6; a.play(); if (k.startsWith('nhac-')) { a.k = k; song = a; } }; o.append(b); } }
+</script></html>

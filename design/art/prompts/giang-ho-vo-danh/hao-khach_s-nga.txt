@@ -1,0 +1,25 @@
+TASK: a game animation SPRITE SHEET of ONE character, the same person as in the reference images. The first reference is his existing sprite sheet: match its drawing size, line, colours and grid exactly, because the game plays both sheets one after the other. Keep face, hair, clothes, weapon and proportions exactly the same in every frame.
+STYLE: same ink wash painting line and rendering as the reference images: confident dark outlines, two or three flat tones, dry-brush texture.
+SUBJECT: A proud swordsman guest of the Heroes' Manor, Northern Song China, about 35, slim and upright. Neat black topknot with a small silver hairpin, trimmed moustache and small chin beard. Clean slate-blue long robe with wide sleeves, white collar and white cuffs, a wide black leather belt with a metal buckle, dark boots. He carries one straight double-edged Chinese sword (jian) with a silver guard and a white tassel.
+LAYOUT: landscape 1536x1024, an exact invisible grid of 4 columns and 3 rows, 12 cells of 384x341 pixels, read left to right, then top to bottom. One full figure per cell, fully inside its own cell, at least 10 pixels of empty space on every side. Nothing touches or crosses into a neighbouring cell. Standing upright the figure is about 300 pixels tall, the same scale as the first reference; crouching or lying frames keep that same body scale and are never enlarged to fill the cell. All frames share one ground line, about 10 pixels above the bottom of the cell: feet, knees or the lying body rest on it. The hips stay near the horizontal centre of the cell. No grid lines, no numbers, no text.
+VIEW: every frame is a side view, seen from slightly above. He faces RIGHT; the blow comes from the right and pushes him back to the LEFT. The camera never changes.
+FRAMES, each clearly different from the previous one:
+Row 1, HIT REACTION, on his feet:
+1. The blow lands: chest jolts back, chin tucked, eyes shut tight, knees still straight
+2. Furthest recoil: upper body thrown back to the left, left sleeve flung up, weight on the back foot
+3. Stagger: bent forward again, back foot catching the balance, left hand on the chest
+4. Recovered: upright guard stance facing right, sword held close in front with the point up and to the right, left palm raised
+Row 2, FALLING, one continuous fall onto his back:
+5. Knees give way, body tilting back to the left, sword arm dropping
+6. Falling backward, body diagonal, robe trailing, both feet leaving the ground, head to the left
+7. Back and shoulders hit the ground, legs still up in the air to the right, robe hem folding
+8. LYING STILL flat on his back on the ground line, head at the left, feet at the right, legs down, robe spread flat, eyes closed, sword flat on the ground beside the legs with the hand still on the grip
+Row 3, GETTING UP, starting from frame 8:
+9. Rolled on one side, pushing up on the left elbow, head lifted to the right
+10. On one knee, left hand on the raised knee, sword point resting on the ground like a support
+11. Rising, knees deeply bent, body leaning forward, sword lifting
+12. Standing in the same upright guard stance as frame 4
+PROP: the sword keeps the same length and shape in every frame, straight, stays in his right hand and inside the cell; while he falls or lies, the blade lies along the body, never pointing out to the side. The white tassel stays on the pommel.
+ANATOMY: two arms, two legs, five fingers on visible hands, in every frame.
+BACKGROUND: fully transparent, clean hard edge, no ground, no shadow, no dust, no motion lines, no light effects.
+AVOID: text, numbers, frames around cells, cropped limbs or weapons, extra figures, figure facing left, figure seen from the top, larger lying figure, dropped or missing weapon, scabbard, loose long hair, blood, wounds, gore, photo or 3D render look, resemblance to any real actor.

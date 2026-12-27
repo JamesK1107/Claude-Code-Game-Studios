@@ -1,0 +1,19 @@
+TASK: a game VISUAL EFFECT flipbook sheet, 12 consecutive frames of ONE effect, for a hand-painted martial arts action game. The game plays the frames in order with additive light.
+EFFECT: a ferocious blade skill: five parallel fiery claw slashes like a tiger paw sweep, vermilion and orange with white-hot edges, sweeping to the RIGHT.
+STYLE: painterly anime energy with Chinese ink-brush character: confident tapered brush strokes, layered shapes, a white-hot core, a saturated middle colour and a darker coloured edge, crisp silhouettes, fine sparks. It must look like premium hand-drawn 2D game VFX, never like a photo, a 3D render, a blurry glow or clip art.
+LAYOUT: landscape 1536x1024, an exact invisible grid of 4 columns and 3 rows, 12 cells of 384x341 pixels, read left to right, then top to bottom. The effect stays fully inside its own cell with at least 14 pixels of pure black on every side; nothing crosses into a neighbouring cell. The origin of the effect is at the same place in every cell. Same scale in every cell.
+FRAMES:
+1. one thin bright scratch at the upper left
+2. two scratches racing down and right
+3. three slashes, bright
+4. all five slashes across the cell, white-hot edges, hottest frame
+5. five wide slashes with flames licking off them
+6. flames roll forward, a hint of a roaring tiger head in the fire
+7. tiger-head flame at its clearest, slashes cooling to red
+8. flame torn apart by the wind
+9. embers and red ribbons
+10. embers
+11. last embers
+12. a faint red wisp
+BACKGROUND: pure flat black #000000 everywhere, opaque, no gradient, no texture, no floor.
+AVOID: people, hands, weapons, text, numbers, grid lines, frames around cells, grey haze over the whole cell, effect cut by the cell edge, identical frames.

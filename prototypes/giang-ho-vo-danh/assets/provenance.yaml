@@ -259,3 +259,1577 @@
   licence: {id: MIT}
   date: 2026-12-26
   ships: true
+- path: assets/art.json
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/a-chau_chan-dung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/a-chau_dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/a-chau_dung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/a-chau_dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/chu-quan_chan-dung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/chu-quan_dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/chu-quan_dung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/chu-quan_dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/cuop-cung_chay.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cuop-cung_chay.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/cuop-cung_da.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cuop-cung_da.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/cuop-cung_danh.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cuop-cung_danh.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/cuop-cung_dung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cuop-cung_dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/cuop-cung_trung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cuop-cung_trung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/cuop-dao_chay.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cuop-dao_chay.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/cuop-dao_da.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cuop-dao_da.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/cuop-dao_danh.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cuop-dao_danh.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/cuop-dao_dung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cuop-dao_dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/cuop-dao_trung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cuop-dao_trung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/cuu-ma-tri_chan-dung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cuu-ma-tri_chan-dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/cuu-ma-tri_chay.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cuu-ma-tri_chay.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/cuu-ma-tri_da.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cuu-ma-tri_da.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/cuu-ma-tri_dam.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cuu-ma-tri_dam.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/cuu-ma-tri_danh.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cuu-ma-tri_danh.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/cuu-ma-tri_dap.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cuu-ma-tri_dap.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/cuu-ma-tri_dung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cuu-ma-tri_dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/cuu-ma-tri_goi.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cuu-ma-tri_goi.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/cuu-ma-tri_trung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cuu-ma-tri_trung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/de-tu-cai-bang_chay.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/de-tu-cai-bang_chay.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/de-tu-cai-bang_da.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/de-tu-cai-bang_da.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/de-tu-cai-bang_danh.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/de-tu-cai-bang_danh.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/de-tu-cai-bang_dung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/de-tu-cai-bang_dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/de-tu-cai-bang_trung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/de-tu-cai-bang_trung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/doan-du_chan-dung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/doan-du_dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/doan-du_dung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/doan-du_dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/hao-khach_chan-dung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/hao-khach_dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/hao-khach_chay.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/hao-khach_chay.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/hao-khach_da.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/hao-khach_da.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/hao-khach_danh.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/hao-khach_danh.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/hao-khach_dung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/hao-khach_dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/hao-khach_trung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/hao-khach_trung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/ke-chuyen_chan-dung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/ke-chuyen_dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/ke-chuyen_dung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/ke-chuyen_dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/khang-man_chan-dung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/khang-man_dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/khang-man_dung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/khang-man_dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/kieu-phong_chan-dung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/kieu-phong_chan-dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/kieu-phong_chay-2.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/kieu-phong_chay-2.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/kieu-phong_chay.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/kieu-phong_chay.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/kieu-phong_da.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/kieu-phong_da.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/kieu-phong_danh.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/kieu-phong_danh.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/kieu-phong_dung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/kieu-phong_dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/kieu-phong_trung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/kieu-phong_trung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/nguoi-choi_chan-dung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/nguoi-choi_chan-dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/nguoi-choi_chay-2.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/nguoi-choi_chay-2.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/nguoi-choi_chay.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/nguoi-choi_chay.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/nguoi-choi_chuong.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/nguoi-choi_chuong.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/nguoi-choi_da.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/nguoi-choi_da.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/nguoi-choi_danh-2.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/nguoi-choi_danh-2.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/nguoi-choi_danh.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/nguoi-choi_danh.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/nguoi-choi_dung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/nguoi-choi_dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/nguoi-choi_trung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/nguoi-choi_trung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/thay-thuoc_chan-dung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/thay-thuoc_dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/thay-thuoc_dung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/thay-thuoc_dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/tho-ren_chan-dung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/tho-ren_dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/tho-ren_dung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/tho-ren_dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/tiet-mo-hoa_chan-dung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/tiet-mo-hoa_dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/tiet-mo-hoa_dung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/tiet-mo-hoa_dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/toan-quan-thanh_chan-dung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/toan-quan-thanh_dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/characters/toan-quan-thanh_dung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/toan-quan-thanh_dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/icons/bac.svg
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-26
+  ships: false
+- path: assets/icons/binh-thuoc.svg
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-26
+  ships: false
+- path: assets/icons/cam-long.svg
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-26
+  ships: false
+- path: assets/icons/dao.svg
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-26
+  ships: false
+- path: assets/icons/giap.svg
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-26
+  ships: false
+- path: assets/icons/hoa.svg
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-26
+  ships: false
+- path: assets/icons/ket-giao.svg
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-26
+  ships: false
+- path: assets/icons/khang-long.svg
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-26
+  ships: false
+- path: assets/icons/kim.svg
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-26
+  ships: false
+- path: assets/icons/ly-suong.svg
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-26
+  ships: false
+- path: assets/icons/moc.svg
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-26
+  ships: false
+- path: assets/icons/ngu-hanh-thach.svg
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-26
+  ships: false
+- path: assets/icons/ngu-ho.svg
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-26
+  ships: false
+- path: assets/icons/quyen.svg
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-26
+  ships: false
+- path: assets/icons/sat.svg
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-26
+  ships: false
+- path: assets/icons/tan-trang.svg
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-26
+  ships: false
+- path: assets/icons/thai-to.svg
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-26
+  ships: false
+- path: assets/icons/thao-duoc.svg
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-26
+  ships: false
+- path: assets/icons/tho.svg
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-26
+  ships: false
+- path: assets/icons/thuy.svg
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-26
+  ships: false
+- path: assets/illustrations/bia.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/bia_tranh.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/illustrations/dau-rong.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/dau-rong_tranh.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/illustrations/mo-dau.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/mo-dau_tranh.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/objects/ban-ghe.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/ban-ghe_vat.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/objects/cay-hanh.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cay-hanh_vat.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/objects/cong-trang.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cong-trang_vat.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/objects/den-long.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/den-long_vat.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/objects/nen-nui.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/nen-nui_vat.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/objects/nen-rung.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/nen-rung_vat.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/objects/nen-trang.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/nen-trang_vat.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/objects/quan-ruou.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/quan-ruou_vat.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/objects/san-nen.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/san-nen_vat.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/objects/thong-da.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/thong-da_vat.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/objects/vo-ruou.webp
+  origin: ai
+  tool: "Codex image_gen, edge and rim by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/vo-ruou_vat.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/anim/cuop-cung_bo.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cuop-cung_s-bo.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/anim/cuop-dao_bo.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cuop-dao_s-bo.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/anim/cuu-ma-tri_chay.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cuu-ma-tri_s-chay.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/anim/cuu-ma-tri_chieu.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cuu-ma-tri_s-chieu.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/anim/cuu-ma-tri_dung.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cuu-ma-tri_s-dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/anim/de-tu-cai-bang_bo.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/de-tu-cai-bang_s-bo.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/anim/hao-khach_bo.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/hao-khach_s-bo.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/anim/kieu-phong_chay.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/kieu-phong_s-chay.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/anim/kieu-phong_chieu.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/kieu-phong_s-chieu.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/anim/nguoi-choi_chay-dao.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/nguoi-choi_s-chay-dao.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/anim/nguoi-choi_chay-quyen.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/nguoi-choi_s-chay-quyen.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/anim/nguoi-choi_danh-dao.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/nguoi-choi_s-danh-dao.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/anim/nguoi-choi_danh-quyen.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/nguoi-choi_s-danh-quyen.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/anim/nguoi-choi_dung.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/nguoi-choi_s-dung.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/anim/nguoi-choi_khac.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/nguoi-choi_s-khac.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/effects/muc.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/fx-muc_s-chem.txt
+  date: 2026-12-26
+  ships: false
+- path: assets/audio/dao-vung-1.ogg
+  origin: licensed
+  source: {product: "Swishes Sound Pack, artisticdude, OpenGameArt", url: "https://opengameart.org/content/swishes-sound-pack"}
+  licence: {id: "CC0"}
+  tool: "cut and mixed by tools/lam-tieng.py"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/dao-vung-2.ogg
+  origin: licensed
+  source: {product: "Swishes Sound Pack, artisticdude, OpenGameArt", url: "https://opengameart.org/content/swishes-sound-pack"}
+  licence: {id: "CC0"}
+  tool: "cut and mixed by tools/lam-tieng.py"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/dao-vung-3.ogg
+  origin: licensed
+  source: {product: "Swishes Sound Pack, artisticdude, OpenGameArt", url: "https://opengameart.org/content/swishes-sound-pack"}
+  licence: {id: "CC0"}
+  tool: "cut and mixed by tools/lam-tieng.py"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/dao-vung-4.ogg
+  origin: licensed
+  source: {product: "Swishes Sound Pack, artisticdude, OpenGameArt", url: "https://opengameart.org/content/swishes-sound-pack"}
+  licence: {id: "CC0"}
+  tool: "cut and mixed by tools/lam-tieng.py"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/dao-vung-manh-1.ogg
+  origin: licensed
+  source: {product: "Swishes Sound Pack, artisticdude, OpenGameArt", url: "https://opengameart.org/content/swishes-sound-pack"}
+  licence: {id: "CC0"}
+  tool: "cut and mixed by tools/lam-tieng.py"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/dao-vung-manh-2.ogg
+  origin: licensed
+  source: {product: "Swishes Sound Pack, artisticdude, OpenGameArt", url: "https://opengameart.org/content/swishes-sound-pack"}
+  licence: {id: "CC0"}
+  tool: "cut and mixed by tools/lam-tieng.py"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/dao-trung-1.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/dao-trung-2.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/dao-trung-3.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/dao-trung-4.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/dao-trung-manh-1.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/dao-trung-manh-2.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/quyen-vung-1.ogg
+  origin: licensed
+  source: {product: "Battle sound effects, OgreBane, OpenGameArt", url: "https://opengameart.org/content/battle-sound-effects"}
+  licence: {id: "CC0"}
+  tool: "cut and mixed by tools/lam-tieng.py"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/quyen-vung-2.ogg
+  origin: licensed
+  source: {product: "Battle sound effects, OgreBane, OpenGameArt", url: "https://opengameart.org/content/battle-sound-effects"}
+  licence: {id: "CC0"}
+  tool: "cut and mixed by tools/lam-tieng.py"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/quyen-vung-3.ogg
+  origin: licensed
+  source: {product: "Battle sound effects, OgreBane, OpenGameArt", url: "https://opengameart.org/content/battle-sound-effects"}
+  licence: {id: "CC0"}
+  tool: "cut and mixed by tools/lam-tieng.py"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/quyen-vung-4.ogg
+  origin: licensed
+  source: {product: "Battle sound effects, OgreBane, OpenGameArt", url: "https://opengameart.org/content/battle-sound-effects"}
+  licence: {id: "CC0"}
+  tool: "cut and mixed by tools/lam-tieng.py"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/quyen-vung-manh-1.ogg
+  origin: licensed
+  source: {product: "Battle sound effects, OgreBane, OpenGameArt", url: "https://opengameart.org/content/battle-sound-effects"}
+  licence: {id: "CC0"}
+  tool: "cut and mixed by tools/lam-tieng.py"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/quyen-vung-manh-2.ogg
+  origin: licensed
+  source: {product: "Battle sound effects, OgreBane, OpenGameArt", url: "https://opengameart.org/content/battle-sound-effects"}
+  licence: {id: "CC0"}
+  tool: "cut and mixed by tools/lam-tieng.py"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/quyen-trung-1.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/quyen-trung-2.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/quyen-trung-3.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/quyen-trung-4.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/quyen-trung-manh-1.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/quyen-trung-manh-2.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/khang-long-tu.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/khang-long-ra.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/khang-long-trung.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/ly-suong-tu.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/ly-suong-ra.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/ly-suong-trung.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/cam-long-tu.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/cam-long-ra.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/cam-long-trung.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/thai-to-tu.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/thai-to-ra-1.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/thai-to-trung-1.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/thai-to-ra-2.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/thai-to-trung-2.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/thai-to-ra-3.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/thai-to-trung-3.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/ngu-ho-tu.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/ngu-ho-ra.ogg
+  origin: licensed
+  source: {product: "Swishes Sound Pack, artisticdude, OpenGameArt", url: "https://opengameart.org/content/swishes-sound-pack"}
+  licence: {id: "CC0"}
+  tool: "cut and mixed by tools/lam-tieng.py"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/ngu-ho-trung.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/dash.ogg
+  origin: licensed
+  source: {product: "Swishes Sound Pack, artisticdude, OpenGameArt", url: "https://opengameart.org/content/swishes-sound-pack"}
+  licence: {id: "CC0"}
+  tool: "cut and mixed by tools/lam-tieng.py"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/dodge.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/counter.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/hurt-1.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/hurt-2.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/arrow.ogg
+  origin: licensed
+  source: {product: "Battle sound effects, OgreBane, OpenGameArt", url: "https://opengameart.org/content/battle-sound-effects"}
+  licence: {id: "CC0"}
+  tool: "cut and mixed by tools/lam-tieng.py"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/chop-dao-1.ogg
+  origin: licensed
+  source: {product: "Swishes Sound Pack, artisticdude, OpenGameArt", url: "https://opengameart.org/content/swishes-sound-pack"}
+  licence: {id: "CC0"}
+  tool: "cut and mixed by tools/lam-tieng.py"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/chop-dao-2.ogg
+  origin: licensed
+  source: {product: "Swishes Sound Pack, artisticdude, OpenGameArt", url: "https://opengameart.org/content/swishes-sound-pack"}
+  licence: {id: "CC0"}
+  tool: "cut and mixed by tools/lam-tieng.py"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/chop-kiem-1.ogg
+  origin: licensed
+  source: {product: "Swishes Sound Pack, artisticdude, OpenGameArt", url: "https://opengameart.org/content/swishes-sound-pack"}
+  licence: {id: "CC0"}
+  tool: "cut and mixed by tools/lam-tieng.py"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/chop-kiem-2.ogg
+  origin: licensed
+  source: {product: "Swishes Sound Pack, artisticdude, OpenGameArt", url: "https://opengameart.org/content/swishes-sound-pack"}
+  licence: {id: "CC0"}
+  tool: "cut and mixed by tools/lam-tieng.py"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/chop-gay-1.ogg
+  origin: licensed
+  source: {product: "Battle sound effects, OgreBane, OpenGameArt", url: "https://opengameart.org/content/battle-sound-effects"}
+  licence: {id: "CC0"}
+  tool: "cut and mixed by tools/lam-tieng.py"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/chop-gay-2.ogg
+  origin: licensed
+  source: {product: "Battle sound effects, OgreBane, OpenGameArt", url: "https://opengameart.org/content/battle-sound-effects"}
+  licence: {id: "CC0"}
+  tool: "cut and mixed by tools/lam-tieng.py"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/slam.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/quake.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/blade.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/dot.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/talk.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/win.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/lose.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/tell.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/empty.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/gong.ogg
+  origin: original
+  tool: "synthesised by tools/lam-tieng.py (numpy), no samples"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/nhac-em.ogg
+  origin: licensed
+  source: {product: "Chinese Game Music, BiteMe Games, itch.io", url: "https://bitemegames.itch.io/chinese-game-music"}
+  licence: {id: "CC0"}
+  tool: "cut and mixed by tools/lam-tieng.py"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/nhac-danh.ogg
+  origin: licensed
+  source: {product: "Chinese Game Music, BiteMe Games, itch.io", url: "https://bitemegames.itch.io/chinese-game-music"}
+  licence: {id: "CC0"}
+  tool: "cut and mixed by tools/lam-tieng.py"
+  date: 2026-12-27
+  ships: false
+- path: assets/audio/nhac-trum.ogg
+  origin: licensed
+  source: {product: "Imperial China Cinematic by Shane Ivers - https://www.silvermansound.com", url: "https://www.silvermansound.com/free-music/imperial-china-cinematic"}
+  licence: {id: "CC BY 4.0, phải ghi tên tác giả"}
+  tool: "cut and mixed by tools/lam-tieng.py"
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/dao-0.svg
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/dao-1.svg
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/dao-2.svg
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/quyen-0.svg
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/quyen-1.svg
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/quyen-2.svg
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/giap-0.svg
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/giap-1.svg
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/giap-2.svg
+  origin: original
+  tool: "written by Claude"
+  date: 2026-12-27
+  ships: false
+- path: assets/anim/nguoi-choi_dung_mau.webp
+  origin: original
+  tool: "tools/tach-mau.py, derived from assets/anim/nguoi-choi_dung.webp"
+  date: 2026-12-27
+  ships: false
+- path: assets/anim/nguoi-choi_chay-dao_mau.webp
+  origin: original
+  tool: "tools/tach-mau.py, derived from assets/anim/nguoi-choi_chay-dao.webp"
+  date: 2026-12-27
+  ships: false
+- path: assets/anim/nguoi-choi_chay-quyen_mau.webp
+  origin: original
+  tool: "tools/tach-mau.py, derived from assets/anim/nguoi-choi_chay-quyen.webp"
+  date: 2026-12-27
+  ships: false
+- path: assets/anim/nguoi-choi_danh-dao_mau.webp
+  origin: original
+  tool: "tools/tach-mau.py, derived from assets/anim/nguoi-choi_danh-dao.webp"
+  date: 2026-12-27
+  ships: false
+- path: assets/anim/nguoi-choi_danh-quyen_mau.webp
+  origin: original
+  tool: "tools/tach-mau.py, derived from assets/anim/nguoi-choi_danh-quyen.webp"
+  date: 2026-12-27
+  ships: false
+- path: assets/anim/nguoi-choi_khac_mau.webp
+  origin: original
+  tool: "tools/tach-mau.py, derived from assets/anim/nguoi-choi_khac.webp"
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/dao-0.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/bieu-tuong-do_bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/dao-1.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/bieu-tuong-do_bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/dao-2.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/bieu-tuong-do_bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/quyen-0.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/bieu-tuong-do_bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/quyen-1.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/bieu-tuong-do_bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/quyen-2.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/bieu-tuong-do_bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/giap-0.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/bieu-tuong-do_bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/giap-1.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/bieu-tuong-do_bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/giap-2.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/bieu-tuong-do_bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/khang-long.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/bieu-tuong-chieu_bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/ly-suong.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/bieu-tuong-chieu_bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/cam-long.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/bieu-tuong-chieu_bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/thai-to.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/bieu-tuong-chieu_bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/ngu-ho.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/bieu-tuong-chieu_bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/bac.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/bieu-tuong-chieu_bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/sat.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/bieu-tuong-chieu_bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/thao-duoc.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/bieu-tuong-chieu_bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/tan-trang.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/bieu-tuong-chieu_bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/ngu-hanh-thach.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/bieu-tuong-chieu_bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/binh-thuoc.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/bieu-tuong-chieu_bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/kim.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/bieu-tuong-chieu_bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/moc.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/bieu-tuong-chieu_bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/thuy.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/bieu-tuong-chieu_bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/hoa.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/bieu-tuong-chieu_bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/icons/tho.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/bieu-tuong-chieu_bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/characters/kieu-phong_chan-dung-buon.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/kieu-phong_chan-dung-buon.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/characters/kieu-phong_chan-dung-gian.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/kieu-phong_chan-dung-gian.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/illustrations/uong-ruou.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/uong-ruou_tranh.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/illustrations/ket-hoi-1.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/ket-hoi-1_tranh.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/effects/khang-long.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/khang-long_hieu-ung.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/anim/nguoi-choi_nga-dao.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/nguoi-choi_s-nga-dao.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/anim/nguoi-choi_nga-dao_mau.webp
+  origin: original
+  tool: "tools/tach-mau.py, derived from assets/anim/nguoi-choi_nga-dao.webp"
+  date: 2026-12-27
+  ships: false
+- path: assets/effects/ly-suong.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/ly-suong_hieu-ung.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/effects/cam-long.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cam-long_hieu-ung.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/anim/nguoi-choi_nga-quyen.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/nguoi-choi_s-nga-quyen.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/anim/cuop-dao_nga.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cuop-dao_s-nga.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/anim/nguoi-choi_nga-quyen_mau.webp
+  origin: original
+  tool: "tools/tach-mau.py, derived from assets/anim/nguoi-choi_nga-quyen.webp"
+  date: 2026-12-27
+  ships: false
+- path: assets/effects/thai-to.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/thai-to_hieu-ung.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/anim/cuop-cung_nga.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cuop-cung_s-nga.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/effects/ngu-ho.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/ngu-ho_hieu-ung.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/anim/de-tu-cai-bang_nga.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/de-tu-cai-bang_s-nga.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/effects/no-don.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/no-don_hieu-ung.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/anim/hao-khach_nga.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/hao-khach_s-nga.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/effects/van-suc.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/van-suc_hieu-ung.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/objects/nha-dan.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/nha-dan_vat.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/objects/hang-rao.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/hang-rao_vat.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/objects/bui-co.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/bui-co_vat.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/objects/tang-da.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/tang-da_vat.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/objects/xe-do.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/xe-do_vat.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/objects/bia-da.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/bia-da_vat.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/anim/dau-linh-cuop_bo.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/dau-linh-cuop_s-bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/characters/dau-linh-cuop_dung.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/dau-linh-cuop_s-bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/anim/dau-linh-kiem_bo.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/dau-linh-kiem_s-bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/characters/dau-linh-kiem_dung.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/dau-linh-kiem_s-bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/anim/tieu-thao_bo.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/tieu-thao_s-bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/characters/tieu-thao_dung.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/tieu-thao_s-bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/anim/thach-luc_bo.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/thach-luc_s-bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/characters/thach-luc_dung.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/thach-luc_s-bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/characters/tieu-thao_chan-dung.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/tieu-thao_chan-dung.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/characters/thach-luc_chan-dung.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/thach-luc_chan-dung.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/characters/thach-luc_quy.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/thach-luc_quy.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/objects/da-lon.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/da-lon_vat.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/objects/cay-hanh-co.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cay-hanh-co_vat.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/objects/chua-thieu-lam.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/chua-thieu-lam_vat.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/objects/nha-tranh.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/nha-tranh_vat.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/objects/cay-lieu.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/cay-lieu_vat.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/objects/bui-truc.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/bui-truc_vat.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/objects/lu-huong.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/lu-huong_vat.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/anim/vo-tang_bo.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/vo-tang_s-bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/characters/vo-tang_dung.webp
+  origin: ai
+  tool: "Codex image_gen, cut into frames by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/vo-tang_s-bo.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/characters/huyen-kho_dung.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/huyen-kho_dung.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/characters/huyen-kho_chan-dung.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/huyen-kho_chan-dung.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/illustrations/thieu-lam.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/thieu-lam_tranh.txt
+  date: 2026-12-27
+  ships: false
+- path: assets/illustrations/doan-giao.webp
+  origin: ai
+  tool: "Codex image_gen, trimmed by script"
+  prompt: design/art/prompts/giang-ho-vo-danh/doan-giao_tranh.txt
+  date: 2026-12-27
+  ships: false

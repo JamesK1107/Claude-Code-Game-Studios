@@ -1,0 +1,5 @@
+STYLE: Chinese ink wash painting (shuimo) for a wuxia game: confident dark ink outlines of varying width, dry-brush texture, two or three flat tones per area, muted ink black, cold blue-grey and weathered wood, warm lantern light as the only strong colour. Same line and rendering as the reference image. Northern Song China, a rainy night.
+SUBJECT: the whole front of a wide one-storey wooden country tavern: grey tiled roof with upturned eaves, dark timber posts, lattice windows glowing warm yellow, an open doorway in the middle with a dark red half curtain, a blank wooden signboard over the door, a low stone step.
+CANVAS: one single object, complete, filling the canvas with a small margin. Fully transparent background with a clean hard edge, no ground, no shadow, no mist.
+Landscape 1536x1024, seen straight from the front, symmetrical, flat lower edge.
+AVOID: any text, letters, signboard writing, seal, logo, frame, people, animals, modern items, Japanese architecture, photo or 3D render look.

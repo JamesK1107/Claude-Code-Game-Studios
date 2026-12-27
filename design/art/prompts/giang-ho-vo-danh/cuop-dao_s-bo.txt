@@ -1,0 +1,22 @@
+TASK: a game animation SPRITE SHEET of ONE character, the same person as in the reference image. Keep face, hat, clothes, colours, line style and proportions of the reference exactly in every frame.
+STYLE: same ink wash painting line and rendering as the reference image: confident dark outlines, two or three flat tones, dry-brush texture.
+SUBJECT: A bandit swordsman of Northern Song China, about 35, stocky and rough. Rust-red cloth band around the forehead, messy short topknot, broken nose, scruffy beard, scowl. Patched dark brown short jacket, sleeves torn at the shoulder, thick arms, rope belt, baggy trousers, straw sandals over cloth wraps. No hat. He carries one heavy, broad curved sabre with a notched blade.
+LAYOUT: landscape 1536x1024, an exact invisible grid of 4 columns and 3 rows, 12 frames, read left to right, then top to bottom. One full figure per cell, the same size in every cell, head to toe, fully inside its own cell with clear empty space around it. Nothing touches or crosses into a neighbouring cell. In each cell the feet touch the same invisible ground line near the bottom of the cell, and the hips stay at the same horizontal position. No grid lines, no numbers, no text.
+VIEW: every frame is a side view facing RIGHT, seen from slightly above. The camera never changes.
+FRAMES, consecutive moments of one smooth motion, each clearly different from the previous one:
+1. CONTACT: right leg reaches forward with the heel landing, left leg stretched behind, left arm forward
+2. DOWN: weight sinks on the bent right leg, left foot leaves the ground behind
+3. PASSING: standing on the right leg under the hips, left knee passes beside it, body at medium height
+4. UP: pushing off the right toes, left knee high in front, body at its highest
+5. CONTACT, mirrored legs: left leg reaches forward with the heel landing, right leg stretched behind, right arm forward
+6. DOWN, mirrored: weight sinks on the bent left leg, right foot leaves the ground behind
+7. PASSING, mirrored: standing on the left leg, right knee passes beside it
+8. UP, mirrored: pushing off the left toes, right knee high in front, body at its highest
+9. Attack, wind-up: sabre raised behind the head
+10. Attack, start: chop coming down
+11. Attack, IMPACT: sabre chopped low in front, deep lunge
+12. Attack, recovery: pulling the sabre back
+PROP: his weapon keeps the same length in every frame and stays inside its cell; carry it close to the body while running.
+ANATOMY: two arms, two legs, five fingers on visible hands, in every frame.
+BACKGROUND: fully transparent, clean hard edge, no ground, no shadow, no motion lines, no light effects.
+AVOID: text, numbers, frames around cells, cropped limbs or weapons, extra figures, photo or 3D render look, resemblance to any real actor.

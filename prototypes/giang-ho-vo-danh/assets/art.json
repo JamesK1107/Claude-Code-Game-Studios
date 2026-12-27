@@ -1,0 +1,2209 @@
+{
+ "characters": {
+  "nguoi-choi": {
+   "ready": true,
+   "height": 1.9,
+   "pxPerMetre": 336.8,
+   "poses": {
+    "dung": {
+     "src": "assets/characters/nguoi-choi_dung.webp",
+     "foot": [
+      0.554,
+      0.988
+     ],
+     "scale": 1
+    },
+    "chay": {
+     "src": "assets/characters/nguoi-choi_chay.webp",
+     "foot": [
+      0.088,
+      0.985
+     ],
+     "scale": 1
+    },
+    "chay-2": {
+     "src": "assets/characters/nguoi-choi_chay-2.webp",
+     "foot": [
+      0.589,
+      0.987
+     ],
+     "scale": 1
+    },
+    "danh-2": {
+     "src": "assets/characters/nguoi-choi_danh-2.webp",
+     "foot": [
+      0.394,
+      0.986
+     ],
+     "scale": 1
+    },
+    "da": {
+     "src": "assets/characters/nguoi-choi_da.webp",
+     "foot": [
+      0.518,
+      0.984
+     ],
+     "scale": 1
+    },
+    "danh": {
+     "src": "assets/characters/nguoi-choi_danh.webp",
+     "foot": [
+      0.362,
+      0.983
+     ],
+     "scale": 1
+    },
+    "chuong": {
+     "src": "assets/characters/nguoi-choi_chuong.webp",
+     "foot": [
+      0.485,
+      0.984
+     ],
+     "scale": 1
+    },
+    "trung": {
+     "src": "assets/characters/nguoi-choi_trung.webp",
+     "foot": [
+      0.731,
+      0.986
+     ],
+     "scale": 1
+    },
+    "chan-dung": {
+     "src": "assets/characters/nguoi-choi_chan-dung.webp",
+     "foot": [
+      0.5,
+      1
+     ],
+     "scale": 1
+    }
+   },
+   "clips": {
+    "dung-dao": {
+     "src": "assets/anim/nguoi-choi_dung.webp",
+     "cols": 4,
+     "rows": 2,
+     "from": 0,
+     "count": 4,
+     "foot": [
+      0.5452,
+      0.9879
+     ],
+     "pxPerMetre": 257.0,
+     "mask": "assets/anim/nguoi-choi_dung_mau.webp"
+    },
+    "dung-quyen": {
+     "src": "assets/anim/nguoi-choi_dung.webp",
+     "cols": 4,
+     "rows": 2,
+     "from": 4,
+     "count": 4,
+     "foot": [
+      0.5452,
+      0.9879
+     ],
+     "pxPerMetre": 257.0,
+     "mask": "assets/anim/nguoi-choi_dung_mau.webp"
+    },
+    "chay-dao": {
+     "src": "assets/anim/nguoi-choi_chay-dao.webp",
+     "cols": 4,
+     "rows": 2,
+     "from": 0,
+     "count": 8,
+     "foot": [
+      0.492,
+      0.988
+     ],
+     "pxPerMetre": 268.0,
+     "mask": "assets/anim/nguoi-choi_chay-dao_mau.webp"
+    },
+    "chay-quyen": {
+     "src": "assets/anim/nguoi-choi_chay-quyen.webp",
+     "cols": 4,
+     "rows": 2,
+     "from": 0,
+     "count": 8,
+     "foot": [
+      0.4686,
+      0.988
+     ],
+     "pxPerMetre": 256.0,
+     "mask": "assets/anim/nguoi-choi_chay-quyen_mau.webp"
+    },
+    "danh-dao-1": {
+     "src": "assets/anim/nguoi-choi_danh-dao.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 0,
+     "count": 4,
+     "foot": [
+      0.4488,
+      0.9825
+     ],
+     "pxPerMetre": 178.0,
+     "hit": 2,
+     "mask": "assets/anim/nguoi-choi_danh-dao_mau.webp"
+    },
+    "danh-dao-2": {
+     "src": "assets/anim/nguoi-choi_danh-dao.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 4,
+     "count": 4,
+     "foot": [
+      0.4488,
+      0.9825
+     ],
+     "pxPerMetre": 178.0,
+     "hit": 2,
+     "mask": "assets/anim/nguoi-choi_danh-dao_mau.webp"
+    },
+    "danh-dao-3": {
+     "src": "assets/anim/nguoi-choi_danh-dao.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 8,
+     "count": 4,
+     "foot": [
+      0.4488,
+      0.9825
+     ],
+     "pxPerMetre": 178.0,
+     "hit": 2,
+     "mask": "assets/anim/nguoi-choi_danh-dao_mau.webp"
+    },
+    "danh-quyen-1": {
+     "src": "assets/anim/nguoi-choi_danh-quyen.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 0,
+     "count": 4,
+     "foot": [
+      0.4519,
+      0.9825
+     ],
+     "pxPerMetre": 186.0,
+     "hit": 2,
+     "mask": "assets/anim/nguoi-choi_danh-quyen_mau.webp"
+    },
+    "danh-quyen-2": {
+     "src": "assets/anim/nguoi-choi_danh-quyen.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 4,
+     "count": 4,
+     "foot": [
+      0.4519,
+      0.9825
+     ],
+     "pxPerMetre": 186.0,
+     "hit": 2,
+     "mask": "assets/anim/nguoi-choi_danh-quyen_mau.webp"
+    },
+    "danh-quyen-3": {
+     "src": "assets/anim/nguoi-choi_danh-quyen.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 8,
+     "count": 4,
+     "foot": [
+      0.4519,
+      0.9825
+     ],
+     "pxPerMetre": 186.0,
+     "hit": 2,
+     "mask": "assets/anim/nguoi-choi_danh-quyen_mau.webp"
+    },
+    "chuong-quyen": {
+     "src": "assets/anim/nguoi-choi_khac.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 0,
+     "count": 4,
+     "foot": [
+      0.5914,
+      0.9824
+     ],
+     "pxPerMetre": 193.0,
+     "hit": 2,
+     "mask": "assets/anim/nguoi-choi_khac_mau.webp"
+    },
+    "chuong-dao": {
+     "src": "assets/anim/nguoi-choi_khac.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 4,
+     "count": 4,
+     "foot": [
+      0.5914,
+      0.9824
+     ],
+     "pxPerMetre": 193.0,
+     "hit": 2,
+     "mask": "assets/anim/nguoi-choi_khac_mau.webp"
+    },
+    "trung-quyen": {
+     "src": "assets/anim/nguoi-choi_nga-quyen.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 0,
+     "count": 4,
+     "foot": [
+      0.4238,
+      0.9828
+     ],
+     "pxPerMetre": 187.6,
+     "mask": "assets/anim/nguoi-choi_nga-quyen_mau.webp"
+    },
+    "trung-dao": {
+     "src": "assets/anim/nguoi-choi_nga-dao.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 0,
+     "count": 4,
+     "foot": [
+      0.4373,
+      0.9814
+     ],
+     "pxPerMetre": 173.6,
+     "mask": "assets/anim/nguoi-choi_nga-dao_mau.webp"
+    },
+    "luot-quyen": {
+     "src": "assets/anim/nguoi-choi_khac.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 10,
+     "count": 1,
+     "foot": [
+      0.5914,
+      0.9824
+     ],
+     "pxPerMetre": 193.0,
+     "mask": "assets/anim/nguoi-choi_khac_mau.webp"
+    },
+    "luot-dao": {
+     "src": "assets/anim/nguoi-choi_khac.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 11,
+     "count": 1,
+     "foot": [
+      0.5914,
+      0.9824
+     ],
+     "pxPerMetre": 193.0,
+     "mask": "assets/anim/nguoi-choi_khac_mau.webp"
+    },
+    "nga-dao": {
+     "src": "assets/anim/nguoi-choi_nga-dao.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 4,
+     "count": 4,
+     "foot": [
+      0.4373,
+      0.9814
+     ],
+     "pxPerMetre": 173.6,
+     "mask": "assets/anim/nguoi-choi_nga-dao_mau.webp"
+    },
+    "day-dao": {
+     "src": "assets/anim/nguoi-choi_nga-dao.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 8,
+     "count": 4,
+     "foot": [
+      0.4373,
+      0.9814
+     ],
+     "pxPerMetre": 173.6,
+     "mask": "assets/anim/nguoi-choi_nga-dao_mau.webp"
+    },
+    "nga-quyen": {
+     "src": "assets/anim/nguoi-choi_nga-quyen.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 4,
+     "count": 4,
+     "foot": [
+      0.4238,
+      0.9828
+     ],
+     "pxPerMetre": 187.6,
+     "mask": "assets/anim/nguoi-choi_nga-quyen_mau.webp"
+    },
+    "day-quyen": {
+     "src": "assets/anim/nguoi-choi_nga-quyen.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 8,
+     "count": 4,
+     "foot": [
+      0.4238,
+      0.9828
+     ],
+     "pxPerMetre": 187.6,
+     "mask": "assets/anim/nguoi-choi_nga-quyen_mau.webp"
+    }
+   }
+  },
+  "kieu-phong": {
+   "ready": true,
+   "height": 2.1,
+   "pxPerMetre": 304.8,
+   "poses": {
+    "dung": {
+     "src": "assets/characters/kieu-phong_dung.webp",
+     "foot": [
+      0.517,
+      0.988
+     ],
+     "scale": 1
+    },
+    "chay": {
+     "src": "assets/characters/kieu-phong_chay.webp",
+     "foot": [
+      0.431,
+      0.986
+     ],
+     "scale": 1
+    },
+    "da": {
+     "src": "assets/characters/kieu-phong_da.webp",
+     "foot": [
+      0.499,
+      0.985
+     ],
+     "scale": 1
+    },
+    "danh": {
+     "src": "assets/characters/kieu-phong_danh.webp",
+     "foot": [
+      0.478,
+      0.984
+     ],
+     "scale": 1
+    },
+    "trung": {
+     "src": "assets/characters/kieu-phong_trung.webp",
+     "foot": [
+      0.576,
+      0.987
+     ],
+     "scale": 1
+    },
+    "chan-dung": {
+     "src": "assets/characters/kieu-phong_chan-dung.webp",
+     "foot": [
+      0.5,
+      1
+     ],
+     "scale": 1
+    },
+    "chan-dung-buon": {
+     "src": "assets/characters/kieu-phong_chan-dung-buon.webp",
+     "foot": [
+      0.5,
+      1
+     ],
+     "scale": 1
+    },
+    "chan-dung-gian": {
+     "src": "assets/characters/kieu-phong_chan-dung-gian.webp",
+     "foot": [
+      0.5,
+      1
+     ],
+     "scale": 1
+    }
+   },
+   "clips": {
+    "chay": {
+     "src": "assets/anim/kieu-phong_chay.webp",
+     "cols": 4,
+     "rows": 2,
+     "from": 0,
+     "count": 8,
+     "foot": [
+      0.4581,
+      0.9881
+     ],
+     "pxPerMetre": 246.1
+    },
+    "danh": {
+     "src": "assets/anim/kieu-phong_chieu.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 0,
+     "count": 4,
+     "foot": [
+      0.4809,
+      0.9828
+     ],
+     "pxPerMetre": 160.0,
+     "hit": 2
+    },
+    "danh-2": {
+     "src": "assets/anim/kieu-phong_chieu.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 4,
+     "count": 4,
+     "foot": [
+      0.4809,
+      0.9828
+     ],
+     "pxPerMetre": 160.0,
+     "hit": 2
+    },
+    "dung": {
+     "src": "assets/anim/kieu-phong_chieu.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 8,
+     "count": 4,
+     "foot": [
+      0.4809,
+      0.9828
+     ],
+     "pxPerMetre": 160.0
+    }
+   }
+  },
+  "cuu-ma-tri": {
+   "ready": true,
+   "height": 2.1,
+   "pxPerMetre": 304.8,
+   "poses": {
+    "dung": {
+     "src": "assets/characters/cuu-ma-tri_dung.webp",
+     "foot": [
+      0.489,
+      0.988
+     ],
+     "scale": 1
+    },
+    "chay": {
+     "src": "assets/characters/cuu-ma-tri_chay.webp",
+     "foot": [
+      0.503,
+      0.986
+     ],
+     "scale": 1
+    },
+    "da": {
+     "src": "assets/characters/cuu-ma-tri_da.webp",
+     "foot": [
+      0.431,
+      0.988
+     ],
+     "scale": 1,
+     "glint": [
+      [
+       0.36,
+       0.06
+      ],
+      [
+       0.9,
+       0.3
+      ]
+     ]
+    },
+    "danh": {
+     "src": "assets/characters/cuu-ma-tri_danh.webp",
+     "foot": [
+      0.464,
+      0.983
+     ],
+     "scale": 1
+    },
+    "dap": {
+     "src": "assets/characters/cuu-ma-tri_dap.webp",
+     "foot": [
+      0.512,
+      0.979
+     ],
+     "scale": 1
+    },
+    "dam": {
+     "src": "assets/characters/cuu-ma-tri_dam.webp",
+     "foot": [
+      0.462,
+      0.983
+     ],
+     "scale": 1
+    },
+    "goi": {
+     "src": "assets/characters/cuu-ma-tri_goi.webp",
+     "foot": [
+      0.52,
+      0.988
+     ],
+     "scale": 1,
+     "glint": [
+      [
+       0.17,
+       0.06
+      ],
+      [
+       0.87,
+       0.06
+      ]
+     ]
+    },
+    "trung": {
+     "src": "assets/characters/cuu-ma-tri_trung.webp",
+     "foot": [
+      0.794,
+      0.985
+     ],
+     "scale": 1
+    },
+    "chan-dung": {
+     "src": "assets/characters/cuu-ma-tri_chan-dung.webp",
+     "foot": [
+      0.5,
+      1
+     ],
+     "scale": 1
+    }
+   },
+   "clips": {
+    "chay": {
+     "src": "assets/anim/cuu-ma-tri_chay.webp",
+     "cols": 4,
+     "rows": 2,
+     "from": 0,
+     "count": 8,
+     "foot": [
+      0.4938,
+      0.9876
+     ],
+     "pxPerMetre": 235.1
+    },
+    "danh": {
+     "src": "assets/anim/cuu-ma-tri_chieu.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 0,
+     "count": 4,
+     "foot": [
+      0.5072,
+      0.9827
+     ],
+     "pxPerMetre": 152.4,
+     "hit": 2
+    },
+    "dap": {
+     "src": "assets/anim/cuu-ma-tri_chieu.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 4,
+     "count": 4,
+     "foot": [
+      0.5072,
+      0.9827
+     ],
+     "pxPerMetre": 152.4,
+     "hit": 2
+    },
+    "dam": {
+     "src": "assets/anim/cuu-ma-tri_chieu.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 8,
+     "count": 4,
+     "foot": [
+      0.5072,
+      0.9827
+     ],
+     "pxPerMetre": 152.4,
+     "hit": 2
+    },
+    "dung": {
+     "src": "assets/anim/cuu-ma-tri_dung.webp",
+     "cols": 4,
+     "rows": 2,
+     "from": 0,
+     "count": 4,
+     "foot": [
+      0.4976,
+      0.9881
+     ],
+     "pxPerMetre": 231.4
+    },
+    "goi": {
+     "src": "assets/anim/cuu-ma-tri_dung.webp",
+     "cols": 4,
+     "rows": 2,
+     "from": 4,
+     "count": 4,
+     "foot": [
+      0.4976,
+      0.9881
+     ],
+     "pxPerMetre": 231.4,
+     "hit": 2
+    }
+   }
+  },
+  "cuop-dao": {
+   "ready": true,
+   "height": 2.05,
+   "pxPerMetre": 312.2,
+   "poses": {
+    "dung": {
+     "src": "assets/characters/cuop-dao_dung.webp",
+     "foot": [
+      0.465,
+      0.988
+     ],
+     "scale": 1
+    },
+    "chay": {
+     "src": "assets/characters/cuop-dao_chay.webp",
+     "foot": [
+      0.056,
+      0.986
+     ],
+     "scale": 1
+    },
+    "da": {
+     "src": "assets/characters/cuop-dao_da.webp",
+     "foot": [
+      0.508,
+      0.987
+     ],
+     "scale": 1,
+     "glint": [
+      [
+       0.36,
+       0.06
+      ]
+     ]
+    },
+    "danh": {
+     "src": "assets/characters/cuop-dao_danh.webp",
+     "foot": [
+      0.464,
+      0.984
+     ],
+     "scale": 1
+    },
+    "trung": {
+     "src": "assets/characters/cuop-dao_trung.webp",
+     "foot": [
+      0.709,
+      0.986
+     ],
+     "scale": 1
+    }
+   },
+   "clips": {
+    "chay": {
+     "src": "assets/anim/cuop-dao_bo.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 0,
+     "count": 8,
+     "foot": [
+      0.4712,
+      0.9831
+     ],
+     "pxPerMetre": 178.9
+    },
+    "danh": {
+     "src": "assets/anim/cuop-dao_bo.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 8,
+     "count": 4,
+     "foot": [
+      0.4712,
+      0.9831
+     ],
+     "pxPerMetre": 178.9,
+     "hit": 2
+    },
+    "trung": {
+     "src": "assets/anim/cuop-dao_nga.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 0,
+     "count": 4,
+     "foot": [
+      0.473,
+      0.9824
+     ],
+     "pxPerMetre": 170.2
+    },
+    "nga": {
+     "src": "assets/anim/cuop-dao_nga.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 4,
+     "count": 4,
+     "foot": [
+      0.473,
+      0.9824
+     ],
+     "pxPerMetre": 170.2
+    },
+    "day": {
+     "src": "assets/anim/cuop-dao_nga.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 8,
+     "count": 4,
+     "foot": [
+      0.473,
+      0.9824
+     ],
+     "pxPerMetre": 170.2
+    }
+   }
+  },
+  "cuop-cung": {
+   "ready": true,
+   "height": 1.95,
+   "pxPerMetre": 328.2,
+   "poses": {
+    "dung": {
+     "src": "assets/characters/cuop-cung_dung.webp",
+     "foot": [
+      0.464,
+      0.988
+     ],
+     "scale": 1
+    },
+    "chay": {
+     "src": "assets/characters/cuop-cung_chay.webp",
+     "foot": [
+      0.064,
+      0.986
+     ],
+     "scale": 1
+    },
+    "da": {
+     "src": "assets/characters/cuop-cung_da.webp",
+     "foot": [
+      0.323,
+      0.988
+     ],
+     "scale": 1,
+     "glint": [
+      [
+       0.94,
+       0.29
+      ]
+     ]
+    },
+    "danh": {
+     "src": "assets/characters/cuop-cung_danh.webp",
+     "foot": [
+      0.4,
+      0.987
+     ],
+     "scale": 1
+    },
+    "trung": {
+     "src": "assets/characters/cuop-cung_trung.webp",
+     "foot": [
+      0.565,
+      0.986
+     ],
+     "scale": 1
+    }
+   },
+   "clips": {
+    "chay": {
+     "src": "assets/anim/cuop-cung_bo.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 0,
+     "count": 8,
+     "foot": [
+      0.5309,
+      0.983
+     ],
+     "pxPerMetre": 180.3
+    },
+    "danh": {
+     "src": "assets/anim/cuop-cung_bo.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 8,
+     "count": 4,
+     "foot": [
+      0.5309,
+      0.983
+     ],
+     "pxPerMetre": 180.3,
+     "hit": 2
+    },
+    "trung": {
+     "src": "assets/anim/cuop-cung_nga.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 0,
+     "count": 4,
+     "foot": [
+      0.4188,
+      0.9843
+     ],
+     "pxPerMetre": 201.3
+    },
+    "nga": {
+     "src": "assets/anim/cuop-cung_nga.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 4,
+     "count": 4,
+     "foot": [
+      0.4188,
+      0.9843
+     ],
+     "pxPerMetre": 201.3
+    },
+    "day": {
+     "src": "assets/anim/cuop-cung_nga.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 8,
+     "count": 4,
+     "foot": [
+      0.4188,
+      0.9843
+     ],
+     "pxPerMetre": 201.3
+    }
+   }
+  },
+  "de-tu-cai-bang": {
+   "ready": true,
+   "height": 2.05,
+   "pxPerMetre": 312.2,
+   "poses": {
+    "dung": {
+     "src": "assets/characters/de-tu-cai-bang_dung.webp",
+     "foot": [
+      0.512,
+      0.988
+     ],
+     "scale": 1
+    },
+    "chay": {
+     "src": "assets/characters/de-tu-cai-bang_chay.webp",
+     "foot": [
+      0.042,
+      0.986
+     ],
+     "scale": 1
+    },
+    "da": {
+     "src": "assets/characters/de-tu-cai-bang_da.webp",
+     "foot": [
+      0.569,
+      0.986
+     ],
+     "scale": 1,
+     "glint": [
+      [
+       0.05,
+       0.05
+      ]
+     ]
+    },
+    "danh": {
+     "src": "assets/characters/de-tu-cai-bang_danh.webp",
+     "foot": [
+      0.395,
+      0.984
+     ],
+     "scale": 1
+    },
+    "trung": {
+     "src": "assets/characters/de-tu-cai-bang_trung.webp",
+     "foot": [
+      0.221,
+      0.986
+     ],
+     "scale": 1
+    }
+   },
+   "clips": {
+    "chay": {
+     "src": "assets/anim/de-tu-cai-bang_bo.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 0,
+     "count": 8,
+     "foot": [
+      0.4754,
+      0.9822
+     ],
+     "pxPerMetre": 169.9
+    },
+    "danh": {
+     "src": "assets/anim/de-tu-cai-bang_bo.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 8,
+     "count": 4,
+     "foot": [
+      0.4754,
+      0.9822
+     ],
+     "pxPerMetre": 169.9,
+     "hit": 2
+    },
+    "trung": {
+     "src": "assets/anim/de-tu-cai-bang_nga.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 0,
+     "count": 4,
+     "foot": [
+      0.4192,
+      0.9819
+     ],
+     "pxPerMetre": 165.0
+    },
+    "nga": {
+     "src": "assets/anim/de-tu-cai-bang_nga.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 4,
+     "count": 4,
+     "foot": [
+      0.4192,
+      0.9819
+     ],
+     "pxPerMetre": 165.0
+    },
+    "day": {
+     "src": "assets/anim/de-tu-cai-bang_nga.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 8,
+     "count": 4,
+     "foot": [
+      0.4192,
+      0.9819
+     ],
+     "pxPerMetre": 165.0
+    }
+   }
+  },
+  "hao-khach": {
+   "ready": true,
+   "height": 1.95,
+   "pxPerMetre": 328.2,
+   "poses": {
+    "dung": {
+     "src": "assets/characters/hao-khach_dung.webp",
+     "foot": [
+      0.345,
+      0.988
+     ],
+     "scale": 1
+    },
+    "chay": {
+     "src": "assets/characters/hao-khach_chay.webp",
+     "foot": [
+      0.184,
+      0.986
+     ],
+     "scale": 1
+    },
+    "da": {
+     "src": "assets/characters/hao-khach_da.webp",
+     "foot": [
+      0.47,
+      0.986
+     ],
+     "scale": 1,
+     "glint": [
+      [
+       0.88,
+       0.18
+      ]
+     ]
+    },
+    "trung": {
+     "src": "assets/characters/hao-khach_trung.webp",
+     "foot": [
+      0.568,
+      0.986
+     ],
+     "scale": 1
+    },
+    "danh": {
+     "src": "assets/characters/hao-khach_danh.webp",
+     "foot": [
+      0.342,
+      0.986
+     ],
+     "scale": 1
+    },
+    "chan-dung": {
+     "src": "assets/characters/hao-khach_chan-dung.webp",
+     "foot": [
+      0.5,
+      1
+     ],
+     "scale": 1
+    }
+   },
+   "clips": {
+    "chay": {
+     "src": "assets/anim/hao-khach_bo.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 0,
+     "count": 8,
+     "foot": [
+      0.4128,
+      0.9825
+     ],
+     "pxPerMetre": 181.4
+    },
+    "danh": {
+     "src": "assets/anim/hao-khach_bo.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 8,
+     "count": 4,
+     "foot": [
+      0.4128,
+      0.9825
+     ],
+     "pxPerMetre": 181.4,
+     "hit": 2
+    },
+    "trung": {
+     "src": "assets/anim/hao-khach_nga.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 0,
+     "count": 4,
+     "foot": [
+      0.4558,
+      0.9825
+     ],
+     "pxPerMetre": 179.5
+    },
+    "nga": {
+     "src": "assets/anim/hao-khach_nga.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 4,
+     "count": 4,
+     "foot": [
+      0.4558,
+      0.9825
+     ],
+     "pxPerMetre": 179.5
+    },
+    "day": {
+     "src": "assets/anim/hao-khach_nga.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 8,
+     "count": 4,
+     "foot": [
+      0.4558,
+      0.9825
+     ],
+     "pxPerMetre": 179.5
+    }
+   }
+  },
+  "a-chau": {
+   "ready": true,
+   "height": 1.75,
+   "pxPerMetre": 365.7,
+   "poses": {
+    "dung": {
+     "src": "assets/characters/a-chau_dung.webp",
+     "foot": [
+      0.479,
+      0.988
+     ],
+     "scale": 1
+    },
+    "chan-dung": {
+     "src": "assets/characters/a-chau_chan-dung.webp",
+     "foot": [
+      0.5,
+      1
+     ],
+     "scale": 1
+    }
+   }
+  },
+  "doan-du": {
+   "ready": true,
+   "height": 1.9,
+   "pxPerMetre": 336.8,
+   "poses": {
+    "dung": {
+     "src": "assets/characters/doan-du_dung.webp",
+     "foot": [
+      0.474,
+      0.988
+     ],
+     "scale": 1
+    },
+    "chan-dung": {
+     "src": "assets/characters/doan-du_chan-dung.webp",
+     "foot": [
+      0.5,
+      1
+     ],
+     "scale": 1
+    }
+   }
+  },
+  "khang-man": {
+   "ready": true,
+   "height": 1.75,
+   "pxPerMetre": 365.7,
+   "poses": {
+    "dung": {
+     "src": "assets/characters/khang-man_dung.webp",
+     "foot": [
+      0.456,
+      0.988
+     ],
+     "scale": 1
+    },
+    "chan-dung": {
+     "src": "assets/characters/khang-man_chan-dung.webp",
+     "foot": [
+      0.5,
+      1
+     ],
+     "scale": 1
+    }
+   }
+  },
+  "chu-quan": {
+   "ready": true,
+   "height": 1.75,
+   "pxPerMetre": 365.7,
+   "poses": {
+    "dung": {
+     "src": "assets/characters/chu-quan_dung.webp",
+     "foot": [
+      0.481,
+      0.988
+     ],
+     "scale": 1
+    },
+    "chan-dung": {
+     "src": "assets/characters/chu-quan_chan-dung.webp",
+     "foot": [
+      0.5,
+      1
+     ],
+     "scale": 1
+    }
+   }
+  },
+  "toan-quan-thanh": {
+   "ready": true,
+   "height": 1.9,
+   "pxPerMetre": 336.8,
+   "poses": {
+    "dung": {
+     "src": "assets/characters/toan-quan-thanh_dung.webp",
+     "foot": [
+      0.377,
+      0.988
+     ],
+     "scale": 1
+    },
+    "chan-dung": {
+     "src": "assets/characters/toan-quan-thanh_chan-dung.webp",
+     "foot": [
+      0.5,
+      1
+     ],
+     "scale": 1
+    }
+   }
+  },
+  "tho-ren": {
+   "ready": true,
+   "height": 2.0,
+   "pxPerMetre": 320.0,
+   "poses": {
+    "dung": {
+     "src": "assets/characters/tho-ren_dung.webp",
+     "foot": [
+      0.535,
+      0.988
+     ],
+     "scale": 1
+    },
+    "chan-dung": {
+     "src": "assets/characters/tho-ren_chan-dung.webp",
+     "foot": [
+      0.5,
+      1
+     ],
+     "scale": 1
+    }
+   }
+  },
+  "thay-thuoc": {
+   "ready": true,
+   "height": 1.9,
+   "pxPerMetre": 336.8,
+   "poses": {
+    "dung": {
+     "src": "assets/characters/thay-thuoc_dung.webp",
+     "foot": [
+      0.485,
+      0.988
+     ],
+     "scale": 1
+    },
+    "chan-dung": {
+     "src": "assets/characters/thay-thuoc_chan-dung.webp",
+     "foot": [
+      0.5,
+      1
+     ],
+     "scale": 1
+    }
+   }
+  },
+  "ke-chuyen": {
+   "ready": true,
+   "height": 1.9,
+   "pxPerMetre": 336.8,
+   "poses": {
+    "dung": {
+     "src": "assets/characters/ke-chuyen_dung.webp",
+     "foot": [
+      0.418,
+      0.988
+     ],
+     "scale": 1
+    },
+    "chan-dung": {
+     "src": "assets/characters/ke-chuyen_chan-dung.webp",
+     "foot": [
+      0.5,
+      1
+     ],
+     "scale": 1
+    }
+   }
+  },
+  "tiet-mo-hoa": {
+   "ready": true,
+   "height": 1.9,
+   "pxPerMetre": 336.8,
+   "poses": {
+    "dung": {
+     "src": "assets/characters/tiet-mo-hoa_dung.webp",
+     "foot": [
+      0.5,
+      0.988
+     ],
+     "scale": 1
+    },
+    "chan-dung": {
+     "src": "assets/characters/tiet-mo-hoa_chan-dung.webp",
+     "foot": [
+      0.5,
+      1
+     ],
+     "scale": 1
+    }
+   }
+  },
+  "dau-linh-cuop": {
+   "height": 2.3,
+   "poses": {
+    "dung": {
+     "src": "assets/characters/dau-linh-cuop_dung.webp",
+     "foot": [
+      0.4764,
+      0.9831
+     ],
+     "scale": 1
+    }
+   },
+   "clips": {
+    "chay": {
+     "src": "assets/anim/dau-linh-cuop_bo.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 0,
+     "count": 8,
+     "foot": [
+      0.4764,
+      0.9831
+     ],
+     "pxPerMetre": 152.2
+    },
+    "danh": {
+     "src": "assets/anim/dau-linh-cuop_bo.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 8,
+     "count": 4,
+     "foot": [
+      0.4764,
+      0.9831
+     ],
+     "pxPerMetre": 152.2,
+     "hit": 2
+    },
+    "dung": {
+     "src": "assets/anim/dau-linh-cuop_bo.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 11,
+     "count": 1,
+     "foot": [
+      0.4764,
+      0.9831
+     ],
+     "pxPerMetre": 152.2
+    }
+   },
+   "pxPerMetre": 152.2
+  },
+  "dau-linh-kiem": {
+   "height": 2.3,
+   "poses": {
+    "dung": {
+     "src": "assets/characters/dau-linh-kiem_dung.webp",
+     "foot": [
+      0.4223,
+      0.9825
+     ],
+     "scale": 1
+    }
+   },
+   "clips": {
+    "chay": {
+     "src": "assets/anim/dau-linh-kiem_bo.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 0,
+     "count": 8,
+     "foot": [
+      0.4223,
+      0.9825
+     ],
+     "pxPerMetre": 150.8
+    },
+    "danh": {
+     "src": "assets/anim/dau-linh-kiem_bo.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 8,
+     "count": 4,
+     "foot": [
+      0.4223,
+      0.9825
+     ],
+     "pxPerMetre": 150.8,
+     "hit": 2
+    },
+    "dung": {
+     "src": "assets/anim/dau-linh-kiem_bo.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 11,
+     "count": 1,
+     "foot": [
+      0.4223,
+      0.9825
+     ],
+     "pxPerMetre": 150.8
+    }
+   },
+   "pxPerMetre": 150.8
+  },
+  "tieu-thao": {
+   "height": 1.75,
+   "poses": {
+    "dung": {
+     "src": "assets/characters/tieu-thao_dung.webp",
+     "foot": [
+      0.4517,
+      0.9826
+     ],
+     "scale": 1
+    },
+    "chan-dung": {
+     "src": "assets/characters/tieu-thao_chan-dung.webp",
+     "foot": [
+      0.5,
+      1
+     ],
+     "scale": 1
+    }
+   },
+   "clips": {
+    "chay": {
+     "src": "assets/anim/tieu-thao_bo.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 0,
+     "count": 8,
+     "foot": [
+      0.4517,
+      0.9826
+     ],
+     "pxPerMetre": 201.2
+    },
+    "danh": {
+     "src": "assets/anim/tieu-thao_bo.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 8,
+     "count": 4,
+     "foot": [
+      0.4517,
+      0.9826
+     ],
+     "pxPerMetre": 201.2,
+     "hit": 2
+    },
+    "dung": {
+     "src": "assets/anim/tieu-thao_bo.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 11,
+     "count": 1,
+     "foot": [
+      0.4517,
+      0.9826
+     ],
+     "pxPerMetre": 201.2
+    }
+   },
+   "pxPerMetre": 201.2,
+   "ready": true
+  },
+  "thach-luc": {
+   "height": 2.05,
+   "poses": {
+    "dung": {
+     "src": "assets/characters/thach-luc_dung.webp",
+     "foot": [
+      0.4998,
+      0.9825
+     ],
+     "scale": 1
+    },
+    "chan-dung": {
+     "src": "assets/characters/thach-luc_chan-dung.webp",
+     "foot": [
+      0.5,
+      1
+     ],
+     "scale": 1
+    },
+    "quy": {
+     "src": "assets/characters/thach-luc_quy.webp",
+     "foot": [
+      0.5,
+      0.98
+     ],
+     "scale": 1
+    }
+   },
+   "clips": {
+    "chay": {
+     "src": "assets/anim/thach-luc_bo.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 0,
+     "count": 8,
+     "foot": [
+      0.4998,
+      0.9825
+     ],
+     "pxPerMetre": 170.7
+    },
+    "danh": {
+     "src": "assets/anim/thach-luc_bo.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 8,
+     "count": 4,
+     "foot": [
+      0.4998,
+      0.9825
+     ],
+     "pxPerMetre": 170.7,
+     "hit": 2
+    },
+    "dung": {
+     "src": "assets/anim/thach-luc_bo.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 11,
+     "count": 1,
+     "foot": [
+      0.4998,
+      0.9825
+     ],
+     "pxPerMetre": 170.7
+    }
+   },
+   "pxPerMetre": 170.7,
+   "ready": true
+  },
+  "vo-tang": {
+   "height": 2.2,
+   "poses": {
+    "dung": {
+     "src": "assets/characters/vo-tang_dung.webp",
+     "foot": [
+      0.4974,
+      0.9827
+     ],
+     "scale": 1
+    }
+   },
+   "clips": {
+    "chay": {
+     "src": "assets/anim/vo-tang_bo.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 0,
+     "count": 8,
+     "foot": [
+      0.4974,
+      0.9827
+     ],
+     "pxPerMetre": 161.5
+    },
+    "danh": {
+     "src": "assets/anim/vo-tang_bo.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 8,
+     "count": 4,
+     "foot": [
+      0.4974,
+      0.9827
+     ],
+     "pxPerMetre": 161.5,
+     "hit": 2
+    },
+    "dung": {
+     "src": "assets/anim/vo-tang_bo.webp",
+     "cols": 4,
+     "rows": 3,
+     "from": 11,
+     "count": 1,
+     "foot": [
+      0.4974,
+      0.9827
+     ],
+     "pxPerMetre": 161.5
+    }
+   },
+   "pxPerMetre": 161.5
+  },
+  "huyen-kho": {
+   "height": 2.1,
+   "pxPerMetre": 170.7,
+   "poses": {
+    "dung": {
+     "src": "assets/characters/huyen-kho_dung.webp",
+     "foot": [
+      0.5,
+      0.98
+     ],
+     "scale": 1
+    },
+    "chan-dung": {
+     "src": "assets/characters/huyen-kho_chan-dung.webp",
+     "foot": [
+      0.5,
+      1
+     ],
+     "scale": 1
+    }
+   },
+   "clips": {},
+   "ready": true
+  }
+ },
+ "objects": {
+  "san-nen": {
+   "src": "assets/objects/san-nen.webp",
+   "ready": true,
+   "width": 5
+  },
+  "quan-ruou": {
+   "src": "assets/objects/quan-ruou.webp",
+   "ready": true,
+   "width": 19,
+   "foot": [
+    0.5,
+    1
+   ]
+  },
+  "den-long": {
+   "src": "assets/objects/den-long.webp",
+   "ready": true,
+   "height": 2.7,
+   "foot": [
+    0.5,
+    1
+   ]
+  },
+  "vo-ruou": {
+   "src": "assets/objects/vo-ruou.webp",
+   "ready": true,
+   "width": 1.7,
+   "foot": [
+    0.5,
+    1
+   ]
+  },
+  "ban-ghe": {
+   "src": "assets/objects/ban-ghe.webp",
+   "ready": true,
+   "width": 2.6,
+   "foot": [
+    0.5,
+    1
+   ]
+  },
+  "nen-nui": {
+   "src": "assets/objects/nen-nui.webp",
+   "ready": true,
+   "width": 9
+  },
+  "nen-rung": {
+   "src": "assets/objects/nen-rung.webp",
+   "ready": true,
+   "width": 9
+  },
+  "nen-trang": {
+   "src": "assets/objects/nen-trang.webp",
+   "ready": true,
+   "width": 6
+  },
+  "cong-trang": {
+   "src": "assets/objects/cong-trang.webp",
+   "ready": true,
+   "width": 16,
+   "foot": [
+    0.5,
+    1
+   ]
+  },
+  "cay-hanh": {
+   "src": "assets/objects/cay-hanh.webp",
+   "ready": true,
+   "width": 7,
+   "foot": [
+    0.5,
+    1
+   ]
+  },
+  "thong-da": {
+   "src": "assets/objects/thong-da.webp",
+   "ready": true,
+   "width": 7,
+   "foot": [
+    0.5,
+    1
+   ]
+  },
+  "nha-dan": {
+   "src": "assets/objects/nha-dan.webp",
+   "ready": true,
+   "width": 9,
+   "foot": [
+    0.5,
+    1
+   ]
+  },
+  "hang-rao": {
+   "src": "assets/objects/hang-rao.webp",
+   "ready": true,
+   "width": 5,
+   "foot": [
+    0.5,
+    1
+   ]
+  },
+  "bui-co": {
+   "src": "assets/objects/bui-co.webp",
+   "ready": true,
+   "width": 2.2,
+   "foot": [
+    0.5,
+    1
+   ]
+  },
+  "tang-da": {
+   "src": "assets/objects/tang-da.webp",
+   "ready": true,
+   "width": 2.6,
+   "foot": [
+    0.5,
+    1
+   ]
+  },
+  "xe-do": {
+   "src": "assets/objects/xe-do.webp",
+   "ready": true,
+   "width": 4,
+   "foot": [
+    0.5,
+    1
+   ]
+  },
+  "bia-da": {
+   "src": "assets/objects/bia-da.webp",
+   "ready": true,
+   "width": 1.4,
+   "foot": [
+    0.5,
+    1
+   ]
+  },
+  "da-lon": {
+   "src": "assets/objects/da-lon.webp",
+   "ready": true,
+   "width": 3.4,
+   "foot": [
+    0.5,
+    1
+   ]
+  },
+  "cay-hanh-co": {
+   "src": "assets/objects/cay-hanh-co.webp",
+   "ready": true,
+   "width": 15,
+   "foot": [
+    0.5,
+    1
+   ]
+  },
+  "chua-thieu-lam": {
+   "src": "assets/objects/chua-thieu-lam.webp",
+   "ready": true,
+   "width": 21,
+   "foot": [
+    0.5,
+    1
+   ]
+  },
+  "nha-tranh": {
+   "src": "assets/objects/nha-tranh.webp",
+   "ready": true,
+   "width": 10,
+   "foot": [
+    0.5,
+    1
+   ]
+  },
+  "cay-lieu": {
+   "src": "assets/objects/cay-lieu.webp",
+   "ready": true,
+   "width": 7.5,
+   "foot": [
+    0.5,
+    1
+   ]
+  },
+  "bui-truc": {
+   "src": "assets/objects/bui-truc.webp",
+   "ready": true,
+   "width": 4.6,
+   "foot": [
+    0.5,
+    1
+   ]
+  },
+  "lu-huong": {
+   "src": "assets/objects/lu-huong.webp",
+   "ready": true,
+   "width": 2.8,
+   "foot": [
+    0.5,
+    1
+   ]
+  }
+ },
+ "illustrations": {
+  "dau-rong": {
+   "src": "assets/illustrations/dau-rong.webp",
+   "ready": true,
+   "width": 3.3
+  },
+  "bia": {
+   "src": "assets/illustrations/bia.webp",
+   "ready": true
+  },
+  "mo-dau": {
+   "src": "assets/illustrations/mo-dau.webp",
+   "ready": true
+  },
+  "uong-ruou": {
+   "src": "assets/illustrations/uong-ruou.webp",
+   "ready": true
+  },
+  "ket-hoi-1": {
+   "src": "assets/illustrations/ket-hoi-1.webp",
+   "ready": true
+  },
+  "thieu-lam": {
+   "src": "assets/illustrations/thieu-lam.webp",
+   "ready": true
+  },
+  "doan-giao": {
+   "src": "assets/illustrations/doan-giao.webp",
+   "ready": true
+  }
+ },
+ "audio": {
+  "dao-vung-1": {
+   "src": "assets/audio/dao-vung-1.ogg",
+   "ready": true
+  },
+  "dao-vung-2": {
+   "src": "assets/audio/dao-vung-2.ogg",
+   "ready": true
+  },
+  "dao-vung-3": {
+   "src": "assets/audio/dao-vung-3.ogg",
+   "ready": true
+  },
+  "dao-vung-4": {
+   "src": "assets/audio/dao-vung-4.ogg",
+   "ready": true
+  },
+  "dao-vung-manh-1": {
+   "src": "assets/audio/dao-vung-manh-1.ogg",
+   "ready": true
+  },
+  "dao-vung-manh-2": {
+   "src": "assets/audio/dao-vung-manh-2.ogg",
+   "ready": true
+  },
+  "dao-trung-1": {
+   "src": "assets/audio/dao-trung-1.ogg",
+   "ready": true
+  },
+  "dao-trung-2": {
+   "src": "assets/audio/dao-trung-2.ogg",
+   "ready": true
+  },
+  "dao-trung-3": {
+   "src": "assets/audio/dao-trung-3.ogg",
+   "ready": true
+  },
+  "dao-trung-4": {
+   "src": "assets/audio/dao-trung-4.ogg",
+   "ready": true
+  },
+  "dao-trung-manh-1": {
+   "src": "assets/audio/dao-trung-manh-1.ogg",
+   "ready": true
+  },
+  "dao-trung-manh-2": {
+   "src": "assets/audio/dao-trung-manh-2.ogg",
+   "ready": true
+  },
+  "quyen-vung-1": {
+   "src": "assets/audio/quyen-vung-1.ogg",
+   "ready": true
+  },
+  "quyen-vung-2": {
+   "src": "assets/audio/quyen-vung-2.ogg",
+   "ready": true
+  },
+  "quyen-vung-3": {
+   "src": "assets/audio/quyen-vung-3.ogg",
+   "ready": true
+  },
+  "quyen-vung-4": {
+   "src": "assets/audio/quyen-vung-4.ogg",
+   "ready": true
+  },
+  "quyen-vung-manh-1": {
+   "src": "assets/audio/quyen-vung-manh-1.ogg",
+   "ready": true
+  },
+  "quyen-vung-manh-2": {
+   "src": "assets/audio/quyen-vung-manh-2.ogg",
+   "ready": true
+  },
+  "quyen-trung-1": {
+   "src": "assets/audio/quyen-trung-1.ogg",
+   "ready": true
+  },
+  "quyen-trung-2": {
+   "src": "assets/audio/quyen-trung-2.ogg",
+   "ready": true
+  },
+  "quyen-trung-3": {
+   "src": "assets/audio/quyen-trung-3.ogg",
+   "ready": true
+  },
+  "quyen-trung-4": {
+   "src": "assets/audio/quyen-trung-4.ogg",
+   "ready": true
+  },
+  "quyen-trung-manh-1": {
+   "src": "assets/audio/quyen-trung-manh-1.ogg",
+   "ready": true
+  },
+  "quyen-trung-manh-2": {
+   "src": "assets/audio/quyen-trung-manh-2.ogg",
+   "ready": true
+  },
+  "khang-long-tu": {
+   "src": "assets/audio/khang-long-tu.ogg",
+   "ready": true
+  },
+  "khang-long-ra": {
+   "src": "assets/audio/khang-long-ra.ogg",
+   "ready": true
+  },
+  "khang-long-trung": {
+   "src": "assets/audio/khang-long-trung.ogg",
+   "ready": true
+  },
+  "ly-suong-tu": {
+   "src": "assets/audio/ly-suong-tu.ogg",
+   "ready": true
+  },
+  "ly-suong-ra": {
+   "src": "assets/audio/ly-suong-ra.ogg",
+   "ready": true
+  },
+  "ly-suong-trung": {
+   "src": "assets/audio/ly-suong-trung.ogg",
+   "ready": true
+  },
+  "cam-long-tu": {
+   "src": "assets/audio/cam-long-tu.ogg",
+   "ready": true
+  },
+  "cam-long-ra": {
+   "src": "assets/audio/cam-long-ra.ogg",
+   "ready": true
+  },
+  "cam-long-trung": {
+   "src": "assets/audio/cam-long-trung.ogg",
+   "ready": true
+  },
+  "thai-to-tu": {
+   "src": "assets/audio/thai-to-tu.ogg",
+   "ready": true
+  },
+  "thai-to-ra-1": {
+   "src": "assets/audio/thai-to-ra-1.ogg",
+   "ready": true
+  },
+  "thai-to-trung-1": {
+   "src": "assets/audio/thai-to-trung-1.ogg",
+   "ready": true
+  },
+  "thai-to-ra-2": {
+   "src": "assets/audio/thai-to-ra-2.ogg",
+   "ready": true
+  },
+  "thai-to-trung-2": {
+   "src": "assets/audio/thai-to-trung-2.ogg",
+   "ready": true
+  },
+  "thai-to-ra-3": {
+   "src": "assets/audio/thai-to-ra-3.ogg",
+   "ready": true
+  },
+  "thai-to-trung-3": {
+   "src": "assets/audio/thai-to-trung-3.ogg",
+   "ready": true
+  },
+  "ngu-ho-tu": {
+   "src": "assets/audio/ngu-ho-tu.ogg",
+   "ready": true
+  },
+  "ngu-ho-ra": {
+   "src": "assets/audio/ngu-ho-ra.ogg",
+   "ready": true
+  },
+  "ngu-ho-trung": {
+   "src": "assets/audio/ngu-ho-trung.ogg",
+   "ready": true
+  },
+  "dash": {
+   "src": "assets/audio/dash.ogg",
+   "ready": true
+  },
+  "dodge": {
+   "src": "assets/audio/dodge.ogg",
+   "ready": true
+  },
+  "counter": {
+   "src": "assets/audio/counter.ogg",
+   "ready": true
+  },
+  "hurt-1": {
+   "src": "assets/audio/hurt-1.ogg",
+   "ready": true
+  },
+  "hurt-2": {
+   "src": "assets/audio/hurt-2.ogg",
+   "ready": true
+  },
+  "arrow": {
+   "src": "assets/audio/arrow.ogg",
+   "ready": true
+  },
+  "chop-dao-1": {
+   "src": "assets/audio/chop-dao-1.ogg",
+   "ready": true
+  },
+  "chop-dao-2": {
+   "src": "assets/audio/chop-dao-2.ogg",
+   "ready": true
+  },
+  "chop-kiem-1": {
+   "src": "assets/audio/chop-kiem-1.ogg",
+   "ready": true
+  },
+  "chop-kiem-2": {
+   "src": "assets/audio/chop-kiem-2.ogg",
+   "ready": true
+  },
+  "chop-gay-1": {
+   "src": "assets/audio/chop-gay-1.ogg",
+   "ready": true
+  },
+  "chop-gay-2": {
+   "src": "assets/audio/chop-gay-2.ogg",
+   "ready": true
+  },
+  "slam": {
+   "src": "assets/audio/slam.ogg",
+   "ready": true
+  },
+  "quake": {
+   "src": "assets/audio/quake.ogg",
+   "ready": true
+  },
+  "blade": {
+   "src": "assets/audio/blade.ogg",
+   "ready": true
+  },
+  "dot": {
+   "src": "assets/audio/dot.ogg",
+   "ready": true
+  },
+  "talk": {
+   "src": "assets/audio/talk.ogg",
+   "ready": true
+  },
+  "win": {
+   "src": "assets/audio/win.ogg",
+   "ready": true
+  },
+  "lose": {
+   "src": "assets/audio/lose.ogg",
+   "ready": true
+  },
+  "tell": {
+   "src": "assets/audio/tell.ogg",
+   "ready": true
+  },
+  "empty": {
+   "src": "assets/audio/empty.ogg",
+   "ready": true
+  },
+  "gong": {
+   "src": "assets/audio/gong.ogg",
+   "ready": true
+  }
+ },
+ "effects": {
+  "muc": {
+   "src": "assets/effects/muc.webp",
+   "ready": true,
+   "cols": 4,
+   "rows": 2,
+   "cells": {
+    "chem": 0,
+    "chem-len": 1,
+    "vong": 2,
+    "dam": 3,
+    "no": 4,
+    "chuong": 5,
+    "bang": 6,
+    "bui": 7
+   }
+  },
+  "khang-long": {
+   "src": "assets/effects/khang-long.webp",
+   "ready": true,
+   "cols": 4,
+   "rows": 3,
+   "count": 12
+  },
+  "ly-suong": {
+   "src": "assets/effects/ly-suong.webp",
+   "ready": true,
+   "cols": 4,
+   "rows": 3,
+   "count": 12
+  },
+  "cam-long": {
+   "src": "assets/effects/cam-long.webp",
+   "ready": true,
+   "cols": 4,
+   "rows": 3,
+   "count": 12
+  },
+  "thai-to": {
+   "src": "assets/effects/thai-to.webp",
+   "ready": true,
+   "cols": 4,
+   "rows": 3,
+   "count": 12
+  },
+  "ngu-ho": {
+   "src": "assets/effects/ngu-ho.webp",
+   "ready": true,
+   "cols": 4,
+   "rows": 3,
+   "count": 12
+  },
+  "no-don": {
+   "src": "assets/effects/no-don.webp",
+   "ready": true,
+   "cols": 4,
+   "rows": 3,
+   "count": 12
+  },
+  "van-suc": {
+   "src": "assets/effects/van-suc.webp",
+   "ready": true,
+   "cols": 4,
+   "rows": 3,
+   "count": 12
+  }
+ }
+}

@@ -1,0 +1,4 @@
+STYLE: Chinese ink wash painting (shuimo) for a wuxia novel, same line, faces and rendering as the reference images: confident dark ink outlines, dry brush, muted blue-grey night, warm firelight as the only strong colour. Northern Song China.
+SUBJECT: the great farewell at the Heroes' Manor. The big hero from the reference image stands alone in the middle of a torch-lit courtyard, raising a wide wine bowl high in one hand, head thrown back, robe blowing in the wind. All around him a wide ring of dozens of armed martial heroes, each holding a bowl, swords and sabres at their sides, faces hard, long banners without writing in the rain. Broken bowls on the ground.
+CANVAS: landscape 1536x1024, one full painting to the edges; keep the lower quarter calm and dark because a dialogue box covers it.
+AVOID: any text, letters, seal, frame, blood, modern items, Japanese dress or architecture, photo or 3D look, resemblance to any real actor.

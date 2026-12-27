@@ -1,0 +1,7 @@
+STYLE: Chinese ink wash painting (shuimo) for a wuxia game: confident dark ink outlines of varying width, dry-brush texture, two or three flat tones per area, muted ink black and cold blue-grey. Same line, light and rendering as the reference images. Northern Song China, a damp night.
+REFERENCES: use the reference images for style, light and viewing angle only. The rock has the same dark blue-grey stone, flat facets and rough ink edge as the rocks under the pine in the first reference, but no tree and no roots.
+SUBJECT: one large mountain boulder with two smaller stones leaning against its right side: angular broken facets, a pale worn top, dark cracks, a thin patch of dull moss on the left shoulder. A heavy, wide, asymmetrical silhouette, higher on the left.
+CANVAS: one single group, complete, filling the canvas with a small margin on every side, nothing cropped. Fully transparent background with a clean hard edge, no ground, no shadow, no mist.
+VIEW: landscape 1536x1024, seen straight from the front and very slightly from above so the top facet shows, nearly flat lower edge.
+LIGHT: soft cold night light from above: top facets pale, side facets mid grey, lower facets almost black.
+AVOID: any text, carved letters, seal, logo, frame, face shapes in the stone, tree, roots, grass, water, painted rain streaks or falling drops, people, animals, modern items, photo or 3D render look.

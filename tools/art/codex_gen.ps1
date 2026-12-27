@@ -139,6 +139,9 @@ $dir = Split-Path $outPath; New-Item -ItemType Directory -Force -Path $dir | Out
 $stem = [IO.Path]::GetFileNameWithoutExtension($outPath); $target = $outPath; $v = 2
 while (Test-Path -LiteralPath $target) { $target = Join-Path $dir "$stem-v$v.png"; $v++ }
 Copy-Item -LiteralPath $result -Destination $target
+# The image is saved: clear this run's temp folder (its own files only) so the system drive does not fill up.
+Get-ChildItem -LiteralPath $work -File -Force | Remove-Item -Force -ErrorAction SilentlyContinue
+if (-not (Get-ChildItem -LiteralPath $work -Force)) { Remove-Item -LiteralPath $work -Force -ErrorAction SilentlyContinue }
 Write-Output "SAVED: $($target.Substring($root.Length + 1).Replace('\', '/'))"
 Write-Output "SIZE: ${w}x${h}  ALPHA_CHANNEL: $alpha"
 exit 0

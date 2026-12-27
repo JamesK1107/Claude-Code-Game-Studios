@@ -4,28 +4,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Giang Hồ Vô Danh: trận thử</title>
+<title>Giang Hồ Vô Danh</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="view/style.css">
 </head>
 <body>
 <canvas id="game"></canvas>
+<div id="vignette"></div>
 <div id="hud" hidden>
-  <div id="health"><span>Máu</span><div class="bar"><i id="hpLag"></i><i id="hpFill"></i></div><b id="hpText"></b></div>
-  <div id="energy" hidden><span id="dots"></span><div class="bar"><i id="forceFill"></i></div><span>Q Giáng Long</span></div>
+  <div id="health"><div class="bar"><i id="hpLag"></i><i id="hpFill"></i></div><b id="hpText"></b></div>
+  <div id="energy" hidden><span id="dots"></span><div class="bar"><i id="forceFill"></i></div></div>
+  <div id="level"></div>
+  <div id="slots"></div>
+  <div id="prompt" hidden></div>
+  <div id="markers"></div>
+  <canvas id="map" title="Phím N bật tắt"></canvas>
   <div id="wave"></div>
-  <div id="counterReady">Phản kích!</div>
-  <div id="boss" hidden><span>Kim Luân Pháp Vương</span><div class="bar"><i id="bossLag"></i><i id="bossFill"></i><u></u></div></div>
+  <div id="lesson" hidden></div>
+  <div id="boss" hidden><span id="bossName">Cưu Ma Trí</span><div class="bar"><i id="bossLag"></i><i id="bossFill"></i><u></u></div></div>
   <div id="combo"><b></b><span>liên trảm</span></div>
-  <div id="keys">WASD chạy &nbsp; Chuột ngắm &nbsp; Chuột trái đánh &nbsp; Space lướt</div>
+  <div id="keys">WASD chạy &nbsp; Chuột trái đánh, giữ: tuyệt kỹ &nbsp; Space lướt &nbsp; 1 thuốc &nbsp; X đổi vũ khí &nbsp; Tab nhân vật &nbsp; N bản đồ</div>
 </div>
+<button id="sheet" type="button" tabindex="-1" hidden></button>
 <button id="shake" type="button" tabindex="-1"></button>
+<button id="mute" type="button" tabindex="-1" title="Phím M"></button>
 <div id="banner"></div>
 <div id="skillName">Kháng Long Hữu Hối</div>
-<div id="intro" hidden><div id="portrait"></div><h2>Kim Luân<br>Pháp Vương</h2></div>
+<div id="intro" hidden><div id="portrait"></div><h2>Cưu<br>Ma Trí</h2></div>
 <div id="talk" hidden><b></b><p></p><span>Space đi tiếp</span></div>
 <div id="hurt"></div>
-<div id="screen"><h1></h1><p id="stats"></p><p id="hint"></p></div>
+<div id="picture" hidden></div>
+<div id="fade"></div>
+<div id="title"><h1>Giang Hồ<br>Vô Danh</h1><p id="loading">Đang tải…</p><div id="menu" hidden><button id="continue" type="button">Chơi tiếp</button><button id="new" type="button">Chơi mới</button></div><p id="credit">Nhạc: Lotus Pond, Dragon Dance (BiteMe Games, CC0) · Imperial China Cinematic by Shane Ivers, silvermansound.com, CC BY 4.0</p></div>
+<div id="screen" hidden><h1></h1><p id="stats"></p><p id="hint"></p></div>
 <script src="vendor/effekseer.min.js"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 <script type="module" src="main.js"></script>

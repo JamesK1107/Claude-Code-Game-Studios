@@ -1,0 +1,16 @@
+TASK: one sheet of 9 separate item icons for equipment.
+STYLE: premium hand-painted game icons for a Chinese martial arts RPG: rich painterly rendering, clear light from the upper left, strong readable silhouette at 48 pixels, dark ink outline, warm highlights, slightly worn real materials. All icons look made by the same artist. Never flat vector art, never clip art, never a photo.
+LAYOUT: square 1024x1024, an exact invisible grid of 3 columns and 3 rows, read left to right, then top to bottom. One icon centred in each cell, filling about 80 percent of it, long weapons placed diagonally from lower left to upper right.
+ICONS:
+1. a plain woodcutter-like long broad chopping blade (pu dao) with a short plain wooden grip wrapped in cord, dull grey steel, nicks on the edge
+2. an elegant curved wild-goose-feather sabre (yanling dao), slim mirror-bright steel with a cool blue sheen, dark blue wrapped grip, silver round guard
+3. a mighty broad ghost-head sabre, very wide dark patterned steel blade with a glowing ember-red edge, gold beast-head guard, red silk tassel
+4. a pair of fists-worth of plain linen hand wraps, one rolled bandage and one loose strip
+5. a pair of dark iron-studded leather fist guards with cool steel knuckle plates and blue lacing
+6. a pair of magnificent gold and bronze gauntlets forged a hundred times, dragon-scale plates, a red gem, faint warm glow
+7. a simple folded teal cloth martial jacket with a pale jade sash
+8. a brown hardened leather lamellar vest with red cords and bronze buckles
+9. a splendid golden silk-and-scale vest, fine golden scales, crimson collar and sash, faint warm glow
+Row by row the items grow from poor to precious, left to right: grey and plain, then fine with cool blue accents, then legendary with gold and red.
+BACKGROUND: fully transparent, no tile, no frame, no slot, no shadow on the ground.
+AVOID: text, letters, numbers, grid lines, borders, people, hands, objects touching or crossing into a neighbouring cell, flat shapes, Japanese katana, European armour.

@@ -1,5 +1,5 @@
 // PROTOTYPE - NOT FOR PRODUCTION
-// Tiếng tạm, tổng hợp bằng WebAudio, không cần file.
+// Tiếng tạm, tổng hợp bằng WebAudio. Có file khai báo trong art.json thì dùng file, theo cùng tên.
 export function createAudio(cfg) {
   let ctx;
   let out;
@@ -58,7 +58,7 @@ export function createAudio(cfg) {
     dot: () => { for (const [i, f] of [660, 990].entries()) tone({ type: 'triangle', from: f, to: f, time: 0.3, gain: 0.26, delay: i * 0.07 }); },
     talk: () => { for (const [i, f] of [294, 392].entries()) tone({ type: 'triangle', from: f, to: f, time: 0.6, gain: 0.26, delay: i * 0.15 }); },
     tell: () => { tone({ type: 'triangle', from: 520, to: 780, time: 0.16, gain: 0.3 }); tone({ type: 'triangle', from: 526, to: 790, time: 0.16, gain: 0.2 }); },
-    ring: () => { for (const f of [940, 1410]) tone({ type: 'triangle', from: f, to: f * 1.25, time: 0.6, gain: 0.16 }); burst({ from: 1400, to: 3600, q: 3, time: 0.5, gain: 0.25 }); },
+    blade: () => { for (const f of [940, 1410]) tone({ type: 'triangle', from: f, to: f * 1.25, time: 0.6, gain: 0.16 }); burst({ from: 1400, to: 3600, q: 3, time: 0.5, gain: 0.25 }); },
     quake: () => { burst({ type: 'lowpass', from: 2600, to: 90, time: 0.32, gain: 0.9 }); tone({ from: 110, to: 30, time: 0.34, gain: 0.95 }); },
     gong: () => { for (const [f, g] of [[98, 0.7], [147, 0.4], [233, 0.25], [311, 0.14]]) tone({ from: f, to: f * 0.985, time: 1.8, gain: g }); burst({ type: 'lowpass', from: 3200, to: 200, time: 0.5, gain: 0.4 }); },
     lose: () => { for (const [i, f] of [220, 165, 110].entries()) tone({ from: f, to: f * 0.97, time: 0.9, gain: 0.4, delay: i * 0.22 }); },
@@ -73,13 +73,69 @@ export function createAudio(cfg) {
   const data = noise.getChannelData(0);
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
 
+  const files = {}; // tên -> danh sách biến thể: 'x-1', 'x-2' gộp thành 'x'
+  const recent = {};
+  const OLD = { 'dao-vung': 'swing', 'dao-vung-manh': 'swing', 'quyen-vung': 'swing', 'dao-trung': 'hit', 'quyen-trung': 'hit', 'dao-trung-manh': 'heavy', 'quyen-trung-manh': 'heavy', 'chop-dao': 'chop', 'chop-kiem': 'chop', 'chop-gay': 'chop' }; // thiếu file thì kêu tiếng tạm
+  const songs = {};
+  let song = null;
+  let muted = false;
+  let hush = 0; // nhạc nhỏ lại nhường chiêu lớn, còn mấy giây
+  try { muted = localStorage.getItem('ghvd.mute') === '1'; } catch { /* trình duyệt chặn lưu */ }
   return {
+    /** paths: { tên tiếng: đường dẫn }. File hỏng thì giữ tiếng tạm. */
+    async load(paths) {
+      await Promise.all(Object.entries(paths).map(async ([name, path]) => {
+        for (let i = 0; i < 3; i++) {
+          try {
+            const reply = await fetch(path);
+            if (!reply.ok) continue;
+            const sound = await ctx.decodeAudioData(await reply.arrayBuffer());
+            (files[name.replace(/-\d+$/, '')] ??= []).push(sound);
+            break;
+          } catch { /* thử lại, hỏng hẳn thì giữ tiếng tạm */ }
+        }
+      }));
+    },
+    /** paths: { tên bài: đường dẫn }, phát lặp. */
+    songs(paths) { for (const [name, path] of Object.entries(paths)) { songs[name]?.pause(); const a = new Audio(path); a.loop = true; a.volume = 0; a.preload = 'auto'; songs[name] = a; } },
+    /** Có bài riêng tên này không. */
+    has: (name) => !!songs[name],
+    /** Bài nào đang tới lượt; đổi bài thì nhạc cũ nhỏ dần, nhạc mới to dần. Gọi mỗi khung hình. */
+    music(name, dt) {
+      song = name;
+      hush = Math.max(0, hush - dt);
+      const full = muted ? 0 : cfg.audio.music.value * (hush > 0 ? cfg.audio.duck.value : 1);
+      for (const [n, a] of Object.entries(songs)) {
+        const step = (dt * cfg.audio.music.value) / (hush > 0 ? cfg.audio.duckTime.value : cfg.audio.crossfade.value);
+        const to = n === song ? full : 0;
+        a.volume = Math.min(1, Math.max(0, a.volume + Math.max(-step, Math.min(step, to - a.volume))));
+        if (a.volume > 0 || (to > 0 && ctx.state === 'running')) { if (a.paused) a.play().catch(() => {}); } else if (!a.paused) a.pause();
+      }
+    },
+    get muted() { return muted; },
+    mute() { muted = !muted; try { localStorage.setItem('ghvd.mute', muted ? '1' : '0'); } catch { /* như trên */ } return muted; },
     /** Trình duyệt chỉ cho phát tiếng sau khi người chơi bấm. */
     unlock() { if (ctx.state === 'suspended') ctx.resume(); },
-    play(name) {
-      if (ctx.state !== 'running' || cfg.audio.volume.value <= 0) return;
+    /** `delay` giây; `pan` từ -1 (trái) tới 1 (phải); `gain` nhân độ to. Mỗi lần lấy một biến thể khác lần trước và lệch cao độ một chút. */
+    play(name, { delay = 0, pan = 0, gain = 1 } = {}) {
+      if (ctx.state !== 'running' || cfg.audio.volume.value <= 0 || muted) return;
       out.gain.value = cfg.audio.volume.value;
-      sounds[name]();
+      const list = files[name];
+      if (!list) { (sounds[name] ?? sounds[OLD[name]] ?? sounds[name.endsWith('-tu') ? 'palmStart' : name.endsWith('-ra') ? 'slam' : 'none'])?.(); return; }
+      let k = Math.floor(Math.random() * list.length);
+      if (list.length > 1 && k === recent[name]) k = (k + 1) % list.length;
+      recent[name] = k;
+      const src = ctx.createBufferSource();
+      src.buffer = list[k];
+      src.playbackRate.value = 1 + (Math.random() * 2 - 1) * cfg.audio.vary.value;
+      const g = ctx.createGain();
+      g.gain.value = gain;
+      const side = ctx.createStereoPanner();
+      side.pan.value = Math.max(-1, Math.min(1, pan)) * cfg.audio.wide.value;
+      src.connect(g).connect(side).connect(out);
+      src.start(ctx.currentTime + delay);
     },
+    /** Nhạc nhỏ lại trong `seconds` giây. */
+    duck(seconds) { hush = Math.max(hush, seconds); },
   };
 }

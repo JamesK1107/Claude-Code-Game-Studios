@@ -1,0 +1,22 @@
+TASK: a game animation SPRITE SHEET of ONE character, the same person as in the reference image. Keep face, hat, clothes, colours, line style and proportions of the reference exactly in every frame.
+STYLE: same ink wash painting line and rendering as the reference image: confident dark outlines, two or three flat tones, dry-brush texture.
+SUBJECT: Qiao Feng (Kieu Phong), wuxia hero of Northern Song China, chief of the Beggars' Sect, about 30 years old, very tall, broad shoulders, thick chest. Square weathered face, thick straight brows, short stubble, fierce but warm eyes. Rough black hair tied in a topknot with loose strands. Plain worn grey-brown cross-collared cloth robe to the knee, patched at the shoulder and hem, open at the upper chest, sleeves rolled to the forearm, dark red cloth belt, dark trousers, cloth leg wraps, worn boots. A brown wine gourd hangs from the belt. No weapon. An original face.
+LAYOUT: landscape 1536x1024, an exact invisible grid of 4 columns and 3 rows, 12 frames, read left to right, then top to bottom. One full figure per cell, the same size in every cell, head to toe, fully inside its own cell with clear empty space around it. Nothing touches or crosses into a neighbouring cell. In each cell the feet touch the same invisible ground line near the bottom of the cell, and the hips stay at the same horizontal position. No grid lines, no numbers, no text.
+VIEW: every frame is a side view facing RIGHT, seen from slightly above. The camera never changes.
+FRAMES, consecutive moments of one smooth motion, each clearly different from the previous one:
+1. Dragon palm, wind-up: both palms drawn back at the right hip, low wide stance
+2. Dragon palm, start: stepping in, right palm driving
+3. Dragon palm, IMPACT: right palm thrust fully forward, very deep lunge, hair blown back
+4. Dragon palm, recovery: arm lowering
+5. Second palm, wind-up: left palm raised beside the head
+6. Second palm, start: body turning, left palm swinging
+7. Second palm, IMPACT: left palm slammed forward and slightly down
+8. Second palm, recovery: back towards guard
+9. proud standing stance, idle breathing: neutral
+10. proud standing stance, idle: chest rising, shoulders slightly up
+11. proud standing stance, idle: fullest breath, cloth drifting
+12. proud standing stance, idle: breathing out, shoulders sinking
+PROP: bare hands, gourd at the belt.
+ANATOMY: two arms, two legs, five fingers on visible hands, in every frame.
+BACKGROUND: fully transparent, clean hard edge, no ground, no shadow, no motion lines, no light effects.
+AVOID: text, numbers, frames around cells, cropped limbs or weapons, extra figures, photo or 3D render look, resemblance to any real actor.

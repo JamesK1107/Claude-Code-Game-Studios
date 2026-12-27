@@ -1,0 +1,22 @@
+TASK: a game animation SPRITE SHEET of ONE character, the same person as in the reference image. Keep face, hat, clothes, colours, line style and proportions of the reference exactly in every frame.
+STYLE: same ink wash painting line and rendering as the reference image: confident dark outlines, two or three flat tones, dry-brush texture.
+SUBJECT: The player hero: a young modern man, about 25, who fell into Northern Song China and now dresses as a nameless wanderer. Lean, athletic, medium height. Wide conical straw hat, pale gold, with short tousled modern black hair showing under it. Clean-shaven, alert, slightly wry face, clearly visible under the brim. Deep teal cross-collared cloth jacket to mid-thigh with narrow bound sleeves, pale jade sash, dark trousers, cloth leg wraps, black cloth shoes, a short pale jade scarf hanging behind the shoulders. He carries one single-edged Chinese broadsword (dao) with a slightly curved wide steel blade, a plain round guard and a short jade ribbon on the pommel.
+LAYOUT: landscape 1536x1024, an exact invisible grid of 4 columns and 3 rows, 12 frames, read left to right, then top to bottom. One full figure per cell, the same size in every cell, head to toe, fully inside its own cell with clear empty space around it. Nothing touches or crosses into a neighbouring cell. In each cell the feet touch the same invisible ground line near the bottom of the cell, and the hips stay at the same horizontal position. No grid lines, no numbers, no text.
+VIEW: every frame is a side view facing RIGHT, seen from slightly above. The camera never changes.
+FRAMES, consecutive moments of one smooth motion, each clearly different from the previous one:
+1. Slash 1, wind-up: sword drawn back over the right shoulder, weight behind
+2. Slash 1, start: hips turning, blade coming down
+3. Slash 1, IMPACT: deep lunge, sword fully extended forward at chest height
+4. Slash 1, recovery: blade low after the cut
+5. Slash 2, wind-up: sword low behind the left hip
+6. Slash 2, start: stepping in, blade rising
+7. Slash 2, IMPACT: rising cut, sword arm extended up and forward
+8. Slash 2, recovery: blade high, returning
+9. Slash 3, wind-up: both hands raise the sword overhead
+10. Slash 3, start: small jump forward, blade overhead
+11. Slash 3, IMPACT: heavy chop landed low in front, deep stance
+12. Slash 3, recovery: rising back to guard
+PROP: one broadsword of normal length, fully inside its cell in every frame, always the same size.
+ANATOMY: two arms, two legs, five fingers on visible hands, in every frame.
+BACKGROUND: fully transparent, clean hard edge, no ground, no shadow, no motion lines, no light effects.
+AVOID: text, numbers, frames around cells, cropped limbs or weapons, extra figures, photo or 3D render look, resemblance to any real actor.

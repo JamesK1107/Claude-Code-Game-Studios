@@ -5,8 +5,9 @@ Thiết kế nằm trong `brief.md`. Danh sách hình nằm trong `docs/ART.md`.
 
 ## Ai làm gì
 
-- **Sen:** toàn bộ code, chạy được với hình tạm và tiếng tạm (code thô).
-- **Boss:** đề bài, con số, duyệt code, vẽ hình, rồi **gắn hình và âm thanh thật** sau khi code thô xong.
+- **Claude lo cả code và hình** từ 2026-12-26, chia hai nhóm chạy song song. Sen dừng sau GHVD-3; chỗ nào bên dưới còn ghi Sen là nhóm dev.
+- **Nhóm dev:** code, kiểm tra tự động. **Nhóm art:** số hình, vẽ, tự duyệt, gắn hình.
+- **Đang làm:** bản chơi thử trọn hồi 1, theo `docs/HOI-1.md`.
 - **Người chơi:** chơi thử và chấm.
 
 ## Để Boss gắn được mà không sửa luật chơi
@@ -25,7 +26,7 @@ Quy tắc kỹ thuật, nhánh và pull request: theo `docs/SEN.md`. Mỗi mã m
 | GHVD-1 | Sen, **xong** | Di chuyển, lướt, đánh thường, lính (`docs/SEN.md`, phần 1) |
 | GHVD-2 | Sen, **xong** | Thế, chấm khí, Giáng Long (phần 2) |
 | GHVD-3 | Sen, **xong** | Trùm (phần 3), đang là Kim Luân theo đề bài cũ |
-| GHVD-3B | Sen, **làm tiếp** | Phản kích dễ thấy, tư thế chạy, đổi sang Cưu Ma Trí, `art.json` (phần 3B) |
+| GHVD-3B | Dev, **xong** | Phản kích dễ thấy, tư thế chạy, đổi sang Cưu Ma Trí, `art.json` (phần 3B) |
 | Chấm | Người chơi | Đánh có "đã" không? **Chưa đạt thì không làm tiếp bên dưới.** |
 | GAN-1 | Boss | Gắn hình đợt 1 và tiếng đánh vào trận thử |
 

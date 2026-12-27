@@ -1,0 +1,10 @@
+STYLE: Chinese ink wash painting (shuimo) made for a game character cut-out. Confident dark ink outline of varying width, visible brush strokes and dry-brush edges inside the figure, two or three flat tones per area, muted palette of ink black, warm grey and weathered cloth, with one or two small accent colours. Strong simple silhouette that still reads when the figure is only 150 pixels tall on a dark blue-grey ground: keep the big shapes clear, the face and hands lighter than the clothes, and put a thin even pale rim of light around the whole outside contour. Same line weight, light and rendering as the reference image, but no scenery.
+CANVAS: one single figure, full body from head to feet with a small margin, nothing cropped. Portrait canvas 1024x1536. Fully transparent background with a clean hard edge: no ground, no shadow, no mist, no paper texture, no splashes, no halo outside the rim.
+VIEW: three-quarter side view, facing RIGHT, seen from slightly above.
+ANATOMY: two arms, two legs, five fingers on every visible hand.
+AVOID: any text, letters, seal, logo, watermark, frame, interface, second figure, Japanese kimono, samurai or ninja dress, modern items, photo or 3D render look, resemblance to any real actor or existing game character, gore.
+
+The reference image shows another character. Use it ONLY for style, line and rendering, not for the face, clothes or props.
+
+SUBJECT: Duan Yu (Doan Du), a young prince of Dali about 20, scholar, refined kind face, clean-shaven, dreamy eyes, ivory-white long robe with thin gold trim and a jade pendant, hair tied with a pale ribbon.
+POSE: standing with a folded fan in one hand, slightly surprised friendly look. Facing right. Both feet on the same ground line.

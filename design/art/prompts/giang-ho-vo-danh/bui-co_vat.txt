@@ -1,0 +1,7 @@
+STYLE: Chinese ink wash painting (shuimo) for a wuxia game: confident dark ink outlines of varying width, dry-brush texture, two or three flat tones per area, muted ink black and cold blue-grey. Same line, light and rendering as the reference images. Northern Song China, a damp night.
+REFERENCES: use the reference images for style, light and viewing angle only. Match the blue-grey green of the pine needles in the first reference. Do not copy the tree or the rocks.
+SUBJECT: one thick clump of wild mountain grass: long narrow blades bending outward to both sides from one root, a few taller stems with thin pale seed heads, a few dry straw-brown blades between the dark blue-green ones. A compact, simple fan shape with clear big blades that still reads when it is only 60 pixels tall.
+CANVAS: one single object, complete, filling the canvas with a small margin on every side, no blade cropped. Fully transparent background with a clean hard edge, the gaps between blades transparent, no ground, no soil, no shadow, no mist.
+VIEW: landscape 1536x1024, seen straight from the front, all blades growing from a narrow, nearly flat lower edge at the centre bottom.
+LIGHT: soft cold night light from above, the tips a little paler than the roots.
+AVOID: any text, letters, seal, logo, frame, bright green, flowers, bamboo, rocks, flower pot, painted rain streaks or falling drops, people, animals, insects, modern items, photo or 3D render look.

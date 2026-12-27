@@ -1,0 +1,7 @@
+STYLE: Chinese ink wash painting (shuimo) for a wuxia game: confident dark ink outlines of varying width, dry-brush texture, two or three flat tones per area, muted ink black, cold blue-grey and weathered wood. Same line, light and rendering as the reference images. Northern Song China, a damp night.
+REFERENCES: use the reference images for style, light, wood texture and viewing angle only. Do not copy their objects.
+SUBJECT: one abandoned old wooden goods cart of a wine merchant: a flat plank bed on one axle with two large spoked wooden wheels, two long pulling shafts resting down on the ground at the right end, a low slatted side. On the bed three straw-wrapped bundles tied with rope and one brown glazed wine jar covered with dark red cloth. One spoke of the front wheel is broken.
+CANVAS: one single object, complete, filling the canvas with a small margin on every side, the shafts not cropped. The gaps between spokes and slats are transparent. Fully transparent background with a clean hard edge, no ground, no shadow, no mist.
+VIEW: landscape 1536x1024, seen straight from its long side, the front wheel a full circle, very slightly from above so the top of the load shows; the wheel and the tips of the shafts end on one straight lower line.
+LIGHT: soft cold night light from above, the dark red cloth as the only accent colour.
+AVOID: any text, letters, labels on the jar, seal, logo, frame, horse, ox, people, animals, weapons, lantern, painted rain streaks or falling drops, modern items, rubber or metal wheels, photo or 3D render look.

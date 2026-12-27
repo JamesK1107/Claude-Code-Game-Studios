@@ -1,0 +1,23 @@
+TASK: a game animation SPRITE SHEET of ONE NEW character, a senior beggar-clan staff fighter. The reference images are for the painting style, the grid, the figure scale and the poses only: he is a DIFFERENT man with different clothes. Keep his face, clothes, colours and proportions exactly the same in all 12 frames.
+STYLE: same ink wash painting line and rendering as the reference images: confident dark outlines, two or three flat tones, dry-brush texture, muted colours.
+SUBJECT: Thach Luc, a beggar-clan disciple with six small cloth pouches at his belt, Northern Song China, about 35, stocky and broad-shouldered, square stubbled face with thick brows, stubborn but honest. Rust-red cloth band around his forehead, short rough black hair in a loose topknot. Patched ochre-brown short coat with a grey patch on the shoulder, rope belt, a brown wine gourd at the hip, dark trousers, bare shins, straw sandals. An original face.
+SILHOUETTE: a wide square body with a gourd at the hip, a headband with two short tails and a thick staff. He must not be mistaken for a thin ordinary beggar.
+LAYOUT: landscape 1536x1024, an exact invisible grid of 4 columns and 3 rows, 12 cells of 384x341 pixels, read left to right, then top to bottom. One full figure per cell, the same size in every cell, about 310 pixels tall when upright including hair and hat, head to toe, fully inside its own cell with at least 10 pixels of empty space on every side. Nothing touches or crosses into a neighbouring cell. In each cell the feet touch the same invisible ground line about 10 pixels above the bottom of the cell, and the hips stay at the same horizontal position. No grid lines, no numbers, no text.
+VIEW: every frame is a side view facing RIGHT, seen from slightly above. The camera never changes.
+FRAMES, consecutive moments of smooth motion, each clearly different from the previous one. Frames 1 to 8 are a heavy, powerful run:
+1. CONTACT: right leg reaches forward with the heel landing, left leg stretched behind, left arm forward
+2. DOWN: weight sinks on the bent right leg, left foot leaves the ground behind
+3. PASSING: standing on the right leg under the hips, left knee passes beside it, body at medium height
+4. UP: pushing off the right toes, left knee high in front, body at its highest
+5. CONTACT, mirrored legs: left leg reaches forward with the heel landing, right leg stretched behind, right arm forward
+6. DOWN, mirrored: weight sinks on the bent left leg, right foot leaves the ground behind
+7. PASSING, mirrored: standing on the left leg, right knee passes beside it
+8. UP, mirrored: pushing off the left toes, right knee high in front, body at its highest
+9. Attack, wind-up: staff raised behind the right shoulder in both hands, weight on the back leg
+10. Attack, start: stepping in, staff swinging down
+11. Attack, IMPACT: staff struck forward to the right at waist height, both arms extended, deep stance
+12. Upright ready stance facing right, staff planted vertically beside him in one hand
+PROP: one thick green bamboo staff, about as long as his height, the same length in every frame and fully inside its cell; in the run and in frame 11 hold it near the middle so that it stays inside.
+ANATOMY: two arms, two legs, five fingers on visible hands, in every frame.
+BACKGROUND: fully transparent, clean hard edge, no ground, no shadow, no motion lines, no light effects.
+AVOID: text, numbers, frames around cells, cropped limbs or props, extra figures, Japanese kimono or samurai dress, modern items, blood, gore, photo or 3D render look, resemblance to any real actor or existing game character. second weapon, long robe, bald head, fur.

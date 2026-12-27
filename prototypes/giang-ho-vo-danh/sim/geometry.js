@@ -37,8 +37,23 @@ export function pointToSegment(x, z, ax, az, bx, bz) {
   return Math.hypot(x - ax - dx * t, z - az - dz * t);
 }
 
-/** Giữ một vật trong tường bao. */
+/** Vật chắn hình tròn trong sân (`cfg.blocks`, world đặt theo map): đẩy ra ngoài, hơi lệch sang bên để đi thẳng vào vẫn trượt vòng qua được. */
+function pushOut(o, r, blocks) {
+  for (const b of blocks) {
+    const dx = o.x - b.x;
+    const dz = o.z - b.z;
+    const d = Math.hypot(dx, dz);
+    const need = b.r + r;
+    if (d >= need - EPS) continue;
+    const a = (d < EPS ? 0 : Math.atan2(dz, dx)) + Math.min(0.2, ((need - d) / need) * 0.6);
+    o.x = b.x + Math.cos(a) * need;
+    o.z = b.z + Math.sin(a) * need;
+  }
+}
+
+/** Giữ một vật trong tường bao và ngoài các vật chắn. */
 export function clampToArena(o, r, cfg) {
+  if (cfg.blocks?.length) pushOut(o, r, cfg.blocks);
   const w = cfg.arena.width.value / 2 - r;
   const d = cfg.arena.depth.value / 2 - r;
   o.x = Math.max(-w, Math.min(w, o.x));

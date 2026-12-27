@@ -1,0 +1,23 @@
+TASK: a game animation SPRITE SHEET of ONE NEW character, a master swordsman who leads the manor's fighters. The reference images are for the painting style, the grid, the figure scale and the poses only. He is a DIFFERENT person from the swordsman in them: do not copy that man's face, hair, slate-blue robe or belt. Keep the new character's face, clothes, colours and proportions exactly the same in all 12 frames.
+STYLE: same ink wash painting line and rendering as the reference images: confident dark outlines, two or three flat tones, dry-brush texture, muted colours.
+SUBJECT: The chief swordsman of the Heroes' Manor, Northern Song China, about 55, very tall, lean and straight, cold and proud. Long narrow face, high cheekbones, grey hair fully gathered under a tall stiff black gauze cap, long thin grey beard down to the chest. Ink-black cross-collared long robe with a white collar and narrow sleeves bound at the wrist, a dark crimson half-cape from the shoulders to the knee streaming behind him, a narrow crimson sash, black boots. He carries one extra-long straight double-edged Chinese sword (jian) with a dark bronze guard and a crimson tassel. An original face.
+SILHOUETTE: a tall thin vertical line with a high cap, a long beard and a sail-like cape behind. As a plain black shape at 100 pixels tall he must never be mistaken for the ordinary swordsman with a small topknot and wide sleeves.
+LAYOUT: landscape 1536x1024, an exact invisible grid of 4 columns and 3 rows, 12 cells of 384x341 pixels, read left to right, then top to bottom. One full figure per cell, the same size in every cell, about 310 pixels tall when upright including the cap, head to toe, fully inside its own cell with at least 10 pixels of empty space on every side. Nothing touches or crosses into a neighbouring cell. In each cell the feet touch the same invisible ground line about 10 pixels above the bottom of the cell, and the hips stay at the same horizontal position. No grid lines, no numbers, no text.
+VIEW: every frame is a side view facing RIGHT, seen from slightly above. The camera never changes.
+FRAMES, consecutive moments of one smooth motion, each clearly different from the previous one. Frames 1 to 8 are a light, fast run with the back straight:
+1. CONTACT: right leg reaches forward with the heel landing, left leg stretched behind, left arm forward
+2. DOWN: weight sinks on the bent right leg, left foot leaves the ground behind
+3. PASSING: standing on the right leg under the hips, left knee passes beside it, body at medium height
+4. UP: pushing off the right toes, left knee high in front, body at its highest
+5. CONTACT, mirrored legs: left leg reaches forward with the heel landing, right leg stretched behind, right arm forward
+6. DOWN, mirrored: weight sinks on the bent left leg, right foot leaves the ground behind
+7. PASSING, mirrored: standing on the left leg, right knee passes beside it
+8. UP, mirrored: pushing off the left toes, right knee high in front, body at its highest
+9. Attack, wind-up: sword drawn back at the right shoulder, point forward, left hand with two fingers extended in front
+10. Attack, start: gliding in on the front foot, sword arm beginning to extend, cape lifting
+11. Attack, IMPACT: full straight thrust to the right at chest height, sword arm completely extended, cape flying back
+12. Attack, recovery: upright ready stance facing right, sword held close in front, point up, left hand behind the back
+PROP: the sword keeps the same length in every frame, about half his height, and stays inside its cell. In the run he carries it in the right hand, close to the body, point up behind the shoulder. In frame 11 use a short stance and place the hips a little left of the cell centre so that the sword point stays inside the cell; the cape must also stay inside.
+ANATOMY: two arms, two legs, five fingers on visible hands, in every frame.
+BACKGROUND: fully transparent, clean hard edge, no ground, no shadow, no motion lines, no light effects.
+AVOID: text, numbers, frames around cells, cropped limbs, weapons or cape, extra figures, second weapon, scabbard, straw hat, loose long hair, wide sleeves, Western knight or vampire cape with a high collar, Japanese kimono or samurai dress, blood, gore, photo or 3D render look, resemblance to any real actor or existing game character.

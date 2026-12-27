@@ -1,0 +1,23 @@
+TASK: a game animation SPRITE SHEET of ONE NEW character, a young woman who gathers herbs and does not fight. The reference images are for the painting style, the grid and the figure scale only: she is a DIFFERENT person with different clothes. Keep her face, clothes, colours and proportions exactly the same in all 12 frames.
+STYLE: same ink wash painting line and rendering as the reference images: confident dark outlines, two or three flat tones, dry-brush texture, muted colours.
+SUBJECT: Tieu Thao, a herb gatherer and physician's niece, Northern Song China, an adult woman of 22, sturdy and lively, sun-tanned honest round face. Black hair in one thick braid over the shoulder, a faded indigo cloth headscarf. Short moss-green cross-collared work jacket with rolled narrow sleeves, fully covered, ochre apron, loose dark trousers bound at the calf, straw sandals over cloth socks. A tall woven bamboo basket full of green herbs on her back. An original face.
+SILHOUETTE: a small figure with a tall round basket on the back and a braid. She must never be mistaken for a fighter.
+LAYOUT: landscape 1536x1024, an exact invisible grid of 4 columns and 3 rows, 12 cells of 384x341 pixels, read left to right, then top to bottom. One full figure per cell, the same size in every cell, about 310 pixels tall when upright including hair and hat, head to toe, fully inside its own cell with at least 10 pixels of empty space on every side. Nothing touches or crosses into a neighbouring cell. In each cell the feet touch the same invisible ground line about 10 pixels above the bottom of the cell, and the hips stay at the same horizontal position. No grid lines, no numbers, no text.
+VIEW: every frame is a side view facing RIGHT, seen from slightly above. The camera never changes.
+FRAMES, consecutive moments of smooth motion, each clearly different from the previous one. Frames 1 to 8 are a hurried, light run holding the basket straps, elbows bent:
+1. CONTACT: right leg reaches forward with the heel landing, left leg stretched behind, left arm forward
+2. DOWN: weight sinks on the bent right leg, left foot leaves the ground behind
+3. PASSING: standing on the right leg under the hips, left knee passes beside it, body at medium height
+4. UP: pushing off the right toes, left knee high in front, body at its highest
+5. CONTACT, mirrored legs: left leg reaches forward with the heel landing, right leg stretched behind, right arm forward
+6. DOWN, mirrored: weight sinks on the bent left leg, right foot leaves the ground behind
+7. PASSING, mirrored: standing on the left leg, right knee passes beside it
+8. UP, mirrored: pushing off the left toes, right knee high in front, body at its highest
+9. Frightened: stops, shoulders raised, both hands coming up
+10. Crouching down halfway, knees bent, arms rising to cover the head
+11. Crouched low on both feet, head tucked, both forearms covering the head, basket on her back like a shell
+12. Calm standing pose facing right, one hand on the basket strap, a small smile
+PROP: only the bamboo herb basket on her back, always the same size and always inside the cell. No weapon.
+ANATOMY: two arms, two legs, five fingers on visible hands, in every frame.
+BACKGROUND: fully transparent, clean hard edge, no ground, no shadow, no motion lines, no light effects.
+AVOID: text, numbers, frames around cells, cropped limbs or props, extra figures, Japanese kimono or samurai dress, modern items, blood, gore, photo or 3D render look, resemblance to any real actor or existing game character. weapon, sword, conical straw hat, long skirt, child-like body, bare shoulders.

@@ -1,0 +1,22 @@
+TASK: one sheet of 16 separate icons: martial skills, resources and the five elements.
+STYLE: premium hand-painted game icons for a Chinese martial arts RPG: rich painterly rendering, clear light from the upper left, strong readable silhouette at 48 pixels, dark ink outline, warm highlights, slightly worn real materials. All icons look made by the same artist. Never flat vector art, never clip art, never a photo.
+LAYOUT: square 1024x1024, an exact invisible grid of 4 columns and 4 rows, 16 cells of 256x256 pixels, read left to right, then top to bottom. One icon centred in each cell, filling about 80 percent of it.
+ICONS:
+1. skill Dragon Palm: a roaring golden dragon head bursting out of a swirl of golden qi, facing right
+2. skill Frost Finger: a glowing pale blue ice crystal lance with frost feathers around it
+3. skill Dragon-Catching Hand: a silver-white spiral vortex with a hooked claw of energy pulling inward
+4. skill Long Fist: a clenched fist-shaped burst of amber energy with a round shock ring (energy only, no real skin)
+5. skill Five Tigers Blade: a snarling orange tiger head made of flame behind three burning slashes
+6. a small pile of silver sycee ingots
+7. two dark iron ore lumps with metallic shine
+8. a bundle of fresh green medicinal herbs tied with a red cord
+9. a torn old yellow manuscript page with faint ink sketches of brush strokes, not readable
+10. a cluster of five small gems in white, green, blue, red and ochre
+11. a small celadon medicine gourd bottle with a red cloth stopper
+12. element METAL: a gleaming silver-white blade shard emblem
+13. element WOOD: a vivid green sprouting leaf emblem
+14. element WATER: a deep blue curling wave emblem
+15. element FIRE: a bright vermilion flame emblem
+16. element EARTH: a golden ochre mountain rock emblem
+BACKGROUND: fully transparent, no tile, no frame, no slot, no shadow on the ground.
+AVOID: text, letters, numbers, grid lines, borders, people, hands, objects touching or crossing into a neighbouring cell, flat shapes, Japanese katana, European armour.

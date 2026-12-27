@@ -1,0 +1,14 @@
+TASK: a sheet of attack effect shapes for a wuxia game, painted as bold Chinese ink brush strokes.
+STYLE: real calligraphy brush energy: one confident sweeping stroke, dry-brush streaks (feibai) at the tail, flying ink drops, sharp leading edge. Pure WHITE and light grey tones only, because the game tints them.
+LAYOUT: landscape 1536x1024, exact invisible grid of 4 columns and 2 rows, one shape per cell, centred, well inside its cell. No grid lines, no text.
+CELLS:
+1. a wide crescent sword slash, thin at both tips, thick in the middle, opening to the left, sharp edge to the right
+2. the same crescent, steeper and longer, rising from lower left to upper right
+3. a full circular sweep, an almost closed ring with a dry-brush tail
+4. a straight thrust: a long narrow spear-like stroke pointing right
+5. an impact: a burst of short radial brush strokes and ink drops from one centre
+6. a palm wind blast: a rounded wave front moving right with three curved wind strokes behind it
+7. a cluster of sharp ice crystals growing upward, brush outlined
+8. a low cloud of dust: three soft curled brush puffs lying on the ground
+BACKGROUND: fully transparent, no paper, no shadow, no glow.
+AVOID: text, Chinese characters, calligraphy signs, people, weapons, dragons, coloured tints, frames.

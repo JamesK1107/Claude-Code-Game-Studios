@@ -1,0 +1,18 @@
+TASK: a game animation SPRITE SHEET of ONE character, the same person as in the reference image. Keep face, hat, clothes, colours, line style and proportions of the reference exactly in every frame.
+STYLE: same ink wash painting line and rendering as the reference image: confident dark outlines, two or three flat tones, dry-brush texture.
+SUBJECT: Jiumozhi (Cuu Ma Tri), the Tibetan state preceptor of the Tubo kingdom, a master monk about 45 years old. Very tall and gaunt, completely shaved head, long calm face, high cheekbones, half-closed proud eyes, faint cold smile. Wide layered kasaya robe in very dark red-brown over a dull ochre under-robe, one shoulder draped, long flowing hems, a long string of large dark prayer beads around the neck, bare forearms, simple cloth shoes. No weapon and no hat. Both open hands burn with a small, clearly drawn deep orange-red flame that stays close around the palms.
+LAYOUT: landscape 1536x1024, an exact invisible grid of 4 columns and 2 rows, 8 frames, read left to right, then top to bottom. One full figure per cell, the same size in every cell, head to toe, fully inside its own cell with clear empty space around it. Nothing touches or crosses into a neighbouring cell. In each cell the feet touch the same invisible ground line near the bottom of the cell, and the hips stay at the same horizontal position. No grid lines, no numbers, no text.
+VIEW: every frame is a side view facing RIGHT, seen from slightly above. The camera never changes.
+FRAMES, consecutive moments of one smooth motion, each clearly different from the previous one:
+1. upright, palms joined before the chest, idle breathing: neutral
+2. upright, palms joined before the chest, idle: chest rising, shoulders slightly up
+3. upright, palms joined before the chest, idle: fullest breath, cloth drifting
+4. upright, palms joined before the chest, idle: breathing out, shoulders sinking
+5. Calling fire: arms start to open
+6. Calling fire: arms rising
+7. Calling fire: both burning hands raised high and wide, robe flung up
+8. Calling fire: arms held high, head back, robe waving the other way
+PROP: small flames on the hands. Feet do not move in row 1.
+ANATOMY: two arms, two legs, five fingers on visible hands, in every frame.
+BACKGROUND: fully transparent, clean hard edge, no ground, no shadow, no motion lines, no light effects.
+AVOID: text, numbers, frames around cells, cropped limbs or weapons, extra figures, photo or 3D render look, resemblance to any real actor.

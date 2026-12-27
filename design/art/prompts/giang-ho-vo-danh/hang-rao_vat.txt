@@ -1,0 +1,7 @@
+STYLE: Chinese ink wash painting (shuimo) for a wuxia game: confident dark ink outlines of varying width, dry-brush texture, two or three flat tones per area, muted ink black, cold blue-grey and weathered wood. Same line, light and rendering as the reference images. Northern Song China, a damp night.
+REFERENCES: use the reference images for style, light, scale of detail and viewing angle only. Do not copy their objects.
+SUBJECT: one straight section of a low country fence: five rough upright wooden posts of slightly different heights, joined by two horizontal bamboo poles tied with straw rope, thin split bamboo woven between them, one broken slat. The section begins and ends with a full post of the same height, and the horizontal poles stop at these end posts at the same height left and right, so copies can stand side by side as one long fence.
+CANVAS: one single object, complete, spanning almost the full width of the canvas and about half of its height, centred, nothing cropped. The gaps between the slats are transparent too. Fully transparent background with a clean hard edge, no ground, no shadow, no mist, no grass.
+VIEW: landscape 1536x1024, seen straight from the front, perfectly level, all posts end on one straight lower line.
+LIGHT: soft cold night light from above, no warm light.
+AVOID: any text, letters, seal, logo, frame, gate, perspective toward one side, painted rain streaks or falling drops, people, animals, plants, modern items, wire, nails with shiny heads, Japanese architecture, photo or 3D render look.

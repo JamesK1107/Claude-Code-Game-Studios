@@ -1,0 +1,11 @@
+STYLE: Chinese ink wash painting (shuimo). Visible brush strokes of varying width, wet ink bleeding into rice-paper texture, dry-brush edges, large quiet areas. Palette: muted ink blacks, greys and cold blue-grey, a single accent of deep wine red in the lanterns and in small cloth details. Only the attack glows: saturated gold and white, with ink splashes thrown off its body. Figures are simplified ink shapes with strong silhouettes. Mood: solemn, lonely, heroic.
+
+SCENE (identical in every style test, 16:9 landscape, 1536x1024 or wider):
+A gameplay key frame of an action RPG for PC, seen from a high tilted camera looking down about 54 degrees, 2.5D: characters are upright drawn figures standing in a courtyard with depth. The full ground plane is visible, no horizon and no sky.
+Place: the stone-paved courtyard of a wooden country tavern in Northern Song dynasty China, at night, in the rain. Tavern eaves and two warm lanterns at the upper left, wine jars and a broken table at the edges, puddles that reflect light.
+Hero, left of centre: Qiao Feng (Kieu Phong), a wuxia hero about 30 years old, very tall and broad, thick brows, square weathered face, rough tied-back hair, plain worn grey-brown cloth robe with rolled sleeves, cloth belt, boots, a wine gourd at the waist, no weapon. An original face that resembles no real actor. Stance: low forward lunge, one palm thrust out to the right, the other arm drawn back, body leaning as one solid mass.
+Attack: one golden Chinese dragon made of energy bursts from the palm and rushes to the right along the ground, large head, tapering body, the brightest thing in the picture.
+Enemies, right side: seven bandits in dark patched clothes and straw rain hats with sabres, thrown backwards by the blast, each silhouette separate and readable.
+Every figure has a thin light rim so that it separates from the ground. Each figure is about one fifth of the image height or a little less.
+Anatomy: two arms, two legs, five fingers on every visible hand.
+AVOID: any text, letters, calligraphy, seal stamp, logo, watermark, interface, health bar, frame, panels, photo look, 3D render look, Japanese armour or kimono, a resemblance to any actor or existing game, gore.

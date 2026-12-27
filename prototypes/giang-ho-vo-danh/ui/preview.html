@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION: xem từng bảng với dữ liệu giả, không cần chạy game -->
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Xem thử bảng</title><link rel="icon" href="data:,">
+<style>
+body { margin: 0; min-height: 100vh; background: linear-gradient(#5a6b70, #27333a 60%, #4b4436); font: 17px Georgia, serif; }
+#bar { position: fixed; left: 24px; top: 20px; width: 700px; display: flex; flex-wrap: wrap; gap: 6px; }
+#bar button { font: inherit; padding: 6px 12px; }
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<script type="module">
+import { createRpg } from '../rpg/index.js';
+import { createUi } from './index.js';
+
+const rpg = createRpg({ seed: 5 });
+rpg.setName('Vô Danh'); rpg.state.level = 9; rpg.state.exp = 120;
+rpg.acceptQuest('sat-ren'); rpg.acceptQuest('dep-cung');
+rpg.advance(3); rpg.learn('ngu-ho'); rpg.skillHit('khang-long', 52); rpg.skillHit('ngu-ho', 12); rpg.addBond(5);
+for (const [id, n] of [['bac', 420], ['sat', 9], ['thao-duoc', 5], ['tan-trang', 2], ['ngu-hanh-thach', 1]]) rpg.give(id, n);
+for (const id of ['dao-1', 'dao-2', 'quyen-2', 'giap-1', 'giap-2']) rpg.give(id);
+for (const e of ['kim', 'hoa', 'hoa', 'tho', 'tho']) rpg.addPoint(e);
+for (let i = 0; i < 6; i++) rpg.kill({ kind: 'cuop-cung', level: 4 });
+
+const art = await fetch('../assets/art.json').then((r) => r.json()).catch(() => null);
+const ui = createUi({ rpg, art });
+Object.assign(globalThis, { rpg, ui });
+const add = (text, onclick) => document.getElementById('bar').append(Object.assign(document.createElement('button'), { textContent: text, onclick }));
+for (const t of ['nhan-vat', 'vo-hoc', 'kinh-mach', 'nhiem-vu']) add(t, () => ui.openMenu(t));
+for (const t of ['chu-quan', 'tho-ren', 'thay-thuoc', 'ke-chuyen']) add(t, () => ui.openNpc(t));
+for (const t of Object.keys(rpg.story.SCENES)) add(`thoại: ${t}`, async () => ui.toast(`${t}: ${await ui.talk(t)}`));
+add('hỏi tên', () => { rpg.state.name = ''; ui.askName(); });
+add('nhặt đồ trùm', () => rpg.kill({ kind: 'cuu-ma-tri', level: 8 }).forEach(rpg.pick));
+</script>
+</body>
+</html>

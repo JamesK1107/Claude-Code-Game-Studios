@@ -1,0 +1,10 @@
+This is an EDIT of the reference figure. Keep exactly the same person: face, hair, body proportions, every garment, colours, props, line style and light. Keep the same figure size on the canvas as the reference (same head size). Change ONLY the pose.
+
+STYLE: Chinese ink wash painting (shuimo) made for a game character cut-out. Confident dark ink outline of varying width, visible brush strokes and dry-brush edges inside the figure, two or three flat tones per area, muted palette of ink black, warm grey and weathered cloth, with one or two small accent colours. Strong simple silhouette that still reads when the figure is only 150 pixels tall on a dark blue-grey ground: keep the big shapes clear, the face and hands lighter than the clothes, and put a thin even pale rim of light around the whole outside contour. Same line weight, light and rendering as the reference image, but no scenery.
+CANVAS: one single figure, full body from head to feet with a small margin, nothing cropped. Square canvas 1254x1254 so that the stride fits. Fully transparent background with a clean hard edge: no ground, no shadow, no mist, no paper texture, no splashes, no halo outside the rim.
+VIEW: three-quarter side view, facing RIGHT, seen from slightly above.
+ANATOMY: two arms, two legs, five fingers on every visible hand.
+AVOID: any text, letters, seal, logo, watermark, frame, interface, second figure, Japanese kimono, samurai or ninja dress, modern items, photo or 3D render look, resemblance to any real actor or existing game character, gore.
+
+SUBJECT: A bandit swordsman of Northern Song China, about 35, stocky and rough. Rust-red cloth band around the forehead, messy short topknot, broken nose, scruffy beard, scowl. Patched dark brown short jacket, sleeves torn at the shoulder, thick arms, rope belt, baggy trousers, straw sandals over cloth wraps. No hat. He carries one heavy, broad curved sabre with a notched blade.
+POSE: charging to the right: long stride, front knee high, rear foot pushing off, whole body leaning forward in one straight line, sabre raised behind the shoulder, mouth open in a shout.

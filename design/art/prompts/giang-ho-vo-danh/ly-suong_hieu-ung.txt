@@ -1,0 +1,19 @@
+TASK: a game VISUAL EFFECT flipbook sheet, 12 consecutive frames of ONE effect, for a hand-painted martial arts action game. The game plays the frames in order with additive light.
+EFFECT: a burst of freezing sword-finger qi: a fan of razor sharp ice crystals erupts from the ground toward the RIGHT, wrapped in pale blue frost mist.
+STYLE: painterly anime energy with Chinese ink-brush character: confident tapered brush strokes, layered shapes, a white-hot core, a saturated middle colour and a darker coloured edge, crisp silhouettes, fine sparks. It must look like premium hand-drawn 2D game VFX, never like a photo, a 3D render, a blurry glow or clip art.
+LAYOUT: landscape 1536x1024, an exact invisible grid of 4 columns and 3 rows, 12 cells of 384x341 pixels, read left to right, then top to bottom. The effect stays fully inside its own cell with at least 14 pixels of pure black on every side; nothing crosses into a neighbouring cell. The origin of the effect is at the same place in every cell. Same scale in every cell.
+FRAMES:
+1. a thin line of frost on the ground at the left
+2. first small crystals push up
+3. crystals grow to the right in a rising row
+4. tall jagged crystals, bright white tips
+5. full height crystal fan, hottest and brightest, frost ring around it
+6. cracks of light run through the crystals
+7. crystals start to shatter, shards fly
+8. shards spinning in the air, mist spreading
+9. falling glitter and mist
+10. thin mist and glitter
+11. last glitter
+12. a faint haze
+BACKGROUND: pure flat black #000000 everywhere, opaque, no gradient, no texture, no floor.
+AVOID: people, hands, weapons, text, numbers, grid lines, frames around cells, grey haze over the whole cell, effect cut by the cell edge, identical frames.

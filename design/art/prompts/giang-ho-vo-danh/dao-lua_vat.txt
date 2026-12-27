@@ -1,0 +1,4 @@
+STYLE: Chinese ink wash brushwork turned into fire: bold dry-brush strokes, deep orange-red and crimson with a pale yellow core and thin dark ink lines.
+SUBJECT: one flying blade of flame, a crescent like a broad sabre edge, thrown forward, pointing RIGHT, with short flame tongues streaming to the left.
+CANVAS: landscape 1536x1024, one single shape, nothing cropped, fully transparent background, clean edge, no smoke, no person, no weapon handle.
+AVOID: any text, letters, signboard writing, seal, logo, frame, people, animals, modern items, Japanese architecture, photo or 3D render look.

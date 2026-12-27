@@ -1,0 +1,4 @@
+STYLE: Chinese ink wash painting (shuimo) for a wuxia game: confident dark ink outlines of varying width, dry-brush texture, two or three flat tones per area, muted ink black, cold blue-grey and weathered wood, warm lantern light as the only strong colour. Same line and rendering as the reference image. Northern Song China, a rainy night.
+SUBJECT: a cover painting: a lone young wanderer in a wide straw hat and teal jacket seen from behind, broadsword in hand, standing on a cliff path in the rain at night; far below the warm lights of a river town, beyond it mist and huge mountains, and in the clouds the faint golden shape of a coiling dragon.
+CANVAS: landscape 1536x1024, full scene, opaque, a calm darker area across the upper middle where a title can be placed later.
+AVOID: any text, letters, seal, logo, frame, modern buildings, photo or 3D render look.

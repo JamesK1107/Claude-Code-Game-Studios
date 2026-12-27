@@ -110,7 +110,7 @@ test('phản kích mất sau đúng 2 giây', () => {
   }
 });
 
-test('phản kích: x2.5, trúng cả sau lưng, đẩy 2 m, chỉ một lần', () => {
+test('phản kích: x2.5, trúng cả sau lưng, đẩy 3.5 m, chỉ một lần', () => {
   const { cfg, s } = fresh();
   const e = put(s, cfg, 'dao', -1.5);
   e.hp = 1000;
@@ -121,7 +121,7 @@ test('phản kích: x2.5, trúng cả sau lưng, đẩy 2 m, chỉ một lần',
   assert.equal(e.hp, 1000 - 25);
   assert.equal(s.hitstop, cfg.counter.hitstop.value);
   assert.equal(s.player.counter, 0);
-  run(s, cfg, 0.28, press());
+  run(s, cfg, cfg.counter.hitstop.value + cfg.enemies.knockTime.value + 2 * STEP, press());
   assert.ok(Math.abs(Math.hypot(e.x - from.x, e.z - from.z) - cfg.counter.knockback.value) < 1e-6);
 });
 
@@ -241,13 +241,13 @@ test('nhát đao và mũi tên đều né được: lướt muộn hoặc chạy
   }
 });
 
-test('đứng yên thì trúng đủ 10 và 8 sát thương', () => {
-  for (const [kind, x, damage] of [['dao', 1.4, 10], ['cung', 8, 8]]) {
+test('đứng yên thì trúng đủ sát thương ghi trong config', () => {
+  for (const [kind, x] of [['dao', 1.4], ['cung', 8]]) {
     const { cfg, s } = fresh();
     const e = put(s, cfg, kind, x);
     Object.assign(e, { mode: 'windup', turn: true, dir: Math.PI, t: 0 });
     for (let i = 0; i < 100; i++) { step(s, cfg, press()); e.wait = Infinity; }
-    assert.equal(s.player.hp, cfg.player.hp.value - damage);
+    assert.equal(s.player.hp, cfg.player.hp.value - cfg[kind].damage.value);
   }
 });
 
@@ -434,7 +434,118 @@ test('chưởng đầu tiên trúng ít nhất 8 lính khi nhắm vào giữa đ
   }
 });
 
-// ---- Phần 3: Kim Luân Pháp Vương ----
+// ---- Phần 3B: dạy phản kích, khựng khi né đúng, hồi máu trước trùm ----
+
+/** Trận mới có phần dạy, chạy tới lúc lính tập ra. Lính tập đứng sát và chỉ chém khi test bảo. */
+const lesson = () => {
+  const cfg = structuredClone(globalThis.CONFIG);
+  const s = createState(cfg, cfg.seed, true);
+  while (!s.lesson) step(s, cfg, press());
+  const e = s.enemies[0];
+  e.wait = Infinity;
+  const chop = (dodge) => {
+    Object.assign(s.player, { x: 0, z: 0, mode: 'free', dashCooldown: 0, invuln: 0 });
+    Object.assign(e, { x: 1.4, z: 0, mode: 'windup', turn: true, dir: Math.PI, t: cfg.dao.windup.value - 0.1 });
+    step(s, cfg, press({ dash: dodge, moveZ: dodge ? 1 : 0 }));
+    while (e.mode === 'windup') step(s, cfg, press());
+    step(s, cfg, press());
+    run(s, cfg, cfg.dao.recover.value + cfg.counter.dodgeHitstop.value, press());
+    e.wait = Infinity;
+  };
+  return { cfg, s, e, chop };
+};
+
+test('dạy phản kích: chỉ một lính cho tới khi phản kích trúng, rồi ra nốt 4', () => {
+  const { cfg, s, e, chop } = lesson();
+  run(s, cfg, 1, press());
+  assert.equal(s.enemies.length, 1);
+  chop(true);
+  assert.ok(s.player.counter > 0);
+  assert.equal(s.enemies.length, 1);
+  Object.assign(e, { x: s.player.x + 1.5, z: s.player.z });
+  swing(s, cfg);
+  assert.equal(s.lesson, null);
+  assert.equal(s.taught, true);
+  assert.equal(s.enemies.length, cfg.waves.list[0].dao.value);
+  assert.equal(e.trainee, false);
+});
+
+test('dạy phản kích: hụt 2 lần vẫn chờ, hụt lần thứ 3 thì cho qua và chưa tính là học được', () => {
+  const { cfg, s, chop } = lesson();
+  chop(false);
+  chop(false);
+  assert.equal(s.lesson.misses, 2);
+  assert.equal(s.enemies.length, 1);
+  chop(false);
+  assert.equal(s.lesson, null);
+  assert.equal(s.taught, false);
+  assert.equal(s.enemies.length, cfg.waves.list[0].dao.value);
+});
+
+test('dạy phản kích: né được mà để hết giờ thì tính một lần hụt', () => {
+  const { cfg, s, chop } = lesson();
+  chop(true);
+  run(s, cfg, cfg.counter.window.value, press());
+  assert.equal(s.lesson.misses, 1);
+});
+
+test('lính tập: đòn không trừ máu, đánh thường không giết được và không cắt đòn của nó', () => {
+  const { cfg, s, e, chop } = lesson();
+  chop(false);
+  assert.ok(s.events.some((o) => o.type === 'playerHit'));
+  assert.equal(s.player.hp, cfg.player.hp.value);
+  Object.assign(e, { mode: 'windup', t: -10 });
+  for (let i = 0; i < 8; i++) {
+    Object.assign(e, { x: s.player.x + 1.5, z: s.player.z });
+    swing(s, cfg);
+    run(s, cfg, 0.5, press());
+  }
+  assert.equal(e.hp, 1);
+  assert.equal(e.mode, 'windup');
+});
+
+test('không bật phần dạy (đã học rồi) thì đợt 1 ra đủ 5 ngay', () => {
+  const cfg = structuredClone(globalThis.CONFIG);
+  const s = createState(cfg);
+  while (!s.wave) step(s, cfg, NO_INPUT);
+  assert.equal(s.lesson, null);
+  assert.equal(s.enemies.length, 5);
+});
+
+test('né đúng thì khựng 0.08 giây một lần mỗi cú lướt, lướt suông thì không', () => {
+  const { cfg, s } = fresh();
+  chopIn(s, cfg, 0.05);
+  chopIn(s, cfg, 0.1).z = 0.5;
+  step(s, cfg, press({ dash: true, moveZ: 1 }));
+  let frozen = 0;
+  for (let i = 0; i < 40; i++) { const { time } = s; step(s, cfg, press()); if (s.time === time) frozen++; }
+  assert.ok(Math.abs(frozen * STEP - cfg.counter.dodgeHitstop.value) <= STEP, `khựng ${frozen * STEP}`);
+  assert.equal(s.events.filter((e) => e.type === 'dodge').length, 1);
+
+  const b = fresh();
+  put(b.s, b.cfg, 'dao', 1.4);
+  step(b.s, b.cfg, press({ dash: true, moveZ: 1 }));
+  for (let i = 0; i < 40; i++) { step(b.s, b.cfg, press()); assert.equal(b.s.hitstop, 0); }
+});
+
+test('máu đầy khi trùm xuất hiện', () => {
+  const { cfg, s } = fresh();
+  s.player.skill = true;
+  s.player.hp = 7;
+  s.wave = cfg.waves.list.length;
+  s.waveTimer = 0;
+  step(s, cfg, press());
+  assert.equal(s.phase, 'intro');
+  assert.equal(s.player.hp, cfg.player.hp.value);
+});
+
+test('không còn tên trùm cũ trong code', () => {
+  const root = new URL('../', import.meta.url);
+  const files = ['index.html', 'main.js', 'config.js', ...['sim', 'view'].flatMap((d) => readdirSync(new URL(`${d}/`, root)).map((f) => `${d}/${f}`))];
+  for (const f of files) assert.doesNotMatch(readFileSync(new URL(f, root), 'utf8').normalize('NFC'), new RegExp(['Kim', 'Luân'].join(' '), 'i'), f);
+});
+
+// ---- Phần 3: Cưu Ma Trí ----
 
 /** Trận trùm, trùm đứng ở gốc sân và chỉ ra chiêu khi test bảo. */
 const bossFight = (x = 0, z = 0) => {
@@ -459,6 +570,7 @@ test('màn giới thiệu trùm dài 1.5 giây, bấm phím thì bỏ qua', () =
 /** Cho trùm tự đánh `seconds` giây với lượng máu cố định, ghi lại chiêu, thời gian báo và nghỉ. */
 const watch = (hpShare, seconds, seed) => {
   const cfg = structuredClone(globalThis.CONFIG);
+  cfg.boss.comboChance.value = 0; // đòn nối có nhịp riêng, thử ở squad.test.js
   const s = createBossState(cfg, seed);
   const log = { moves: [], tells: [], rests: [] };
   let since = 0;
@@ -484,7 +596,7 @@ test('đủ 4 chiêu, chiêu thứ tư chỉ khi máu dưới 50%, không lặp 
     for (const seed of [1, 2, 3]) {
       const { log } = watch(share, 240, seed);
       assert.equal(new Set(log.moves).size, expected, `máu ${share}: ${[...new Set(log.moves)]}`);
-      if (expected === 3) assert.ok(!log.moves.includes('loanVu'));
+      if (expected === 3) assert.ok(!log.moves.includes('lienTram'));
       log.moves.forEach((m, i) => assert.ok(i < 2 || !(m === log.moves[i - 1] && m === log.moves[i - 2])));
     }
   }
@@ -493,7 +605,7 @@ test('đủ 4 chiêu, chiêu thứ tư chỉ khi máu dưới 50%, không lặp 
 test('thời gian báo và nghỉ đúng config', () => {
   for (const [share, rest] of [[1, 1.2], [0.4, 0.9]]) {
     const { cfg, log } = watch(share, 120, 5);
-    assert.deepEqual([cfg.phiLuan, cfg.quet, cfg.tuong, cfg.loanVu].map((c) => c.tell.value), [0.7, 0.8, 0.6, 1]);
+    assert.deepEqual([cfg.hoaDiemDao, cfg.batNha, cfg.kimCuong, cfg.lienTram].map((c) => c.tell.value), [0.7, 0.8, 0.6, 1]);
     for (const [move, t] of log.tells) assert.ok(Math.abs(t - cfg[move].tell.value) <= STEP + 1e-6, `${move} ${t}`);
     assert.equal(restTime(cfg, { hp: cfg.boss.hp.value * share }), rest);
     for (const t of log.rests) assert.ok(Math.abs(t - rest) <= STEP + 1e-6, `nghỉ ${t}`);
@@ -501,28 +613,29 @@ test('thời gian báo và nghỉ đúng config', () => {
 });
 
 test('đứng yên thì ăn đủ sát thương từng chiêu', () => {
-  for (const [move, x, damage] of [['phiLuan', 6, 15], ['quet', 3, 20], ['tuong', 4, 25], ['loanVu', 6, 20]]) {
+  for (const [move, x] of [['hoaDiemDao', 6], ['batNha', 3], ['kimCuong', 4], ['lienTram', 6]]) {
     const { cfg, s, boss } = bossFight(x);
+    const damage = cfg[move].damage.value;
     startMove(s, cfg, boss, move);
-    if (move === 'loanVu') s.circles.length = 1;
-    if (move === 'phiLuan') while (!s.rings[0]?.back) step(s, cfg, press());
+    if (move === 'lienTram') s.circles.length = 1;
+    if (move === 'hoaDiemDao') while (!s.blades[0]?.back) step(s, cfg, press());
     else run(s, cfg, 1.5, press());
     assert.equal(s.player.hp, cfg.player.hp.value - damage, move);
   }
 });
 
-test('phi luân trúng cả lượt đi lẫn lượt về', () => {
+test('Hỏa Diễm Đao trúng cả lượt đi lẫn lượt về', () => {
   const { cfg, s, boss } = bossFight(6);
   cfg.player.hurtPush.value = 0;
-  startMove(s, cfg, boss, 'phiLuan');
+  startMove(s, cfg, boss, 'hoaDiemDao');
   run(s, cfg, 3, press());
-  assert.equal(s.player.hp, cfg.player.hp.value - 30);
+  assert.equal(s.player.hp, cfg.player.hp.value - 2 * cfg.hoaDiemDao.damage.value);
   assert.equal(boss.mode, 'rest');
 });
 
-test('loạn vũ: 5 vòng, vòng đầu nhắm người chơi, rơi cách nhau 0.25 giây', () => {
+test('Ngũ Hỏa Liên Trảm: 5 đao, đao đầu nhắm người chơi, bổ xuống cách nhau 0.25 giây', () => {
   const { cfg, s, boss } = bossFight(6, 3);
-  startMove(s, cfg, boss, 'loanVu');
+  startMove(s, cfg, boss, 'lienTram');
   assert.equal(s.circles.length, 5);
   assert.deepEqual([s.circles[0].x, s.circles[0].z], [6, 3]);
   const falls = [];
@@ -537,19 +650,19 @@ test('loạn vũ: 5 vòng, vòng đầu nhắm người chơi, rơi cách nhau 0
 
 test('mọi chiêu né được bằng lướt và bật được phản kích', () => {
   for (const [name, move, x, ready] of [
-    ['phi luân lượt đi', 'phiLuan', 6, (s) => s.rings[0] && s.rings[0].gone > 4],
-    ['phi luân lượt về', 'phiLuan', 6, (s) => s.rings[0]?.back && s.rings[0].gone < 8],
-    ['quét', 'quet', 3, (s, cfg) => s.boss.t > cfg.quet.tell.value - 0.1],
-    ['Long Tượng', 'tuong', 4, (s, cfg) => s.boss.t > cfg.tuong.tell.value - 0.1],
-    ['loạn vũ', 'loanVu', 6, (s) => s.circles[0]?.t > s.circles[0]?.fall - 0.1],
+    ['đao lửa lượt đi', 'hoaDiemDao', 6, (s) => s.blades[0] && s.blades[0].gone > 4],
+    ['đao lửa lượt về', 'hoaDiemDao', 6, (s) => s.blades[0]?.back && s.blades[0].gone < 8],
+    ['Bát Nhã', 'batNha', 3, (s, cfg) => s.boss.t > cfg.batNha.tell.value - 0.1],
+    ['Đại Kim Cương', 'kimCuong', 4, (s, cfg) => s.boss.t > cfg.kimCuong.tell.value - 0.1],
+    ['liên trảm', 'lienTram', 6, (s) => s.circles[0]?.t > s.circles[0]?.fall - 0.1],
   ]) {
     const { cfg, s, boss } = bossFight(x);
     startMove(s, cfg, boss, move);
-    if (move === 'loanVu') s.circles.length = 1;
-    if (name === 'phi luân lượt về') {
-      while (!s.rings.length) step(s, cfg, press());
+    if (move === 'lienTram') s.circles.length = 1;
+    if (name === 'đao lửa lượt về') {
+      while (!s.blades.length) step(s, cfg, press());
       s.player.z = 4;
-      while (!s.rings[0]?.back) step(s, cfg, press());
+      while (!s.blades[0]?.back) step(s, cfg, press());
       s.player.z = 0;
     }
     let guard = 0;
@@ -564,7 +677,7 @@ test('mọi chiêu né được bằng lướt và bật được phản kích',
 
 test('trùm không bị đẩy lùi hay khựng, Giáng Long cũng vậy', () => {
   const { cfg, s, boss } = bossFight(-2);
-  startMove(s, cfg, boss, 'quet');
+  startMove(s, cfg, boss, 'batNha');
   s.player.dots = 1;
   step(s, cfg, press({ skill: true }));
   while (!s.player.palm.out) step(s, cfg, press());
@@ -588,7 +701,7 @@ test('hạ trùm thì chậm lại rồi thắng, có đủ số liệu', () => 
 
 test('đánh lại trùm: đầy máu, 1 chấm khí, đã học chưởng', () => {
   const s = createBossState(globalThis.CONFIG);
-  assert.deepEqual([s.phase, s.player.hp, s.player.dots, s.player.skill, s.boss.hp], ['fight', 100, 1, true, 2000]);
+  assert.deepEqual([s.phase, s.player.hp, s.player.dots, s.player.skill, s.boss.hp], ['fight', 100, 1, true, globalThis.CONFIG.boss.hp.value]);
   assert.equal(MOVES.length, 4);
 });
 
