@@ -1,4 +1,0 @@
-# rebuilt by node tools/record-golden.mjs
-tests/golden.json
-# Godot's own cache
-.godot/
